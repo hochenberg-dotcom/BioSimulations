@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VSEPR Shape Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --bg:#060914; --bg2:#0b1024; --card:rgba(16,22,50,.74); --card2:rgba(24,32,70,.55);
+  --line:rgba(148,163,255,.14); --line2:rgba(148,163,255,.28);
+  --text:#eef1ff; --muted:#a3add6; --dim:#6f7aa8;
+  --accent:#8b5cf6; --accent2:#22d3ee; --pink:#f472b6; --good:#34d399; --bad:#fb7185; --warn:#fbbf24; --lp:#c084fc;
+  --radius:20px; --grad:linear-gradient(135deg,#8b5cf6 0%,#22d3ee 100%);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:
+  radial-gradient(1100px 620px at 8% -8%,rgba(139,92,246,.26),transparent 60%),
+  radial-gradient(900px 520px at 100% 0%,rgba(34,211,238,.15),transparent 60%),
+  radial-gradient(700px 600px at 50% 120%,rgba(244,114,182,.10),transparent 60%),var(--bg);overflow-x:hidden}
+.bgfx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bgfx i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;animation:drift 22s ease-in-out infinite alternate}
+.bgfx i:nth-child(1){width:380px;height:380px;background:#6d28d9;left:-120px;top:30%}
+.bgfx i:nth-child(2){width:300px;height:300px;background:#0e7490;right:-80px;top:55%;animation-delay:-8s}
+.bgfx i:nth-child(3){width:240px;height:240px;background:#be185d;left:40%;top:85%;animation-delay:-14s;opacity:.18}
+@keyframes drift{to{transform:translate(80px,-60px) scale(1.15)}}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:3px 3px}
+h1,h2,h3,h4{font-family:Sora,Inter,sans-serif;margin:0;letter-spacing:-.02em}
+p{line-height:1.6;color:var(--muted);margin:.4em 0}
+b,strong{color:var(--text)}
+sub{font-size:.7em}
+button{font-family:inherit}
+.app{position:relative;z-index:1}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(6,9,20,.72);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.hbar{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none}
+.brand .t1{font:800 16px/1.1 Sora;white-space:nowrap}
+.brand .t2{font:500 11px/1.2 'JetBrains Mono';color:var(--accent2);letter-spacing:.1em;text-transform:uppercase}
+.drip{transform-origin:20px 38px;animation:drip 3.2s ease-in-out infinite}
+@keyframes drip{0%,100%{transform:scale(1,1)}45%{transform:scale(.94,1.06) translateY(-1px)}60%{transform:scale(1.05,.95)}}
+.st .n svg{width:14px;height:14px}
+/* phenomenon */
+.phscene{position:relative;border-radius:var(--radius);overflow:hidden;height:560px;border:1px solid var(--line);background:radial-gradient(circle at 60% 30%,rgba(56,120,220,.22),transparent 60%),linear-gradient(180deg,#0b1230,#070a1c);box-shadow:inset 0 0 80px rgba(0,0,0,.5),0 30px 60px -35px rgba(0,0,0,.9)}
+.phscene canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+@media(max-width:960px){.phscene{height:470px}}
+.phcharge{position:absolute;right:14px;bottom:14px;z-index:2;display:flex;align-items:center;gap:8px;font:600 11px 'JetBrains Mono';color:var(--muted);background:rgba(8,10,28,.7);padding:8px 10px;border-radius:10px;border:1px solid var(--line2)}
+.meter{width:90px;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f472b6,#fde047);transition:width .3s}
+.phsteps{display:grid;gap:10px}
+.phs{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);transition:.3s}
+.phs .pn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.07);font:800 14px Sora}
+.phs.ok{border-color:rgba(52,211,153,.55)}
+.phs.ok .pn{background:var(--good);color:#03241a}
+@media(max-width:560px){.phs{grid-template-columns:34px 1fr}.phs>.btn,.phs>.seg{grid-column:2}}
+.phzoom{width:100%;height:230px;display:block;border-radius:14px;margin-top:10px;background:radial-gradient(circle,rgba(34,211,238,.10),rgba(0,0,0,.25));border:1px solid var(--line)}
+.nwchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.nwchips button{padding:8px 12px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--muted);font:600 13px Inter;cursor:pointer;transition:.2s;text-align:left}
+.nwchips button.sel{border-color:var(--accent2);background:rgba(34,211,238,.14);color:#fff}
+textarea{width:100%;min-height:80px;padding:12px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.25);color:var(--text);font:500 14px/1.5 Inter;resize:vertical}
+textarea:focus,select:focus{outline:2px solid rgba(34,211,238,.5);outline-offset:1px}
+.reveal{display:none;margin-top:14px;animation:fadeUp .5s}
+.reveal.show{display:block}
+.phmv{height:300px;min-height:300px;margin-top:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hsp{flex:1}
+.xp{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line2)}
+.ring{width:34px;height:34px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font:700 10px 'JetBrains Mono'}
+.xp .xv{white-space:nowrap;font:700 15px 'JetBrains Mono';background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xp .xl{font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);cursor:pointer;display:grid;place-items:center;transition:.2s}
+.icon-btn:hover{border-color:var(--accent2);background:rgba(34,211,238,.1)}
+nav.stations{max-width:1320px;margin:0 auto;display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto;scrollbar-width:none}
+nav.stations::-webkit-scrollbar{display:none}
+.st{flex:none;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;font:600 13px Inter;transition:.2s;white-space:nowrap}
+.st .n{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.06);font:700 11px 'JetBrains Mono';color:var(--text);transition:.2s}
+.st:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.st.active{color:#fff;background:linear-gradient(rgba(16,22,50,.9),rgba(16,22,50,.9)) padding-box,var(--grad) border-box;border:1px solid transparent}
+.st.active .n{background:var(--grad)}
+.st.done .n{background:var(--good);color:#04251a}
+.st.done .n::after{content:'✓'}
+.st.done .n b{display:none}
+
+/* layout */
+.wrap{max-width:1320px;margin:0 auto;padding:22px 16px 70px}
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.phead{margin:4px 0 18px;max-width:900px}
+.phead h2{font-size:clamp(24px,3.2vw,36px);font-weight:800;margin:6px 0 4px}
+.lead{font-size:16px}
+.kicker{font:600 12px/1 'JetBrains Mono';letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:start}
+.grid2.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:960px){.grid2,.grid2.even{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 20px 50px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.04)}
+.card h3{font-size:18px;margin-bottom:6px}
+.tag{display:inline-flex;align-items:center;gap:6px;font:600 11px 'JetBrains Mono';letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent2);box-shadow:0 0 10px var(--accent2)}
+.mini{font-size:12px;color:var(--dim)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--text);font:600 14px Inter;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s,border-color .2s}
+.btn:hover{transform:translateY(-1px);border-color:var(--accent2)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 10px 30px -10px rgba(139,92,246,.7)}
+.btn.primary:hover{box-shadow:0 14px 36px -10px rgba(34,211,238,.7)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* 3D viewers */
+.mv{position:relative;border-radius:var(--radius);overflow:hidden;min-height:380px;height:100%;border:1px solid var(--line);
+  background:radial-gradient(circle at 50% 42%,rgba(98,80,220,.32),rgba(12,14,38,.4) 55%,rgba(5,7,18,.95) 100%);touch-action:pan-y;cursor:grab;
+  box-shadow:inset 0 0 80px rgba(0,0,0,.5),0 30px 60px -35px rgba(0,0,0,.9)}
+.mv canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.mv.tall{height:540px}
+.mv.med{height:440px}
+@media(max-width:960px){.mv.tall{height:440px}.mv.med{height:380px}}
+.mv::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 110%,rgba(34,211,238,.10),transparent 50%)}
+.hud{position:absolute;left:16px;top:14px;pointer-events:none;z-index:2}
+.hud .big{font:700 40px/1 'JetBrains Mono';margin-top:6px;background:linear-gradient(135deg,#fde68a,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.hud .sub{font-size:12px;color:var(--muted);margin-top:4px}
+.hud-r{position:absolute;right:14px;top:14px;z-index:2;text-align:right;pointer-events:none}
+.drag-hint{font:500 11px 'JetBrains Mono';color:var(--dim);display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.tools{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;z-index:2}
+.tg{font:600 12px Inter;padding:7px 11px;border-radius:999px;background:rgba(8,10,28,.72);border:1px solid var(--line2);color:var(--muted);cursor:pointer;backdrop-filter:blur(6px);transition:.2s}
+.tg:hover{color:#fff}
+.tg.on{color:#fff;border-color:rgba(34,211,238,.7);background:rgba(34,211,238,.16)}
+.play{position:absolute;right:14px;top:14px;z-index:3}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted)}
+
+/* molecule picker */
+.mpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mp{padding:10px 8px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--text);cursor:pointer;transition:.2s;text-align:center}
+.mp .f{font:700 19px Sora}
+.mp .nm{font-size:11px;color:var(--dim);margin-top:2px}
+.mp:hover{border-color:var(--accent);transform:translateY(-2px)}
+.mp.on{background:linear-gradient(rgba(30,24,80,.95),rgba(30,24,80,.95)) padding-box,var(--grad) border-box;border-color:transparent;box-shadow:0 10px 30px -14px rgba(139,92,246,.9)}
+
+/* lewis */
+.lewisbox{margin-top:14px;border-radius:16px;padding:12px 12px 6px;border:1px solid var(--line);position:relative;
+  background:linear-gradient(90deg,transparent 46px,rgba(251,113,133,.25) 46px,rgba(251,113,133,.25) 47px,transparent 47px),
+  repeating-linear-gradient(180deg,transparent 0 27px,rgba(96,165,250,.13) 27px 28px),#0c1230}
+.lb-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.lewis{width:100%;max-width:330px;display:block;margin:4px auto;overflow:visible}
+.lewis .atom text{font:700 26px Sora;fill:#fff;text-anchor:middle;pointer-events:none}
+.lewis .aring{fill:rgba(255,255,255,.04);stroke:var(--ac);stroke-opacity:.6;stroke-width:1.6}
+.lewis .bl{stroke:#e2e8ff;stroke-width:3.2;stroke-linecap:round}
+.lewis .dot{fill:#d8b4fe}
+.lewis .hit{stroke:transparent;stroke-width:26;fill:transparent;pointer-events:all}
+.lewis.click .dom,.lewis.click .plp{cursor:pointer}
+.lewis .bub{fill:rgba(34,211,238,.10);stroke:#22d3ee;stroke-width:2.4;stroke-dasharray:7 5;opacity:0;transition:opacity .25s}
+.lewis.click .dom:hover .bub{opacity:.45}
+.lewis .dom.on .bub{opacity:1;animation:march 1.2s linear infinite}
+.lewis .dom.lone .bub{fill:rgba(192,132,252,.15);stroke:#c084fc}
+.lewis .plp,.lewis .dom{transform-box:fill-box;transform-origin:center}
+.lewis .plp.bad .dot{fill:var(--bad)}
+.lewis .shake{animation:shakeS .45s}
+@keyframes march{to{stroke-dashoffset:-24}}
+@keyframes shakeS{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.lewis.build .dom.bond .bl{stroke-dasharray:60;stroke-dashoffset:60;transition:stroke-dashoffset .9s ease}
+.lewis.build .plp,.lewis.build .dom.lone{opacity:0;transform:scale(.2);transition:opacity .5s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+.s1 .lewis.build .dom.bond .bl{stroke-dashoffset:0}
+.s2 .lewis.build .plp{opacity:1;transform:none}
+.s3 .lewis.build .dom.lone{opacity:1;transform:none}
+.s2:not(.s3) .lewis .atom.center .aring{stroke:#fbbf24;stroke-opacity:1;stroke-width:3;animation:pulseR 1.2s ease-in-out infinite}
+.s2:not(.s3) .lewis .atom.center{cursor:pointer}
+@keyframes pulseR{50%{stroke-width:6}}
+
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.fact{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.fact .k{font:600 10px 'JetBrains Mono';letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.fact .v{font:700 18px Sora;margin-top:4px}
+.fact .v small{font:500 12px Inter;color:var(--muted)}
+.fact.wide{grid-column:1/-1}
+.pips{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.pip{width:22px;height:22px;border-radius:8px;display:grid;place-items:center;font:700 10px 'JetBrains Mono';animation:popIn .4s cubic-bezier(.3,1.7,.5,1) both}
+.pip.b{background:rgba(34,211,238,.18);border:1px solid rgba(34,211,238,.6);color:#a5f3fc}
+.pip.l{background:rgba(192,132,252,.18);border:1px solid rgba(192,132,252,.6);color:#e9d5ff}
+@keyframes popIn{from{transform:scale(0)}}
+
+/* quizzes */
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+@media(max-width:960px){.qgrid{grid-template-columns:1fr}}
+.qsec{margin-top:26px}
+.qsec>h3{font-size:20px;display:flex;align-items:center;gap:10px}
+.q{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card2);transition:border-color .3s,box-shadow .3s}
+.q.solved{border-color:rgba(52,211,153,.45);box-shadow:0 0 0 1px rgba(52,211,153,.12),0 14px 30px -20px rgba(52,211,153,.6)}
+.qt{font:600 15px/1.5 Inter;color:var(--text)}
+.qn{display:inline-grid;place-items:center;min-width:36px;height:24px;padding:0 6px;border-radius:8px;background:var(--grad);font:700 11px 'JetBrains Mono';margin-right:8px;color:#fff;vertical-align:1px}
+.q.solved .qn{background:var(--good);color:#03241a}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{text-align:left;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--text);cursor:pointer;font:500 14px/1.45 Inter;transition:.18s}
+.opt:hover{border-color:var(--accent);transform:translateX(3px)}
+.opt.sel{border-color:var(--accent2);background:rgba(34,211,238,.12)}
+.opt.ok{border-color:var(--good);background:rgba(52,211,153,.14)}
+.opt.ok::before{content:'✓ ';color:var(--good);font-weight:800}
+.opt.no{border-color:var(--bad);background:rgba(251,113,133,.1);animation:shake .4s;opacity:.75}
+.q.solved .opt{pointer-events:none}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.exp{margin-top:12px;padding:10px 12px;border-left:3px solid var(--good);background:rgba(52,211,153,.07);border-radius:6px;font-size:14px;line-height:1.55;color:#c9f5e3;display:none}
+.q.solved .exp{display:block;animation:fadeUp .4s}
+.pickline{font:500 16px/2.1 Inter;color:var(--text)}
+.pick{display:inline-flex;gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line2);vertical-align:middle;margin:0 4px}
+.pick button{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:9px;cursor:pointer;font:600 14px Inter;transition:.2s}
+.pick button:hover{color:#fff;background:rgba(255,255,255,.06)}
+.pick button.ok{background:var(--good);color:#03241a}
+.pick button.no{background:rgba(251,113,133,.25);color:#fff;animation:shake .4s}
+
+/* sort */
+.sorti{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);margin-top:8px;flex-wrap:wrap}
+.sorti .lbl{font-weight:600;font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 12px;cursor:pointer;font:600 12px Inter}
+.seg button.sel{background:rgba(34,211,238,.18);color:#fff}
+.sorti.ok{border-color:rgba(52,211,153,.6)}
+.sorti.no{border-color:rgba(251,113,133,.6)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:26px;align-items:center;min-height:min(78vh,720px)}
+@media(max-width:960px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(34px,5.2vw,64px);line-height:1.02;font-weight:800;margin:14px 0}
+.grad-t{background:linear-gradient(120deg,#c4b5fd,#67e8f9 55%,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .mv{height:min(66vh,600px);min-height:380px}
+.why{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:16px 0}
+.why b{font-family:Sora}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.chip{font:600 12px Inter;padding:7px 12px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--muted)}
+.mission{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
+@media(max-width:960px){.mission{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mcard{text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--text);transition:.25s;position:relative;overflow:hidden}
+.mcard:hover{transform:translateY(-4px);border-color:var(--accent)}
+.mcard .num{font:800 30px Sora;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mcard h4{font-size:15px;margin:4px 0}
+.mcard p{font-size:12.5px;margin:0;line-height:1.45}
+.mcard .qs{font:600 10px 'JetBrains Mono';color:var(--dim);letter-spacing:.1em;margin-top:8px}
+.mcard.done::after{content:'✓';position:absolute;top:12px;right:14px;width:24px;height:24px;border-radius:50%;background:var(--good);color:#03241a;display:grid;place-items:center;font-weight:800;font-size:13px}
+.heroname{font:800 28px Sora;margin-top:4px}
+.heroname small{display:block;font:500 13px Inter;color:var(--muted);margin-top:2px}
+
+/* detective */
+.det-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.det-steps{display:flex;gap:6px}
+.det-steps span{width:30px;height:8px;border-radius:99px;background:rgba(255,255,255,.08);transition:.3s}
+.det-steps span.cur{background:var(--accent2)}
+.det-steps span.ok{background:var(--good)}
+.counter{display:flex;gap:16px;align-items:center;justify-content:center;margin:6px 0 10px}
+.counter .cv{font:800 44px/1 'JetBrains Mono';background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;min-width:40px;text-align:center}
+.feedback{min-height:48px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.5;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--muted);transition:.3s}
+.feedback.ok{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.08);color:#c9f5e3}
+.feedback.no{border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.07);color:#ffd5dc}
+.recap{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:640px){.recap{grid-template-columns:1fr}}
+.rc{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.rc .k{font:800 30px Sora;color:var(--accent2)}
+.rc .m{font:700 16px Sora;margin-top:6px}
+.locked{filter:blur(6px);opacity:.5;pointer-events:none;user-select:none}
+
+/* lab */
+.labctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.addbtn{padding:14px 10px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);cursor:pointer;font:700 14px Inter;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s}
+.addbtn:hover{transform:translateY(-2px)}
+.addbtn.b{border-color:rgba(34,211,238,.5)}
+.addbtn.b:hover{background:rgba(34,211,238,.14);box-shadow:0 10px 26px -14px #22d3ee}
+.addbtn.l{border-color:rgba(192,132,252,.5)}
+.addbtn.l:hover{background:rgba(192,132,252,.14);box-shadow:0 10px 26px -14px #c084fc}
+.addbtn.sub{font-size:12px;padding:9px;color:var(--muted)}
+.ico-b{width:26px;height:8px;border-radius:4px;background:linear-gradient(90deg,#8b7bff,#e4e9f5);position:relative}
+.ico-b::after{content:'';position:absolute;right:-6px;top:-5px;width:16px;height:16px;border-radius:50%;background:#e4e9f5}
+.ico-l{width:16px;height:24px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:rgba(192,132,252,.5);border:1px solid #c084fc}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{padding:6px 10px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;font:600 12px 'JetBrains Mono'}
+.presets button:hover{color:#fff;border-color:var(--accent2)}
+.presets button.x{border-style:dashed}
+.shape-out{text-align:center;padding:16px;border-radius:16px;background:linear-gradient(160deg,rgba(139,92,246,.16),rgba(34,211,238,.08));border:1px solid var(--line2)}
+.shape-out .k{font:600 10px 'JetBrains Mono';letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.shape-out .s{font:800 26px Sora;margin:6px 0 2px;transition:.3s}
+.shape-out .e{font-size:13px;color:var(--muted)}
+.beyond{display:inline-block;margin-top:6px;font:700 10px 'JetBrains Mono';padding:3px 8px;border-radius:6px;background:rgba(244,114,182,.15);color:#f9a8d4;letter-spacing:.08em}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;font-weight:600;font-size:14px}
+.switch input{display:none}
+.switch .sw{width:44px;height:24px;border-radius:99px;background:rgba(255,255,255,.1);position:relative;transition:.25s;flex:none}
+.switch .sw::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.25s}
+.switch input:checked+.sw{background:var(--grad)}
+.switch input:checked+.sw::after{left:23px}
+canvas.spark{width:100%;height:46px;display:block}
+.readthis{border:1px solid rgba(251,191,36,.35);background:linear-gradient(160deg,rgba(251,191,36,.08),rgba(251,191,36,.02))}
+.readthis .tag::before{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+
+/* gallery */
+.shapes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.shapes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.shp{padding:12px 8px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.03);cursor:pointer;color:var(--text);text-align:center;transition:.25s}
+.shp svg{width:100%;height:62px}
+.shp .nm{font:700 12.5px Sora;margin-top:4px}
+.shp:hover{transform:translateY(-3px);border-color:var(--accent)}
+.shp.on{background:linear-gradient(rgba(30,24,80,.95),rgba(30,24,80,.95)) padding-box,var(--grad) border-box;border-color:transparent}
+.match{display:grid;gap:8px}
+.mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.025)}
+.mrow .f{font:700 17px Sora;width:70px}
+.mrow .seg button{font-size:11.5px;padding:6px 9px}
+.mrow.ok{border-color:rgba(52,211,153,.55)}
+.seg button.ok{background:var(--good);color:#03241a}
+.seg button.no{background:rgba(251,113,133,.25);color:#fff}
+
+/* squeeze */
+.sq-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bars{display:flex;align-items:flex-end;gap:18px;height:190px;padding:10px 6px 0;border-bottom:1px solid var(--line2);position:relative}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer}
+.bar .bv{font:700 14px 'JetBrains Mono';margin-bottom:6px}
+.bar .bb{width:100%;max-width:70px;border-radius:10px 10px 0 0;background:linear-gradient(180deg,rgba(34,211,238,.8),rgba(139,92,246,.5));transition:height .8s cubic-bezier(.2,.9,.2,1),opacity .3s,box-shadow .3s;opacity:.45}
+.bar.on .bb{opacity:1;box-shadow:0 0 30px -4px rgba(34,211,238,.8)}
+.bar-l{display:flex;gap:18px;padding:8px 6px 0}
+.bar-l div{flex:1;text-align:center;font:700 14px Sora}
+.bar-l small{display:block;font:500 11px Inter;color:var(--dim)}
+.axisnote{position:absolute;left:0;top:0;font:500 10px 'JetBrains Mono';color:var(--dim)}
+
+/* pf3 */
+.speech{display:flex;gap:14px;align-items:flex-start}
+.avatar{flex:none;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#f472b6);display:grid;place-items:center;font:800 22px Sora;color:#fff;box-shadow:0 10px 30px -10px #f472b6}
+.bubble{position:relative;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--line2);font:500 15px/1.5 Inter}
+.bubble::before{content:'';position:absolute;left:-8px;top:20px;width:14px;height:14px;background:inherit;border-left:1px solid var(--line2);border-bottom:1px solid var(--line2);transform:rotate(45deg);background:#1a2048}
+.steps{display:flex;gap:6px;margin:14px 0}
+.steps span{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.08);transition:.4s}
+.steps span.ok{background:var(--grad)}
+.etray{display:flex;flex-wrap:wrap;gap:5px;padding:10px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.etray i{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#a78bfa 60%,#6d28d9);box-shadow:0 0 8px rgba(167,139,250,.8);transition:all .5s}
+.etray i.used{opacity:.12;transform:scale(.6);box-shadow:none}
+.stepbox{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);margin-top:12px;min-height:110px}
+.stepbox h4{font-size:15px;margin-bottom:6px}
+.eltiles{display:flex;gap:8px;margin:8px 0}
+.eltile{width:62px;height:66px;border-radius:10px;border:1px solid var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.04)}
+.eltile b{font:800 22px Sora}
+.eltile small{font:600 10px 'JetBrains Mono';color:var(--accent2)}
+
+/* chart */
+.chart{display:grid;gap:12px}
+.crow{display:grid;grid-template-columns:120px repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:center;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card);transition:.3s}
+.crow.ok{border-color:rgba(52,211,153,.6);box-shadow:0 14px 30px -22px rgba(52,211,153,.9)}
+.crow.cur{border-color:var(--accent2)}
+@media(max-width:1100px){.crow{grid-template-columns:1fr 1fr}.crow .cf{grid-column:1/-1}}
+.crow .cf .f{font:800 24px Sora}
+.crow .cf .nm{font-size:12px;color:var(--dim)}
+.fld label{display:block;font:600 10px 'JetBrains Mono';letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.stepper{display:flex;align-items:center;border:1px solid var(--line2);border-radius:10px;overflow:hidden;width:max-content}
+.stepper button{width:30px;height:34px;border:0;background:rgba(255,255,255,.04);color:var(--text);cursor:pointer;font-size:16px}
+.stepper span{width:34px;text-align:center;font:700 15px 'JetBrains Mono'}
+select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:#121a3d;color:var(--text);font:600 13px Inter}
+.fld.ok select,.fld.ok .stepper{border-color:var(--good)}
+.fld.no select,.fld.no .stepper{border-color:var(--bad)}
+.funfact{grid-column:1/-1;font-size:13px;padding:10px 12px;border-radius:10px;background:rgba(34,211,238,.07);border:1px dashed rgba(34,211,238,.4);color:#b6f2fb;display:none}
+.crow.ok .funfact{display:block;animation:fadeUp .4s}
+.minilewis{grid-column:1/-1;display:none}
+.minilewis.show{display:block}
+.minilewis .lewis{max-width:220px}
+
+/* ozone */
+.reso{position:relative;height:250px}
+.reso>div{position:absolute;inset:0;transition:opacity .8s}
+.reso .lewis{width:100%;height:100%;max-width:none;margin:0}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vsc{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-align:center}
+.vsc svg{width:100%;height:120px}
+.vsc .a{font:800 26px 'JetBrains Mono';color:var(--warn)}
+.vsc ul{text-align:left;font-size:12.5px;color:var(--muted);padding-left:18px;margin:8px 0 0;line-height:1.6}
+
+/* misc */
+.pnav{display:flex;justify-content:space-between;gap:10px;margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;z-index:100;padding:12px 18px;border-radius:14px;background:rgba(20,26,60,.95);border:1px solid var(--line2);font:600 14px Inter;transition:.35s cubic-bezier(.2,.9,.2,1);max-width:min(560px,92vw);text-align:center;box-shadow:0 20px 40px -10px rgba(0,0,0,.7);pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{border-color:var(--good)}
+.toast.no{border-color:var(--bad)}
+.xpfloat{position:fixed;z-index:120;pointer-events:none;font:800 18px 'JetBrains Mono';color:#fde047;text-shadow:0 0 14px rgba(253,224,71,.7);animation:xpUp 1.3s ease-out forwards}
+@keyframes xpUp{from{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1;transform:translate(-50%,-14px) scale(1.15)}to{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:110}
+.modal{position:fixed;inset:0;z-index:105;background:rgba(3,5,14,.75);backdrop-filter:blur(8px);display:none;place-items:center;padding:16px}
+.modal.show{display:grid;animation:fadeUp .4s}
+.modal .card{max-width:620px;width:100%;text-align:center;padding:30px}
+.badge{width:120px;height:120px;margin:0 auto 10px;animation:spinIn 1.2s cubic-bezier(.2,.9,.2,1)}
+@keyframes spinIn{from{transform:rotate(-200deg) scale(0)}}
+.keyideas{text-align:left;margin:16px 0;display:grid;gap:8px}
+.keyideas div{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.keyideas b{color:var(--accent2)}
+footer{text-align:center;padding:20px;font-size:12px;color:var(--dim)}
+footer button{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;font-size:12px}
+.callout{padding:12px 14px;border-radius:12px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.35);font-size:14px;color:#ddd6fe;line-height:1.55}
+.kbd{font:600 11px 'JetBrains Mono';padding:2px 6px;border-radius:5px;border:1px solid var(--line2);background:rgba(255,255,255,.05)}
+@media(max-width:640px){.hbar .brand .t2{display:none}.xp .xl{display:none}.mpick{grid-template-columns:repeat(3,1fr)}.facts{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="bgfx"><i></i><i></i><i></i></div><div class="grain"></div>
+<canvas id="confetti"></canvas>
+<div class="app">
+<header>
+  <div class="hbar">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" class="drop-logo">
+        <defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+        <linearGradient id="dg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+        <g class="drip"><path d="M20 2.5C20 2.5 7.5 16.5 7.5 25a12.5 12.5 0 0 0 25 0C32.5 16.5 20 2.5 20 2.5z" fill="url(#dg)" stroke="rgba(255,255,255,.55)" stroke-width="1"/>
+        <path d="M13.5 22.5c.4-3 2.2-6 4-8.4" stroke="rgba(255,255,255,.6)" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <g stroke="#fff" stroke-width="1.8" stroke-linecap="round"><line x1="20" y1="24" x2="14.6" y2="29.6"/><line x1="20" y1="24" x2="25.4" y2="29.6"/></g>
+        <circle cx="20" cy="24" r="4.4" fill="#ff4d42" stroke="#fff" stroke-width=".8"/><circle cx="14.3" cy="29.9" r="2.7" fill="#f8fafc"/><circle cx="25.7" cy="29.9" r="2.7" fill="#f8fafc"/></g>
+      </svg>
+      <div><div class="t1">VSEPR Shape Lab</div><div class="t2">POGIL · Molecular Geometry</div></div>
+    </div>
+    <div class="hsp"></div>
+    <div class="xp" title="Your progress">
+      <div class="ring"><svg width="34" height="34"><circle cx="17" cy="17" r="14" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="3.5"/><circle id="ringFg" cx="17" cy="17" r="14" fill="none" stroke="url(#lg)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="88" style="transition:stroke-dashoffset .8s"/></svg><span id="pct">0%</span></div>
+      <div><div class="xv" id="xpv">0 XP</div><div class="xl">Progress</div></div>
+    </div>
+    <button class="icon-btn" id="sndBtn" title="Sound on/off" aria-label="Toggle sound"></button>
+  </div>
+  <nav class="stations" id="nav"></nav>
+</header>
+
+<main class="wrap">
+
+<!-- P PHENOMENON -->
+<section class="panel" data-st="P">
+  <div class="phead"><div class="kicker">Anchoring Phenomenon</div><h2>The Bending Stream</h2>
+  <p class="lead">Rub a balloon on your hair and hold it near a thin stream of water. The water <b>bends toward the balloon</b> without ever touching it. Try the same thing with a stream of carbon tetrachloride (CCl<sub>4</sub>) and <b>nothing happens</b>. Why do these two liquids behave so differently?</p></div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="card"><span class="tag">Try the demo</span>
+        <div class="phsteps" style="margin-top:12px">
+          <div class="phs" id="phs1"><span class="pn">1</span><div><b>Charge the balloon</b><div class="mini">Rubbing it on hair moves extra electrons onto the balloon.</div></div><button class="btn primary sm" id="phRub">🎈 Rub on hair</button></div>
+          <div class="phs" id="phs2"><span class="pn">2</span><div><b>Bring it close</b><div class="mini">Drag the balloon toward the stream, but don't let it touch!</div></div></div>
+          <div class="phs" id="phs3"><span class="pn">3</span><div><b>Switch the liquid</b><div class="mini">Do all liquids act the same?</div></div><div class="seg" id="phLiq"><button data-l="w" class="sel">Water H₂O</button><button data-l="c">CCl₄</button></div></div>
+        </div>
+      </div>
+      <div class="card"><span class="tag">Zoom in · what the molecules are doing</span><canvas id="phZoom" class="phzoom"></canvas><p class="mini" id="phZoomNote" style="margin-top:8px;min-height:38px"></p></div>
+    </div>
+    <div class="phscene" id="phScene"><canvas id="phCanvas"></canvas>
+      <div class="hud"><div class="tag" id="phTag">Live demo · water</div><div class="big" id="phBend">0°</div><div class="sub">how far the stream bends</div></div>
+      <div class="hud-r"><div class="drag-hint">✋ drag the balloon</div></div>
+      <div class="phcharge"><span>Balloon charge</span><div class="meter"><i id="phMeter"></i></div></div>
+    </div>
+  </div>
+  <div class="grid2 even" style="margin-top:18px">
+    <div class="card"><span class="tag">Notice &amp; wonder</span><h3 style="margin-top:8px">What did you notice?</h3><p class="mini">Tap everything you observed in the demo, then write a question you wonder about.</p>
+      <div class="nwchips" id="nwChips"></div>
+      <textarea id="nwText" placeholder="I wonder why…"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn primary sm" id="nwSave">Save my observations</button><span class="mini" id="nwMsg"></span></div>
+    </div>
+    <div class="card"><span class="tag">Your first idea</span><h3 style="margin-top:8px">What do you think explains it?</h3><p class="mini">There's no wrong answer yet. Pick the idea closest to yours. You'll test it during the investigation.</p>
+      <div class="opts" id="phIdea"></div>
+      <div class="row" style="margin-top:14px"><button class="btn sm" id="phReveal">🔒 Reveal the explanation (best after Station 8)</button></div>
+      <div class="reveal" id="phExp">
+        <div class="callout"><b>Shape is the secret.</b> O–H and C–Cl bonds are both <b>polar</b>: the shared electrons are pulled toward the O or Cl atom. <b>Water is bent</b> because its 2 lone pairs push the bonds into a V, so both bond dipoles point the same way. That gives the molecule a <b>δ− oxygen end</b> and a <b>δ+ hydrogen end</b>, which the charged balloon can pull on. <b>CCl₄ is tetrahedral</b>, so its four C–Cl dipoles point evenly in 3-D and <b>cancel out</b>. With no charged end, there's nothing for the balloon to grab. If water were <i>linear</i> like CO₂, it wouldn't bend either!</div>
+        <div class="row" style="margin-top:10px"><button class="btn sm" id="phMH2O">H₂O · bent</button><button class="btn sm" id="phMCCl4">CCl₄ · tetrahedral</button></div>
+        <div class="mv phmv" id="phMv"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 0 WELCOME -->
+<section class="panel" data-st="0">
+  <div class="hero">
+    <div>
+      <div class="kicker">Interactive POGIL Investigation</div>
+      <h1>How can molecular shapes be <span class="grad-t">predicted?</span></h1>
+      <div class="why"><p><b>Why?</b> A Lewis structure on paper is flat, but real molecules are <b>three-dimensional</b>. A molecule's true shape controls many of its physical and chemical properties. Here you'll learn to <b>predict</b> those shapes with VSEPR theory.</p></div>
+      <div class="chips"><span class="chip">Drag to rotate every 3-D molecule</span><span class="chip">Watch Lewis structures turn 3-D</span><span class="chip">Earn XP as you go</span></div>
+      <div class="row"><button class="btn primary" data-go="1">Begin the investigation →</button><button class="btn" data-go="3">Jump to the Repulsion Lab</button></div>
+    </div>
+    <div class="mv" id="heroView">
+      <div class="hud"><div class="tag">Live 3-D model</div><div class="heroname" id="heroName">—</div></div>
+      <div class="hud-r"><div class="drag-hint">⟲ drag to spin</div></div>
+    </div>
+  </div>
+  <div class="mission" id="mission"></div>
+</section>
+
+<!-- 1 EXPLORER -->
+<section class="panel" data-st="1">
+  <div class="phead"><div class="kicker">Station 1 · Model 1 – Lewis Structures</div><h2>From flat drawings to real 3-D shapes</h2>
+  <p class="lead">Pick a molecule. On the left is its <b>Lewis structure</b>, the flat version you draw on paper. Press <b>Watch it go 3-D</b> and see the electron domains spread apart into the molecule's real shape.</p></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="mpick" id="exPick"></div>
+      <div class="lewisbox"><div class="lb-head"><span class="tag">2-D Lewis structure</span><span class="mini">Tap a domain on the central atom to circle it</span></div><div id="exLewis"></div></div>
+      <div class="facts" id="exFacts"></div>
+    </div>
+    <div class="mv tall" id="exView">
+      <div class="hud"><div class="tag">3-D molecular shape</div><div class="big" id="exAng">—</div><div class="sub" id="exAngSub">bond angle</div></div>
+      <button class="btn primary play" id="exPlay">▶ Watch it go 3-D</button>
+      <div class="tools" id="exTools"></div>
+    </div>
+  </div>
+  <div class="qsec"><h3>Check your understanding</h3><div class="qgrid" id="qs1"></div></div>
+</section>
+
+<!-- 2 DETECTIVE -->
+<section class="panel" data-st="2">
+  <div class="phead"><div class="kicker">Station 2 · Electron Domains</div><h2>Domain Detective</h2>
+  <p class="lead">An <b>electron domain</b> is a region around the <b>central atom</b> where electrons are concentrated. Find every domain on each molecule, but watch out for traps.</p></div>
+  <div class="grid2 even">
+    <div class="stack">
+      <div class="qgrid" id="qs2a" style="grid-template-columns:1fr;margin:0"></div>
+      <div class="card">
+        <div class="det-top"><span class="tag" id="detTag">Case 1 of 6</span><div class="det-steps" id="detSteps"></div></div>
+        <h3 style="margin-top:10px">Circle <u>every</u> electron domain on the central atom of <span id="detF" class="grad-t"></span></h3>
+        <div class="lewisbox"><div id="detLewis"></div></div>
+        <div class="counter"><div><div class="mini" style="text-align:center">Domains circled</div><div class="cv" id="detCount">0</div></div></div>
+        <div class="row" style="justify-content:center"><button class="btn primary" id="detLock">Lock in my answer</button><button class="btn" id="detNext" style="display:none">Next case →</button></div>
+        <div class="feedback" id="detFb" style="margin-top:12px">Tap a bond or lone pair <b>on the central atom</b> to circle it. Tap again to un-circle.</div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card"><span class="tag">Case file summary (Q4–6)</span>
+        <div class="recap locked" id="recap" style="margin-top:10px">
+          <div class="rc"><div class="k">4</div><div class="mini">electron domains</div><div class="m">CH<sub>4</sub> · NH<sub>3</sub> · H<sub>2</sub>O</div></div>
+          <div class="rc"><div class="k">3</div><div class="mini">electron domains</div><div class="m">H<sub>2</sub>CO</div></div>
+          <div class="rc"><div class="k">2</div><div class="mini">electron domains</div><div class="m">BeF<sub>2</sub> · CO<sub>2</sub></div></div>
+        </div>
+        <p class="mini" id="recapMsg" style="margin-top:8px">Solve all 6 cases to unlock the summary.</p>
+      </div>
+      <div class="q" id="sortQ"><div class="qt"><span class="qn">Q7</span>When counting electron domains, which of these should you count?</div><div id="sortItems"></div><button class="btn sm" id="sortCheck" style="margin-top:10px">Check answers</button><div class="exp">Evidence from Model 1: BeF<sub>2</sub> has <b>6 lone pairs on its F atoms</b> but only <b>2 domains</b>, so peripheral lone pairs don't count. H<sub>2</sub>O has only <b>3 atoms</b> but <b>4 domains</b>, so atom count doesn't matter. Count <b>bonds + lone pairs on the central atom</b>.</div></div>
+      <div id="qs2b" class="stack"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 LAB -->
+<section class="panel" data-st="3">
+  <div class="phead"><div class="kicker">Station 3 · VSEPR Theory</div><h2>The Repulsion Lab</h2>
+  <p class="lead">Add bonding domains and lone pairs to a central atom and watch them <b>push each other apart</b> until they settle. <b>Grab any domain and drag it</b>, then let go and watch it spring back.</p></div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="card readthis"><span class="tag">Read this!</span><p style="margin-top:8px"><b>VSEPR</b> = <b>V</b>alence <b>S</b>hell <b>E</b>lectron <b>P</b>air <b>R</b>epulsion. Electron domains (single, double or triple bonds <i>and</i> lone pairs) around a central atom repel each other, so they move <b>as far apart as possible in 3-D space</b>.</p></div>
+      <div class="card">
+        <div class="labctl">
+          <button class="addbtn b" id="addB"><span class="ico-b"></span>+ Bond</button>
+          <button class="addbtn l" id="addL"><span class="ico-l"></span>+ Lone pair</button>
+          <button class="addbtn sub" id="remB">− Remove bond</button>
+          <button class="addbtn sub" id="remL">− Remove lone pair</button>
+        </div>
+        <div class="presets" id="presets"></div>
+        <div class="row" style="margin-top:14px;justify-content:space-between">
+          <label class="switch"><input type="checkbox" id="flatSw"><span class="sw"></span>Paper mode (squash into 2-D)</label>
+          <button class="btn sm" id="shake">⚡ Shake it up</button>
+        </div>
+      </div>
+      <div class="shape-out">
+        <div class="k">Molecular shape</div><div class="s" id="labShape">—</div>
+        <div class="e" id="labGeo">—</div><div id="labBeyond"></div>
+      </div>
+      <div class="facts" style="margin-top:0">
+        <div class="fact"><div class="k">Smallest bond angle</div><div class="v" id="labAng">—</div></div>
+        <div class="fact"><div class="k">Real molecules</div><div class="v" id="labReal">—</div></div>
+        <div class="fact wide"><div class="k">Repulsion energy (lower = more stable)</div><canvas class="spark" id="spark"></canvas></div>
+      </div>
+    </div>
+    <div class="mv tall" id="labView">
+      <div class="hud"><div class="tag">Repulsion simulator</div><div class="big" id="labAngBig">—</div><div class="sub">smallest bond–bond angle</div></div>
+      <div class="hud-r"><div class="drag-hint">✋ drag a domain · drag space to spin</div></div>
+      <div class="tools" id="labTools"></div>
+    </div>
+  </div>
+  <div class="qsec"><h3>Check your understanding</h3>
+    <div class="q" id="q10"><div class="qt"><span class="qn">Q10</span>Choose the correct word or phrase. Use the simulator to test each one.</div><div id="picks" style="margin-top:10px"></div></div>
+    <div class="qgrid" id="qs3"></div>
+  </div>
+</section>
+
+<!-- 4 GALLERY -->
+<section class="panel" data-st="4">
+  <div class="phead"><div class="kicker">Station 4 · Three-Dimensional Molecular Shapes</div><h2>Shape Gallery</h2>
+  <p class="lead">These five shapes cover every molecule in Model 1. Explore each one in 3-D, then match every Model 1 molecule to its shape.</p></div>
+  <div class="shapes" id="shapes"></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="stack">
+      <div class="card" id="shpInfo"></div>
+      <div class="card"><span class="tag">Q13 · Match Model 1</span><h3 style="margin:8px 0 10px">Which shape is each molecule?</h3><div class="match" id="match"></div></div>
+    </div>
+    <div class="mv tall" id="galView">
+      <div class="hud"><div class="tag" id="galTag">Shape</div><div class="big" id="galAng">—</div><div class="sub">bond angle</div></div>
+      <div class="tools" id="galTools"></div>
+    </div>
+  </div>
+  <div class="qsec"><h3>Paper vs. reality</h3><div class="qgrid" id="qs4"></div></div>
+</section>
+
+<!-- 5 SQUEEZE -->
+<section class="panel" data-st="5">
+  <div class="phead"><div class="kicker">Station 5 · Question 17</div><h2>The Lone-Pair Squeeze</h2>
+  <p class="lead">CH<sub>4</sub>, NH<sub>3</sub> and H<sub>2</sub>O all have <b>four electron domains</b>. Watch what happens to the bond angle as bonds are swapped for lone pairs.</p></div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="card">
+        <div class="sq-btns" id="sqBtns"></div>
+        <button class="btn primary" id="sqPlay" style="width:100%;margin-top:10px">▶ Play the transformation</button>
+      </div>
+      <div class="card"><span class="tag">Bond angle vs. lone pairs</span>
+        <div class="bars" id="bars" style="margin-top:12px"><span class="axisnote">axis starts at 100°</span></div>
+        <div class="bar-l"><div>CH<sub>4</sub><small>0 lone pairs</small></div><div>NH<sub>3</sub><small>1 lone pair</small></div><div>H<sub>2</sub>O<small>2 lone pairs</small></div></div>
+      </div>
+      <div class="callout" id="sqNote">Lone pairs are held by only <b>one</b> nucleus, so they spread out wider than bonding pairs, which are pulled between two nuclei. The fatter lone pair pushes the bonds closer together.</div>
+    </div>
+    <div class="mv tall" id="sqView">
+      <div class="hud"><div class="tag" id="sqTag">Methane · CH₄</div><div class="big" id="sqAng">109.5°</div><div class="sub" id="sqSub">4 bonding · 0 lone pairs</div></div>
+      <div class="tools" id="sqTools"></div>
+    </div>
+  </div>
+  <div class="qsec"><h3>Check your understanding</h3><div class="qgrid" id="qs5"></div></div>
+</section>
+
+<!-- 6 PF3 -->
+<section class="panel" data-st="6">
+  <div class="phead"><div class="kicker">Station 6 · Question 18</div><h2>Case File: PF<sub>3</sub></h2>
+  <p class="lead">A student skipped the Lewis structure and guessed a shape. Build the Lewis structure step by step to find out whether they were right.</p></div>
+  <div class="grid2 even">
+    <div class="stack">
+      <div class="card"><div class="speech"><div class="avatar">S</div><div class="bubble">"I don't need to 'waste' time on a Lewis structure. PF<sub>3</sub> has <b>three</b> fluorine atoms on the phosphorus, so it <b>must</b> be <b>trigonal planar</b>!"<div class="mini" style="margin-top:6px">Sam, Chemistry student</div></div></div></div>
+      <div class="card" id="pfCard">
+        <span class="tag">Q18a · Build the Lewis structure</span>
+        <div class="steps" id="pfSteps"><span></span><span></span><span></span><span></span></div>
+        <div class="mini">Valence electron budget</div>
+        <div class="etray" id="etray"></div>
+        <div class="lewisbox" style="margin-top:12px"><div id="pfLewis"></div></div>
+        <div class="stepbox" id="pfStep"></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="mv med" id="pfView">
+        <div class="hud"><div class="tag" id="pfTag">Sam's prediction</div><div class="big" id="pfAng">120°</div><div class="sub" id="pfSub">trigonal planar (no lone pair)</div></div>
+        <div class="tools"><button class="btn primary sm" id="pfAdd">+ Add the lone pair Sam forgot</button><button class="btn sm" id="pfReset">↺ Sam's version</button></div>
+      </div>
+      <div id="qs6" class="stack"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 CHART -->
+<section class="panel" data-st="7">
+  <div class="phead"><div class="kicker">Station 7 · Question 19</div><h2>Complete the Shape Chart</h2>
+  <p class="lead">For each molecule, count the domains around the central atom, then predict its 3-D shape and bond angle. Stuck? Open its Lewis structure. Get one right and it appears in 3-D.</p></div>
+  <div class="grid2">
+    <div class="chart" id="chart"></div>
+    <div style="position:sticky;top:130px">
+      <div class="mv tall" id="chView">
+        <div class="hud"><div class="tag" id="chTag">Solve a row to reveal it</div><div class="big" id="chAng">?</div><div class="sub" id="chSub">bond angle</div></div>
+        <div class="tools" id="chTools"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 OZONE -->
+<section class="panel" data-st="8">
+  <div class="phead"><div class="kicker">Station 8 · Extension Question 20</div><h2>The Ozone Challenge</h2>
+  <p class="lead">Ozone (O<sub>3</sub>) has three identical atoms, yet it's <b>bent</b>, with an angle a bit under 120°. Find out why.</p></div>
+  <div class="grid2 even">
+    <div class="stack">
+      <div class="card"><div class="lb-head"><span class="tag">Q20a · Lewis structure (resonance)</span><span class="mini">The double bond can be drawn on either side</span></div>
+        <div class="lewisbox"><div class="reso" id="reso"></div></div>
+        <p class="mini" style="text-align:center">The real molecule is a blend of both, so each O–O bond is about 1.5 bonds.</p>
+      </div>
+      <div class="vs">
+        <div class="vsc"><div class="tag" style="justify-content:center">Ozone O₃</div><svg viewBox="0 0 200 120" id="vsO3"></svg><div class="a">~117°</div><ul><li><b>3</b> domains → based on <b>120°</b></li><li>1 lone pair squeezes a little</li></ul></div>
+        <div class="vsc"><div class="tag" style="justify-content:center">Water H₂O</div><svg viewBox="0 0 200 120" id="vsH2O"></svg><div class="a">104.5°</div><ul><li><b>4</b> domains → based on <b>109.5°</b></li><li>2 lone pairs squeeze more</li></ul></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="mv med" id="ozView">
+        <div class="hud"><div class="tag">Ozone · O₃ in 3-D</div><div class="big" id="ozAng">117°</div><div class="sub">bent</div></div>
+        <div class="tools" id="ozTools"></div>
+      </div>
+      <div id="qs8" class="stack"></div>
+      <button class="btn primary" id="finishBtn" style="width:100%;padding:16px">🏁 Finish the investigation</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>VSEPR Shape Lab: an interactive companion to the POGIL™ "Molecular Geometry" activity. Your progress is saved in this browser. <button id="resetBtn">Reset progress</button></footer>
+</div>
+
+<div class="modal" id="modal"><div class="card">
+  <svg class="badge" viewBox="0 0 120 120"><defs><linearGradient id="bg2" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><polygon points="60,4 108,32 108,88 60,116 12,88 12,32" fill="url(#bg2)"/><polygon points="60,16 98,38 98,82 60,104 22,82 22,38" fill="#0b1024"/><circle cx="60" cy="60" r="9" fill="#fff"/><g stroke="#67e8f9" stroke-width="5" stroke-linecap="round"><line x1="60" y1="60" x2="60" y2="30"/><line x1="60" y1="60" x2="35" y2="76"/><line x1="60" y1="60" x2="85" y2="76"/></g><circle cx="60" cy="28" r="7" fill="#f2f4f8"/><circle cx="33" cy="78" r="7" fill="#f2f4f8"/><circle cx="87" cy="78" r="7" fill="#f2f4f8"/></svg>
+  <div class="kicker">Investigation complete</div><h2 style="margin:8px 0">VSEPR Shape Master</h2>
+  <p id="finalStats"></p>
+  <div class="keyideas">
+    <div><b>1.</b> Count <b>electron domains</b> on the central atom: every bond (single, double or triple = 1) plus every lone pair.</div>
+    <div><b>2.</b> Domains <b>repel</b> and spread as far apart as possible <b>in 3-D</b>: 2 → 180°, 3 → 120°, 4 → 109.5°.</div>
+    <div><b>3.</b> The <b>shape</b> is named from the atoms only. Lone pairs are invisible but still <b>push</b>, squeezing bond angles (109.5° → 107° → 104.5°).</div>
+    <div><b>4.</b> Always draw the <b>Lewis structure first</b>, because hidden lone pairs change everything (PF<sub>3</sub>, O<sub>3</sub>).</div>
+  </div>
+  <div class="keyideas" style="margin-top:-6px"><div><b>💧 The bending stream, explained:</b> water is <b>bent</b>, so its polar bonds don't cancel and it has charged ends the balloon can pull on. CCl<sub>4</sub> is <b>tetrahedral</b>, so its bond dipoles cancel and the stream falls straight. <b>Shape decides polarity.</b></div></div>
+  <div class="row" style="justify-content:center"><button class="btn" data-go="P">💧 Revisit the phenomenon</button><button class="btn primary" id="closeModal">Keep exploring</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const store={get(k,d){try{const v=localStorage.getItem('vsepr_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('vsepr_'+k,JSON.stringify(v))}catch(e){}}};
+const fmtAng=a=>{const r=Math.round(a*10)/10;return (Math.abs(r%1)<1e-9?r.toFixed(0):r.toFixed(1))+'°'};
+const sub=s=>s.replace(/(\d)/g,'<sub>$1</sub>');
+const NOGL=typeof THREE==='undefined';
+
+/* ---------------- sound ---------------- */
+const SND={on:store.get('snd',true),ctx:null,play(type){if(!this.on)return;try{this.ctx=this.ctx||new (window.AudioContext||window.webkitAudioContext)();const c=this.ctx,now=c.currentTime;
+  const seq={ok:[[523,0],[659,.08],[784,.16]],bad:[[196,0],[147,.11]],tick:[[880,0]],pop:[[520,0],[780,.05]],win:[[523,0],[659,.1],[784,.2],[1047,.32],[1319,.44]],whoosh:[[300,0],[600,.08],[900,.16]]}[type]||[[600,0]];
+  seq.forEach(([f,t])=>{const o=c.createOscillator(),g=c.createGain();o.type=type==='bad'?'triangle':'sine';o.frequency.setValueAtTime(f,now+t);const v=type==='bad'?.07:type==='tick'?.04:.1;g.gain.setValueAtTime(0,now+t);g.gain.linearRampToValueAtTime(v,now+t+.012);g.gain.exponentialRampToValueAtTime(.0001,now+t+(type==='tick'?.07:.32));o.connect(g).connect(c.destination);o.start(now+t);o.stop(now+t+.36);});}catch(e){}}};
+const sndBtn=$('#sndBtn');const sndIcon=()=>{sndBtn.innerHTML=SND.on?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg>'};sndIcon();
+sndBtn.onclick=()=>{SND.on=!SND.on;store.set('snd',SND.on);sndIcon();SND.play('tick')};
+
+/* ---------------- toast / xp / confetti ---------------- */
+let toastT;function toast(msg,type=''){const t=$('#toast');t.className='toast show '+type;t.innerHTML=msg;clearTimeout(toastT);toastT=setTimeout(()=>t.className='toast',3200)}
+const P={xp:store.get('xp',0),done:new Set(store.get('done',[]))};
+const TASKS={};function register(id,st){(TASKS[st]=TASKS[st]||new Set()).add(id)}
+function allTasks(){const s=new Set();Object.values(TASKS).forEach(x=>x.forEach(i=>s.add(i)));return s}
+function updateHUD(){$('#xpv').textContent=P.xp+' XP';const all=allTasks();let d=0;all.forEach(i=>{if(P.done.has(i))d++});const pct=all.size?Math.round(d/all.size*100):0;$('#pct').textContent=pct+'%';$('#ringFg').style.strokeDashoffset=88-88*pct/100;
+  Object.keys(STATIONS).forEach(k=>{const set=TASKS[k];const ok=set&&set.size&&[...set].every(i=>P.done.has(i));const b=$('.st[data-i="'+k+'"]');if(b)b.classList.toggle('done',!!ok);const m=$('.mcard[data-go="'+k+'"]');if(m)m.classList.toggle('done',!!ok);});}
+function floatXP(el,pts){let x=innerWidth/2,y=innerHeight/2;if(el&&el.getBoundingClientRect){const r=el.getBoundingClientRect();x=r.left+r.width/2;y=r.top+8}const s=document.createElement('div');s.className='xpfloat';s.textContent='+'+pts+' XP';s.style.left=x+'px';s.style.top=y+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}
+function award(id,pts,el){if(P.done.has(id))return false;P.done.add(id);P.xp+=pts;store.set('xp',P.xp);store.set('done',[...P.done]);floatXP(el,pts);updateHUD();return true}
+const cv=$('#confetti'),cx=cv.getContext('2d');let conf=[];
+function confetti(n=140){cv.width=innerWidth;cv.height=innerHeight;const cols=['#8b5cf6','#22d3ee','#f472b6','#fde047','#34d399','#fff'];for(let i=0;i<n;i++)conf.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+3,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.4,life:0});if(conf.length===n)requestAnimationFrame(cstep)}
+function cstep(){cx.clearRect(0,0,cv.width,cv.height);conf.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.life++;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.globalAlpha=Math.max(0,1-p.life/160);cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});conf=conf.filter(p=>p.life<160&&p.y<cv.height+40);if(conf.length)requestAnimationFrame(cstep);else cx.clearRect(0,0,cv.width,cv.height)}
+
+/* ---------------- chemistry data ---------------- */
+const EL={H:{c:0xf2f4f8,r:.31,d:1},C:{c:0x4c5364,r:.46},N:{c:0x3d6bff,r:.44},O:{c:0xff3b2f,r:.43},F:{c:0x8ae861,r:.40,d:1},Cl:{c:0x34d35e,r:.52,d:1},S:{c:0xffd23a,r:.55,d:1},P:{c:0xff8c2a,r:.54,d:1},Be:{c:0xc6e25a,r:.46,d:1},A:{c:0x8b7bff,r:.5},X:{c:0xe4e9f5,r:.36,d:1}};
+const H1=['H',1,0];
+const MOLS={
+ H2CO:{f:'H₂CO',name:'Formaldehyde',c:'C',b:[['O',2,2],H1,H1],lp:0,lw:[90,210,330],lwl:[],shape:'Trigonal planar',angle:120,ang:[1,2]},
+ BeF2:{f:'BeF₂',name:'Beryllium fluoride',c:'Be',b:[['F',1,3],['F',1,3]],lp:0,lw:[180,0],lwl:[],shape:'Linear',angle:180},
+ CH4:{f:'CH₄',name:'Methane',c:'C',b:[H1,H1,H1,H1],lp:0,lw:[90,0,270,180],lwl:[],shape:'Tetrahedral',angle:109.5,ang:[0,1]},
+ NH3:{f:'NH₃',name:'Ammonia',c:'N',b:[H1,H1,H1],lp:1,lw:[180,0,270],lwl:[90],shape:'Trigonal pyramidal',angle:107},
+ H2O:{f:'H₂O',name:'Water',c:'O',b:[H1,H1],lp:2,lw:[180,0],lwl:[90,270],shape:'Bent',angle:104.5},
+ CO2:{f:'CO₂',name:'Carbon dioxide',c:'C',b:[['O',2,2],['O',2,2]],lp:0,lw:[180,0],lwl:[],shape:'Linear',angle:180},
+ H2S:{f:'H₂S',name:'Hydrogen sulfide',c:'S',b:[H1,H1],lp:2,lw:[180,0],lwl:[90,270],shape:'Bent',angle:104.5},
+ PH3:{f:'PH₃',name:'Phosphine',c:'P',b:[H1,H1,H1],lp:1,lw:[180,0,270],lwl:[90],shape:'Trigonal pyramidal',angle:107},
+ CCl4:{f:'CCl₄',name:'Carbon tetrachloride',c:'C',b:[['Cl',1,3],['Cl',1,3],['Cl',1,3],['Cl',1,3]],lp:0,lw:[90,0,270,180],lwl:[],shape:'Tetrahedral',angle:109.5},
+ CS2:{f:'CS₂',name:'Carbon disulfide',c:'C',b:[['S',2,2],['S',2,2]],lp:0,lw:[180,0],lwl:[],shape:'Linear',angle:180},
+ PF3:{f:'PF₃',name:'Phosphorus trifluoride',c:'P',b:[['F',1,3],['F',1,3],['F',1,3]],lp:1,lw:[180,0,270],lwl:[90],shape:'Trigonal pyramidal',angle:107},
+ O3:{f:'O₃',name:'Ozone',c:'O',b:[['O',2,2],['O',1,3]],lp:1,lw:[210,330],lwl:[90],shape:'Bent',angle:117},
+ O3b:{f:'O₃',name:'Ozone',c:'O',b:[['O',1,3],['O',2,2]],lp:1,lw:[210,330],lwl:[90],shape:'Bent',angle:117}
+};
+const MODEL1=['H2CO','BeF2','CH4','NH3','H2O','CO2'];
+const SHAPEINFO={
+ 'Linear':{ex:'CO2',dom:'2 domains · 2 bonding, 0 lone',ang:'180°',axe:'AX₂',more:'BeF₂, CO₂, CS₂',d:'The two domains point in opposite directions, as far apart as they can possibly get.'},
+ 'Trigonal planar':{ex:'H2CO',dom:'3 domains · 3 bonding, 0 lone',ang:'120°',axe:'AX₃',more:'H₂CO, BF₃',d:'Three domains spread out in a flat triangle, all in one plane.'},
+ 'Tetrahedral':{ex:'CH4',dom:'4 domains · 4 bonding, 0 lone',ang:'109.5°',axe:'AX₄',more:'CH₄, CCl₄',d:'Four domains point to the corners of a tetrahedron, a pyramid with four triangular faces. In 3-D they reach 109.5°, wider than the 90° drawn on paper.'},
+ 'Trigonal pyramidal':{ex:'NH3',dom:'4 domains · 3 bonding, 1 lone',ang:'~107°',axe:'AX₃E',more:'NH₃, PH₃, PF₃',d:'Same tetrahedral arrangement of electrons, but one corner is a lone pair. Counting only the atoms, it looks like a short pyramid.'},
+ 'Bent':{ex:'H2O',dom:'4 domains · 2 bonding, 2 lone',ang:'~104.5°',axe:'AX₂E₂',more:'H₂O, H₂S',d:'Two lone pairs take up two corners of the tetrahedron, leaving the atoms in a V shape.'}
+};
+const UP=NOGL?null:new THREE.Vector3(0,1,0);
+const deg=d=>d*Math.PI/180, r2d=r=>r*180/Math.PI;
+
+/* ---------------- geometry ---------------- */
+function V(x,y,z){return new THREE.Vector3(x,y,z).normalize()}
+function geom(nb,nl,ang){const n=nb+nl;
+ if(n===2)return{b:[V(-1,0,0),V(1,0,0)],l:[]};
+ if(n===3){if(!nl)return{b:[V(0,1,0),V(-.866,-.5,0),V(.866,-.5,0)],l:[]};const h=deg(ang)/2;return{b:[V(-Math.sin(h),-Math.cos(h),0),V(Math.sin(h),-Math.cos(h),0)],l:[V(0,1,0)]}}
+ const az=[90,210,330].map(deg);
+ if(!nl){const p=deg(109.47);return{b:[V(0,1,0)].concat(az.map(a=>V(Math.sin(p)*Math.cos(a),Math.cos(p),Math.sin(p)*Math.sin(a)))),l:[]}}
+ if(nl===1){const s=Math.sqrt((1-Math.cos(deg(ang)))/1.5),c=Math.sqrt(1-s*s);return{b:az.map(a=>V(s*Math.cos(a),-c,s*Math.sin(a))),l:[V(0,1,0)]}}
+ const h=deg(ang)/2,g=deg(57);return{b:[V(-Math.sin(h),-Math.cos(h),0),V(Math.sin(h),-Math.cos(h),0)],l:[V(0,Math.cos(g),Math.sin(g)),V(0,Math.cos(g),-Math.sin(g))]};
+}
+function assign(src,tgt){let best=null,bs=-1e9;
+ for(let k=0;k<36;k++){const q=new THREE.Quaternion().setFromAxisAngle(UP,k*Math.PI/18);const pools={bond:tgt.b.map(v=>v.clone().applyQuaternion(q)),lone:tgt.l.map(v=>v.clone().applyQuaternion(q))};const used={bond:[],lone:[]};let sc=0;const out=[];
+  src.forEach((s,i)=>{let bi=-1,bd=-9;pools[s.kind].forEach((t,j)=>{if(used[s.kind][j])return;const d=t.dot(s.v);if(d>bd){bd=d;bi=j}});used[s.kind][bi]=1;out[i]=pools[s.kind][bi];sc+=bd});
+  if(sc>bs+1e-6){bs=sc;best=out}}
+ return best}
+const lw2=a=>new THREE.Vector3(Math.cos(deg(a)),Math.sin(deg(a)),0);
+function molSpec(id){const m=MOLS[id],doms=[];
+ m.b.forEach((b,i)=>doms.push({kind:'bond',el:b[0],order:b[1],tlp:b[2],lw:lw2(m.lw[i])}));
+ for(let i=0;i<m.lp;i++)doms.push({kind:'lone',lw:lw2(m.lwl[i])});
+ const t=assign(doms.map(d=>({kind:d.kind,v:d.lw})),geom(m.b.length,m.lp,m.angle));doms.forEach((d,i)=>d.dir=t[i]);
+ return{id,center:m.c,doms,ang:m.ang||[0,1]}}
+const easeOutBack=t=>{const c1=1.5,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)};
+const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function slerpV(a,b,t){const q=new THREE.Quaternion().setFromUnitVectors(a,b);const qi=new THREE.Quaternion().slerp(q,t);return a.clone().applyQuaternion(qi).normalize()}
+const randUnit=()=>V(Math.random()-.5,Math.random()-.5,Math.random()-.5);
+const sphDir=(p,a)=>new THREE.Vector3(Math.sin(deg(p))*Math.cos(deg(a)),Math.cos(deg(p)),Math.sin(deg(p))*Math.sin(deg(a)));
+const lin=h=>new THREE.Color(h).convertSRGBToLinear();
+
+/* ---------------- three helpers ---------------- */
+const GEO={};
+function geos(){if(GEO.sph)return GEO;GEO.sph=new THREE.SphereGeometry(1,48,32);GEO.cyl=new THREE.CylinderGeometry(1,1,1,24,1);GEO.cyl.translate(0,.5,0);
+ const pts=[];for(let i=0;i<=36;i++){const t=i/36;pts.push(new THREE.Vector2(.5*Math.pow(Math.sin(Math.PI*t),.8)*(.42+.58*t)+.0001,t))}
+ GEO.lobe=new THREE.LatheGeometry(pts,40);GEO.dot=new THREE.SphereGeometry(1,16,12);return GEO}
+const LABELS=[];
+function textSprite(text,{size=.6,dark=false,color,font='800 88px Sora, Inter, sans-serif'}={}){
+ const c=document.createElement('canvas');c.width=256;c.height=128;const ctx=c.getContext('2d');const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
+ const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false});const sp=new THREE.Sprite(mat);sp.scale.set(size*2,size,1);sp.renderOrder=5;
+ sp.userData.set=(t,force)=>{if(sp.userData.t===t&&!force)return;sp.userData.t=t;ctx.clearRect(0,0,256,128);ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=12;ctx.strokeStyle=color?'rgba(10,8,30,.85)':dark?'rgba(255,255,255,.45)':'rgba(0,0,0,.5)';ctx.strokeText(t,128,70);ctx.fillStyle=color||(dark?'#0b1020':'#ffffff');ctx.fillText(t,128,70);tex.needsUpdate=true};
+ sp.userData.set(text);LABELS.push(sp);return sp}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(l=>l.userData.set(l.userData.t,true)));
+function makeEnv(r){const pm=new THREE.PMREMGenerator(r);const s=new THREE.Scene();
+ s.add(new THREE.Mesh(new THREE.BoxGeometry(12,12,12),new THREE.MeshBasicMaterial({color:0x1b2046,side:THREE.BackSide})));
+ const panel=(c,x,y,z,w,h)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
+ panel(0xffffff,0,5.5,2,6,3);panel(0x9b8cff,-5.5,1,1,3,5);panel(0x5eead4,5.5,0,2,2.5,4);panel(0xffffff,2,2,5.5,3,2);
+ const t=pm.fromScene(s,.035).texture;pm.dispose();return t}
+function paperTex(){const c=document.createElement('canvas');c.width=512;c.height=384;const x=c.getContext('2d');x.fillStyle='#f6f2e7';x.fillRect(0,0,512,384);x.strokeStyle='rgba(80,130,220,.45)';x.lineWidth=2;for(let y=40;y<384;y+=26){x.beginPath();x.moveTo(0,y);x.lineTo(512,y);x.stroke()}x.strokeStyle='rgba(230,80,90,.6)';x.beginPath();x.moveTo(64,0);x.lineTo(64,384);x.stroke();x.fillStyle='rgba(0,0,0,.1)';[90,192,294].forEach(y=>{x.beginPath();x.arc(26,y,10,0,7);x.fill()});const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+
+/* ---------------- MolView ---------------- */
+const VIEWS=[];
+class MolView{
+ constructor(host,o={}){
+  this.o=Object.assign({auto:.32,labels:true,lp:true,tlp:true,angle:true,elec:false,hull:false,paper:false,dragDomains:false,zoom:1},o);
+  this.host=host;this.doms=[];this.mats={};this.cCyl=[];this.t=0;this.idle=10;this.vel={x:0,y:0};this.onScreen=true;
+  if(NOGL){this.dead=true;host.insertAdjacentHTML('beforeend','<div class="nogl">The 3-D viewer could not load. Check your internet connection and reload the page.</div>');return}
+  try{this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){this.dead=true;host.insertAdjacentHTML('beforeend','<div class="nogl">3-D graphics (WebGL) are not available on this device or browser.</div>');return}
+  const r=this.renderer;r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.08;r.setClearColor(0,0);
+  host.prepend(r.domElement);geos();
+  const sc=this.scene=new THREE.Scene();sc.environment=makeEnv(r);
+  this.cam=new THREE.PerspectiveCamera(30,1,.1,200);this.cam.position.set(0,0,12);this.camZT=12;
+  sc.add(new THREE.HemisphereLight(0xc7d2ff,0x221133,.5));
+  const k=new THREE.DirectionalLight(0xffffff,1.15);k.position.set(3,4,5);sc.add(k);
+  const rim=new THREE.DirectionalLight(0xa58bff,1.0);rim.position.set(-4,-1,-4);sc.add(rim);
+  const fill=new THREE.DirectionalLight(0x5eead4,.35);fill.position.set(-5,2,3);sc.add(fill);
+  this.root=new THREE.Group();sc.add(this.root);this.root.rotation.set(.25,-.35,0);
+  this.mol=new THREE.Group();this.root.add(this.mol);
+  this.lobeMat=new THREE.MeshPhysicalMaterial({color:lin(0xb794ff),transparent:true,opacity:.5,roughness:.15,metalness:0,clearcoat:1,clearcoatRoughness:.1,emissive:lin(0x7c3aed),emissiveIntensity:.85,depthWrite:false});
+  this.tlobeMat=this.lobeMat.clone();this.tlobeMat.opacity=.2;this.tlobeMat.emissiveIntensity=.25;
+  this.eMat=new THREE.MeshBasicMaterial({color:0xf5f3ff,toneMapped:false});
+  this.beMat=new THREE.MeshBasicMaterial({color:0x7df9ff,toneMapped:false});
+  // angle arc
+  const N=this.N=40;const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(new Float32Array((N+2)*3),3));const idx=[];for(let i=0;i<N;i++)idx.push(0,i+1,i+2);fg.setIndex(idx);
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array((N+1)*3),3));
+  this.arc={g:new THREE.Group(),fan:new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:0xfde047,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false,toneMapped:false})),line:new THREE.Line(lg,new THREE.LineBasicMaterial({color:0xfde047,transparent:true,opacity:.95,depthTest:false,toneMapped:false})),lab:textSprite('',{size:.62,color:'#fde047',font:'700 74px JetBrains Mono, monospace'})};
+  this.arc.line.renderOrder=6;this.arc.fan.renderOrder=3;this.arc.lab.material.depthTest=false;this.arc.lab.renderOrder=9;
+  this.arc.g.add(this.arc.fan,this.arc.line,this.arc.lab);this.mol.add(this.arc.g);
+  // hull
+  const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(36),3));
+  const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(36),3));
+  this.hull=new THREE.Group();this.hullMesh=new THREE.Mesh(hg,new THREE.MeshBasicMaterial({color:0x22d3ee,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false,toneMapped:false}));
+  this.hullEdge=new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:0x67e8f9,transparent:true,opacity:.75,toneMapped:false}));this.hull.add(this.hullMesh,this.hullEdge);this.mol.add(this.hull);
+  if(this.o.paper){this.paper=new THREE.Mesh(new THREE.PlaneGeometry(1,.75),new THREE.MeshBasicMaterial({map:paperTex(),transparent:true,opacity:0,depthWrite:false,toneMapped:false}));this.paper.position.z=-1.4;this.paper.renderOrder=-1;this.root.add(this.paper);this.paperOp=0}
+  this.ray=new THREE.Raycaster();this._ptr();
+  this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(host);this.resize();
+  if('IntersectionObserver' in window){new IntersectionObserver(e=>{this.onScreen=e[0].isIntersecting},{rootMargin:'100px'}).observe(host)}
+  this.center=null;VIEWS.push(this);
+ }
+ mat(el){if(!this.mats[el])this.mats[el]=new THREE.MeshPhysicalMaterial({color:lin(EL[el].c),roughness:.3,metalness:0,clearcoat:.75,clearcoatRoughness:.16,envMapIntensity:.95});return this.mats[el]}
+ resize(){if(this.dead)return;const w=this.host.clientWidth,h=this.host.clientHeight;if(!w||!h)return;this.renderer.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();this.fit()}
+ visible(){return !this.dead&&this.onScreen&&this.host.offsetParent!==null&&this.host.clientWidth>0}
+ clear(){this.doms.forEach(d=>this.mol.remove(d.g));this.doms=[];if(this.center)this.mol.remove(this.center.g);this.cCyl=[];this.anim=null}
+ set(spec,mode='pop'){if(this.dead)return;this.clear();this.spec=spec;const el=spec.center;
+  const g=new THREE.Group(),m=new THREE.Mesh(GEO.sph,this.mat(el));m.scale.setScalar(EL[el].r);g.add(m);const lb=textSprite(el,{size:Math.max(.6,EL[el].r*1.5),dark:EL[el].d});lb.userData.base=new THREE.Vector3();lb.userData.r=EL[el].r;g.add(lb);
+  this.center={g,m,lb,el,s:mode==='pop'?.001:1,sv:0};this.mol.add(g);
+  spec.doms.forEach(ds=>this.addDom(ds,mode!=='none'));this.fit();this.apply();
+  if(mode==='lewis')this.playLewis();}
+ setCenter(el){const c=this.center;c.el=el;c.m.material=this.mat(el);c.m.scale.setScalar(EL[el].r);c.lb.userData.set(el);c.lb.userData.r=EL[el].r;this.cCyl.forEach(m=>m.material=this.mat(el))}
+ addDom(ds,pop=true){const rc=EL[this.center.el].r;const d=Object.assign({},ds);d.dir=ds.dir?ds.dir.clone():randUnit();d.g=new THREE.Group();d.s=pop?.001:1;d.sv=0;d.st=ds.st!=null?ds.st:1;d.hl=0;d.hlT=0;d.vel=new THREE.Vector3();d.mix=d.kind==='lone'?1:0;d.mixT=d.mix;
+  if(d.kind==='bond'||d.morph)this.bondPart(d,rc);
+  if(d.kind==='lone'||d.morph){d.lg=this.lobe(1.35,this.lobeMat,rc*.45,.15);d.lg.userData.mesh.userData.dom=d;d.g.add(d.lg);if(d.kind==='lone')d.hit=d.lg.userData.mesh;d.Lr=1.35+rc*.45}
+  if(d.morph){d.lg.scale.setScalar(.001)}
+  this.setDir(d,d.dir);this.mol.add(d.g);this.doms.push(d);this.applyDom(d);return d}
+ bondPart(d,rc){const e=EL[d.el],L=d.L=rc+e.r+.78,g=d.bg=new THREE.Group(),ord=d.order||1,rad=ord===1?.11:ord===2?.08:.07,offs=ord===1?[0]:ord===2?[-.14,.14]:[-.19,0,.19];
+  const cm=this.mat(this.center.el),tm=this.mat(d.el);
+  offs.forEach(o=>{const a=new THREE.Mesh(GEO.cyl,cm);a.position.set(o,0,0);a.scale.set(rad,L/2,rad);g.add(a);this.cCyl.push(a);const b=new THREE.Mesh(GEO.cyl,tm);b.position.set(o,L/2,0);b.scale.set(rad,L/2,rad);g.add(b)});
+  const at=new THREE.Mesh(GEO.sph,tm);at.scale.setScalar(e.r);at.position.y=L;at.userData.dom=d;g.add(at);d.hit=at;
+  const lb=textSprite(d.el,{size:Math.max(.52,e.r*1.5),dark:e.d});lb.userData.base=new THREE.Vector3(0,L,0);lb.userData.r=e.r;lb.position.y=L;g.add(lb);d.lab=lb;
+  d.tl=new THREE.Group();d.tl.position.y=L;g.add(d.tl);const n=d.tlp||0;
+  const dirs=n===3?[0,120,240].map(a=>sphDir(70.5,a)):n===2?[sphDir(62,0),sphDir(62,180)]:n===1?[sphDir(0,0)]:[];
+  dirs.forEach(v=>{const lgp=this.lobe(.6,this.tlobeMat,e.r*.55,.1);lgp.quaternion.setFromUnitVectors(UP,v);d.tl.add(lgp)});
+  d.be=new THREE.Group();offs.forEach((o,k)=>{for(let s=0;s<2;s++){const m=new THREE.Mesh(GEO.dot,this.beMat);m.scale.setScalar(.06);m.userData={o,s,k};d.be.add(m)}});g.add(d.be);
+  d.g.add(g)}
+ lobe(len,mat,base,dotR){const g=new THREE.Group(),m=new THREE.Mesh(GEO.lobe,mat);m.scale.set(len*.95,len,len*.95);m.position.y=base;m.renderOrder=2;g.add(m);
+  const e=[0,1].map(()=>{const s=new THREE.Mesh(GEO.dot,this.eMat);s.scale.setScalar(dotR*.6);g.add(s);return s});g.userData={mesh:m,e,len,base,ph:Math.random()*6};return g}
+ setDir(d,v){if(d.dir!==v)d.dir.copy(v);d.g.quaternion.setFromUnitVectors(UP,d.dir)}
+ remove(d){d.st=0;d.dead=true}
+ applyDom(d){if(d.tl)d.tl.visible=this.o.tlp;if(d.lab)d.lab.visible=this.o.labels;if(d.be)d.be.visible=this.o.elec;if(d.kind==='lone'&&!d.morph&&d.lg)d.lg.visible=this.o.lp}
+ apply(){this.doms.forEach(d=>this.applyDom(d));if(this.center)this.center.lb.visible=this.o.labels}
+ isLone(d){return d.morph?d.mixT>.5:d.kind==='lone'}
+ fit(){if(!this.cam)return;let R=this.fixedR||1.2;if(!this.fixedR)this.doms.forEach(d=>{if(d.dead)return;const r=(d.L&&!this.isLone(d))?d.L+EL[d.el].r+(d.tlp&&this.o.tlp?.72:.12):(d.Lr||1.8)+.1;R=Math.max(R,r)});
+  this.R=R;let dist=R/Math.tan(deg(this.cam.fov/2))*1.22;const a=this.cam.aspect||1;if(a<1)dist/=a;this.camZT=dist*this.o.zoom;if(this.paper)this.paper.scale.setScalar(R*3.4)}
+ playLewis(){this.root.quaternion.identity();this.vel={x:0,y:0};this.idle=-2.4;const fin=this.doms.map(d=>d.dir.clone());this.doms.forEach(d=>{if(d.lw)this.setDir(d,d.lw.clone())});if(this.paper)this.paperOp=1;
+  this.anim={from:this.doms.map(d=>d.dir.clone()),to:fin,t:-.9,dur:1.9,ease:easeOutBack,paper:true,onDone:this.onLewisDone};SND.play('whoosh')}
+ morphTo(to,dur=1.4,ease=easeIO,onDone){this.anim={from:this.doms.map(d=>d.dir.clone()),to:to.map(v=>v.clone()),t:0,dur,ease,onDone}}
+ _ptr(){const el=this.renderer.domElement;let down=null;
+  el.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};this.idle=0;this.vel={x:0,y:0};try{el.setPointerCapture(e.pointerId)}catch(_){}
+   if(this.o.dragDomains){const d=this.pick(e);if(d){this.dragD=d;this.onDragStart&&this.onDragStart(d);el.style.cursor='grabbing';return}}this.rot=true;el.style.cursor='grabbing'});
+  el.addEventListener('pointermove',e=>{if(!down){if(this.o.dragDomains){el.style.cursor=this.pick(e)?'pointer':''}return}const dx=e.clientX-down.x,dy=e.clientY-down.y;down.x=e.clientX;down.y=e.clientY;this.idle=0;
+   if(this.dragD){const v=this.sphereHit(e);if(v)this.onDrag&&this.onDrag(this.dragD,v);return}
+   if(this.rot){this.spin(dx,dy);this.vel={x:dx,y:dy}}});
+  const up=()=>{down=null;this.rot=false;if(this.dragD){this.onDragEnd&&this.onDragEnd(this.dragD);this.dragD=null}el.style.cursor=''};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up)}
+ spin(dx,dy){const q1=new THREE.Quaternion().setFromAxisAngle(UP,dx*.009),q2=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),dy*.009);this.root.quaternion.premultiply(q1).premultiply(q2)}
+ _ray(e){const r=this.renderer.domElement.getBoundingClientRect();this.ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},this.cam);return this.ray}
+ pick(e){const hits=this.doms.filter(d=>!d.dead&&d.hit).map(d=>d.hit);if(!hits.length)return null;const h=this._ray(e).intersectObjects(hits,false);return h.length?h[0].object.userData.dom:null}
+ sphereHit(e){const ray=this._ray(e).ray.clone();const inv=new THREE.Matrix4().copy(this.mol.matrixWorld).invert();ray.applyMatrix4(inv);const d=this.dragD;const R=(d.L&&d.kind==='bond')?d.L:1.5;const p=new THREE.Vector3();if(!ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(),R),p))ray.closestPointToPoint(new THREE.Vector3(),p);return p.lengthSq()>1e-6?p.normalize():null}
+ updateArc(){let pair=null;if(this.arcPair)pair=this.arcPair();else if(this.spec&&this.spec.ang){const[i,j]=this.spec.ang;if(this.doms[i]&&this.doms[j]&&!this.doms[i].dead&&!this.doms[j].dead)pair=[this.doms[i],this.doms[j]]}
+  this.arc.g.visible=!!pair&&this.o.angle;if(!pair)return;
+  const a=pair[0].dir,b=pair[1].dir,th=a.angleTo(b);const ax=new THREE.Vector3().crossVectors(a,b);if(ax.lengthSq()<1e-6){this.mol.updateMatrixWorld();const vd=this.mol.worldToLocal(this.cam.position.clone()).normalize();ax.copy(vd).addScaledVector(a,-vd.dot(a));if(ax.lengthSq()<1e-6)ax.crossVectors(a,UP)}ax.normalize();
+  const R=this.arcR||.82,N=this.N,fp=this.arc.fan.geometry.attributes.position,lp=this.arc.line.geometry.attributes.position,v=new THREE.Vector3();fp.setXYZ(0,0,0,0);
+  for(let k=0;k<=N;k++){v.copy(a).applyAxisAngle(ax,th*k/N).multiplyScalar(R);fp.setXYZ(k+1,v.x,v.y,v.z);lp.setXYZ(k,v.x,v.y,v.z)}fp.needsUpdate=lp.needsUpdate=true;
+  this.arc.fan.geometry.computeBoundingSphere();this.arc.line.geometry.computeBoundingSphere();
+  v.copy(a).applyAxisAngle(ax,th/2).multiplyScalar(R+.5);this.arc.lab.position.copy(v);const dg=r2d(th);this.arc.lab.userData.set(fmtAng(dg));if(this.onAngle)this.onAngle(dg)}
+ updateHull(){if(!this.o.hull){this.hull.visible=false;return}const Pts=[];let nl=0;this.doms.forEach(d=>{if(d.dead)return;if(!this.isLone(d)&&d.L)Pts.push(d.dir.clone().multiplyScalar(d.L));else nl++});
+  if(nl&&Pts.length>=2&&Pts.length<=3)Pts.push(new THREE.Vector3());if(Pts.length<3||Pts.length>4){this.hull.visible=false;return}this.hull.visible=true;
+  const F=Pts.length===3?[[0,1,2]]:[[0,1,2],[0,1,3],[0,2,3],[1,2,3]],fp=this.hullMesh.geometry.attributes.position,ep=this.hullEdge.geometry.attributes.position;let i=0;F.forEach(f=>f.forEach(k=>{fp.setXYZ(i++,Pts[k].x,Pts[k].y,Pts[k].z)}));fp.needsUpdate=true;this.hullMesh.geometry.setDrawRange(0,i);
+  let j=0;for(let a=0;a<Pts.length;a++)for(let b=a+1;b<Pts.length;b++){ep.setXYZ(j++,Pts[a].x,Pts[a].y,Pts[a].z);ep.setXYZ(j++,Pts[b].x,Pts[b].y,Pts[b].z)}ep.needsUpdate=true;this.hullEdge.geometry.setDrawRange(0,j);
+  this.hullMesh.geometry.computeBoundingSphere();this.hullEdge.geometry.computeBoundingSphere()}
+ animLobe(g,t){const u=g.userData;if(!u.e)return;const a=t*2.3+u.ph,y=u.base+u.len*.6+Math.sin(t*3.1+u.ph)*.05*u.len,rr=.15*u.len;u.e[0].position.set(Math.cos(a)*rr,y,Math.sin(a)*rr);u.e[1].position.set(-Math.cos(a)*rr,y,-Math.sin(a)*rr)}
+ tick(dt){this.t+=dt;this.idle+=dt;const t=this.t;
+  if(!this.rot&&!this.dragD){if(Math.abs(this.vel.x)+Math.abs(this.vel.y)>.05){this.spin(this.vel.x,this.vel.y);this.vel.x*=.93;this.vel.y*=.93}else if(this.idle>1.6&&this.o.auto)this.root.rotateOnWorldAxis(UP,this.o.auto*dt)}
+  if(this.anim){const A=this.anim;A.t+=dt;const p=Math.max(0,Math.min(1,A.t/A.dur)),e=A.ease(p);this.doms.forEach((d,i)=>{if(A.from[i]&&A.to[i])this.setDir(d,slerpV(A.from[i],A.to[i],e))});if(A.paper&&this.paper)this.paperOp=Math.max(0,1-p*1.6);if(p>=1){this.anim=null;A.onDone&&A.onDone()}}
+  if(this.pre)this.pre(dt);
+  const c=this.center;if(c){c.sv+=(1-c.s)*170*dt;c.sv*=Math.exp(-13*dt);c.s+=c.sv*dt;c.g.scale.setScalar(Math.max(.001,c.s))}
+  for(let i=this.doms.length-1;i>=0;i--){const d=this.doms[i];d.sv+=(d.st-d.s)*170*dt;d.sv*=Math.exp(-13*dt);d.s+=d.sv*dt;
+   if(d.dead&&d.s<.04){this.mol.remove(d.g);this.doms.splice(i,1);continue}
+   d.hl+=(d.hlT-d.hl)*Math.min(1,dt*10);d.g.scale.setScalar(Math.max(.001,d.s)*(1+.1*d.hl*(1+Math.sin(t*9))));
+   if(d.morph){d.mix+=(d.mixT-d.mix)*Math.min(1,dt*5);d.bg.scale.setScalar(Math.max(.001,1-d.mix));d.lg.scale.setScalar(Math.max(.001,d.mix))}
+   if(d.lg)this.animLobe(d.lg,t);if(d.tl&&d.tl.visible)d.tl.children.forEach(g=>this.animLobe(g,t));
+   if(d.be&&d.be.visible)d.be.children.forEach(m=>{const u=m.userData,sg=u.s?1:-1;m.position.set(u.o+sg*.075*Math.cos(t*3+u.k),d.L*.5+.12*Math.sin(t*4.2+u.s*Math.PI+u.k),sg*.075*Math.sin(t*3+u.k))})}
+  this.cam.position.z+=(this.camZT-this.cam.position.z)*Math.min(1,dt*4);
+  if(this.paper){this.paper.material.opacity=this.paperOp;this.paper.visible=this.paperOp>.01}
+  this.updateArc();this.updateHull();
+  this.scene.updateMatrixWorld();const cp=this.cam.position,tmp=new THREE.Vector3();
+  const place=lb=>{if(!lb||!lb.visible||!lb.parent)return;tmp.copy(cp);lb.parent.worldToLocal(tmp);tmp.sub(lb.userData.base).normalize().multiplyScalar(lb.userData.r*1.04);lb.position.copy(lb.userData.base).add(tmp)};
+  if(c)place(c.lb);this.doms.forEach(d=>place(d.lab));
+  this.renderer.render(this.scene,this.cam)}
+}
+function toggles(host,view,keys){if(!host||view.dead)return;keys.forEach(([k,lab])=>{const b=document.createElement('button');b.className='tg'+(view.o[k]?' on':'');b.textContent=lab;b.onclick=()=>{view.o[k]=!view.o[k];b.classList.toggle('on',view.o[k]);view.apply();view.fit();SND.play('tick')};host.appendChild(b)})}
+let last=performance.now();function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;VIEWS.forEach(v=>{if(v.visible())v.tick(dt)});requestAnimationFrame(loop)}
+
+/* ---------------- Lewis SVG ---------------- */
+const hex=n=>'#'+n.toString(16).padStart(6,'0');
+function pairDots(x,y,a,r){const ux=Math.cos(deg(a)),uy=-Math.sin(deg(a)),px=-uy,py=ux,cx=x+ux*r,cy=y+uy*r;return `<circle class="dot" cx="${(cx+px*5).toFixed(1)}" cy="${(cy+py*5).toFixed(1)}" r="3.4"/><circle class="dot" cx="${(cx-px*5).toFixed(1)}" cy="${(cy-py*5).toFixed(1)}" r="3.4"/>`}
+function lewisSVG(id,cls=''){const m=MOLS[id],BL=74;let plp='',body='',atoms='';
+ const atomTxt=(x,y,el,c)=>`<g class="atom ${c}" data-el="${el}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18" class="aring" style="--ac:${hex(EL[el].c)}"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" dy=".36em">${el}</text></g>`;
+ m.b.forEach(([el,ord,tlp],i)=>{const a=m.lw[i],ux=Math.cos(deg(a)),uy=-Math.sin(deg(a)),px=-uy,py=ux,x=ux*BL,y=uy*BL,r0=19,r1=BL-19,offs=ord===1?[0]:ord===2?[-4.6,4.6]:[-7,0,7];
+  let lines='';offs.forEach(o=>lines+=`<line class="bl" x1="${(ux*r0+px*o).toFixed(1)}" y1="${(uy*r0+py*o).toFixed(1)}" x2="${(ux*r1+px*o).toFixed(1)}" y2="${(uy*r1+py*o).toFixed(1)}"/>`);
+  const mx=x/2,my=y/2;body+=`<g class="dom bond" data-i="${i}"><ellipse class="bub" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" rx="${BL/2-5}" ry="14" transform="rotate(${-a} ${mx.toFixed(1)} ${my.toFixed(1)})"/>${lines}<line class="hit" x1="${(ux*r0).toFixed(1)}" y1="${(uy*r0).toFixed(1)}" x2="${(ux*r1).toFixed(1)}" y2="${(uy*r1).toFixed(1)}"/></g>`;
+  const angs=tlp===3?[a,a+90,a-90]:tlp===2?[a+70,a-70]:tlp===1?[a]:[];let dots='';angs.forEach(b=>dots+=pairDots(x,y,b,26));
+  if(tlp)plp+=`<g class="plp" data-i="${i}"><circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="36"/>${dots}</g>`;
+  atoms+=atomTxt(x,y,el,'term')});
+ m.lwl.forEach((a,k)=>{const x=Math.cos(deg(a))*27,y=-Math.sin(deg(a))*27;body+=`<g class="dom lone" data-i="${m.b.length+k}"><circle class="bub" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14"/>${pairDots(0,0,a,27)}<circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15"/></g>`});
+ atoms+=atomTxt(0,0,m.c,'center');
+ return `<svg class="lewis ${cls}" viewBox="-128 -128 256 256" role="img" aria-label="Lewis structure of ${m.f}">${plp}${body}${atoms}</svg>`}
+
+/* ---------------- quiz components ---------------- */
+function mountQuiz(host,q,st){register(q.id,st);const el=document.createElement('div');const solved=P.done.has(q.id);el.className='q'+(solved?' solved':'');
+ el.innerHTML=`<div class="qt"><span class="qn">${q.n}</span>${q.text}</div><div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>${q.multi?'<button class="btn sm chk" style="margin-top:10px">Check answers</button>':''}<div class="exp">${q.exp||''}</div>`;
+ host.appendChild(el);const ans=new Set([].concat(q.a));let tries=0;const opts=$$('.opt',el);
+ if(solved)opts.forEach((b,i)=>{if(ans.has(i))b.classList.add('ok')});
+ if(!q.multi){opts.forEach((b,i)=>b.onclick=()=>{if(el.classList.contains('solved'))return;if(ans.has(i)){b.classList.add('ok');el.classList.add('solved');SND.play('ok');award(q.id,tries?5:10,b);q.onSolve&&q.onSolve()}else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');tries++;SND.play('bad')}})}
+ else{opts.forEach(b=>b.onclick=()=>{if(el.classList.contains('solved'))return;b.classList.toggle('sel');b.classList.remove('no');SND.play('tick')});
+  $('.chk',el).onclick=e=>{if(el.classList.contains('solved'))return;const sel=new Set(opts.map((b,i)=>b.classList.contains('sel')?i:-1).filter(i=>i>=0));let good=sel.size===ans.size&&[...sel].every(i=>ans.has(i));
+   if(good){opts.forEach((b,i)=>{b.classList.remove('sel');if(ans.has(i))b.classList.add('ok')});el.classList.add('solved');SND.play('ok');award(q.id,tries?5:15,e.target);e.target.style.display='none'}
+   else{tries++;SND.play('bad');opts.forEach((b,i)=>{if(b.classList.contains('sel')&&!ans.has(i)){b.classList.add('no')}});const right=[...sel].filter(i=>ans.has(i)).length;toast(`Not quite. ${right} of your choices ${right===1?'is':'are'} right, but ${sel.size-right?'one or more are wrong':'you missed at least one'}.`,'no')}}}
+ return el}
+const Q={
+ 1:[{id:'q1',n:'Q1',text:'What type of structures are shown on the left (the flat drawings)?',opts:['Lewis structures (electron-dot structures)','Ball-and-stick models','Bohr models','Chemical equations'],a:0,exp:'<b>Lewis structures</b> show the <b>valence electrons</b>: lines for shared pairs and dots for lone pairs.'},
+  {id:'q2a',n:'Q2a',text:'What does a solid line between two element symbols represent?',opts:['A covalent bond, a pair of electrons shared by two atoms','An ionic attraction between ions','A lone pair of electrons','The distance between nuclei'],a:0,exp:'Each line is <b>one shared pair</b> of electrons, a covalent bond. A double bond (=) is two shared pairs.'},
+  {id:'q2b',n:'Q2b',text:'What subatomic particles make up these solid lines?',opts:['Protons','Neutrons','Electrons (2 per line)'],a:2,exp:'Bonds are made of <b>electrons</b>, and each line represents <b>2 electrons</b>.'},
+  {id:'q2c',n:'Q2c',text:'What does a pair of dots represent?',opts:['A lone pair (nonbonding pair) of electrons','A double bond','Two protons','A shared pair of electrons'],a:0,exp:'A pair of dots is a <b>lone pair</b>: two valence electrons that belong to one atom and are <b>not shared</b>.'},
+  {id:'q2d',n:'Q2d',text:'What subatomic particle makes up each individual dot?',opts:['One electron','One proton','One neutron','One pair of electrons'],a:0,exp:'Each dot = <b>one electron</b>. Turn on <span class="kbd">Electron pairs</span> in the 3-D viewer to see them move.'}],
+ 2:[{id:'q3',n:'Q3',text:'In everyday English, what does the word <b>"domain"</b> mean?',opts:['A region or territory that something occupies or controls','A type of chemical bond','A very tiny particle','A website address, and nothing else'],a:0,exp:'A domain is a <b>region someone controls</b>, like a kingdom\'s domain. An <b>electron domain</b> is a region around the central atom "owned" by a group of electrons.'}],
+ '2b':[{id:'q8',n:'Q8',text:'Do you count a <b>double bond</b> as one domain or two?',opts:['One domain. All the electrons in a double bond occupy the same region between the two atoms.','Two domains, one for each line'],a:0,exp:'Evidence: <b>CO<sub>2</sub></b> has two double bonds but only <b>2 domains</b>, and <b>H<sub>2</sub>CO</b> has one double + two single bonds = <b>3 domains</b>. Single, double or triple, each bond counts as <b>one</b>.'},
+  {id:'q9',n:'Q9',text:'What is the difference between a <b>bonding</b> and a <b>nonbonding</b> electron domain?',opts:['Bonding domains are electrons shared between the central atom and another atom; nonbonding domains are lone pairs held by the central atom alone','Bonding domains contain protons; nonbonding domains contain electrons','Nonbonding domains are only found on outer atoms','There is no difference'],a:0,exp:'Example: NH<sub>3</sub> has <b>3 bonding</b> domains (the N–H bonds) and <b>1 nonbonding</b> domain (the lone pair on N).'}],
+ 3:[{id:'q11',n:'Q11',text:'VSEPR theory specifies <b>valence-shell</b> electrons. Why are these the most critical electrons for molecular shape?',opts:['They are the outermost electrons, the ones that form bonds and lone pairs (exactly what Lewis structures show)','They are the heaviest electrons','They are located inside the nucleus','They never move'],a:0,exp:'Only valence electrons appear in Lewis structures. They form the bonds and lone pairs, the <b>domains</b> that repel and set the shape.'},
+  {id:'q12',n:'Q12',text:'In VSEPR theory, <b>what is repelling what?</b>',opts:['Electron domains (bonding pairs and lone pairs) around the central atom repel each other','The outer nuclei repel the central nucleus','Protons repel electrons','Only lone pairs on outer atoms repel each other'],a:0,exp:'<b>Electron domains repel electron domains.</b> Like charges (−/−) push apart, so the domains spread out as far as possible.'}],
+ 4:[{id:'q14',n:'Q14',text:'We often draw Lewis structures with 90° angles. Do <b>any</b> of the Model 1 shapes actually have 90° bond angles?',opts:['No. The smallest is about 104.5° (H₂O).','Yes, CH₄ has 90° angles','Yes, they all do'],a:0,exp:'None of them! 90° is an artifact of drawing on <b>flat paper</b>.'},
+  {id:'q15',n:'Q15',text:'Are the bond angles in 3-D molecules generally <b>larger or smaller</b> than those drawn on notebook paper?',opts:['Generally larger','Generally smaller','Exactly the same'],a:0,exp:'Larger. CH<sub>4</sub> goes from 90° on paper to <b>109.5°</b> in 3-D.'},
+  {id:'q16',n:'Q16',text:'Why can electron domains get <b>farther apart</b> in three dimensions than in two?',opts:['A third dimension gives domains more directions to spread into, so they can reach larger angles (109.5° vs. 90° for four domains)','Electrons shrink in 3-D','Bonds get longer in 3-D','Paper absorbs electron charge'],a:0,exp:'Try it: in the <b>Repulsion Lab</b>, turn on <span class="kbd">Paper mode</span> with 4 domains (90°), then turn it off and watch them jump to 109.5°.'}],
+ 5:[{id:'q17',n:'Q17',text:'Which three Model 1 molecules have <b>four</b> electron domains each?',opts:['CH₄, NH₃, H₂O','CO₂, BeF₂, H₂CO','CH₄, CO₂, H₂O'],a:0,exp:'CH<sub>4</sub> (4+0), NH<sub>3</sub> (3+1) and H<sub>2</sub>O (2+2) all have <b>4 domains</b>.'},
+  {id:'q17a',n:'Q17a',text:'As the number of lone pairs on the central atom <b>increases</b>, the bond angle…',opts:['Decreases (109.5° → 107° → 104.5°)','Increases','Stays the same'],a:0,exp:'Each lone pair squeezes the bonds a little closer together.'},
+  {id:'q17b',n:'Q17b',text:'Which hypotheses are <b>reasonable explanations</b> for this trend? <i>(Select all that apply.)</i>',multi:true,opts:['Lone pairs are held by only one nucleus, so they spread out and take up more space','Lone pairs repel more strongly than bonding pairs, pushing the bonds closer together','Lone pairs are heavier than bonding pairs','The hydrogen atoms attract each other and pull together'],a:[0,1],exp:'Both ideas are correct. A lone pair is attracted to only <b>one</b> nucleus, so its cloud is <b>wider</b> and <b>repels more strongly</b>. (Electrons have the same mass either way, and H atoms don\'t attract each other.)'}],
+ 6:[{id:'q18b',n:'Q18b',text:'Was Sam\'s answer (trigonal planar) correct?',opts:['No. P has a lone pair, so there are 4 electron domains and PF₃ is trigonal pyramidal.','Yes. 3 bonded atoms always means trigonal planar.'],a:0,exp:'The lone pair on phosphorus is a 4th domain. It pushes the three P–F bonds down into a <b>trigonal pyramid</b>, with angles under 109.5°.'},
+  {id:'q18c',n:'Q18c',text:'Why is it important to draw the Lewis structure <b>before</b> identifying the shape?',opts:['It reveals lone pairs on the central atom. They don\'t show up in the formula, but they still repel and change the shape.','It makes the molecule heavier','It shows the number of protons','It isn\'t actually important'],a:0,exp:'A chemical formula hides lone pairs. Only the Lewis structure shows <b>all</b> the electron domains.'}],
+ 8:[{id:'q20a',n:'Q20a',text:'In ozone\'s Lewis structure, how many electron domains surround the <b>central</b> O atom?',opts:['3 (2 bonding + 1 lone pair)','2 (2 bonding, 0 lone pairs)','4 (2 bonding + 2 lone pairs)','6'],a:0,exp:'One double bond + one single bond + one lone pair = <b>3 domains</b>. (The double bond counts as one!)'},
+  {id:'q20b',n:'Q20b',text:'Why does ozone have a <b>bent</b> shape instead of a linear shape?',opts:['The lone pair on the central O is a domain too. Three domains spread out toward 120° (trigonal planar), so the two bonds can\'t be 180° apart.','The outer oxygen atoms attract each other','Double bonds always bend','The central O has no lone pairs'],a:0,exp:'Electron arrangement: <b>trigonal planar</b>. Counting only the atoms, the shape is <b>bent</b>.'},
+  {id:'q20c',n:'Q20c',text:'Why is ozone\'s bond angle (~117°) <b>larger</b> than water\'s (104.5°)?',opts:['O₃\'s central atom has 3 domains (starting from 120°) and 1 lone pair; H₂O has 4 domains (starting from 109.5°) and 2 lone pairs squeezing harder','Ozone is a bigger molecule','Water has no lone pairs','Hydrogen atoms are larger than oxygen atoms'],a:0,exp:'Fewer domains means a wider starting angle (120° vs 109.5°), and fewer lone pairs means less squeezing.'}]
+};
+
+/* ---------------- stations ---------------- */
+const STATIONS={P:'Phenomenon',0:'Start',1:'Lewis → 3-D',2:'Domain Detective',3:'Repulsion Lab',4:'Shape Gallery',5:'Lone-Pair Squeeze',6:'PF₃ Case File',7:'Shape Chart',8:'Ozone Challenge'};
+const ORDER=['P','0','1','2','3','4','5','6','7','8'];
+const DROP='<svg viewBox="0 0 24 24"><path d="M12 2s-7 8-7 13a7 7 0 0 0 14 0c0-5-7-13-7-13z" fill="#67e8f9"/></svg>';
+const MDESC={1:['Watch flat Lewis structures spring into 3-D.','Q1–2'],2:['Hunt down every electron domain.','Q3–9'],3:['Build molecules and watch domains repel.','Q10–12'],4:['Explore the five shapes, then match them.','Q13–16'],5:['See lone pairs squeeze bond angles.','Q17'],6:['Was the student right about PF₃?','Q18'],7:['Predict shapes for four new molecules.','Q19'],8:['Why is ozone bent?','Q20']};
+const nav=$('#nav');ORDER.forEach(i=>{const b=document.createElement('button');b.className='st';b.dataset.i=i;b.innerHTML=`<span class="n"><b>${i==='P'?DROP:i==='0'?'★':i}</b></span>${STATIONS[i]}`;b.onclick=()=>go(i);nav.appendChild(b)});
+const mission=$('#mission');Object.entries(MDESC).forEach(([i,[d,q]])=>{const b=document.createElement('button');b.className='mcard';b.dataset.go=i;b.innerHTML=`<div class="num">0${i}</div><h4>${STATIONS[i]}</h4><p>${d}</p><div class="qs">${q}</div>`;mission.appendChild(b)});
+$$('.panel').forEach(p=>{const k=ORDER.indexOf(p.dataset.st);if(p.dataset.st==='0')return;const prev=ORDER[k-1],next=ORDER[k+1];const d=document.createElement('div');d.className='pnav';d.innerHTML=(prev!=null?`<button class="btn" data-go="${prev}">← ${STATIONS[prev]}</button>`:'<span></span>')+(next!=null?`<button class="btn primary" data-go="${next}">${next==='0'?'Start the investigation':STATIONS[next]} →</button>`:'<span></span>');p.appendChild(d)});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){$('#modal').classList.remove('show');go(g.dataset.go);SND.play('tick')}});
+const inited={};
+function go(i){i=String(i);if(!STATIONS[i])i='P';$$('.panel').forEach(p=>p.classList.toggle('active',p.dataset.st===i));$$('.st').forEach(b=>b.classList.toggle('active',b.dataset.i===i));const ab=$('.st.active');if(ab&&ab.scrollIntoView)ab.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+ if(!inited[i]&&INIT[i]){inited[i]=1;try{INIT[i]()}catch(err){console.error(err)}}store.set('st',i);window.scrollTo({top:0,behavior:'smooth'});requestAnimationFrame(()=>VIEWS.forEach(v=>v.resize()))}
+
+const INIT={};
+/* 0 hero */
+INIT[0]=()=>{const v=new MolView($('#heroView'),{paper:true,auto:.45});const ids=['CH4','NH3','H2O','CO2','H2CO','BeF2'];let k=0;
+ const show=()=>{const id=ids[k%ids.length];k++;const m=MOLS[id];$('#heroName').innerHTML=`${m.f}<small>${m.name} · ${m.shape} · ${fmtAng(m.angle)}</small>`;v.set(molSpec(id),'lewis')};show();
+ setInterval(()=>{if(v.visible()&&v.idle>3.5)show()},7000)};
+/* 1 explorer */
+INIT[1]=()=>{const v=new MolView($('#exView'),{paper:true});toggles($('#exTools'),v,[['lp','Lone pairs'],['tlp','Outer lone pairs'],['angle','Bond angle'],['labels','Labels'],['elec','Electron pairs'],['hull','Shape outline']]);
+ const pick=$('#exPick');let cur='CH4';
+ MODEL1.forEach(id=>{const b=document.createElement('button');b.className='mp';b.dataset.id=id;b.innerHTML=`<div class="f">${sub(MOLS[id].f.replace(/[₂₃₄]/g,c=>'₂₃₄'.indexOf(c)+2))}</div><div class="nm">${MOLS[id].name}</div>`;b.onclick=()=>{sel(id);SND.play('pop')};pick.appendChild(b)});
+ const seen=new Set(store.get('seen',[]));register('ex_all',1);
+ let lewisAng=90;
+ v.onAngle=a=>{const t=fmtAng(a);if($('#exAng').textContent!==t)$('#exAng').textContent=t};
+ function sel(id){cur=id;$$('.mp',pick).forEach(b=>b.classList.toggle('on',b.dataset.id===id));const m=MOLS[id],s=molSpec(id);v.set(s,'lewis');
+  const [i,j]=s.ang;lewisAng=r2d(s.doms[i].lw.angleTo(s.doms[j].lw));$('#exAngSub').innerHTML=`on paper: <b>${fmtAng(lewisAng)}</b> → in 3-D: <b>${fmtAng(m.angle)}</b>`;
+  $('#exLewis').innerHTML=lewisSVG(id,'click');const svg=$('#exLewis svg');
+  $$('.dom',svg).forEach(g=>{const d=v.doms[+g.dataset.i];g.onmouseenter=()=>{if(d)d.hlT=1};g.onmouseleave=()=>{if(d)d.hlT=0};g.onclick=()=>{g.classList.toggle('on');SND.play('tick');if(d){d.hlT=1;setTimeout(()=>d.hlT=0,700)}}});
+  $$('.plp',svg).forEach(g=>g.onclick=()=>{toast('That lone pair belongs to an <b>outer</b> atom. It is not a domain of the central atom.');g.classList.remove('shake');void g.getBBox();g.classList.add('shake')});
+  const nb=m.b.length,nl=m.lp;
+  $('#exFacts').innerHTML=`<div class="fact wide"><div class="k">Electron domains on central ${m.c}</div><div class="v">${nb+nl} <small>(${nb} bonding, ${nl} nonbonding)</small></div><div class="pips">${'<span class="pip b">B</span>'.repeat(nb)}${'<span class="pip l">LP</span>'.repeat(nl)}</div></div>
+   <div class="fact"><div class="k">3-D shape</div><div class="v">${m.shape}</div></div><div class="fact"><div class="k">Bond angle</div><div class="v">${fmtAng(m.angle)}</div></div>`;
+  seen.add(id);store.set('seen',[...seen]);if(seen.size>=6&&award('ex_all',20,$('#exPick')))toast('You explored all six Model 1 molecules! 🎉','ok')}
+ $('#exPlay').onclick=()=>{v.set(molSpec(cur),'lewis')};
+ sel('CH4');Q[1].forEach(q=>mountQuiz($('#qs1'),q,1))};
+/* 2 detective */
+INIT[2]=()=>{Q[2].forEach(q=>mountQuiz($('#qs2a'),q,2));Q['2b'].forEach(q=>mountQuiz($('#qs2b'),q,2));
+ const order=['CH4','BeF2','NH3','H2CO','H2O','CO2'];let gi=0,tries=0;order.forEach(id=>register('det_'+id,2));
+ const steps=$('#detSteps');steps.innerHTML=order.map(()=>'<span></span>').join('');
+ const firstOpen=order.findIndex(id=>!P.done.has('det_'+id));gi=firstOpen<0?0:firstOpen;
+ function upSteps(){$$('span',steps).forEach((s,i)=>{s.className=P.done.has('det_'+order[i])?'ok':i===gi?'cur':''});const all=order.every(id=>P.done.has('det_'+id));$('#recap').classList.toggle('locked',!all);$('#recapMsg').textContent=all?'Case closed! Here are your findings for Q4–6.':'Solve all 6 cases to unlock the summary.'}
+ function load(){const id=order[gi],m=MOLS[id];tries=0;$('#detTag').textContent=`Case ${gi+1} of 6`;$('#detF').innerHTML=sub(m.f.replace(/[₂₃₄]/g,c=>'₂₃₄'.indexOf(c)+2));$('#detLewis').innerHTML=lewisSVG(id,'click');$('#detNext').style.display='none';$('#detLock').style.display='';
+  const fb=$('#detFb');fb.className='feedback';fb.innerHTML='Tap a bond or lone pair <b>on the central atom</b> to circle it. Tap again to un-circle.';
+  const svg=$('#detLewis svg');const cnt=()=>{$('#detCount').textContent=$$('.dom.on',svg).length};cnt();
+  $$('.dom',svg).forEach(g=>g.onclick=()=>{if(svg.dataset.locked)return;g.classList.toggle('on');SND.play('tick');cnt();if(g.classList.contains('bond')&&MOLS[id].b[+g.dataset.i][1]>1&&g.classList.contains('on'))toast('A double bond: the whole bond is circled as <b>one region</b> of electrons.')});
+  $$('.plp',svg).forEach(g=>g.onclick=()=>{if(svg.dataset.locked)return;g.classList.add('bad');g.classList.remove('shake');void g.getBBox();g.classList.add('shake');SND.play('bad');toast('🚫 Trap! That lone pair sits on an <b>outer</b> atom. It is not a domain of the <b>central</b> atom.','no');setTimeout(()=>g.classList.remove('bad'),900)});
+  const ca=$('.atom.center',svg);ca.style.pointerEvents='all';ca.onclick=()=>toast('Domains are the <b>regions around</b> the central atom (bonds and lone pairs), not the atom itself.');upSteps()}
+ $('#detLock').onclick=e=>{const id=order[gi],m=MOLS[id],svg=$('#detLewis svg'),total=m.b.length+m.lp,on=$$('.dom.on',svg).length,fb=$('#detFb');
+  const dbl=m.b.some(b=>b[1]>1);
+  if(on===total){svg.dataset.locked=1;fb.className='feedback ok';fb.innerHTML=`✅ <b>${total} electron domains</b>: ${m.b.length} bonding + ${m.lp} nonbonding (lone pair${m.lp===1?'':'s'}).${dbl?' Notice that each <b>double bond counts as ONE domain</b>.':''}${m.b.some(b=>b[2])?' The lone pairs on the outer atoms <b>don\'t count</b>.':''}`;SND.play('ok');award('det_'+id,tries?5:10,e.target);$('#detLock').style.display='none';$('#detNext').style.display='';$('#detNext').textContent=gi<order.length-1?'Next case →':'Review cases ↺';upSteps();if(order.every(x=>P.done.has('det_'+x))){confetti(90);SND.play('win')}}
+  else{tries++;SND.play('bad');fb.className='feedback no';const missL=$$('.dom.lone:not(.on)',svg).length;fb.innerHTML=`Not yet. You circled ${on}, but there ${total-on===1?'is':'are'} <b>${total-on} more</b> to find. ${missL?'Hint: <b>lone pairs on the central atom</b> are domains too!':'Hint: every bond to the central atom counts.'}`;
+   if(tries>=3){$$('.dom',svg).forEach(g=>g.classList.add('on'));$('#detCount').textContent=total;fb.innerHTML+=' Here they are. Study them, then try the next case.';svg.dataset.locked=1;$('#detLock').style.display='none';$('#detNext').style.display='';P.done.has('det_'+id)||award('det_'+id,2,e.target);upSteps()}}};
+ $('#detNext').onclick=()=>{gi=(gi+1)%order.length;load();SND.play('pop')};load();
+ // sort
+ register('q7',2);const items=[['Bonds on the center atom',1],['Lone pairs on the center atom',1],['Total number of atoms in the molecule',0],['Lone pairs on peripheral (outer) atoms',0]];const sq=$('#sortQ');
+ $('#sortItems').innerHTML=items.map((it,i)=>`<div class="sorti" data-i="${i}"><span class="lbl">${String.fromCharCode(97+i)}. ${it[0]}</span><span class="seg"><button data-v="1">✓ Count it</button><button data-v="0">✗ Don't count</button></span></div>`).join('');
+ $$('.sorti',sq).forEach(r=>$$('button',r).forEach(b=>b.onclick=()=>{$$('button',r).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');r.classList.remove('ok','no');SND.play('tick')}));
+ if(P.done.has('q7')){sq.classList.add('solved');$$('.sorti',sq).forEach((r,i)=>{r.classList.add('ok');$(`button[data-v="${items[i][1]}"]`,r).classList.add('sel')});$('#sortCheck').style.display='none'}
+ let st=0;$('#sortCheck').onclick=e=>{let ok=0;$$('.sorti',sq).forEach((r,i)=>{const s=$('button.sel',r);const good=s&&+s.dataset.v===items[i][1];r.classList.toggle('ok',good);r.classList.toggle('no',!good);if(good)ok++});
+  if(ok===4){sq.classList.add('solved');SND.play('ok');award('q7',st?8:15,e.target);e.target.style.display='none'}else{st++;SND.play('bad');toast(`${ok} of 4 correct. Check the red ones.`,'no')}}};
+
+/* 3 lab */
+const LW=1.22;
+const LABSHAPE=(b,l)=>{const n=b+l;const eg={2:'Linear',3:'Trigonal planar',4:'Tetrahedral',5:'Trigonal bipyramidal',6:'Octahedral'}[n]||'—';
+ const T={'2,0':['Linear','180°','BeF₂, CO₂'],'3,0':['Trigonal planar','120°','H₂CO, BF₃'],'2,1':['Bent','~117°','O₃, SO₂'],'4,0':['Tetrahedral','109.5°','CH₄, CCl₄'],'3,1':['Trigonal pyramidal','~107°','NH₃, PF₃'],'2,2':['Bent','~104.5°','H₂O, H₂S'],
+  '5,0':['Trigonal bipyramidal','90° & 120°','PCl₅'],'4,1':['Seesaw','~87° & ~102°','SF₄'],'3,2':['T-shaped','~87.5°','ClF₃'],'2,3':['Linear','180°','XeF₂'],'6,0':['Octahedral','90°','SF₆'],'5,1':['Square pyramidal','~85°','BrF₅'],'4,2':['Square planar','90°','XeF₄'],'3,3':['T-shaped','~90°','—'],'2,4':['Linear','180°','—']};
+ let r=T[b+','+l];if(!r){r=b===0?['No atoms bonded yet','—','Add a bond!']:b===1?['Linear (only 2 atoms)','—','HCl, HF']:['—','—','—']}return{eg,shape:r[0],real:r[1],ex:r[2],beyond:n>=5}};
+INIT[3]=()=>{const v=new MolView($('#labView'),{dragDomains:true,auto:.12,tlp:false});if(v.dead)return;v.fixedR=2.55;v.arcR=1.0;v.set({center:'A',doms:[],ang:null},'none');v.fit();
+ toggles($('#labTools'),v,[['angle','Bond angle'],['labels','Labels']]);
+ const lab={flat:false,E:[],drag:null};const W=d=>d.kind==='lone'?LW:1;const tmp=new THREE.Vector3();
+ v.onDragStart=d=>{d.vel.set(0,0,0);SND.play('tick')};v.onDrag=(d,p)=>{d.drag=p};v.onDragEnd=d=>{d.drag=null;SND.play('pop')};
+ v.arcPair=()=>{const B=v.doms.filter(d=>!d.dead&&d.kind==='bond'&&d.s>.5);if(B.length<2)return null;let best=null,bm=9;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i].dir.angleTo(B[j].dir);if(a<bm){bm=a;best=[B[i],B[j]]}}return best};
+ v.onAngle=a=>{const t=fmtAng(a);if($('#labAngBig').textContent!==t){$('#labAngBig').textContent=t;$('#labAng').textContent=t}};
+ v.pre=dt=>{const D=v.doms.filter(d=>!d.dead);if(!D.length)return;const S=4,h=dt/S;let E=0;
+  for(let s=0;s<S;s++){D.forEach(d=>{d.f=d.f||new THREE.Vector3();d.f.set(0,0,0)});E=0;
+   for(let i=0;i<D.length;i++)for(let j=i+1;j<D.length;j++){const a=D[i],b=D[j];tmp.subVectors(a.dir,b.dir);const r=Math.max(tmp.length(),.08),w=W(a)*W(b);E+=w/r;tmp.multiplyScalar(w/(r*r*r));a.f.add(tmp);b.f.sub(tmp)}
+   D.forEach(d=>{if(d.drag){d.dir.copy(d.drag);d.vel.set(0,0,0);return}const f=d.f;f.addScaledVector(d.dir,-f.dot(d.dir));if(lab.flat){f.z-=d.dir.z*14}
+    d.vel.multiplyScalar(Math.exp(-5*h)).addScaledVector(f,9*h);d.dir.addScaledVector(d.vel,h);if(lab.flat&&Math.abs(d.dir.x)+Math.abs(d.dir.y)<.05){d.dir.x+=(Math.random()-.5)*.2;d.dir.y+=(Math.random()-.5)*.2}d.dir.normalize()})}
+  D.forEach(d=>v.setDir(d,d.dir));lab.E.push(E);if(lab.E.length>160)lab.E.shift();drawSpark()};
+ const sp=$('#spark'),sx=sp.getContext('2d');function drawSpark(){const w=sp.clientWidth,h=sp.clientHeight;if(!w)return;if(sp.width!==w*2){sp.width=w*2;sp.height=h*2}sx.setTransform(2,0,0,2,0,0);sx.clearRect(0,0,w,h);const E=lab.E;if(E.length<2)return;let mn=Math.min(...E),mx=Math.max(...E);if(mx-mn<.02){mx+=.01;mn-=.01}
+  const g=sx.createLinearGradient(0,0,w,0);g.addColorStop(0,'#8b5cf6');g.addColorStop(1,'#22d3ee');sx.strokeStyle=g;sx.lineWidth=2;sx.beginPath();E.forEach((e,i)=>{const x=i/(160-1)*w,y=4+(1-(e-mn)/(mx-mn))*(h-8);i?sx.lineTo(x,y):sx.moveTo(x,y)});sx.stroke();
+  const ly=4+(1-(E[E.length-1]-mn)/(mx-mn))*(h-8);sx.fillStyle='#fde047';sx.beginPath();sx.arc((E.length-1)/(159)*w,ly,3.5,0,7);sx.fill()}
+ const alive=k=>v.doms.filter(d=>!d.dead&&(!k||d.kind===k));
+ function readout(){const b=alive('bond').length,l=alive('lone').length,s=LABSHAPE(b,l);$('#labShape').textContent=s.shape;$('#labGeo').innerHTML=`${b+l} electron domain${b+l===1?'':'s'} (${b} bonding, ${l} lone) · electron geometry: <b>${s.eg}</b><br>Examples: ${s.ex}`;$('#labReal').textContent=s.real;$('#labBeyond').innerHTML=s.beyond?'<span class="beyond">BEYOND THE POGIL · BONUS</span>':'';
+  const so=$('#labShape');so.style.transform='scale(1.08)';setTimeout(()=>so.style.transform='',200);if(b<2){$('#labAngBig').textContent='—';$('#labAng').textContent='—'}
+  if(b===4&&l===0)award('lab_ax4',10,so);if(b===3&&l===1)award('lab_ax3e',10,so);if(b===2&&l===2)award('lab_ax2e2',10,so)}
+ ['lab_ax4','lab_ax3e','lab_ax2e2','lab_flat'].forEach(i=>register(i,3));
+ function add(kind,quiet){if(alive().length>=6){toast('This lab allows up to 6 domains around one atom.');return}const d=v.addDom({kind,el:'X',order:1,tlp:0,dir:randUnit()},true);v.applyDom(d);if(!quiet){SND.play('pop');readout()}}
+ function rem(kind){const a=alive(kind);if(!a.length){toast(`No ${kind==='lone'?'lone pairs':'bonds'} to remove.`);return}v.remove(a[a.length-1]);SND.play('tick');readout()}
+ $('#addB').onclick=()=>add('bond');$('#addL').onclick=()=>add('lone');$('#remB').onclick=()=>rem('bond');$('#remL').onclick=()=>rem('lone');
+ const PRE=[['AX₂',2,0],['AX₃',3,0],['AX₂E',2,1],['AX₄',4,0],['AX₃E',3,1],['AX₂E₂',2,2],['AX₅',5,0,1],['AX₄E',4,1,1],['AX₆',6,0,1],['AX₄E₂',4,2,1]];
+ $('#presets').innerHTML='<span class="mini" style="width:100%">Quick build (A = central atom, X = bonded atom, E = lone pair):</span>'+PRE.map((p,i)=>`<button data-p="${i}" class="${p[3]?'x':''}" title="${p[3]?'Bonus: beyond POGIL':''}">${p[0]}</button>`).join('');
+ function preset(b,l){alive().forEach(d=>{v.mol.remove(d.g)});v.doms=[];for(let i=0;i<b;i++)add('bond',1);for(let i=0;i<l;i++)add('lone',1);SND.play('whoosh');readout()}
+ $$('#presets button').forEach(btn=>btn.onclick=()=>{const p=PRE[+btn.dataset.p];preset(p[1],p[2])});
+ $('#shake').onclick=()=>{alive().forEach(d=>{d.dir.copy(randUnit());d.vel.set(0,0,0)});SND.play('whoosh')};
+ $('#flatSw').onchange=e=>{lab.flat=e.target.checked;SND.play('whoosh');if(lab.flat){toast('📄 Paper mode: domains are trapped in a flat plane. Watch the angle!');const b=alive('bond').length,l=alive('lone').length;if(b+l===4)award('lab_flat',10,e.target)}else toast('🧊 3-D mode: domains can now use the third dimension.');v.idle=-1.5;v.root.quaternion.identity()};
+ preset(4,0);
+ // q10 picks
+ const PK=[{id:'q10a',pre:'Pairs of electrons will',o:['attract','repel'],a:1,post:'each other.'},{id:'q10b',pre:'Two bonds on the same atom will try to get as',o:['close to','far from'],a:1,post:'each other as possible.'},{id:'q10c',pre:'A lone pair of electrons and a bonded pair of electrons will',o:['push away from','move toward'],a:0,post:'each other.'}];
+ const pk=$('#picks');PK.forEach(p=>{register(p.id,3);const d=document.createElement('div');d.className='pickline';d.innerHTML=`${p.pre} <span class="pick">${p.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</span> ${p.post}`;pk.appendChild(d);
+  if(P.done.has(p.id))$$('button',d)[p.a].classList.add('ok');
+  $$('button',d).forEach(b=>b.onclick=()=>{if(P.done.has(p.id))return;if(+b.dataset.i===p.a){b.classList.add('ok');SND.play('ok');award(p.id,5,b);if(PK.every(x=>P.done.has(x.id)))$('#q10').classList.add('solved')}else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');SND.play('bad')}})});
+ if(PK.every(x=>P.done.has(x.id)))$('#q10').classList.add('solved');
+ Q[3].forEach(q=>mountQuiz($('#qs3'),q,3))};
+
+/* 4 gallery */
+function shapeIcon(s){const L=(x1,y1,x2,y2,dash)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c7d2fe" stroke-width="3" ${dash?'stroke-dasharray="3 3"':''} stroke-linecap="round"/>`,C=(x,y,r=6,f='#e4e9f5')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,LP=(x,y,rot)=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="10" fill="rgba(192,132,252,.45)" stroke="#c084fc" transform="rotate(${rot} ${x} ${y})"/>`;const c='#8b7bff';
+ const m={'Linear':L(20,32,80,32)+C(20,32)+C(80,32)+C(50,32,9,c),'Trigonal planar':L(50,34,50,8)+L(50,34,26,48)+L(50,34,74,48)+C(50,8)+C(26,48)+C(74,48)+C(50,34,9,c),'Tetrahedral':L(50,34,50,6)+L(50,34,24,46)+L(50,34,76,46)+L(50,34,58,56,1)+C(50,6)+C(24,46)+C(76,46)+C(58,56,5)+C(50,34,9,c),'Trigonal pyramidal':LP(50,16,0)+L(50,36,26,50)+L(50,36,74,50)+L(50,36,52,58,1)+C(26,50)+C(74,50)+C(52,58,5)+C(50,36,9,c),'Bent':LP(40,16,-25)+LP(60,16,25)+L(50,34,28,52)+L(50,34,72,52)+C(28,52)+C(72,52)+C(50,34,9,c)};
+ return `<svg viewBox="0 0 100 64">${m[s]}</svg>`}
+INIT[4]=()=>{const v=new MolView($('#galView'),{hull:true,tlp:false});toggles($('#galTools'),v,[['hull','Shape outline'],['lp','Lone pairs'],['tlp','Outer lone pairs'],['angle','Bond angle'],['labels','Labels']]);
+ v.onAngle=a=>{const t=fmtAng(a);if($('#galAng').textContent!==t)$('#galAng').textContent=t};
+ const host=$('#shapes');const names=Object.keys(SHAPEINFO);const gseen=new Set();register('gal_all',4);
+ names.forEach(n=>{const b=document.createElement('button');b.className='shp';b.dataset.n=n;b.innerHTML=shapeIcon(n)+`<div class="nm">${n==='Trigonal pyramidal'?'Pyramidal':n}</div>`;b.onclick=()=>{sel(n);SND.play('pop')};host.appendChild(b)});
+ function sel(n){$$('.shp',host).forEach(b=>b.classList.toggle('on',b.dataset.n===n));const s=SHAPEINFO[n];v.set(molSpec(s.ex),'pop');$('#galTag').textContent=n+' · '+MOLS[s.ex].f;
+  $('#shpInfo').innerHTML=`<span class="tag">${s.axe} notation</span><h3 style="margin-top:8px;font-size:26px">${n}</h3><p>${s.d}</p><div class="facts"><div class="fact"><div class="k">Electron domains</div><div class="v" style="font-size:15px">${s.dom}</div></div><div class="fact"><div class="k">Bond angle</div><div class="v">${s.ang}</div></div><div class="fact wide"><div class="k">Examples</div><div class="v" style="font-size:15px">${s.more}</div></div></div>`;
+  gseen.add(n);if(gseen.size===5)award('gal_all',10,host)}
+ sel('Tetrahedral');
+ const opts=['Linear','Trigonal planar','Tetrahedral','Trigonal pyramidal','Bent'],short={'Trigonal planar':'Trig. planar','Trigonal pyramidal':'Pyramidal'};
+ MODEL1.forEach(id=>{register('m_'+id,4);const r=document.createElement('div');r.className='mrow';const m=MOLS[id];r.innerHTML=`<span class="f">${sub(m.f.replace(/[₂₃₄]/g,c=>'₂₃₄'.indexOf(c)+2))}</span><span class="seg">${opts.map(o=>`<button data-o="${o}">${short[o]||o}</button>`).join('')}</span>`;$('#match').appendChild(r);
+  if(P.done.has('m_'+id)){r.classList.add('ok');$(`button[data-o="${m.shape}"]`,r).classList.add('ok')}
+  let t=0;$$('button',r).forEach(b=>b.onclick=()=>{if(r.classList.contains('ok'))return;if(b.dataset.o===m.shape){b.classList.add('ok');r.classList.add('ok');SND.play('ok');award('m_'+id,t?3:6,b);v.set(molSpec(id),'lewis');$('#galTag').textContent=m.shape+' · '+m.f}else{t++;b.classList.add('no');SND.play('bad');setTimeout(()=>b.classList.remove('no'),600);toast(m.lp?`Hint: ${m.f} has ${m.lp} lone pair${m.lp>1?'s':''} on the central atom, and lone pairs aren't part of the shape's name.`:`Hint: count the domains on the central atom of ${m.f}.`)}})});
+ Q[4].forEach(q=>mountQuiz($('#qs4'),q,4))};
+
+/* 5 squeeze */
+INIT[5]=()=>{const v=new MolView($('#sqView'),{hull:false});toggles($('#sqTools'),v,[['angle','Bond angle'],['hull','Shape outline'],['labels','Labels']]);if(v.dead){Q[5].forEach(q=>mountQuiz($('#qs5'),q,5));return}
+ const az=[90,210,330].map(deg),tp=deg(109.47);
+ const S0=[V(0,1,0)].concat(az.map(a=>V(Math.sin(tp)*Math.cos(a),Math.cos(tp),Math.sin(tp)*Math.sin(a))));
+ const s1=Math.sqrt((1-Math.cos(deg(107)))/1.5),c1=Math.sqrt(1-s1*s1);const S1=[V(0,1,0)].concat(az.map(a=>V(s1*Math.cos(a),-c1,s1*Math.sin(a))));
+ const h=deg(104.5)/2,g=deg(57);const S2=[V(0,Math.cos(g),-Math.sin(g)),V(0,Math.cos(g),Math.sin(g)),V(-Math.sin(h),-Math.cos(h),-.0001),V(Math.sin(h),-Math.cos(h),-.0001)];
+ const ST=[{d:S0,c:'C',n:'Methane · CH₄',a:109.5,lp:0,pair:[1,2]},{d:S1,c:'N',n:'Ammonia · NH₃',a:107,lp:1,pair:[1,2]},{d:S2,c:'O',n:'Water · H₂O',a:104.5,lp:2,pair:[2,3]}];
+ v.set({center:'C',doms:S0.map(d=>({kind:'bond',morph:true,el:'H',order:1,tlp:0,dir:d})),ang:null},'pop');let cur=0,pair=[1,2];
+ v.arcPair=()=>[v.doms[pair[0]],v.doms[pair[1]]];v.onAngle=a=>{const t=fmtAng(a);if($('#sqAng').textContent!==t)$('#sqAng').textContent=t};
+ const bars=$('#bars');ST.forEach((s,i)=>{const b=document.createElement('div');b.className='bar';b.innerHTML=`<div class="bv">${fmtAng(s.a)}</div><div class="bb" style="height:${(s.a-100)/10*100}%"></div>`;b.onclick=()=>to(i);bars.appendChild(b)});
+ const btns=$('#sqBtns');ST.forEach((s,i)=>{const b=document.createElement('button');b.className='mp';b.innerHTML=`<div class="f">${['CH<sub>4</sub>','NH<sub>3</sub>','H<sub>2</sub>O'][i]}</div><div class="nm">${s.lp} lone pair${s.lp===1?'':'s'}</div>`;b.onclick=()=>to(i);btns.appendChild(b)});
+ const vis=new Set();register('sq_all',5);
+ function mark(i){$$('.mp',btns).forEach((b,k)=>b.classList.toggle('on',k===i));$$('.bar',bars).forEach((b,k)=>b.classList.toggle('on',k===i));$('#sqTag').textContent=ST[i].n;$('#sqSub').textContent=`${4-ST[i].lp} bonding · ${ST[i].lp} lone pair${ST[i].lp===1?'':'s'}`}
+ function to(i,cb){if(i===cur&&!cb){mark(i);return}const s=ST[i];pair=s.pair;v.doms.forEach((d,k)=>{d.mixT=k<s.lp?1:0});v.morphTo(s.d,1.5,easeIO,cb);setTimeout(()=>v.setCenter(s.c),500);cur=i;mark(i);SND.play('whoosh');v.idle=0;vis.add(i);if(vis.size===3)award('sq_all',10,bars)}
+ let playing=false;$('#sqPlay').onclick=()=>{if(playing)return;playing=true;to(0,()=>setTimeout(()=>to(1,()=>setTimeout(()=>to(2,()=>{playing=false}),900)),900))};
+ mark(0);Q[5].forEach(q=>mountQuiz($('#qs5'),q,5))};
+
+/* 6 PF3 */
+INIT[6]=()=>{['pf1','pf2','pf3','pf4','pf3d'].forEach(i=>register(i,6));Q[6].forEach(q=>mountQuiz($('#qs6'),q,6));
+ const card=$('#pfCard');$('#pfLewis').innerHTML=lewisSVG('PF3','build');const tray=$('#etray');tray.innerHTML='<i></i>'.repeat(26);
+ const use=n=>{$$('i',tray).forEach((e,k)=>e.classList.toggle('used',k<n))};let stage=0;
+ const box=$('#pfStep');
+ const STEPS=[
+  ()=>{box.innerHTML=`<h4>Step 1 · Count the valence electrons</h4><div class="eltiles"><div class="eltile"><small>Group 15</small><b>P</b><small>5 e⁻</small></div><div class="eltile"><small>Group 17</small><b>F</b><small>7 e⁻ ×3</small></div></div><div class="row" id="pfOpts">${[24,26,28,32].map(n=>`<button class="btn sm" data-n="${n}">${n}</button>`).join('')}</div>`;
+   $$('#pfOpts button').forEach(b=>b.onclick=()=>{if(+b.dataset.n===26){SND.play('ok');award('pf1',10,b);next()}else{SND.play('bad');b.disabled=true;toast('Add them up: 5 + (3 × 7) = ?','no')}})},
+  ()=>{box.innerHTML=`<h4>Step 2 · Connect the atoms with single bonds</h4><p>P is the central atom. Each bond uses <b>2 electrons</b>.</p><button class="btn primary sm" id="pfGo">Draw 3 P–F bonds</button>`;$('#pfGo').onclick=e=>{card.classList.add('s1');use(6);SND.play('whoosh');award('pf2',5,e.target);setTimeout(next,900)}},
+  ()=>{box.innerHTML=`<h4>Step 3 · Complete the octets of the fluorines</h4><p><b>20 electrons left.</b> Each F needs 3 lone pairs (6 e⁻) to reach 8.</p><button class="btn primary sm" id="pfGo">Add F lone pairs (18 e⁻)</button>`;$('#pfGo').onclick=e=>{card.classList.add('s2');use(24);SND.play('pop');award('pf3',5,e.target);setTimeout(next,700)}},
+  ()=>{box.innerHTML=`<h4>Step 4 · Two electrons are left over! Where do they go?</h4><p>Tap the correct atom in the Lewis structure, or choose:</p><div class="row" id="pfOpts"><button class="btn sm" data-a="P">On phosphorus (P)</button><button class="btn sm" data-a="F">On a fluorine</button><button class="btn sm" data-a="X">Throw them away</button></div>`;
+   const done=el=>{card.classList.add('s3');use(26);SND.play('ok');award('pf4',10,el);box.innerHTML=`<h4>✅ Lewis structure complete!</h4><p>Phosphorus has <b>3 bonding domains + 1 lone pair = 4 electron domains</b>. Sam forgot about the lone pair. Now press <b>"Add the lone pair Sam forgot"</b> to see what it does to the shape →</p>`;$('#pfAdd').classList.add('primary');stage=4;$$('#pfSteps span').forEach(s=>s.classList.add('ok'))};
+   $$('#pfOpts button').forEach(b=>b.onclick=()=>{if(b.dataset.a==='P')done(b);else{SND.play('bad');b.disabled=true;toast(b.dataset.a==='F'?'Each F already has a full octet (8 e⁻).':'Every valence electron must appear in the structure!','no')}});
+   const ca=$('#pfLewis .atom.center');ca.style.pointerEvents='all';ca.onclick=()=>{if(stage===3)done(ca)}}];
+ function next(){stage++;$$('#pfSteps span').forEach((s,k)=>s.classList.toggle('ok',k<stage));if(STEPS[stage])STEPS[stage]()}
+ use(0);STEPS[0]();
+ // 3D
+ const v=new MolView($('#pfView'),{auto:.25});if(v.dead)return;v.root.rotation.set(.55,0,0);
+ const az=[90,210,330].map(deg),flat=az.map(a=>V(Math.cos(a),0,Math.sin(a)));const s=Math.sqrt((1-Math.cos(deg(107)))/1.5),c=Math.sqrt(1-s*s),pyr=az.map(a=>V(s*Math.cos(a),-c,s*Math.sin(a)));
+ v.set({center:'P',doms:flat.map(d=>({kind:'bond',el:'F',order:1,tlp:3,dir:d})).concat([{kind:'lone',dir:V(0,1,0),st:0}]),ang:[0,1]},'pop');v.doms[3].s=.001;
+ v.onAngle=a=>{const t=fmtAng(a);if($('#pfAng').textContent!==t)$('#pfAng').textContent=t};let on=false;
+ $('#pfAdd').onclick=e=>{if(on)return;on=true;v.doms[3].st=1;v.morphTo(pyr.concat([V(0,1,0)]),1.8,easeOutBack);SND.play('whoosh');$('#pfTag').textContent='The real PF₃';$('#pfSub').innerHTML='trigonal pyramidal. VSEPR predicts ~107° (measured: 97.8°)';award('pf3d',10,e.target);v.idle=0};
+ $('#pfReset').onclick=()=>{on=false;v.doms[3].st=0;v.morphTo(flat.concat([V(0,1,0)]),1.2,easeIO);$('#pfTag').textContent="Sam's prediction";$('#pfSub').textContent='trigonal planar (no lone pair)';SND.play('tick')}};
+
+/* 7 chart */
+INIT[7]=()=>{const v=new MolView($('#chView'),{paper:true});toggles($('#chTools'),v,[['lp','Lone pairs'],['tlp','Outer lone pairs'],['angle','Bond angle'],['hull','Shape outline'],['labels','Labels']]);
+ v.onAngle=a=>{const t=fmtAng(a);if($('#chAng').textContent!==t)$('#chAng').textContent=t};
+ const ROWS=[{id:'H2S',b:2,l:2,fact:'🔬 <b>Real-world twist:</b> the measured angle in H<sub>2</sub>S is only <b>92.1°</b>! Sulfur is much bigger than oxygen, so its bonding pairs sit farther apart and repel less. VSEPR predicts the <i>trend</i>, and real molecules can squeeze even more.'},{id:'PH3',b:3,l:1,fact:'🔬 Same twist: PH<sub>3</sub>\'s measured angle is <b>93.5°</b> (vs. 107° in NH<sub>3</sub>). A larger central atom means a smaller angle.'},{id:'CCl4',b:4,l:0,fact:'💡 Each Cl carries 3 lone pairs, but those are on <b>outer</b> atoms. They don\'t count, so it\'s 4 domains → tetrahedral, just like CH<sub>4</sub>.'},{id:'CS2',b:2,l:0,fact:'💡 Exactly like CO<sub>2</sub>: two double bonds = <b>two</b> domains → linear, 180°.'}];
+ const SH=['— choose —','Linear','Bent','Trigonal planar','Trigonal pyramidal','Tetrahedral'],AN=[['','— choose —'],['180','180°'],['120','120°'],['109.5','109.5°'],['107','~107°'],['104.5','~104.5°'],['90','90°']];
+ const host=$('#chart');
+ ROWS.forEach(R=>{register('ch_'+R.id,7);const m=MOLS[R.id];const row=document.createElement('div');row.className='crow';const fm=sub(m.f.replace(/[₂₃₄]/g,c=>'₂₃₄'.indexOf(c)+2));
+  row.innerHTML=`<div class="cf"><div class="f">${fm}</div><div class="nm">${m.name}</div><button class="btn sm lw" style="margin-top:6px;padding:4px 9px;font-size:11px">Lewis hint</button></div>
+   <div class="fld" data-k="b"><label>Bonding domains</label><div class="stepper"><button data-d="-1">−</button><span>0</span><button data-d="1">+</button></div></div>
+   <div class="fld" data-k="l"><label>Lone pairs (central)</label><div class="stepper"><button data-d="-1">−</button><span>0</span><button data-d="1">+</button></div></div>
+   <div class="fld" data-k="s"><label>3-D shape</label><select>${SH.map((s,i)=>`<option value="${i?s:''}">${s}</option>`).join('')}</select></div>
+   <div class="fld" data-k="a"><label>Bond angle</label><select>${AN.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')}</select></div>
+   <div><button class="btn primary sm chk">Check</button></div>
+   <div class="minilewis">${lewisSVG(R.id)}</div><div class="funfact">${R.fact}</div>`;host.appendChild(row);
+  const val={b:0,l:0};$$('.stepper',row).forEach(stp=>{const k=stp.parentNode.dataset.k;$$('button',stp).forEach(b=>b.onclick=()=>{val[k]=Math.max(0,Math.min(6,val[k]+ +b.dataset.d));$('span',stp).textContent=val[k];stp.parentNode.classList.remove('ok','no');SND.play('tick')})});
+  $$('select',row).forEach(s=>s.onchange=()=>s.parentNode.classList.remove('ok','no'));
+  $('.lw',row).onclick=()=>{$('.minilewis',row).classList.toggle('show');SND.play('tick')};
+  const show=()=>{$$('.crow',host).forEach(r=>r.classList.remove('cur'));row.classList.add('cur');v.set(molSpec(R.id),'lewis');$('#chTag').textContent=m.name+' · '+m.f;$('#chSub').textContent=m.shape};
+  let tries=0;
+  if(P.done.has('ch_'+R.id)){row.classList.add('ok');val.b=R.b;val.l=R.l;$$('.stepper span',row)[0].textContent=R.b;$$('.stepper span',row)[1].textContent=R.l;$('[data-k="s"] select',row).value=m.shape;$('[data-k="a"] select',row).value=String(m.angle);$$('.fld',row).forEach(f=>f.classList.add('ok'));$('.chk',row).textContent='View 3-D';}
+  $('.chk',row).onclick=e=>{if(row.classList.contains('ok')){show();return}const res={b:val.b===R.b,l:val.l===R.l,s:$('[data-k="s"] select',row).value===m.shape,a:$('[data-k="a"] select',row).value===String(m.angle)};
+   Object.entries(res).forEach(([k,ok])=>{const f=$(`[data-k="${k}"]`,row);f.classList.toggle('ok',ok);f.classList.toggle('no',!ok)});
+   if(Object.values(res).every(Boolean)){row.classList.add('ok');SND.play('ok');award('ch_'+R.id,tries?10:20,e.target);e.target.textContent='View 3-D';show();if(ROWS.every(x=>P.done.has('ch_'+x.id))){confetti(120);SND.play('win');toast('🏆 Chart complete! Great work.','ok')}}
+   else{tries++;SND.play('bad');const n=Object.values(res).filter(x=>!x).length;toast(`${n} field${n>1?'s are':' is'} off (outlined in red).${!res.b||!res.l?' Try the Lewis hint!':''}`,'no');if(tries>=2)$('.minilewis',row).classList.add('show')}}});
+ $('#chAng').textContent='?'};
+
+/* 8 ozone */
+INIT[8]=()=>{Q[8].forEach(q=>mountQuiz($('#qs8'),q,8));
+ const reso=$('#reso');reso.innerHTML=`<div>${lewisSVG('O3')}</div><div style="opacity:0">${lewisSVG('O3b')}</div>`;let k=0;setInterval(()=>{if(!reso.offsetParent)return;k^=1;reso.children[0].style.opacity=k?0:1;reso.children[1].style.opacity=k?1:0},2600);
+ const ang=(svg,deg2,lp)=>{const cx=100,cy=48,L=58,h=deg(deg2)/2;const x1=cx-Math.sin(h)*L,y1=cy+Math.cos(h)*L,x2=cx+Math.sin(h)*L,y2=y1;const r=24;const ax1=cx-Math.sin(h)*r,ay1=cy+Math.cos(h)*r,ax2=cx+Math.sin(h)*r;
+  let lps='';(lp===1?[0]:[-28,28]).forEach(a=>{lps+=`<ellipse cx="${cx+Math.sin(deg(a))*24}" cy="${cy-Math.cos(deg(a))*24}" rx="9" ry="15" fill="rgba(192,132,252,.4)" stroke="#c084fc" transform="rotate(${a} ${cx+Math.sin(deg(a))*24} ${cy-Math.cos(deg(a))*24})"><animate attributeName="ry" values="15;17;15" dur="2s" repeatCount="indefinite"/></ellipse>`});
+  svg.innerHTML=`${lps}<path d="M${ax1},${ay1} A${r},${r} 0 0 0 ${ax2},${ay1}" fill="none" stroke="#fde047" stroke-width="2.5"/><line x1="${cx}" y1="${cy}" x2="${x1}" y2="${y1}" stroke="#c7d2fe" stroke-width="5" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#c7d2fe" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="11" fill="#ff3b2f"/><circle cx="${x1}" cy="${y1}" r="${lp===1?11:8}" fill="${lp===1?'#ff3b2f':'#f2f4f8'}"/><circle cx="${x2}" cy="${y2}" r="${lp===1?11:8}" fill="${lp===1?'#ff3b2f':'#f2f4f8'}"/>`};
+ ang($('#vsO3'),117,1);ang($('#vsH2O'),104.5,2);
+ const v=new MolView($('#ozView'),{paper:true});toggles($('#ozTools'),v,[['lp','Lone pairs'],['tlp','Outer lone pairs'],['angle','Bond angle'],['elec','Electron pairs'],['labels','Labels']]);v.onAngle=a=>{const t=fmtAng(a);if($('#ozAng').textContent!==t)$('#ozAng').textContent=t};v.set(molSpec('O3'),'lewis');
+ $('#finishBtn').onclick=finish};
+function finish(){const all=allTasks();let d=0;all.forEach(i=>{if(P.done.has(i))d++});$('#finalStats').innerHTML=`You earned <b>${P.xp} XP</b> and completed <b>${d} of ${all.size}</b> challenges (${Math.round(d/all.size*100)}%).${d<all.size?' Revisit stations without a ✓ to reach 100%.':' Perfect score! 🌟'}`;$('#modal').classList.add('show');confetti(200);SND.play('win')}
+$('#closeModal').onclick=()=>$('#modal').classList.remove('show');
+$('#resetBtn').onclick=()=>{if(confirm('Reset all XP and progress on this device?')){['xp','done','seen','st'].forEach(k=>{try{localStorage.removeItem('vsepr_'+k)}catch(e){}});location.reload()}};
+
+/* P phenomenon: the bending stream */
+INIT.P=()=>{const cvs=$('#phCanvas'),ctx=cvs.getContext('2d'),zc=$('#phZoom'),zx=zc.getContext('2d'),scene=$('#phScene');
+ const S={W:0,H:0,dpr:1,bx:0,by:0,q:0,rub:0,liq:'w',drag:null,parts:[],level:0,bend:0,ccl4T:0,wetT:0,t:0};
+ const LIQ={w:{name:'water',f:'H₂O',pol:1,col:'103,232,249',fill:'rgba(56,189,248,.35)'},c:{name:'CCl₄',f:'CCl₄',pol:.035,col:'216,200,255',fill:'rgba(196,181,253,.28)'}};
+ function size(){const r=scene.getBoundingClientRect();S.dpr=Math.min(devicePixelRatio||1,2);const first=!S.W;S.W=r.width;S.H=r.height;cvs.width=S.W*S.dpr;cvs.height=S.H*S.dpr;if(first||S.bx>S.W-30){S.bx=S.W*.78;S.by=S.H*.46}
+  const zr=zc.getBoundingClientRect();zc.width=zr.width*S.dpr;zc.height=zr.height*S.dpr}
+ new ResizeObserver(size).observe(scene);size();
+ const fx=()=>S.W*.4,fy=78,beakT=()=>S.H-96;
+ const RX=40,RY=50;const inBal=(x,y)=>((x-S.bx)/RX)**2+((y-S.by)/RY)**2<1;
+ const pos=e=>{const r=cvs.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ cvs.addEventListener('pointerdown',e=>{const p=pos(e);if(((p.x-S.bx)/(RX+12))**2+((p.y-S.by)/(RY+14))**2<1){S.drag={dx:p.x-S.bx,dy:p.y-S.by};try{cvs.setPointerCapture(e.pointerId)}catch(_){}cvs.style.cursor='grabbing'}});
+ cvs.addEventListener('pointermove',e=>{const p=pos(e);if(S.drag){S.bx=Math.max(RX,Math.min(S.W-RX,p.x-S.drag.dx));S.by=Math.max(fy+RY,Math.min(beakT()-RY-20,p.y-S.drag.dy))}else cvs.style.cursor=((p.x-S.bx)/RX)**2+((p.y-S.by)/RY)**2<1.2?'grab':'default'});
+ const up=()=>{S.drag=null;cvs.style.cursor=''};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
+ const stepOk=n=>$('#phs'+n).classList.add('ok');
+ if(P.done.has('ph_rub'))stepOk(1);if(P.done.has('ph_bend'))stepOk(2);if(P.done.has('ph_ccl4'))stepOk(3);
+ $('#phRub').onclick=e=>{S.rub=1.1;SND.play('whoosh');setTimeout(()=>{SND.play('pop')},500);if(award('ph_rub',5,e.target))stepOk(1)};
+ $$('#phLiq button').forEach(b=>b.onclick=()=>{$$('#phLiq button').forEach(x=>x.classList.toggle('sel',x===b));S.liq=b.dataset.l;S.level=0;S.ccl4T=0;$('#phTag').textContent='Live demo · '+LIQ[S.liq].name;SND.play('tick')});
+ // molecules for zoom view
+ const M=[];for(let i=0;i<14;i++)M.push({x:(i%7+.5)/7,y:(Math.floor(i/7)+.5)/2,th:Math.random()*6.28,w:(Math.random()-.5)*2,ph:Math.random()*6});
+ const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
+ function drawBalloon(){const x=S.bx,y=S.by,wob=S.rub>0?Math.sin(S.t*40)*.12*Math.min(1,S.rub):0;ctx.save();ctx.translate(x,y);ctx.rotate(wob);
+  if(S.q>.02){const g=ctx.createRadialGradient(0,0,RX*.6,0,0,RX*3.2);g.addColorStop(0,`rgba(253,224,71,${.18*S.q})`);g.addColorStop(1,'rgba(253,224,71,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,RX*3.2,0,7);ctx.fill()}
+  ctx.strokeStyle='rgba(226,232,255,.5)';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(0,RY+6);ctx.bezierCurveTo(14,RY+40,-14,RY+70,6,RY+110);ctx.stroke();
+  const g=ctx.createRadialGradient(-12,-18,4,0,0,RY*1.1);g.addColorStop(0,'#ffd1dc');g.addColorStop(.35,'#fb7185');g.addColorStop(1,'#9f1239');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,RX,RY,0,0,7);ctx.fill();
+  ctx.fillStyle='#be123c';ctx.beginPath();ctx.moveTo(-6,RY+8);ctx.lineTo(6,RY+8);ctx.lineTo(0,RY-2);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(-14,-22,7,13,-.5,0,7);ctx.fill();
+  const n=Math.round(S.q*12);ctx.font='800 17px JetBrains Mono, monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
+  for(let i=0;i<n;i++){const a=i/12*Math.PI*2+S.t*.4,r=.62+.12*Math.sin(i*2.3);ctx.fillText('−',Math.cos(a)*RX*r,Math.sin(a)*RY*r+Math.sin(S.t*3+i)*1.5)}
+  ctx.restore();
+  if(S.rub>0){ctx.save();ctx.strokeStyle='rgba(253,224,71,.8)';ctx.lineWidth=2;for(let i=0;i<6;i++){const a=Math.random()*6.28,r1=RX+8,r2=RX+18+Math.random()*10;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1*1.2);ctx.lineTo(x+Math.cos(a)*r2,y+Math.sin(a)*r2*1.2);ctx.stroke()}ctx.restore()}}
+ function drawScene(dt){const W=S.W,H=S.H,L=LIQ[S.liq],X=fx(),bt=beakT();ctx.setTransform(S.dpr,0,0,S.dpr,0,0);ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(148,163,255,.06)';ctx.lineWidth=1;for(let gx=0;gx<W;gx+=32){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke()}for(let gy=0;gy<H;gy+=32){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke()}
+  // faucet
+  const mg=ctx.createLinearGradient(0,30,0,70);mg.addColorStop(0,'#cbd5e1');mg.addColorStop(1,'#64748b');ctx.fillStyle=mg;
+  ctx.beginPath();ctx.roundRect?ctx.roundRect(X-120,34,130,22,8):ctx.rect(X-120,34,130,22);ctx.fill();ctx.beginPath();ctx.roundRect?ctx.roundRect(X-12,40,24,fy-40,5):ctx.rect(X-12,40,24,fy-40);ctx.fill();
+  ctx.fillStyle='#94a3b8';ctx.fillRect(X-75,18,18,18);ctx.fillStyle='#e2e8f0';ctx.fillRect(X-88,12,44,8);
+  ctx.font='700 12px JetBrains Mono, monospace';ctx.fillStyle='#0b1020';ctx.textAlign='center';ctx.fillText(L.f,X-60,49);
+  // beaker
+  const bw=150,bx0=X-bw/2;ctx.fillStyle=L.fill;const lv=Math.min(60,S.level);ctx.fillRect(bx0+3,H-26-lv,bw-6,lv);
+  ctx.strokeStyle='rgba(226,232,255,.55)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(bx0-6,bt);ctx.lineTo(bx0,bt+6);ctx.lineTo(bx0,H-24);ctx.lineTo(bx0+bw,H-24);ctx.lineTo(bx0+bw,bt+6);ctx.lineTo(bx0+bw+6,bt);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(bx0+10,bt+12,8,H-50-bt);ctx.fillStyle='rgba(148,163,255,.12)';ctx.fillRect(0,H-22,W,22);
+  // particles
+  const k=6.5e6*S.q*L.pol;for(let i=0;i<10;i++)S.parts.push({x:X+(Math.random()-.5)*5,y:fy+2,vx:0,vy:70+Math.random()*12});
+  let sumX=0,cnt=0;const bandY=bt-30;let hit=false;
+  for(const p of S.parts){const dx=S.bx-p.x,dy=S.by-p.y,d2=dx*dx+dy*dy+500,d=Math.sqrt(d2);let a=k/d2;if(a>7000)a=7000;p.vx+=a*dx/d*dt;p.vy+=(900+a*dy/d*.3)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(inBal(p.x,p.y)){const nx=(p.x-S.bx)/RX,ny=(p.y-S.by)/RY,nl=Math.hypot(nx,ny)||1;p.x=S.bx+nx/nl*RX*1.02;p.vx=-Math.abs(p.vx)*Math.sign(S.bx-X||1)*.2}if(Math.abs(p.y-bandY)<12){sumX+=p.x;cnt++}}
+  S.parts=S.parts.filter(p=>{if(p.y>H-26-lv||p.x<-20||p.x>W+20){if(p.y>H-30-lv&&Math.abs(p.x-X)<bw/2)S.level+=.004;return false}return true});
+  ctx.globalCompositeOperation='lighter';for(const p of S.parts){ctx.fillStyle=`rgba(${L.col},.24)`;ctx.beginPath();ctx.arc(p.x,p.y,3.8,0,7);ctx.fill()}ctx.globalCompositeOperation='source-over';
+  if(cnt){const xm=sumX/cnt;S.bend+=(Math.atan2(xm-X,bandY-fy)*180/Math.PI-S.bend)*Math.min(1,dt*5)}
+  hit=Math.abs(S.bx-X)<RX*.8&&S.by>fy&&S.by<bt;if(hit&&S.q>.05&&S.t-S.wetT>2){S.wetT=S.t;S.q=0;SND.play('bad');toast('💦 Splash! The balloon touched the liquid and lost its charge. Rub it again, and keep a small gap this time.','no')}
+  drawBalloon()}
+ function drawZoom(dt){const w=zc.width/S.dpr,h=zc.height/S.dpr;zx.setTransform(S.dpr,0,0,S.dpr,0,0);zx.clearRect(0,0,w,h);const L=S.liq;
+  const dx=S.bx-fx(),dy=S.by-(S.H*.5),dist=Math.hypot(dx,dy),dir=Math.atan2(dy,dx);const f=Math.max(0,Math.min(1,S.q*Math.pow(150/Math.max(dist,60),2)));
+  // balloon indicator
+  const ix=w/2+Math.cos(dir)*(w/2-18),iy=h/2+Math.sin(dir)*(h/2-18);zx.globalAlpha=.25+.75*S.q;zx.fillStyle='#fb7185';zx.beginPath();zx.arc(ix,iy,13,0,7);zx.fill();zx.fillStyle='#fff';zx.font='800 14px JetBrains Mono, monospace';zx.textAlign='center';zx.textBaseline='middle';zx.fillText(S.q>.05?'−':'0',ix,iy+1);zx.globalAlpha=1;
+  M.forEach((m,i)=>{const cx=18+m.x*(w-36)+Math.sin(S.t*1.3+m.ph)*4+(L==='w'?Math.cos(dir)*f*10:0),cy=18+m.y*(h-36)+Math.cos(S.t*1.1+m.ph)*4+(L==='w'?Math.sin(dir)*f*10:0);
+   if(L==='w'){m.th+=angDiff(dir,m.th)*f*5*dt+m.w*(1-f*.85)*dt*1.6;}else{m.th+=m.w*dt*1.6}
+   if(Math.random()<.01)m.w=(Math.random()-.5)*2.4;
+   zx.save();zx.translate(cx,cy);zx.rotate(m.th);
+   if(L==='w'){const ha=deg(52.25),r=15;[[Math.cos(ha)*r,Math.sin(ha)*r],[Math.cos(ha)*r,-Math.sin(ha)*r]].forEach(([x,y])=>{zx.strokeStyle='#e2e8ff';zx.lineWidth=3;zx.beginPath();zx.moveTo(0,0);zx.lineTo(x,y);zx.stroke();zx.fillStyle='#f8fafc';zx.beginPath();zx.arc(x,y,5.5,0,7);zx.fill()});
+    zx.fillStyle='#ff4d42';zx.beginPath();zx.arc(0,0,9,0,7);zx.fill();zx.rotate(-m.th);zx.font='700 9px Inter';zx.fillStyle='#fda4af';zx.fillText('δ−',-Math.cos(m.th)*16,-Math.sin(m.th)*16);zx.fillStyle='#a5f3fc';zx.fillText('δ+',Math.cos(m.th)*24,Math.sin(m.th)*24)}
+   else{[0,1,2,3].forEach(j=>{const a=j*Math.PI/2+.4,r=j%2?11:17;zx.strokeStyle='#e2e8ff';zx.lineWidth=2.5;zx.beginPath();zx.moveTo(0,0);zx.lineTo(Math.cos(a)*r,Math.sin(a)*r);zx.stroke();zx.fillStyle=j%2?'#22a04a':'#34d35e';zx.beginPath();zx.arc(Math.cos(a)*r,Math.sin(a)*r,j%2?4.5:6,0,7);zx.fill()});zx.fillStyle='#4c5364';zx.beginPath();zx.arc(0,0,6.5,0,7);zx.fill()}
+   zx.restore()});
+  const note=S.q<.05?'The balloon has no charge, so the molecules just tumble around randomly. Try rubbing the balloon!':L==='w'?(f>.25?'<b>Water molecules swing their δ+ hydrogen ends toward the negative balloon.</b> The whole stream gets pulled sideways.':'Bring the balloon closer and watch the water molecules start to line up.'):'<b>CCl₄ molecules keep tumbling.</b> Each C–Cl bond is polar, but the four bonds point evenly in 3-D and cancel, so there\'s no charged end to attract.';
+  const zn=$('#phZoomNote');if(zn.dataset.n!==note){zn.dataset.n=note;zn.innerHTML=note}}
+ let last=performance.now();
+ function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(scene.offsetParent!==null&&S.W){S.t+=dt;if(S.rub>0){S.rub-=dt;S.q=Math.min(1,S.q+dt*1.1)}
+   drawScene(dt);drawZoom(dt);$('#phMeter').style.width=(S.q*100)+'%';const b=Math.abs(S.bend);$('#phBend').textContent=b.toFixed(0)+'°';
+   if(S.liq==='w'&&b>8&&award('ph_bend',10,$('#phBend'))){stepOk(2);toast('🌊 The water bends toward the balloon! Now try <b>CCl₄</b>.','ok')}
+   if(S.liq==='c'&&S.q>.5&&Math.hypot(S.bx-fx(),S.by-S.H*.5)<170){S.ccl4T+=dt;if(S.ccl4T>1.5&&award('ph_ccl4',10,$('#phBend'))){stepOk(3);toast('🤔 The CCl₄ stream falls almost straight! Both liquids have polar bonds… so what\'s different?','ok')}}}
+  requestAnimationFrame(frame)}
+ requestAnimationFrame(frame);
+ // notice & wonder
+ const NW=['The stream only bends when the balloon is charged','The closer the balloon, the bigger the bend','The balloon never has to touch the water','Water bends but CCl₄ barely moves','The stream bends toward the balloon, not away','Touching the stream ruins the effect'];
+ const saved=store.get('nw',{c:[],t:''});const ch=$('#nwChips');ch.innerHTML=NW.map((n,i)=>`<button data-i="${i}" class="${saved.c.includes(i)?'sel':''}">${n}</button>`).join('');$('#nwText').value=saved.t||'';
+ $$('button',ch).forEach(b=>b.onclick=()=>{b.classList.toggle('sel');SND.play('tick')});
+ $('#nwSave').onclick=e=>{const c=$$('button.sel',ch).map(b=>+b.dataset.i),t=$('#nwText').value.trim();store.set('nw',{c,t});if(c.length<2&&t.length<8){$('#nwMsg').textContent='Pick at least 2 observations or write a wonder.';SND.play('bad');return}$('#nwMsg').textContent='✓ Saved. Keep these questions in mind as you investigate!';SND.play('ok');award('ph_nw',10,e.target)};
+ // first idea
+ const IDEAS=['Water is attracted just because it\'s wet','Something about water molecules makes one side slightly charged, and the charged balloon pulls on it','Air pushed by the balloon moves the water','Gravity gets weaker near the balloon'];const si=store.get('idea',-1);
+ $('#phIdea').innerHTML=IDEAS.map((t,i)=>`<button class="opt ${si===i?'sel':''}" data-i="${i}">${t}</button>`).join('');
+ $$('#phIdea .opt').forEach(b=>b.onclick=()=>{$$('#phIdea .opt').forEach(x=>x.classList.toggle('sel',x===b));store.set('idea',+b.dataset.i);SND.play('pop');if(award('ph_idea',5,b))toast('💡 Idea recorded! You\'ll test it as you work through the stations.','ok')});
+ let mv=null;const showM=id=>{if(!mv){mv=new MolView($('#phMv'),{hull:false,tlp:false})}mv.set(molSpec(id),'pop');SND.play('pop')};
+ $('#phReveal').onclick=()=>{const r=$('#phExp');r.classList.toggle('show');$('#phReveal').textContent=r.classList.contains('show')?'Hide the explanation':'🔒 Reveal the explanation (best after Station 8)';if(r.classList.contains('show'))requestAnimationFrame(()=>showM('H2O'))};
+ $('#phMH2O').onclick=()=>showM('H2O');$('#phMCCl4').onclick=()=>showM('CCl4')};
+
+/* boot */
+// register all tasks up front so the progress % is honest even before stations are opened
+(function preRegister(){['ph_rub','ph_bend','ph_ccl4','ph_nw','ph_idea'].forEach(i=>register(i,'P'));Object.entries(Q).forEach(([k,arr])=>arr.forEach(q=>register(q.id,parseInt(k))));register('ex_all',1);['CH4','BeF2','NH3','H2CO','H2O','CO2'].forEach(id=>register('det_'+id,2));register('q7',2);['lab_ax4','lab_ax3e','lab_ax2e2','lab_flat','q10a','q10b','q10c'].forEach(i=>register(i,3));register('gal_all',4);MODEL1.forEach(id=>register('m_'+id,4));register('sq_all',5);['pf1','pf2','pf3','pf4','pf3d'].forEach(i=>register(i,6));['H2S','PH3','CCl4','CS2'].forEach(id=>register('ch_'+id,7))})();
+if(!NOGL)requestAnimationFrame(loop);
+go(store.get('st','P'));updateHUD();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chasing the Light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a14; --bg2:#0b1222; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.18);
+  --ink:#eef2ff; --ink2:#c9d1ea; --muted:#8e9abb;
+  --chlA:#22c3a6; --chlB:#b5dc4f; --caro:#ffa62b; --action:#e9ecff;
+  --accent:#b77cff; --pink:#ff5fae; --good:#3ee08f; --bad:#ff6b6b; --warn:#ffd166;
+  --spectrum:linear-gradient(90deg,#7a00ff,#3b3bff 18%,#00a8ff 30%,#00e08a 42%,#9dff00 55%,#ffee00 62%,#ff9a00 74%,#ff2a00 88%,#c00000);
+  --radius:18px;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{background:
+  radial-gradient(1100px 600px at 85% -10%,rgba(183,124,255,.16),transparent 60%),
+  radial-gradient(900px 500px at -10% 10%,rgba(34,195,166,.12),transparent 60%),
+  var(--bg);min-height:100vh;overflow-x:hidden}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer}
+h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.02em;margin:0;line-height:1.15}
+p{margin:0 0 .8em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.kicker{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.spectrum-text{background:var(--spectrum);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- Header ---------- */
+header.top{position:sticky;top:0;z-index:50;background:rgba(6,10,20,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;gap:16px;padding:12px 20px;max-width:1180px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:conic-gradient(from 200deg,#7a00ff,#00a8ff,#00e08a,#ffee00,#ff2a00,#7a00ff);display:grid;place-items:center;flex:none;box-shadow:0 0 24px rgba(183,124,255,.35)}
+.brand-mark svg{width:22px;height:22px}
+.brand-title{font-family:var(--display);font-weight:700;font-size:1.05rem;white-space:nowrap}
+.brand-sub{font-size:.72rem;color:var(--muted);white-space:nowrap}
+.progress{margin-left:auto;display:flex;align-items:center;gap:10px}
+.progress-label{font-size:.72rem;color:var(--muted);font-family:var(--mono)}
+.pips{display:flex;gap:6px}
+.pip{width:26px;height:8px;border-radius:99px;background:rgba(255,255,255,.12);transition:.4s}
+.pip.done{background:var(--spectrum);box-shadow:0 0 10px rgba(183,124,255,.6)}
+nav.tabs{display:flex;gap:6px;padding:0 20px 10px;max-width:1180px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--ink2);font-weight:600;font-size:.9rem;transition:.2s}
+.tab .num{font-family:var(--mono);font-size:.7rem;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--panel2);color:var(--muted)}
+.tab:hover{background:var(--panel)}
+.tab.active{background:var(--panel2);border-color:var(--line2);color:#fff}
+.tab.active .num{background:var(--spectrum);color:#000}
+.tab .check{display:none;color:var(--good);font-size:.85rem}
+.tab.complete .check{display:inline}
+
+/* ---------- Layout ---------- */
+main{padding:28px 0 60px}
+section.panel{display:none;animation:fadeUp .5s ease both}
+section.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.stack>*+*{margin-top:20px}
+.section-head{margin:40px 0 16px;display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.section-head h2{font-size:clamp(1.4rem,2.6vw,2rem)}
+.section-head p{max-width:620px;color:var(--ink2);margin:6px 0 0}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:.78rem;color:var(--ink2);font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:#fff;font-weight:600;font-size:.92rem;transition:.18s}
+.btn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,#8f5bff,#ff5fae);border-color:transparent;box-shadow:0 8px 28px rgba(183,124,255,.35)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.small{padding:7px 12px;font-size:.82rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.callout{border-left:3px solid var(--accent);background:rgba(183,124,255,.08);padding:14px 16px;border-radius:0 12px 12px 0;color:var(--ink2)}
+.callout b{color:#fff}
+.big-idea{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:14px;background:linear-gradient(135deg,rgba(34,195,166,.12),rgba(183,124,255,.10));border:1px solid var(--line)}
+.big-idea .ico{font-size:1.4rem;line-height:1}
+.next-row{display:flex;justify-content:flex-end;margin-top:28px}
+textarea,input[type=text]{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line2);border-radius:12px;color:var(--ink);padding:12px 14px;font-family:var(--body);font-size:.95rem;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- Tab 1: Phenomenon ---------- */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:0;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#0c0816;min-height:520px}
+.hero-text{padding:44px 40px;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(600px 400px at 0% 100%,rgba(255,95,174,.18),transparent 70%)}
+.hero h1{font-size:clamp(2rem,4.4vw,3.4rem);margin:14px 0 18px}
+.hero p.lede{font-size:1.08rem;color:var(--ink2);max-width:520px}
+.hero-photo{position:relative;min-height:340px}
+.hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c0816 0%,transparent 35%)}
+.photo-tag{position:absolute;z-index:2;right:14px;bottom:14px;font-size:.72rem;background:rgba(0,0,0,.6);padding:5px 10px;border-radius:8px;color:#ddd;backdrop-filter:blur(6px)}
+.dq{margin-top:22px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line2)}
+.dq .kicker{color:var(--pink)}
+.dq h3{font-size:1.18rem;margin-top:6px}
+
+.evidence{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.flip{perspective:1200px;height:360px;cursor:pointer}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip.flipped .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line)}
+.face.front img{width:100%;height:100%;object-fit:cover;transition:transform 4s ease}
+.flip:hover .face.front img{transform:scale(1.07)}
+.face.front .lbl{position:absolute;left:0;right:0;bottom:0;padding:44px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.88));}
+.face.front .lbl .kicker{color:#fff;opacity:.75;font-size:.64rem}
+.face.front .lbl h4{font-size:1.02rem;margin-top:4px}
+.face.front .tap{position:absolute;top:10px;right:10px;font-size:.68rem;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:8px;font-family:var(--mono)}
+.face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#1a1230,#0d1424);padding:16px;display:flex;flex-direction:column;gap:8px;font-size:.84rem;line-height:1.45;overflow-y:auto;color:var(--ink2)}
+.face.back h4{color:#fff;font-size:1rem}
+.face.back .q{margin-top:auto;padding:10px 12px;border-radius:10px;background:rgba(255,95,174,.12);border:1px solid rgba(255,95,174,.3);color:#ffd6ea;font-size:.85rem}
+.face.back .q b{color:#fff}
+
+.nw{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.nw label{display:block;font-weight:600;margin-bottom:8px}
+.nw label span{font-family:var(--mono);font-size:.72rem;color:var(--muted);font-weight:500;margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.chip{padding:10px 16px;border-radius:99px;border:2px solid var(--line2);background:transparent;color:#fff;font-weight:600;display:flex;align-items:center;gap:8px;transition:.2s}
+.chip .dot{width:14px;height:14px;border-radius:50%}
+.chip.on{border-color:#fff;background:rgba(255,255,255,.12);box-shadow:0 0 18px var(--glow,transparent)}
+.chip:disabled{cursor:default}
+.locked-note{font-size:.88rem;color:var(--good);margin-top:6px;display:none}
+
+/* ---------- Tab 2: Concept ---------- */
+.em-bar{display:flex;height:64px;border-radius:14px;overflow:hidden;border:1px solid var(--line2);margin:14px 0 10px}
+.em-seg{flex:1;border:none;color:#fff;font-weight:700;font-size:.78rem;position:relative;transition:.25s;padding:4px;font-family:var(--display);letter-spacing:.01em}
+.em-seg:hover{filter:brightness(1.25)}
+.em-seg.sel{box-shadow:inset 0 0 0 3px #fff}
+.em-seg[data-k=vis]{flex:1.4;background:var(--spectrum);color:#000;text-shadow:0 0 6px rgba(255,255,255,.8)}
+.em-scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.em-info{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-top:14px;min-height:96px}
+.em-info .big{font-size:2.6rem}
+.em-info h4{font-size:1.15rem}
+.wave-wrap{position:relative;border-radius:16px;overflow:hidden;background:#03060d;border:1px solid var(--line)}
+canvas#wave{width:100%;height:190px;display:block}
+.wave-readout{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.stat{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .k{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono)}
+.stat .v{font-family:var(--mono);font-size:1.15rem;font-weight:700;margin-top:2px}
+.slider-row{display:flex;align-items:center;gap:14px;margin-top:16px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:99px;background:var(--spectrum);outline:none;border:1px solid var(--line2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid #111;box-shadow:0 0 0 2px #fff,0 4px 14px rgba(0,0,0,.5);cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #111;cursor:grab}
+input[type=range].plain{background:rgba(255,255,255,.14)}
+.energy-meter{height:12px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.energy-meter i{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#ff5fae,#b77cff);transition:width .25s}
+
+.pigments{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pig{border-radius:16px;padding:18px;border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden}
+.pig::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c)}
+.pig .swatch{width:44px;height:44px;border-radius:12px;background:var(--c);box-shadow:0 0 24px var(--c);margin-bottom:12px}
+.pig h4{font-size:1.1rem}
+.pig .role{font-size:.78rem;font-family:var(--mono);color:var(--c);margin:4px 0 10px;text-transform:uppercase;letter-spacing:.06em}
+.pig ul{margin:0;padding-left:18px;color:var(--ink2);font-size:.9rem}
+.photo-fig{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;position:relative}
+.photo-fig img{width:100%;height:100%;object-fit:cover}
+.photo-fig figcaption{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:.82rem;color:#ddd}
+figure{margin:0}
+
+.sim{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:stretch}
+.sim svg{width:100%;height:auto;display:block;background:radial-gradient(500px 300px at 50% 60%,rgba(34,195,166,.08),transparent),#04070f;border-radius:16px;border:1px solid var(--line)}
+.colorbtns{display:flex;flex-wrap:wrap;gap:8px}
+.cbtn{width:42px;height:42px;border-radius:12px;border:2px solid transparent;transition:.15s}
+.cbtn.sel{border-color:#fff;transform:scale(1.08);box-shadow:0 0 16px var(--g)}
+.seg{display:inline-flex;background:rgba(0,0,0,.3);border:1px solid var(--line2);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:none;background:transparent;color:var(--ink2);padding:7px 12px;border-radius:9px;font-weight:600;font-size:.84rem}
+.seg button.on{background:rgba(255,255,255,.14);color:#fff}
+.tally{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tally .stat .v{font-size:1.6rem}
+
+.quiz{display:grid;gap:14px}
+.qcard{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.qcard h4{font-size:1rem;font-family:var(--body);font-weight:600;margin-bottom:12px;letter-spacing:0}
+.qcard .num{font-family:var(--mono);color:var(--accent);margin-right:6px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:11px 14px;border-radius:11px;border:1px solid var(--line2);background:rgba(0,0,0,.2);color:var(--ink);font-size:.92rem;transition:.15s}
+.opt:hover:not(:disabled){background:rgba(255,255,255,.07)}
+.opt.right{border-color:var(--good);background:rgba(62,224,143,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.1)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;font-size:.88rem;color:var(--ink2);display:none;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04)}
+.fb.show{display:block;animation:fadeUp .3s}
+.fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
+
+/* ---------- Graph common ---------- */
+.graph-shell{display:grid;grid-template-columns:1fr 300px;gap:20px}
+.graph-card{padding:14px 14px 8px;background:#050912;border:1px solid var(--line);border-radius:20px;position:relative}
+.graph-card svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.axis text{fill:var(--muted);font-family:var(--mono);font-size:12px}
+.axis line,.axis path{stroke:rgba(255,255,255,.25)}
+.gridline{stroke:rgba(255,255,255,.06)}
+.axis-title{fill:var(--ink2);font-family:var(--body);font-size:14px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.lg{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-size:.84rem;font-weight:600;transition:.15s}
+.lg i{width:22px;height:4px;border-radius:2px;background:var(--c)}
+.lg.dashed i{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 9px)}
+.lg.off{opacity:.4}
+.lg.off i{background:var(--muted)}
+.readout{display:flex;flex-direction:column;gap:12px}
+.lambda-big{display:flex;align-items:center;gap:14px}
+.lambda-big .sw{width:58px;height:58px;border-radius:16px;flex:none;transition:background .1s}
+.lambda-big .v{font-family:var(--mono);font-size:2rem;font-weight:700;line-height:1}
+.lambda-big .n{font-size:.9rem;color:var(--ink2);margin-top:4px}
+.rbar{display:grid;grid-template-columns:108px 1fr 44px;gap:10px;align-items:center;font-size:.85rem}
+.rbar .track{height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.rbar .track i{display:block;height:100%;border-radius:99px;background:var(--c);transition:width .12s}
+.rbar .val{font-family:var(--mono);text-align:right;font-weight:700}
+.rbar.off{opacity:.3}
+.guide{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.gstep{text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:.2s}
+.gstep .s{font-family:var(--mono);font-size:.7rem;color:var(--accent);letter-spacing:.1em}
+.gstep h4{font-size:.98rem;margin:4px 0}
+.gstep p{font-size:.82rem;color:var(--muted);margin:0}
+.gstep.on{border-color:var(--accent);background:rgba(183,124,255,.12);box-shadow:0 0 0 1px var(--accent) inset}
+.guide-explain{margin-top:12px;min-height:54px}
+.spec svg{width:100%;height:auto;display:block}
+.challenge{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.challenge .badge{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;background:var(--panel2)}
+.challenge.solved{border-color:rgba(62,224,143,.5);background:rgba(62,224,143,.06)}
+.challenge.solved .badge{background:var(--good);color:#000}
+.challenge .msg{font-size:.85rem;margin-top:4px;color:var(--ink2);min-height:1em}
+.hint-line{font-size:.82rem;color:var(--muted);margin-top:8px}
+
+/* ---------- Tab 4 ---------- */
+.bar-shell{display:grid;grid-template-columns:1fr 320px;gap:20px}
+.leafswatch{height:120px;border-radius:16px;border:1px solid var(--line2);display:grid;place-items:center;position:relative;overflow:hidden;transition:background .6s}
+.leafswatch svg{width:80px;height:80px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+.score-ring{font-family:var(--mono);font-size:2.4rem;font-weight:700}
+.bar-hint{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:.78rem;background:rgba(183,124,255,.2);border:1px solid rgba(183,124,255,.5);color:#fff;padding:5px 12px;border-radius:99px;pointer-events:none;white-space:nowrap;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-3px)}}
+
+/* ---------- Tab 5 ---------- */
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.chamber{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line2);background:#05070c;align-self:start}
+.chamber svg{width:100%;height:100%;display:block}
+.led-row{display:grid;grid-template-columns:80px 1fr 52px;gap:12px;align-items:center;margin-bottom:14px}
+.led-row .nm{font-weight:700;display:flex;align-items:center;gap:8px;font-size:.92rem}
+.led-row .nm i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.led-row input[type=range]{background:linear-gradient(90deg,rgba(255,255,255,.08),var(--c))}
+.led-row .val{font-family:var(--mono);text-align:right;font-weight:700}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.status{padding:12px 14px;border-radius:12px;font-size:.9rem;margin-top:12px;border:1px solid var(--line)}
+.cer{display:grid;gap:16px}
+.cer .step{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.cer .step h4{display:flex;align-items:center;gap:10px;font-size:1.05rem;margin-bottom:10px}
+.cer .step h4 .tag{font-family:var(--mono);font-size:.7rem;padding:3px 8px;border-radius:6px;background:var(--accent);color:#000}
+.ev{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:11px;border:1px solid var(--line2);margin-bottom:8px;cursor:pointer;transition:.15s;font-size:.9rem;color:var(--ink2)}
+.ev:hover{background:rgba(255,255,255,.04)}
+.ev input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.ev.good{border-color:var(--good)} .ev.badpick{border-color:var(--bad)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mini-bars{display:flex;gap:6px;align-items:flex-end;height:80px;margin-top:8px}
+.mini-bars div{flex:1;border-radius:6px 6px 2px 2px;min-height:4px;transition:height .6s}
+
+/* toast & confetti */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);background:linear-gradient(135deg,#1d1435,#0f1b2c);border:1px solid var(--line2);padding:14px 20px;border-radius:16px;z-index:100;display:flex;align-items:center;gap:12px;width:max-content;box-shadow:0 20px 60px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.2,.9,.3,1.3);max-width:calc(100% - 32px)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast .t1{font-weight:700;font-family:var(--display)}
+.toast .t2{font-size:.82rem;color:var(--muted)}
+.toast .medal{font-size:1.8rem}
+.confetti{position:fixed;width:9px;height:14px;top:-20px;z-index:99;pointer-events:none;border-radius:2px}
+
+footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:.76rem;color:var(--muted)}
+footer a{color:var(--ink2)}
+footer details summary{cursor:pointer;color:var(--ink2);font-weight:600;font-size:.82rem}
+footer ul{padding-left:18px;margin:10px 0 0}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1000px){
+  .evidence{grid-template-columns:repeat(3,1fr)}
+  .graph-shell,.bar-shell{grid-template-columns:1fr}
+  .guide{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr}
+  .hero-photo{min-height:300px;order:-1}
+  .hero-photo::after{background:linear-gradient(0deg,#0c0816 0%,transparent 40%)}
+  .hero-text{padding:28px 22px}
+  .grid2,.nw,.sim,.lab,.compare{grid-template-columns:1fr}
+  .pigments,.grid3{grid-template-columns:1fr}
+  .wave-readout{grid-template-columns:repeat(2,1fr)}
+  .brand-sub,.progress-label{display:none}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  .evidence{grid-template-columns:1fr 1fr}
+  .flip{height:280px}
+  .em-seg{font-size:.6rem}
+  .meters{grid-template-columns:1fr}
+  .guide{grid-template-columns:1fr}
+  .topbar{padding:10px 16px}
+  .brand-title{font-size:.92rem}
+  .pip{width:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z" fill="#06120c" stroke="#06120c" stroke-width="1.5"/><path d="M5 19 13 11" stroke="#7dffc8" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+      <div>
+        <div class="brand-title">Chasing the Light</div>
+        <div class="brand-sub">Reading chlorophyll's absorption spectrum · Honors Biology</div>
+      </div>
+    </div>
+    <div class="progress" aria-label="Mission progress">
+      <span class="progress-label" id="progLabel">0 / 5 missions</span>
+      <div class="pips" id="pips"></div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button class="tab active" role="tab" data-tab="t1"><span class="num">01</span>The Phenomenon<span class="check">✓</span></button>
+    <button class="tab" role="tab" data-tab="t2"><span class="num">02</span>Light &amp; Pigments<span class="check">✓</span></button>
+    <button class="tab" role="tab" data-tab="t3"><span class="num">03</span>Absorption Spectrum<span class="check">✓</span></button>
+    <button class="tab" role="tab" data-tab="t4"><span class="num">04</span>Reflection Bar Graph<span class="check">✓</span></button>
+    <button class="tab" role="tab" data-tab="t5"><span class="num">05</span>Solve the Mystery<span class="check">✓</span></button>
+  </nav>
+</header>
+
+<main class="wrap">
+
+<!-- ======================= TAB 1: PHENOMENON ======================= -->
+<section class="panel active" id="t1" role="tabpanel">
+  <div class="hero">
+    <div class="hero-text">
+      <span class="kicker">● Phenomenon · Observe first</span>
+      <h1>Why are these farms <span class="spectrum-text" style="background:linear-gradient(90deg,#ff5fae,#b77cff,#5b7bff);-webkit-background-clip:text;background-clip:text">glowing purple?</span></h1>
+      <p class="lede">Inside supermarkets, shipping containers and skyscrapers, farmers grow lettuce and herbs under strange <b>pink-purple LEDs</b>. Sunlight is white. Electricity is expensive. So why would anyone light plants with only <b>red</b> and <b>blue</b>, and why do the leaves still look <b>green</b>?</p>
+      <div class="dq">
+        <div class="kicker">Driving question</div>
+        <h3>Which colors of light does a plant actually <em>use</em>, and how can a graph tell us?</h3>
+      </div>
+      <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn primary" href="#evidence" onclick="document.getElementById('evidence').scrollIntoView({behavior:'smooth'});return false;">Examine the evidence ↓</a>
+        <span class="pill">⏱ ~45 min · 5 missions</span>
+      </div>
+    </div>
+    <div class="hero-photo">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Vertikale_Landwirtschaft_in_einem_Supermarkt.jpg/960px-Vertikale_Landwirtschaft_in_einem_Supermarkt.jpg" alt="Shelves of herbs and microgreens growing inside a supermarket under pink-purple LED lights" onerror="this.style.display='none'">
+      <span class="photo-tag">Real photo · vertical farm inside a German supermarket</span>
+    </div>
+  </div>
+
+  <div class="section-head" id="evidence">
+    <div>
+      <span class="kicker">Evidence board</span>
+      <h2>Five real observations. Tap each card to investigate.</h2>
+      <p>Scientists start with careful observations. Flip every card and look for a pattern connecting <b>light</b>, <b>color</b> and <b>plants</b>.</p>
+    </div>
+    <span class="pill" id="flipCount">0 / 5 investigated</span>
+  </div>
+
+  <div class="evidence" id="evGrid">
+    <div class="flip" tabindex="0" role="button" aria-label="Evidence card 1">
+      <div class="flip-inner">
+        <div class="face front">
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/IFarm.fi_Vertical_farm_Finland.jpg/1280px-IFarm.fi_Vertical_farm_Finland.jpg" alt="A long aisle of a vertical farm in Finland with white lights over green plants">
+          <span class="tap">TAP ↻</span>
+          <div class="lbl"><span class="kicker">Evidence A</span><h4>A vertical farm in Finland</h4></div>
+        </div>
+        <div class="face back">
+          <h4>Evidence A · White-light farm</h4>
+          <p>Some indoor farms use white LEDs, which contain <b>every</b> color of visible light, much like sunlight.</p>
+          <p>Others switch to red + blue only. Both grow plants. One costs less to run.</p>
+          <div class="q"><b>Wonder:</b> If white light already works, what's wasted in it?</div>
+        </div>
+      </div>
+    </div>
+    <div class="flip" tabindex="0" role="button" aria-label="Evidence card 2">
+      <div class="flip-inner">
+        <div class="face front">
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Plant_under_a_phytolamp.jpg/1280px-Plant_under_a_phytolamp.jpg" alt="Pink cyclamen flowers glowing purple-blue under a plant grow lamp">
+          <span class="tap">TAP ↻</span>
+          <div class="lbl"><span class="kicker">Evidence B</span><h4>Flowers under a "phytolamp"</h4></div>
+        </div>
+        <div class="face back">
+          <h4>Evidence B · Grow-lamp glow</h4>
+          <p>A <b>phytolamp</b> ("plant lamp") makes everything look magenta. Your eyes see red light + blue light mixed together as purple-pink.</p>
+          <p>Plant scientists picked those two colors on purpose.</p>
+          <div class="q"><b>Wonder:</b> Why red and blue? Why not green?</div>
+        </div>
+      </div>
+    </div>
+    <div class="flip" tabindex="0" role="button" aria-label="Evidence card 3">
+      <div class="flip-inner">
+        <div class="face front">
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Veins_of_unidentified_green_leaf_backlit.jpg/1280px-Veins_of_unidentified_green_leaf_backlit.jpg" alt="A green leaf lit from behind by the sun so its veins glow">
+          <span class="tap">TAP ↻</span>
+          <div class="lbl"><span class="kicker">Evidence C</span><h4>A leaf held up to the sun</h4></div>
+        </div>
+        <div class="face back">
+          <h4>Evidence C · Green gets through</h4>
+          <p>White sunlight hits this leaf, but what comes out the other side, and what bounces back to your eye, is mostly <b>green</b>.</p>
+          <p>Something inside the leaf must be <em>removing</em> the other colors.</p>
+          <div class="q"><b>Wonder:</b> Where did the red and blue light go?</div>
+        </div>
+      </div>
+    </div>
+    <div class="flip" tabindex="0" role="button" aria-label="Evidence card 4">
+      <div class="flip-inner">
+        <div class="face front">
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Fluorescence_of_chlorophyll_under_UV_light.jpg/960px-Fluorescence_of_chlorophyll_under_UV_light.jpg" alt="Top: a flask of green chlorophyll extract. Bottom: the same flask glowing red under ultraviolet light" style="object-position:center 30%">
+          <span class="tap">TAP ↻</span>
+          <div class="lbl"><span class="kicker">Evidence D</span><h4>Green extract… glowing red?!</h4></div>
+        </div>
+        <div class="face back">
+          <h4>Evidence D · A red glow</h4>
+          <p>Students ground up leaves in alcohol to pull out the pigment <b>chlorophyll</b>. Under normal light the liquid is green (top). Under UV light it <b>glows red</b> (bottom)!</p>
+          <p>The chlorophyll is <em>absorbing</em> energy and giving some back off as red light.</p>
+          <div class="q"><b>Wonder:</b> Why does it glow, and why red?</div>
+        </div>
+      </div>
+    </div>
+    <div class="flip" tabindex="0" role="button" aria-label="Evidence card 5">
+      <div class="flip-inner">
+        <div class="face front">
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Green_Mountain_National_Forest_%2820241002-FS-GM-BAG-FallFoliage-009%29.jpg/1280px-Green_Mountain_National_Forest_%2820241002-FS-GM-BAG-FallFoliage-009%29.jpg" alt="Hills in Vermont covered in orange, red and yellow fall foliage with green pines">
+          <span class="tap">TAP ↻</span>
+          <div class="lbl"><span class="kicker">Evidence E</span><h4>Autumn in Vermont</h4></div>
+        </div>
+        <div class="face back">
+          <h4>Evidence E · Hidden colors</h4>
+          <p>Every fall, maple leaves turn orange and yellow. Those colors were in the leaf <b>all summer</b>, hidden under the green.</p>
+          <p>When the tree breaks down chlorophyll, the other pigments show through.</p>
+          <div class="q"><b>Wonder:</b> Do different pigments catch different colors?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div>
+      <span class="kicker">Notice &amp; wonder</span>
+      <h2>Record your thinking</h2>
+      <p>Your answers stay in this browser so you can come back to them in Mission 5.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="nw">
+      <div><label for="notice">I notice… <span>observations only</span></label><textarea id="notice" rows="4" placeholder="e.g. The leaf looks green both when light shines on it and through it…"></textarea></div>
+      <div><label for="wonder">I wonder… <span>testable questions</span></label><textarea id="wonder" rows="4" placeholder="e.g. Would a plant grow under only green light?"></textarea></div>
+    </div>
+    <div style="margin-top:22px">
+      <h3 style="font-size:1.15rem">🔮 Make a prediction</h3>
+      <p class="muted" style="margin-top:4px">Which colors of light do you think plants absorb and use <b>the most</b> for photosynthesis? Pick up to <b>three</b>.</p>
+      <div class="chips" id="predChips"></div>
+      <button class="btn primary" id="lockPred">Lock in my prediction 🔒</button>
+      <div class="locked-note" id="lockedNote">✓ Prediction locked. You'll test it against real data in Missions 3–5.</div>
+    </div>
+  </div>
+  <div class="next-row"><button class="btn" data-go="t2">Next: Light &amp; Pigments →</button></div>
+</section>
+
+<!-- ======================= TAB 2: CONCEPT ======================= -->
+<section class="panel" id="t2" role="tabpanel">
+  <div class="section-head" style="margin-top:6px">
+    <div>
+      <span class="kicker">Part A · The physics</span>
+      <h2>Light is electromagnetic energy</h2>
+      <p>Light travels as <b>electromagnetic (EM) waves</b>: rippling electric and magnetic fields that carry energy through space, even through the vacuum between the Sun and Earth. Light also arrives in tiny packets of energy called <b>photons</b>.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h3 style="font-size:1.1rem">The electromagnetic spectrum <span class="muted" style="font-weight:500;font-size:.9rem">· click a region</span></h3>
+      <span class="pill">← longer wavelength, lower energy · shorter wavelength, higher energy →</span>
+    </div>
+    <div class="em-bar" id="emBar">
+      <button class="em-seg" data-k="radio" style="background:#25304a">Radio</button>
+      <button class="em-seg" data-k="micro" style="background:#2d2f59">Micro&shy;wave</button>
+      <button class="em-seg" data-k="ir" style="background:#5a1f2a">Infrared</button>
+      <button class="em-seg sel" data-k="vis">VISIBLE</button>
+      <button class="em-seg" data-k="uv" style="background:#3b1d6b">UV</button>
+      <button class="em-seg" data-k="xray" style="background:#232a6b">X-ray</button>
+      <button class="em-seg" data-k="gamma" style="background:#14185a">Gamma</button>
+    </div>
+    <div class="em-scale"><span>~1 km</span><span>1 cm</span><span>10 µm</span><span>700–400 nm</span><span>10 nm</span><span>0.1 nm</span><span>0.001 nm</span></div>
+    <div class="em-info" id="emInfo"></div>
+  </div>
+
+  <div class="grid2" style="margin-top:20px">
+    <div class="card">
+      <h3 style="font-size:1.1rem">🌊 Wavelength explorer</h3>
+      <p class="muted" style="font-size:.9rem;margin-top:4px">Drag the slider through visible light. Watch how the <b>wavelength</b> (distance from crest to crest) changes the <b>color</b> and the <b>energy</b> of each photon.</p>
+      <div class="wave-wrap"><canvas id="wave" width="900" height="190"></canvas></div>
+      <div class="slider-row">
+        <span class="mono muted" style="font-size:.8rem">400</span>
+        <input type="range" id="wl" min="400" max="700" value="450" aria-label="Wavelength in nanometers">
+        <span class="mono muted" style="font-size:.8rem">700</span>
+      </div>
+      <div class="wave-readout">
+        <div class="stat"><div class="k">Wavelength λ</div><div class="v" id="wlV">450 nm</div></div>
+        <div class="stat"><div class="k">Color</div><div class="v" id="wlC">Blue</div></div>
+        <div class="stat" style="grid-column:span 2"><div class="k">Energy per photon</div><div class="v" id="wlE">High</div><div class="energy-meter"><i id="wlEM"></i></div></div>
+      </div>
+    </div>
+    <div class="stack">
+      <figure class="photo-fig" style="height:300px">
+        <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Light_spectrum_on_a_white_wall_caused_by_sunlight_going_through_prism_and_handmade_lampshade.jpg/960px-Light_spectrum_on_a_white_wall_caused_by_sunlight_going_through_prism_and_handmade_lampshade.jpg" alt="Sunlight split by a prism into a rainbow on a white wall" style="object-position:center 40%">
+        <figcaption><b>Real photo:</b> sunlight through a prism. "White" light is really a mixture of every visible wavelength, spread out here from violet to red.</figcaption>
+      </figure>
+      <div class="big-idea"><span class="ico">⚡</span><div><b>Big idea:</b> wavelength and energy are <b>inversely related</b>. Shorter waves (violet, blue) carry <b>more</b> energy per photon than longer waves (red).</div></div>
+      <div class="callout"><b>Why only 400–700 nm?</b> That narrow band is what both your eyes and plant pigments evolved to use. Biologists call it <b>PAR</b> (Photosynthetically Active Radiation). UV light carries enough energy to damage living cells, and infrared light carries too little to power photosynthesis.</div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div>
+      <span class="kicker">Part B · The biology</span>
+      <h2>Pigments: the light catchers</h2>
+      <p>A <b>pigment</b> is a colored substance that <b>absorbs</b> certain wavelengths of light and <b>reflects or transmits</b> the rest. The color you see is the light the pigment <em>doesn't</em> absorb. In plants, pigments are packed into the membranes of <b>chloroplasts</b>.</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <figure class="photo-fig" style="min-height:300px">
+      <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/4/49/Plagiomnium_affine_laminazellen.jpeg" alt="Microscope image of moss leaf cells packed with green, oval chloroplasts">
+      <figcaption><b>Real micrograph:</b> moss leaf cells (<i>Plagiomnium affine</i>). Each green oval is a <b>chloroplast</b> full of chlorophyll, the site of photosynthesis.</figcaption>
+    </figure>
+    <div class="grid2" style="gap:14px">
+      <figure class="photo-fig" style="min-height:300px">
+        <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/7/76/Chromatography_of_chlorophyll_results.jpg" alt="A chromatography strip showing separated bands of leaf pigments labeled carotene, pheophytin, chlorophyll a, chlorophyll b, lutein, violaxanthin and neoxanthin" style="object-fit:contain;background:#f4f4f2">
+      </figure>
+      <div class="card" style="display:flex;flex-direction:column;justify-content:center">
+        <span class="kicker">Real lab result</span>
+        <h4 style="font-size:1.05rem;margin:6px 0 8px">One leaf, many pigments</h4>
+        <p style="font-size:.9rem;color:var(--ink2)"><b>Chromatography</b> separates a leaf's pigment mix. A single green leaf contains <b>chlorophyll a</b> (blue-green), <b>chlorophyll b</b> (yellow-green) and yellow-orange <b>carotenoids</b> (carotene, lutein, and others).</p>
+        <p style="font-size:.9rem;color:var(--ink2);margin:0">Having several pigments lets a leaf capture a <b>wider range</b> of wavelengths.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pigments" style="margin-top:20px">
+    <div class="pig" style="--c:var(--chlA)"><div class="swatch"></div><h4>Chlorophyll a</h4><div class="role">Primary pigment</div><ul><li>The <b>main</b> photosynthetic pigment: it captures the light energy plants use to make sugar</li><li>Absorbs mostly <b>violet-blue</b> (~430 nm) and <b>red</b> (~662 nm)</li><li>Looks blue-green</li></ul></div>
+    <div class="pig" style="--c:var(--chlB)"><div class="swatch"></div><h4>Chlorophyll b</h4><div class="role">Accessory pigment</div><ul><li>Absorbs <b>blue</b> (~453 nm) and <b>red-orange</b> (~642 nm), filling gaps in chlorophyll a's range</li><li>Passes captured energy to chlorophyll a</li><li>Looks yellow-green</li></ul></div>
+    <div class="pig" style="--c:var(--caro)"><div class="swatch"></div><h4>Carotenoids</h4><div class="role">Accessory pigments</div><ul><li>Absorb <b>blue to blue-green</b> (~420–500 nm)</li><li>Pass energy to chlorophyll and <b>protect</b> it from excess light damage</li><li>Look yellow-orange, the colors of fall</li></ul></div>
+  </div>
+
+  <div class="section-head">
+    <div>
+      <span class="kicker">Simulation</span>
+      <h2>Photon shooter: absorbed or reflected?</h2>
+      <p>Choose a pigment and a color of light, then fire photons. <b>Absorbed</b> photons give their energy to the pigment (energy captured!). <b>Reflected</b> photons bounce off and reach your eye, and that's the color you see.</p>
+    </div>
+  </div>
+  <div class="sim">
+    <svg id="photonSvg" viewBox="0 0 640 380" aria-label="Photon simulation"></svg>
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:8px">1 · Pigment in the leaf</div>
+      <div class="seg" id="pigSeg">
+        <button data-p="leaf" class="on">Whole leaf</button><button data-p="a">Chl a</button><button data-p="b">Chl b</button><button data-p="c">Carotenoids</button>
+      </div>
+      <div style="font-weight:600;margin:16px 0 8px">2 · Color of light</div>
+      <div class="colorbtns" id="colorBtns"></div>
+      <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+        <button class="btn primary" id="fireBtn">Fire 20 photons ⚡</button>
+        <button class="btn small" id="resetSim">Reset</button>
+      </div>
+      <div class="tally">
+        <div class="stat"><div class="k">Absorbed</div><div class="v" id="tAbs" style="color:var(--good)">0</div></div>
+        <div class="stat"><div class="k">Reflected</div><div class="v" id="tRef" style="color:var(--warn)">0</div></div>
+      </div>
+      <p class="hint-line" id="simMsg">Tip: try green light on the whole leaf, then red. What's different?</p>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:20px"><b>Back to Evidence D, the red glow:</b> in a living leaf, the energy chlorophyll absorbs is passed along to make sugar. In a test tube there's nowhere for that energy to go, so chlorophyll gives some of it back off as a red glow. That glow is called <b>fluorescence</b>.</div>
+
+  <div class="section-head">
+    <div><span class="kicker">Mission 2 · Check your understanding</span><h2>Quick check</h2></div>
+    <span class="pill" id="q2score">0 / 4 correct</span>
+  </div>
+  <div class="quiz" id="quiz2"></div>
+  <div class="next-row"><button class="btn" data-go="t3">Next: Read the Absorption Spectrum →</button></div>
+</section>
+
+<!-- ======================= TAB 3: ABSORPTION SPECTRUM ======================= -->
+<section class="panel" id="t3" role="tabpanel">
+  <div class="section-head" style="margin-top:6px">
+    <div>
+      <span class="kicker">Mission 3 · Data analysis</span>
+      <h2>The absorption spectrum of photosynthetic pigments</h2>
+      <p>A <b>spectrophotometer</b> shines one wavelength at a time through a pigment extract and measures how much light is absorbed. Plotting <b>absorbance vs. wavelength</b> gives an <b>absorption spectrum</b>, the pigment's "light fingerprint." <b>Drag across the graph</b> to scan wavelengths.</p>
+    </div>
+  </div>
+
+  <div class="legend" id="legend3">
+    <button class="lg" data-s="a" style="--c:var(--chlA)"><i></i>Chlorophyll a</button>
+    <button class="lg" data-s="b" style="--c:var(--chlB)"><i></i>Chlorophyll b</button>
+    <button class="lg" data-s="c" style="--c:var(--caro)"><i></i>Carotenoids</button>
+    <button class="lg dashed off" data-s="act" style="--c:var(--action)"><i></i>Action spectrum (rate of photosynthesis)</button>
+  </div>
+
+  <div class="graph-shell">
+    <div class="graph-card"><svg id="absSvg" viewBox="0 0 820 470" role="img" aria-label="Absorption spectrum graph. Use left and right arrow keys to move the wavelength cursor." tabindex="0"></svg></div>
+    <div class="readout">
+      <div class="card" style="padding:18px">
+        <div class="lambda-big"><div class="sw" id="rdSw"></div><div><div class="v" id="rdV">430 nm</div><div class="n" id="rdN">Violet light</div></div></div>
+        <div style="margin-top:16px;display:grid;gap:10px" id="rdBars"></div>
+        <p class="hint-line">⌨️ Click the graph, then use ← → keys for 1 nm steps (hold Shift for 10).</p>
+      </div>
+      <div class="card spec" style="padding:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:.9rem">Spectrophotometer view</b><span class="seg" id="cuvSeg" style="padding:2px;flex-wrap:nowrap"><button data-p="a" class="on" style="padding:4px 9px;font-size:.75rem">a</button><button data-p="b" style="padding:4px 9px;font-size:.75rem">b</button><button data-p="c" style="padding:4px 9px;font-size:.75rem">caro</button></span></div>
+        <svg id="specSvg" viewBox="0 0 300 120"></svg>
+        <div class="muted" style="font-size:.8rem" id="specTxt"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head" style="margin-top:28px">
+    <div><span class="kicker">Skill builder</span><h2>How to read this graph in 4 steps</h2></div>
+  </div>
+  <div class="guide" id="guide">
+    <button class="gstep" data-g="1"><div class="s">STEP 1</div><h4>Read the axes</h4><p>What is measured, and in what units?</p></button>
+    <button class="gstep" data-g="2"><div class="s">STEP 2</div><h4>Find the peaks</h4><p>Where is absorbance highest?</p></button>
+    <button class="gstep" data-g="3"><div class="s">STEP 3</div><h4>Find the valley</h4><p>Where is absorbance lowest?</p></button>
+    <button class="gstep" data-g="4"><div class="s">STEP 4</div><h4>Compare &amp; conclude</h4><p>How do the pigments work together?</p></button>
+  </div>
+  <div class="callout guide-explain" id="guideTxt">Tap a step to highlight that part of the graph.</div>
+
+  <div class="section-head">
+    <div><span class="kicker">Mission 3 · Graph challenges</span><h2>Move the cursor to answer</h2><p>Position the cursor on the graph, then press <b>Check</b>. Solve at least <b>4 of 5</b> to complete the mission.</p></div>
+    <span class="pill" id="chScore">0 / 5 solved</span>
+  </div>
+  <div class="stack" id="challenges"></div>
+  <div class="next-row"><button class="btn" data-go="t4">Next: The Reflection Bar Graph →</button></div>
+</section>
+
+<!-- ======================= TAB 4: REFLECTION BAR GRAPH ======================= -->
+<section class="panel" id="t4" role="tabpanel">
+  <div class="section-head" style="margin-top:6px">
+    <div>
+      <span class="kicker">Mission 4 · Flip the graph</span>
+      <h2>What percentage of each color does chlorophyll reflect?</h2>
+      <p>Absorbed light is captured. Light that <b>isn't</b> absorbed is reflected or transmitted, and that's what reaches your eyes. Before you see the data, <b>predict it</b>: drag each bar to the height you expect.</p>
+    </div>
+    <div class="seg" id="leafMode"><button data-m="summer" class="on">🌿 Summer leaf (chlorophyll)</button><button data-m="autumn">🍁 Autumn leaf (carotenoids)</button></div>
+  </div>
+
+  <div class="bar-shell">
+    <div class="graph-card">
+      <span class="bar-hint" id="barHint">↕ Drag bars to predict</span>
+      <svg id="barSvg" viewBox="0 0 820 470" role="img" aria-label="Bar graph of percentage of light reflected by color"></svg>
+    </div>
+    <div class="readout">
+      <div class="card" style="padding:18px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" id="revealBtn">Reveal real data ✨</button>
+          <button class="btn small" id="resetBars">Reset prediction</button>
+        </div>
+        <div id="scoreBox" style="margin-top:16px;display:none">
+          <div class="muted" style="font-size:.78rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em">Prediction accuracy</div>
+          <div class="score-ring" id="scoreVal">0%</div>
+          <div style="font-size:.86rem;color:var(--ink2)" id="scoreMsg"></div>
+        </div>
+      </div>
+      <div class="card" style="padding:18px">
+        <div style="font-weight:600;margin-bottom:10px">👁 What color would the leaf look?</div>
+        <div class="leafswatch" id="leafSwatch"><svg viewBox="0 0 100 100"><path d="M18 82C18 40 42 16 86 14 84 58 60 82 18 82Z" fill="rgba(0,0,0,.18)" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/><path d="M18 82 64 36" stroke="rgba(255,255,255,.7)" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+        <p class="hint-line" id="swatchTxt">Mixing all the reflected light together shows the color your eye perceives.</p>
+      </div>
+      <div class="card" style="padding:14px">
+        <div style="font-weight:600;font-size:.9rem;margin-bottom:6px">🔗 Linked: absorption spectrum</div>
+        <svg id="miniAbs" viewBox="0 0 300 130" style="width:100%;height:auto"></svg>
+        <p class="hint-line" style="margin-top:4px">Hover or tap a bar to see the same wavelengths on the absorption graph. Notice the mirror image.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="big-idea" style="margin-top:20px"><span class="ico">🪞</span><div><b>Two graphs, one story.</b> The absorption spectrum and the reflection bar graph are <b>mirror images</b>: where absorbance is <b>high</b>, reflection is <b>low</b>. Leaves look green because chlorophyll absorbs violet-blue and red light but <b>reflects green</b>.</div></div>
+
+  <div class="section-head">
+    <div><span class="kicker">Mission 4 · Interpret the bar graph</span><h2>Analyze the data</h2><p>Reveal the real data first, then answer.</p></div>
+    <span class="pill" id="q4score">0 / 4 correct</span>
+  </div>
+  <div class="quiz" id="quiz4"></div>
+  <div class="next-row"><button class="btn" data-go="t5">Next: Solve the Mystery →</button></div>
+</section>
+
+<!-- ======================= TAB 5: SOLVE ======================= -->
+<section class="panel" id="t5" role="tabpanel">
+  <div class="section-head" style="margin-top:6px">
+    <div>
+      <span class="kicker">Mission 5 · Engineer &amp; explain</span>
+      <h2>Design the most efficient grow light</h2>
+      <p>You run a vertical farm and every watt costs money. Mix <b>blue</b>, <b>green</b> and <b>red</b> LEDs. Your goal: capture as much light energy as possible with chlorophyll while <b>wasting the least electricity</b>. Hit <b>≥ 90% efficiency</b> with a healthy plant to earn the badge.</p>
+    </div>
+  </div>
+  <div class="lab">
+    <div class="chamber"><svg id="chamber" viewBox="0 0 520 440" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="card">
+      <div class="led-row" style="--c:#3b6bff"><div class="nm"><i></i>Blue</div><input type="range" id="ledB" min="0" max="100" value="33" aria-label="Blue LED power"><div class="val" id="ledBv">33</div></div>
+      <div class="led-row" style="--c:#2bdc5a"><div class="nm"><i></i>Green</div><input type="range" id="ledG" min="0" max="100" value="33" aria-label="Green LED power"><div class="val" id="ledGv">33</div></div>
+      <div class="led-row" style="--c:#ff2d2d"><div class="nm"><i></i>Red</div><input type="range" id="ledR" min="0" max="100" value="33" aria-label="Red LED power"><div class="val" id="ledRv">33</div></div>
+      <div class="mono muted" style="font-size:.74rem;margin:-4px 0 10px">LED peaks: blue 450 nm · green 530 nm · red 660 nm</div>
+      <div class="presets">
+        <button class="btn small" data-pre="33,33,33">☀️ White-ish mix</button>
+        <button class="btn small" data-pre="0,100,0">💚 Green only</button>
+        <button class="btn small" data-pre="0,0,100">❤️ Red only</button>
+        <button class="btn small" data-pre="25,0,75">💜 Purple farm</button>
+      </div>
+      <div class="meters">
+        <div class="stat"><div class="k">Electricity used</div><div class="v" id="mUsed">99 W</div></div>
+        <div class="stat"><div class="k">Captured by chlorophyll</div><div class="v" id="mCap">0 W</div></div>
+        <div class="stat"><div class="k">Efficiency</div><div class="v" id="mEff">0%</div><div class="energy-meter"><i id="mEffBar"></i></div></div>
+      </div>
+      <div class="status" id="labStatus"></div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div><span class="kicker">Revisit your prediction</span><h2>Were you right?</h2></div>
+  </div>
+  <div class="compare">
+    <div class="card"><b>Your Mission 1 prediction</b><div id="predShow" style="margin-top:10px" class="chips"></div></div>
+    <div class="card"><b>What the data shows</b><p style="margin:10px 0 0;color:var(--ink2)">Chlorophyll absorbs most strongly in the <b style="color:#9b7bff">violet-blue (≈430–460 nm)</b> and <b style="color:#ff5a4a">red (≈640–670 nm)</b> regions, and absorbs very little <b style="color:#3ee08f">green (≈500–600 nm)</b>.</p></div>
+  </div>
+
+  <div class="section-head">
+    <div><span class="kicker">Mission 5 · Explain the phenomenon</span><h2>Build a scientific explanation (CER)</h2><p>Answer the driving question: <b>Why do vertical farms use purple (red + blue) light instead of white light?</b></p></div>
+  </div>
+  <div class="cer">
+    <div class="step">
+      <h4><span class="tag">C</span>Claim</h4>
+      <div class="opts" id="claimOpts">
+        <button class="opt" data-c="0">Purple light is brighter than white light, so plants receive more energy.</button>
+        <button class="opt" data-c="1">Chlorophyll absorbs mostly red and blue light, so red + blue LEDs deliver energy plants can capture while wasting little on green light that is mostly reflected.</button>
+        <button class="opt" data-c="2">Plants are purple underneath, so purple light matches their true color.</button>
+      </div>
+      <div class="fb" id="claimFb"></div>
+    </div>
+    <div class="step">
+      <h4><span class="tag">E</span>Evidence <span class="muted" style="font-family:var(--body);font-size:.82rem;font-weight:500;letter-spacing:0">select ALL that support the correct claim</span></h4>
+      <div id="evList"></div>
+      <button class="btn small" id="checkEv" style="margin-top:6px">Check evidence</button>
+      <div class="fb" id="evFb"></div>
+    </div>
+    <div class="step">
+      <h4><span class="tag">R</span>Reasoning</h4>
+      <p class="muted" style="font-size:.9rem">Connect your evidence to the science. Use the terms <b>wavelength</b>, <b>pigment</b>, <b>absorb</b>, <b>reflect</b>, and <b>energy</b>.</p>
+      <textarea id="reasoning" rows="5" placeholder="Light is a form of electromagnetic energy. Chlorophyll is a pigment that… Because green light is mostly reflected… Therefore, red + blue LEDs…"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn small" id="checkR">Check my vocabulary</button>
+        <button class="btn primary small" id="copyCER">📋 Copy my full CER</button>
+      </div>
+      <div class="fb" id="rFb"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Absorption curves are a smoothed teaching model of pigments in organic solvent, with peaks placed at published wavelengths (chl a ≈ 430/662 nm, chl b ≈ 453/642 nm, β-carotene ≈ 450/478 nm). Reflection values are calculated from the same model. Real leaves differ somewhat: they absorb a little green deep in their tissue and reflect less light overall.</p>
+    <details>
+      <summary>Photo credits (Wikimedia Commons)</summary>
+      <ul>
+        <li>"Vertikale Landwirtschaft in einem Supermarkt" · Quant8 · CC BY-SA 4.0</li>
+        <li>"IFarm.fi Vertical farm Finland" · ifarm.fi · CC BY-SA 4.0</li>
+        <li>"Plant under a phytolamp" · Alla Varta · CC BY 4.0</li>
+        <li>"Veins of unidentified green leaf backlit" · Jina Lee · CC BY-SA 3.0</li>
+        <li>"Fluorescence of chlorophyll under UV light" · Marie Franzen · CC BY-SA 3.0</li>
+        <li>"Green Mountain National Forest fall foliage" · USDA Forest Service · Public domain</li>
+        <li>"Light spectrum on a white wall… prism" · Pittigrilli · CC BY-SA 4.0</li>
+        <li>"Plagiomnium affine laminazellen" · Kristian Peters (Fabelfroh) · CC BY-SA 3.0</li>
+        <li>"Chromatography of chlorophyll results" · Flo (Wikimedia Commons) · CC BY-SA 2.5</li>
+      </ul>
+    </details>
+  </div>
+</footer>
+
+<div class="toast" id="toast"><span class="medal" id="toastIco">🏅</span><div><div class="t1" id="toastT1">Mission complete</div><div class="t2" id="toastT2"></div></div></div>
+
+<script>
+(function(){
+"use strict";
+/* ================= Utilities & storage ================= */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+const store={get(k,d){try{const v=localStorage.getItem("ctl_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("ctl_"+k,JSON.stringify(v))}catch(e){}}};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ================= Science model ================= */
+const g=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2);
+const rawA=x=>0.35*g(x,410,18)+1.0*g(x,430,11)+0.06*g(x,470,30)+0.09*g(x,578,12)+0.14*g(x,617,13)+0.92*g(x,662,10)+0.015;
+const rawB=x=>0.3*g(x,432,18)+1.0*g(x,453,12)+0.07*g(x,480,25)+0.11*g(x,595,14)+0.42*g(x,642,10)+0.015;
+const rawC=x=>0.6*g(x,426,9)+1.0*g(x,450,12)+0.86*g(x,478,11)+0.2*g(x,455,35);
+let mA=0,mB=0,mC=0;for(let x=380;x<=720;x++){mA=Math.max(mA,rawA(x));mB=Math.max(mB,rawB(x));mC=Math.max(mC,rawC(x));}
+const absA=x=>rawA(x)/mA, absB=x=>rawB(x)/mB, absC=x=>rawC(x)/mC;
+const rawChl=x=>0.75*absA(x)+0.25*absB(x); let mChl=0;for(let x=380;x<=720;x++)mChl=Math.max(mChl,rawChl(x));
+const absChl=x=>rawChl(x)/mChl;
+const rawLeaf=x=>0.6*absA(x)+0.2*absB(x)+0.25*absC(x); let mLeaf=0;for(let x=380;x<=720;x++)mLeaf=Math.max(mLeaf,rawLeaf(x));
+const absLeaf=x=>rawLeaf(x)/mLeaf;
+// action spectrum (teaching curve): broad, follows combined pigments, never zero
+const rawAct=x=>0.18+0.62*absA(x)+0.28*absB(x)+0.32*absC(x); let mAct=0;for(let x=400;x<=700;x++)mAct=Math.max(mAct,rawAct(x));
+const absAct=x=>rawAct(x)/mAct;
+const K=4; // optical density factor: fraction absorbed = 1 - 10^(-K*A)
+const fracAbs=(f,x)=>1-Math.pow(10,-K*f(x));
+const PIG={a:{f:absA,name:"Chlorophyll a",c:"#22c3a6"},b:{f:absB,name:"Chlorophyll b",c:"#b5dc4f"},c:{f:absC,name:"Carotenoids",c:"#ffa62b"},act:{f:absAct,name:"Action spectrum",c:"#e9ecff"},leaf:{f:absLeaf,name:"Whole leaf"},chl:{f:absChl,name:"Chlorophyll (a+b)"}};
+
+function wl2rgb(w){let r=0,gg=0,b=0;
+  if(w<380)w=380; if(w>750)w=750;
+  if(w<440){r=-(w-440)/60;b=1}else if(w<490){gg=(w-440)/50;b=1}else if(w<510){gg=1;b=-(w-510)/20}else if(w<580){r=(w-510)/70;gg=1}else if(w<645){r=1;gg=-(w-645)/65}else{r=1}
+  let f=w<420?.3+.7*(w-380)/40:w>700?.3+.7*(750-w)/50:1;
+  return [r,gg,b].map(c=>Math.round(255*Math.pow(c*f,.8)));}
+const rgbStr=a=>`rgb(${a[0]},${a[1]},${a[2]})`;
+const wlColor=w=>rgbStr(wl2rgb(w));
+const BANDS=[{n:"Violet",a:400,b:450,c:"#8a3cff"},{n:"Blue",a:450,b:490,c:"#2f6bff"},{n:"Green",a:490,b:560,c:"#22d36b"},{n:"Yellow",a:560,b:590,c:"#ffe32b"},{n:"Orange",a:590,b:635,c:"#ff8a1c"},{n:"Red",a:635,b:700,c:"#ff2d2d"}];
+const colorName=w=>{for(const B of BANDS)if(w<B.b)return B.n;return "Red"};
+function bandReflect(f,B){let s=0,c=0;for(let x=B.a;x<B.b;x++){s+=Math.pow(10,-K*f(x));c++}return Math.round(100*s/c);}
+const REFL={summer:BANDS.map(B=>bandReflect(absChl,B)),autumn:BANDS.map(B=>bandReflect(absC,B))};
+function perceived(f){let r=0,gg=0,b=0,n=0;for(let x=400;x<=700;x+=2){const t=Math.pow(10,-K*f(x));const c=wl2rgb(x);r+=t*c[0];gg+=t*c[1];b+=t*c[2];n++}
+  const m=Math.max(r,gg,b)||1;const br=.85;return [r/m*255*br,gg/m*255*br,b/m*255*br].map(Math.round);}
+
+/* ================= Missions / progress ================= */
+const MISSIONS={t1:"Phenomenon observed",t2:"Light & pigments mastered",t3:"Spectrum analyst",t4:"Graph flipper",t5:"Grow-light engineer"};
+const MEDALS={t1:"🔍",t2:"⚡",t3:"📈",t4:"🪞",t5:"🌱"};
+let done=store.get("done",{});
+const pips=$("#pips");Object.keys(MISSIONS).forEach(k=>{const p=document.createElement("div");p.className="pip";p.dataset.k=k;p.title=MISSIONS[k];pips.appendChild(p)});
+function renderProgress(){let n=0;$$(".pip").forEach(p=>{const d=!!done[p.dataset.k];p.classList.toggle("done",d);if(d)n++});$("#progLabel").textContent=n+" / 5 missions";$$(".tab").forEach(t=>t.classList.toggle("complete",!!done[t.dataset.tab]));}
+function complete(k){if(done[k])return;done[k]=true;store.set("done",done);renderProgress();toast(MEDALS[k],"Mission complete: "+MISSIONS[k],Object.keys(done).length===5?"All 5 missions done. You're a light-reading expert! 🎉":"Keep going: "+(5-Object.keys(done).length)+" to go");confetti();}
+renderProgress();
+let toastT;function toast(ico,t1,t2){$("#toastIco").textContent=ico;$("#toastT1").textContent=t1;$("#toastT2").textContent=t2;const t=$("#toast");t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3800);}
+function confetti(){const cols=["#7a00ff","#2f6bff","#22d36b","#ffe32b","#ff8a1c","#ff2d2d","#ff5fae"];for(let i=0;i<70;i++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=cols[i%cols.length];document.body.appendChild(c);const dx=(Math.random()-.5)*200,rot=Math.random()*720,dur=1800+Math.random()*1600;c.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:`translate(${dx}px,${window.innerHeight+40}px) rotate(${rot}deg)`,opacity:.9}],{duration:dur,easing:"cubic-bezier(.2,.6,.4,1)"}).onfinish=()=>c.remove();}}
+
+/* ================= Tabs ================= */
+function go(id){$$(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===id));const at=document.querySelector(".tab.active");if(at)at.scrollIntoView({block:"nearest",inline:"center"});$$("section.panel").forEach(s=>s.classList.toggle("active",s.id===id));window.scrollTo({top:0,behavior:"smooth"});store.set("tab",id);
+  if(id==="t2")startWave(); if(id==="t3")drawAbs(); if(id==="t4")drawBars(); if(id==="t5"){updateLab();showPred();}}
+$$(".tab").forEach(t=>t.addEventListener("click",()=>go(t.dataset.tab)));
+$$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+
+/* ================= TAB 1 ================= */
+const flipped=new Set(store.get("flipped",[]));
+$$("#evGrid .flip").forEach((f,i)=>{if(flipped.has(i))f.dataset.seen="1";
+  const act=()=>{f.classList.toggle("flipped");flipped.add(i);store.set("flipped",[...flipped]);$("#flipCount").textContent=flipped.size+" / 5 investigated";checkT1();};
+  f.addEventListener("click",act);f.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act();}});});
+$("#flipCount").textContent=flipped.size+" / 5 investigated";
+["notice","wonder"].forEach(id=>{const t=$("#"+id);t.value=store.get(id,"");t.addEventListener("input",()=>store.set(id,t.value));});
+let pred=store.get("pred",[]),predLocked=store.get("predLocked",false);
+const pc=$("#predChips");
+BANDS.forEach(B=>{const b=document.createElement("button");b.className="chip";b.style.setProperty("--glow",B.c);b.innerHTML=`<span class="dot" style="background:${B.c}"></span>${B.n}`;b.dataset.n=B.n;
+  b.addEventListener("click",()=>{if(predLocked)return;const i=pred.indexOf(B.n);if(i>=0)pred.splice(i,1);else{if(pred.length>=3){toast("✋","Three colors max","Deselect one first");return}pred.push(B.n)}store.set("pred",pred);renderPred();});pc.appendChild(b);});
+function renderPred(){$$("#predChips .chip").forEach(c=>{c.classList.toggle("on",pred.includes(c.dataset.n));c.disabled=predLocked});$("#lockPred").style.display=predLocked?"none":"";$("#lockedNote").style.display=predLocked?"block":"none";}
+$("#lockPred").addEventListener("click",()=>{if(!pred.length){toast("🔮","Pick at least one color","Then lock your prediction");return}predLocked=true;store.set("predLocked",true);renderPred();checkT1();});
+renderPred();
+function checkT1(){if(flipped.size>=5&&predLocked)complete("t1");else if(predLocked&&flipped.size<5)toast("🃏","Prediction saved","Flip all 5 evidence cards to finish Mission 1");}
+
+/* ================= TAB 2: EM spectrum ================= */
+const EM={radio:{i:"📻",t:"Radio waves",d:"Wavelengths from about 1 mm to over 1 km. Very low energy photons. They carry music, Wi-Fi and phone signals."},
+ micro:{i:"🍿",t:"Microwaves",d:"About 1 mm–30 cm. They heat up the water in food. Far too little energy to drive photosynthesis."},
+ ir:{i:"🌡️",t:"Infrared",d:"About 700 nm–1 mm. You feel it as heat from the Sun. It carries too little energy to power photosynthesis."},
+ vis:{i:"🌈",t:"Visible light (≈400–700 nm)",d:"The only band your eyes detect, and the band plants use for photosynthesis. Violet has the shortest wavelength and most energy; red has the longest and least."},
+ uv:{i:"🕶️",t:"Ultraviolet",d:"About 10–400 nm. Photons with enough energy to damage DNA, which causes sunburn. Carotenoids help shield plants from excess light."},
+ xray:{i:"🦴",t:"X-rays",d:"About 0.01–10 nm. High-energy photons that pass through soft tissue, which is why they're used for medical imaging."},
+ gamma:{i:"☢️",t:"Gamma rays",d:"Shorter than 0.01 nm. Highest-energy photons, released by nuclear reactions and radioactive decay."}};
+function showEM(k){$$(".em-seg").forEach(s=>s.classList.toggle("sel",s.dataset.k===k));const e=EM[k];$("#emInfo").innerHTML=`<div class="big">${e.i}</div><div><h4>${e.t}</h4><p style="margin:4px 0 0;color:var(--ink2)">${e.d}</p></div>`;}
+$$(".em-seg").forEach(s=>s.addEventListener("click",()=>showEM(s.dataset.k)));showEM("vis");
+
+/* Wave canvas */
+const cv=$("#wave"),ctx=cv.getContext("2d");let wl=450,phase=0,waveRun=false;
+function sizeCanvas(){const r=cv.getBoundingClientRect();const d=window.devicePixelRatio||1;if(r.width){cv.width=r.width*d;cv.height=190*d;ctx.setTransform(d,0,0,d,0,0);}}
+function drawWave(){const W=cv.width/(window.devicePixelRatio||1),H=190;ctx.clearRect(0,0,W,H);
+  const col=wl2rgb(wl);const lam=wl/3.2; // px per wavelength
+  ctx.strokeStyle="rgba(255,255,255,.07)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+  const grd=ctx.createLinearGradient(0,0,0,H);grd.addColorStop(0,`rgba(${col},0)`);grd.addColorStop(.5,`rgba(${col},.16)`);grd.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+  ctx.shadowColor=rgbStr(col);ctx.shadowBlur=18;ctx.strokeStyle=rgbStr(col);ctx.lineWidth=3.5;ctx.beginPath();
+  for(let x=0;x<=W;x+=2){const y=H/2+58*Math.sin((x/lam)*2*Math.PI-phase);x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.shadowBlur=0;
+  // wavelength bracket between two crests
+  const x0=((phase/(2*Math.PI))*lam+lam/4)%lam+lam; const x1=x0+lam; const yc=H/2-58;
+  ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x0,yc-14);ctx.lineTo(x0,H/2+70);ctx.moveTo(x1,yc-14);ctx.lineTo(x1,H/2+70);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(x0,yc-10);ctx.lineTo(x1,yc-10);ctx.stroke();
+  ctx.fillStyle="#fff";ctx.font="600 13px JetBrains Mono, monospace";ctx.textAlign="center";ctx.fillText("λ = "+wl+" nm",(x0+x1)/2,yc-16);
+  // photon packets
+  for(let i=0;i<5;i++){const px=((phase*30+i*W/5)%W);ctx.beginPath();ctx.arc(px,H/2+58*Math.sin((px/lam)*2*Math.PI-phase),4,0,7);ctx.fillStyle="#fff";ctx.fill();}
+}
+function loopWave(){if(!waveRun)return;phase+=0.06;drawWave();requestAnimationFrame(loopWave);}
+function startWave(){sizeCanvas();if(!waveRun){waveRun=true;loopWave();}}
+function stopWaveIfHidden(){waveRun=$("#t2").classList.contains("active");}
+setInterval(stopWaveIfHidden,1000);
+window.addEventListener("resize",()=>{sizeCanvas();drawAbs();drawBars();});
+function updWl(){wl=+$("#wl").value;const E=1240/wl;$("#wlV").textContent=wl+" nm";$("#wlC").textContent=colorName(wl);$("#wlC").style.color=wlColor(wl);$("#wlE").textContent=E>2.75?"High":E>2.15?"Medium":"Low";$("#wlEM").style.width=((E-1.7)/(3.2-1.7)*100)+"%";drawWave();}
+$("#wl").addEventListener("input",updWl);updWl();
+
+/* Photon shooter */
+const ps=$("#photonSvg");let simPig="leaf",simCol=530,tAbs=0,tRef=0;
+const SIMC=[["Violet",420],["Blue",460],["Green",530],["Yellow",575],["Orange",610],["Red",665],["White",0]];
+const cb=$("#colorBtns");SIMC.forEach(([n,w])=>{const b=document.createElement("button");b.className="cbtn"+(w===530?" sel":"");b.title=n;b.setAttribute("aria-label",n+" light");b.style.background=w?wlColor(w):"linear-gradient(135deg,#fff,#ddd)";b.style.setProperty("--g",w?wlColor(w):"#fff");b.onclick=()=>{simCol=w;$$(".cbtn").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");};cb.appendChild(b);});
+$$("#pigSeg button").forEach(b=>b.onclick=()=>{$$("#pigSeg button").forEach(x=>x.classList.remove("on"));b.classList.add("on");simPig=b.dataset.p;drawSimScene();});
+function leafFill(){return simPig==="leaf"?"#2f9a45":simPig==="a"?"#1f9f8a":simPig==="b"?"#8fb83a":"#e8901f";}
+function drawSimScene(){ps.innerHTML="";
+  const defs=el("defs",{},ps);const rg=el("radialGradient",{id:"sunG"},defs);el("stop",{offset:"0","stop-color":"#fff8d0"},rg);el("stop",{offset:"1","stop-color":"#ffb300","stop-opacity":"0"},rg);
+  el("circle",{cx:60,cy:110,r:60,fill:"url(#sunG)"},ps);el("circle",{cx:60,cy:110,r:24,fill:"#fff3b0"},ps);
+  el("text",{x:60,y:196,fill:"#8e9abb","font-size":13,"text-anchor":"middle","font-family":"Inter"},ps).textContent="Light source";
+  // leaf
+  const lg=el("g",{transform:"translate(330,250)"},ps);
+  el("path",{d:"M-110 40 C-110 -60 -20 -120 110 -120 C100 -10 30 60 -110 40Z",fill:leafFill(),stroke:"rgba(255,255,255,.35)","stroke-width":2,opacity:.95},lg);
+  el("path",{d:"M-110 40 L70 -95",stroke:"rgba(255,255,255,.4)","stroke-width":2.5,fill:"none"},lg);
+  for(let i=0;i<5;i++){const t=i/5;el("path",{d:`M${-110+180*t+20} ${40-135*t-15} l${-25} ${-30}`,stroke:"rgba(255,255,255,.25)","stroke-width":1.5},lg);el("path",{d:`M${-110+180*t+20} ${40-135*t-15} l${30} ${18}`,stroke:"rgba(255,255,255,.25)","stroke-width":1.5},lg);}
+  el("text",{x:330,y:330,fill:"#c9d1ea","font-size":14,"text-anchor":"middle","font-family":"Space Grotesk","font-weight":600},ps).textContent=PIG[simPig].name;
+  // eye
+  const eg=el("g",{transform:"translate(570,70)"},ps);
+  el("path",{d:"M-34 0 Q0 -26 34 0 Q0 26 -34 0Z",fill:"#fff",opacity:.9},eg);el("circle",{r:11,fill:"#3a2a1a"},eg);el("circle",{r:5,fill:"#000"},eg);el("circle",{cx:-3,cy:-3,r:2,fill:"#fff"},eg);
+  el("text",{x:570,y:118,fill:"#8e9abb","font-size":13,"text-anchor":"middle","font-family":"Inter"},ps).textContent="Your eye";
+  el("g",{id:"photons"},ps);
+  const seen=el("rect",{id:"seenGlow",x:530,y:30,width:80,height:80,rx:40,fill:"none",stroke:"none"},ps);
+}
+drawSimScene();
+function fire(){const pg=$("#photons");if(!pg)return;const f=PIG[simPig].f;let i=0;
+  const id=setInterval(()=>{if(i++>=20){clearInterval(id);summary();return}
+    const w=simCol||[420,460,500,530,560,590,620,660][Math.floor(Math.random()*8)];
+    const pAbs=fracAbs(f,w);const absorbed=Math.random()<pAbs;
+    const c=el("circle",{r:6,cx:80,cy:110,fill:wlColor(w)},pg);c.style.filter=`drop-shadow(0 0 6px ${wlColor(w)})`;
+    const tx=300+Math.random()*80,ty=170+Math.random()*60;
+    const a1=c.animate([{transform:"translate(0,0)"},{transform:`translate(${tx-80}px,${ty-110}px)`}],{duration:650,easing:"linear",fill:"forwards"});
+    a1.onfinish=()=>{if(absorbed){tAbs++;c.animate([{transform:`translate(${tx-80}px,${ty-110}px) scale(1)`,opacity:1},{transform:`translate(${tx-80}px,${ty-110}px) scale(3.2)`,opacity:0}],{duration:500,fill:"forwards"}).onfinish=()=>c.remove();
+        const e=el("text",{x:tx,y:ty,fill:"#3ee08f","font-size":13,"font-family":"JetBrains Mono","font-weight":700,"text-anchor":"middle"},pg);e.textContent="+energy";e.animate([{transform:"translateY(0)",opacity:1},{transform:"translateY(-30px)",opacity:0}],{duration:900,fill:"forwards"}).onfinish=()=>e.remove();}
+      else{tRef++;c.animate([{transform:`translate(${tx-80}px,${ty-110}px)`},{transform:`translate(${570-80}px,${70-110}px)`}],{duration:600,fill:"forwards"}).onfinish=()=>{c.remove();flashEye(w)};}
+      $("#tAbs").textContent=tAbs;$("#tRef").textContent=tRef;};
+  },90);}
+function flashEye(w){const s=$("#seenGlow");if(!s)return;s.setAttribute("fill",wlColor(w));s.setAttribute("opacity",.35);setTimeout(()=>s.setAttribute("opacity",0),180);}
+function summary(){const n=simCol?colorName(simCol).toLowerCase():"white";const tot=tAbs+tRef;const p=tot?Math.round(100*tAbs/tot):0;
+  $("#simMsg").innerHTML=`So far <b>${p}%</b> of photons were absorbed. ${simCol&&fracAbs(PIG[simPig].f,simCol)>.8?"This pigment is great at catching "+n+" light!":simCol&&fracAbs(PIG[simPig].f,simCol)<.3?"Most "+n+" light bounces off, so that's light this pigment <b>can't use</b>.":"Try other colors and compare."}`;}
+$("#fireBtn").onclick=fire;$("#resetSim").onclick=()=>{tAbs=tRef=0;$("#tAbs").textContent=0;$("#tRef").textContent=0;drawSimScene();$("#simMsg").textContent="Counters reset.";};
+
+/* Generic quiz builder */
+function buildQuiz(container,qs,scoreEl,key,onAll){const st=store.get(key,{});let right=0;
+  qs.forEach((q,qi)=>{const card=document.createElement("div");card.className="qcard";card.innerHTML=`<h4><span class="num">Q${qi+1}</span>${q.q}</h4><div class="opts"></div><div class="fb"></div>`;
+    const opts=card.querySelector(".opts"),fb=card.querySelector(".fb");
+    q.o.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.innerHTML=o;b.onclick=()=>{if(q.gate&&!q.gate()){toast("🔒","Reveal the data first","Press “Reveal real data” above the bar graph");return}answer(oi,true)};opts.appendChild(b);});
+    function answer(oi,fresh){const bs=opts.querySelectorAll(".opt");if(oi===q.a){bs.forEach(x=>x.disabled=true);bs[oi].classList.add("right");fb.innerHTML=`<b class="ok">Correct!</b> ${q.e}`;fb.classList.add("show");if(fresh||st[qi]!=="r"){st[qi]="r";store.set(key,st);}right=Object.values(st).filter(v=>v==="r").length;scoreEl.textContent=right+" / "+qs.length+" correct";if(right===qs.length)onAll&&onAll();}
+      else{bs[oi].classList.add("wrong");bs[oi].disabled=true;fb.innerHTML=`<b class="no">Not quite.</b> ${q.h}`;fb.classList.add("show");}}
+    if(st[qi]==="r")answer(q.a,false);
+    container.appendChild(card);});
+  right=Object.values(st).filter(v=>v==="r").length;scoreEl.textContent=right+" / "+qs.length+" correct";}
+buildQuiz($("#quiz2"),[
+ {q:"Which photon carries the MOST energy?",o:["Red light, 680 nm","Green light, 530 nm","Violet light, 410 nm","They all carry equal energy"],a:2,e:"Shorter wavelength means higher energy. 410 nm is the shortest here.",h:"Remember: energy and wavelength are <i>inversely</i> related."},
+ {q:"A pigment appears yellow-orange. Which light is it mostly reflecting?",o:["Blue and violet","Yellow and orange","All colors equally","None. It absorbs everything"],a:1,e:"The color we see is the light that is reflected, not absorbed. Carotenoids look orange because they reflect yellow-orange light and absorb blue.",h:"The color you see is the light that reaches your eye, not the light the pigment absorbs."},
+ {q:"Why do plants have accessory pigments like chlorophyll b and carotenoids?",o:["To make leaves look prettier","To absorb wavelengths that chlorophyll a absorbs poorly, and pass that energy on","To reflect all the red light","To store sugar"],a:1,e:"Accessory pigments broaden the range of light a plant can capture, then funnel energy to chlorophyll a. Carotenoids also protect against excess light.",h:"Think about Evidence E and the chromatography strip: why have many pigments instead of one?"},
+ {q:"In the Photon Shooter, green photons mostly bounced off the leaf. What does that tell you?",o:["Green light has too much energy","Chlorophyll does not absorb much green light, so green is reflected to our eyes","Green photons are destroyed by the leaf","Leaves absorb green light best"],a:1,e:"Green is reflected because chlorophyll absorbs it poorly. That's why leaves look green, and it's light the plant mostly can't use.",h:"If a photon is reflected, was its energy captured by the pigment?"}
+],$("#q2score"),"q2",()=>complete("t2"));
+
+/* ================= TAB 3: Absorption graph ================= */
+const AG={W:820,H:470,l:72,r:24,t:24,b:92,x0:400,x1:700};
+const ax=x=>AG.l+(x-AG.x0)/(AG.x1-AG.x0)*(AG.W-AG.l-AG.r);
+const ay=y=>AG.t+(1-y/1.1)*(AG.H-AG.t-AG.b);
+const ix=px=>AG.x0+(px-AG.l)/(AG.W-AG.l-AG.r)*(AG.x1-AG.x0);
+let show=store.get("show",{a:true,b:true,c:true,act:false}),cursor=430,guideStep=0;
+function pathFor(f){let d="";for(let x=AG.x0;x<=AG.x1;x+=1){d+=(x===AG.x0?"M":"L")+ax(x).toFixed(1)+" "+ay(f(x)).toFixed(1)}return d;}
+function drawAbs(){const s=$("#absSvg");if(!s)return;s.innerHTML="";
+  const defs=el("defs",{},s);const lg=el("linearGradient",{id:"specG",x1:0,x2:1},defs);
+  for(let x=400;x<=700;x+=10)el("stop",{offset:((x-400)/300).toFixed(3),"stop-color":wlColor(x)},lg);
+  ["a","b","c"].forEach(k=>{const gr=el("linearGradient",{id:"fill"+k,x1:0,x2:0,y1:0,y2:1},defs);el("stop",{offset:0,"stop-color":PIG[k].c,"stop-opacity":.28},gr);el("stop",{offset:1,"stop-color":PIG[k].c,"stop-opacity":0},gr);});
+  const flt=el("filter",{id:"glow",x:"-20%",y:"-20%",width:"140%",height:"140%"},defs);el("feGaussianBlur",{stdDeviation:3,result:"b"},flt);const fm=el("feMerge",{},flt);el("feMergeNode",{in:"b"},fm);el("feMergeNode",{in:"SourceGraphic"},fm);
+  // subtle background color wash
+  el("rect",{x:AG.l,y:AG.t,width:AG.W-AG.l-AG.r,height:AG.H-AG.t-AG.b,fill:"url(#specG)",opacity:.06},s);
+  // guide step 3 valley shading
+  if(guideStep===3){el("rect",{x:ax(500),y:AG.t,width:ax(600)-ax(500),height:AG.H-AG.t-AG.b,fill:"#22d36b",opacity:.12},s);const t=el("text",{x:(ax(500)+ax(600))/2,y:AG.t+22,fill:"#7dffb0","font-size":14,"text-anchor":"middle","font-family":"Space Grotesk","font-weight":700},s);t.textContent="“Green gap”: little absorbed";}
+  // grid
+  const axg=el("g",{class:"axis"},s);
+  for(let y=0;y<=1.0001;y+=.2){el("line",{x1:AG.l,x2:AG.W-AG.r,y1:ay(y),y2:ay(y),class:"gridline"},axg);el("text",{x:AG.l-10,y:ay(y)+4,"text-anchor":"end"},axg).textContent=y.toFixed(1);}
+  for(let x=400;x<=700;x+=50){el("line",{x1:ax(x),x2:ax(x),y1:AG.t,y2:AG.H-AG.b,class:"gridline"},axg);el("text",{x:ax(x),y:AG.H-AG.b+44,"text-anchor":"middle"},axg).textContent=x;}
+  el("line",{x1:AG.l,x2:AG.W-AG.r,y1:AG.H-AG.b,y2:AG.H-AG.b},axg);el("line",{x1:AG.l,x2:AG.l,y1:AG.t,y2:AG.H-AG.b},axg);
+  // spectrum strip
+  el("rect",{x:AG.l,y:AG.H-AG.b+6,width:AG.W-AG.l-AG.r,height:22,rx:5,fill:"url(#specG)"},s);
+  const xt=el("text",{x:(AG.l+AG.W-AG.r)/2,y:AG.H-16,class:"axis-title","text-anchor":"middle"},s);xt.textContent="Wavelength of light (nm)";
+  const yt=el("text",{x:-(AG.t+(AG.H-AG.b))/2,y:20,class:"axis-title","text-anchor":"middle",transform:"rotate(-90)"},s);yt.textContent="Absorbance (relative)";
+  if(guideStep===1){[xt,yt].forEach(t=>{t.setAttribute("fill","#d4b5ff");t.style.fontSize="16px"});el("rect",{x:AG.l,y:AG.H-AG.b,width:AG.W-AG.l-AG.r,height:AG.b-4,fill:"none",stroke:"#b77cff","stroke-width":2,"stroke-dasharray":"6 5",rx:8},s);el("rect",{x:2,y:AG.t,width:AG.l-6,height:AG.H-AG.t-AG.b,fill:"none",stroke:"#b77cff","stroke-width":2,"stroke-dasharray":"6 5",rx:8},s);}
+  // curves
+  ["c","b","a"].forEach(k=>{if(!show[k])return;const d=pathFor(PIG[k].f);el("path",{d:d+`L${ax(AG.x1)} ${ay(0)} L${ax(AG.x0)} ${ay(0)}Z`,fill:`url(#fill${k})`},s);el("path",{d,fill:"none",stroke:PIG[k].c,"stroke-width":3.2,filter:"url(#glow)","stroke-linejoin":"round"},s);});
+  if(show.act)el("path",{d:pathFor(absAct),fill:"none",stroke:"#e9ecff","stroke-width":2.4,"stroke-dasharray":"8 6",opacity:.85},s);
+  // curve labels
+  const lab=(k,x,txt,dy)=>{if(!show[k])return;const t=el("text",{x:ax(x),y:ay(PIG[k].f(x))+(dy||-10),fill:PIG[k].c,"font-size":13,"font-family":"Space Grotesk","font-weight":700,"text-anchor":"middle"},s);t.textContent=txt;};
+  lab("a",680,"Chl a",-6);lab("b",620,"Chl b",-34);lab("c",492,"Carotenoids",-8);
+  // peaks for guide 2
+  if(guideStep===2){[["a",430],["a",662],["b",453],["b",642],["c",450],["c",478]].forEach(([k,x])=>{if(!show[k])return;const y=ay(PIG[k].f(x));el("circle",{cx:ax(x),cy:y,r:7,fill:"none",stroke:"#fff","stroke-width":2},s);const t=el("text",{x:ax(x),y:y-14,fill:"#fff","font-size":12,"text-anchor":"middle","font-family":"JetBrains Mono","font-weight":700},s);t.textContent=x;});}
+  if(guideStep===4&&show.a&&show.b){const arrow=(x1,x2,y)=>{el("path",{d:`M${ax(x1)} ${y} L${ax(x2)} ${y}`,stroke:"#fff","stroke-width":2,"marker-end":"url(#arr)"},s)};const m=el("marker",{id:"arr",viewBox:"0 0 10 10",refX:8,refY:5,markerWidth:7,markerHeight:7,orient:"auto"},defs);el("path",{d:"M0 0L10 5L0 10z",fill:"#fff"},m);arrow(430,451,ay(1.04));arrow(662,644,ay(.85));const t=el("text",{x:ax(545),y:ay(1.0),fill:"#fff","font-size":13,"text-anchor":"middle","font-family":"Inter","font-weight":600},s);t.textContent="Chl b's peaks are shifted, filling gaps";}
+  // cursor
+  const cx=ax(cursor);const cg=el("g",{},s);
+  el("line",{x1:cx,x2:cx,y1:AG.t,y2:AG.H-AG.b+28,stroke:"#fff","stroke-width":1.6,"stroke-dasharray":"4 4"},cg);
+  ["a","b","c","act"].forEach(k=>{if(!show[k])return;el("circle",{cx,cy:ay(PIG[k].f(cursor)),r:6.5,fill:k==="act"?"#0b1222":PIG[k].c,stroke:k==="act"?"#e9ecff":"#05070c","stroke-width":2.5},cg);});
+  el("rect",{x:cx-28,y:AG.H-AG.b+32,width:56,height:22,rx:7,fill:"#fff"},cg);
+  const ct=el("text",{x:cx,y:AG.H-AG.b+47,"text-anchor":"middle","font-family":"JetBrains Mono","font-size":12,"font-weight":700,fill:"#000"},cg);ct.textContent=cursor+" nm";
+  el("circle",{cx,cy:AG.t-2,r:9,fill:wlColor(cursor),stroke:"#fff","stroke-width":2},cg);
+  // hit area
+  const hit=el("rect",{x:AG.l,y:AG.t-12,width:AG.W-AG.l-AG.r,height:AG.H-AG.t-AG.b+70,fill:"transparent",style:"cursor:ew-resize"},s);
+  updateReadout();}
+function setCursorFromEvent(e){const s=$("#absSvg");const r=s.getBoundingClientRect();const px=(e.clientX-r.left)/r.width*AG.W;cursor=Math.round(clamp(ix(px),AG.x0,AG.x1));drawAbs();}
+(function(){const s=$("#absSvg");let drag=false;s.addEventListener("pointerdown",e=>{drag=true;s.setPointerCapture(e.pointerId);setCursorFromEvent(e)});s.addEventListener("pointermove",e=>{if(drag)setCursorFromEvent(e)});s.addEventListener("pointerup",()=>drag=false);s.addEventListener("pointercancel",()=>drag=false);
+  s.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();cursor=clamp(cursor+(e.key==="ArrowRight"?1:-1)*(e.shiftKey?10:1),AG.x0,AG.x1);drawAbs();}});})();
+function updateReadout(){$("#rdV").textContent=cursor+" nm";$("#rdN").textContent=colorName(cursor)+" light";const c=wlColor(cursor);$("#rdSw").style.background=c;$("#rdSw").style.boxShadow=`0 0 30px ${c}`;
+  const box=$("#rdBars");box.innerHTML="";["a","b","c","act"].forEach(k=>{const v=PIG[k].f(cursor);const d=document.createElement("div");d.className="rbar"+(show[k]?"":" off");d.style.setProperty("--c",PIG[k].c);d.innerHTML=`<span>${k==="act"?"Photosynth. rate":PIG[k].name}</span><span class="track"><i style="width:${v*100}%"></i></span><span class="val">${v.toFixed(2)}</span>`;box.appendChild(d);});
+  drawSpec();}
+let cuvPig="a";$$("#cuvSeg button").forEach(b=>b.onclick=()=>{$$("#cuvSeg button").forEach(x=>x.classList.remove("on"));b.classList.add("on");cuvPig=b.dataset.p;drawSpec();});
+function drawSpec(){const s=$("#specSvg");s.innerHTML="";const c=wlColor(cursor);const A=PIG[cuvPig].f(cursor);const T=Math.pow(10,-K*A*.5);const pct=Math.round(T*100);
+  el("rect",{x:6,y:44,width:34,height:34,rx:6,fill:"#222",stroke:"#555"},s);el("circle",{cx:23,cy:61,r:9,fill:c},s);
+  el("rect",{x:40,y:56,width:90,height:10,fill:c,opacity:.95},s);
+  el("rect",{x:130,y:30,width:40,height:62,rx:4,fill:PIG[cuvPig].c,opacity:.55,stroke:"#fff","stroke-opacity":.6},s);
+  el("rect",{x:170,y:56,width:76,height:10,fill:c,opacity:Math.max(.05,T)},s);
+  el("rect",{x:246,y:40,width:48,height:42,rx:6,fill:"#111",stroke:"#555"},s);
+  const t=el("text",{x:270,y:66,"text-anchor":"middle",fill:"#3ee08f","font-family":"JetBrains Mono","font-size":13,"font-weight":700},s);t.textContent=pct+"%";
+  [["lamp",23],["cuvette",150],["detector",270]].forEach(([n,x])=>{const tt=el("text",{x,y:110,"text-anchor":"middle",fill:"#8e9abb","font-size":10,"font-family":"Inter"},s);tt.textContent=n;});
+  $("#specTxt").innerHTML=`At <b>${cursor} nm</b>, ${PIG[cuvPig].name} absorbs <b>${100-pct}%</b> of the beam and <b>${pct}%</b> reaches the detector.`;}
+$$("#legend3 .lg").forEach(b=>{const k=b.dataset.s;b.classList.toggle("off",!show[k]);b.onclick=()=>{show[k]=!show[k];b.classList.toggle("off",!show[k]);store.set("show",show);drawAbs();};});
+const GUIDE={1:"<b>Axes first.</b> The x-axis is <b>wavelength (nm)</b>, i.e. which color of light. The colored strip shows each wavelength's color. The y-axis is <b>absorbance</b>: how much of that light the pigment soaks up (higher = more absorbed). No absorbance means the light passes through or reflects.",
+ 2:"<b>Peaks = colors the pigment absorbs best.</b> Chlorophyll a peaks at about <b>430 nm (violet-blue)</b> and <b>662 nm (red)</b>. Chlorophyll b peaks at about <b>453 nm</b> and <b>642 nm</b>. Carotenoids peak at about <b>450 and 478 nm</b> and absorb almost nothing beyond ~520 nm.",
+ 3:"<b>The valley = light that is NOT absorbed.</b> Between about <b>500 and 600 nm</b> (green to yellow), absorbance is very low for both chlorophylls. That unabsorbed green light is reflected, which is why leaves look green.",
+ 4:"<b>Conclude.</b> Each pigment absorbs a slightly different range, so together they capture more of the spectrum. Turn on the <b>action spectrum</b>: photosynthesis is fastest at the same blue and red wavelengths where pigments absorb most. That's evidence that <b>absorbed light powers photosynthesis</b>."};
+$$(".gstep").forEach(b=>b.onclick=()=>{const n=+b.dataset.g;guideStep=guideStep===n?0:n;$$(".gstep").forEach(x=>x.classList.toggle("on",+x.dataset.g===guideStep));$("#guideTxt").innerHTML=guideStep?GUIDE[n]:"Tap a step to highlight that part of the graph.";if(n===4&&guideStep&&!show.act){show.act=true;$('#legend3 .lg[data-s="act"]').classList.remove("off");}drawAbs();});
+
+const CH=[
+ {q:"Find the wavelength where <b>chlorophyll a</b> absorbs <b>red</b> light the most.",ok:x=>Math.abs(x-662)<=6,hint:x=>x<620?"Red light is on the right side of the graph (above ~635 nm).":"Close. Look for the very top of the teal peak on the red side."},
+ {q:"Find the <b>blue peak of chlorophyll b</b>.",ok:x=>Math.abs(x-453)<=6,hint:x=>x>500?"Chlorophyll b's tallest peak is on the blue (left) side.":"Turn on Chl b and find the highest point of the yellow-green curve."},
+ {q:"Find a wavelength where <b>chlorophyll a absorbs almost nothing</b> (absorbance below 0.05).",ok:x=>absA(x)<0.05,hint:()=>"Look in the middle of the graph, in the green “valley.”"},
+ {q:"Find a wavelength where <b>carotenoids absorb strongly (> 0.7)</b> but <b>chlorophyll a absorbs weakly (< 0.2)</b>. This is a gap carotenoids fill!",ok:x=>absC(x)>0.7&&absA(x)<0.2,hint:x=>`At ${x} nm: carotenoids ${absC(x).toFixed(2)}, chl a ${absA(x).toFixed(2)}. Try the blue-green region between the pigments' peaks.`},
+ {q:"Turn on the <b>action spectrum</b>. Find a wavelength in the <b>red</b> region where photosynthesis rate is above <b>0.7</b>.",ok:x=>x>=635&&absAct(x)>0.7&&show.act,hint:x=>!show.act?"First turn on the dashed “Action spectrum” line in the legend.":x<635?"Red light is above about 635 nm.":"Find where the dashed line peaks on the red side."}];
+let chSolved=store.get("ch",[]);
+const chBox=$("#challenges");
+CH.forEach((c,i)=>{const d=document.createElement("div");d.className="challenge"+(chSolved.includes(i)?" solved":"");d.innerHTML=`<div class="badge">${chSolved.includes(i)?"✓":i+1}</div><div><div>${c.q}</div><div class="msg"></div></div><button class="btn small">Check</button>`;
+  d.querySelector("button").onclick=()=>{const m=d.querySelector(".msg");if(c.ok(cursor)){d.classList.add("solved");d.querySelector(".badge").textContent="✓";m.innerHTML=`<span style="color:var(--good)">✓ Nice! ${cursor} nm works.</span>`;if(!chSolved.includes(i)){chSolved.push(i);store.set("ch",chSolved);}updCh();}else{m.innerHTML=`<span style="color:var(--warn)">Cursor at ${cursor} nm. ${c.hint(cursor)}</span>`;}};chBox.appendChild(d);});
+function updCh(){$("#chScore").textContent=chSolved.length+" / 5 solved";if(chSolved.length>=4)complete("t3");}
+updCh();
+
+/* ================= TAB 4: Bar graph ================= */
+const BG={W:820,H:470,l:72,r:24,t:30,b:78};
+let mode="summer",revealed=store.get("revealed",{summer:false,autumn:false}),predBars=store.get("predBars",{summer:[50,50,50,50,50,50],autumn:[50,50,50,50,50,50]}),hoverBand=-1,animT=null;
+let shown={summer:revealed.summer?REFL.summer.slice():predBars.summer.slice(),autumn:revealed.autumn?REFL.autumn.slice():predBars.autumn.slice()};
+const by=v=>BG.t+(1-v/100)*(BG.H-BG.t-BG.b);
+const bw=()=>(BG.W-BG.l-BG.r)/6;
+function drawBars(){const s=$("#barSvg");if(!s)return;s.innerHTML="";
+  const defs=el("defs",{},s);
+  BANDS.forEach((B,i)=>{const gr=el("linearGradient",{id:"bg"+i,x1:0,x2:0,y1:0,y2:1},defs);el("stop",{offset:0,"stop-color":B.c},gr);el("stop",{offset:1,"stop-color":B.c,"stop-opacity":.45},gr);});
+  const flt=el("filter",{id:"bglow",x:"-30%",y:"-30%",width:"160%",height:"160%"},defs);el("feGaussianBlur",{stdDeviation:6,result:"b"},flt);const fm=el("feMerge",{},flt);el("feMergeNode",{in:"b"},fm);el("feMergeNode",{in:"SourceGraphic"},fm);
+  const axg=el("g",{class:"axis"},s);
+  for(let v=0;v<=100;v+=20){el("line",{x1:BG.l,x2:BG.W-BG.r,y1:by(v),y2:by(v),class:"gridline"},axg);el("text",{x:BG.l-10,y:by(v)+4,"text-anchor":"end"},axg).textContent=v;}
+  el("line",{x1:BG.l,x2:BG.W-BG.r,y1:by(0),y2:by(0)},axg);el("line",{x1:BG.l,x2:BG.l,y1:BG.t,y2:by(0)},axg);
+  el("text",{x:-(BG.t+by(0))/2,y:20,class:"axis-title","text-anchor":"middle",transform:"rotate(-90)"},s).textContent="Light reflected (%)";
+  el("text",{x:(BG.l+BG.W-BG.r)/2,y:BG.H-12,class:"axis-title","text-anchor":"middle"},s).textContent="Color of light (wavelength range, nm)";
+  const W=bw();const rv=revealed[mode];
+  BANDS.forEach((B,i)=>{const x=BG.l+i*W+W*.16,w=W*.68;const v=shown[mode][i];
+    const g0=el("g",{"data-i":i,style:rv?"cursor:pointer":"cursor:ns-resize"},s);
+    if(hoverBand===i)el("rect",{x:BG.l+i*W+2,y:BG.t,width:W-4,height:by(0)-BG.t,fill:"#fff",opacity:.04,rx:8},g0);
+    el("rect",{x,y:by(v),width:w,height:Math.max(0,by(0)-by(v)),rx:8,fill:`url(#bg${i})`,filter:rv?"url(#bglow)":"",opacity:rv?1:.8},g0);
+    if(!rv){el("rect",{x:x+w/2-18,y:by(v)-7,width:36,height:10,rx:5,fill:"#fff",opacity:.9},g0);}
+    if(rv){const p=predBars[mode][i];el("line",{x1:x-4,x2:x+w+4,y1:by(p),y2:by(p),stroke:"#fff","stroke-width":2.5,"stroke-dasharray":"5 4"},g0);}
+    const t=el("text",{x:x+w/2,y:by(v)-14,"text-anchor":"middle",fill:"#fff","font-family":"JetBrains Mono","font-weight":700,"font-size":15},g0);t.textContent=Math.round(v)+"%";
+    el("text",{x:x+w/2,y:by(0)+22,"text-anchor":"middle",fill:B.c,"font-family":"Space Grotesk","font-weight":700,"font-size":15},g0).textContent=B.n;
+    el("text",{x:x+w/2,y:by(0)+40,"text-anchor":"middle",fill:"#8e9abb","font-family":"JetBrains Mono","font-size":11},g0).textContent=B.a+"–"+B.b;
+    el("rect",{x:BG.l+i*W,y:BG.t-20,width:W,height:by(0)-BG.t+20,fill:"transparent"},g0);
+  });
+  if(rv){const lg=el("g",{transform:`translate(${BG.W-BG.r-200},${BG.t-6})`},s);el("line",{x1:0,x2:24,y1:0,y2:0,stroke:"#fff","stroke-width":2.5,"stroke-dasharray":"5 4"},lg);el("text",{x:30,y:4,fill:"#c9d1ea","font-size":12,"font-family":"Inter"},lg).textContent="= your prediction";}
+  $("#barHint").style.display=rv?"none":"";
+  updateSwatch();drawMini();}
+(function(){const s=$("#barSvg");let drag=-1;
+  function idx(e){const r=s.getBoundingClientRect();const px=(e.clientX-r.left)/r.width*BG.W;return clamp(Math.floor((px-BG.l)/bw()),0,5);}
+  function val(e){const r=s.getBoundingClientRect();const py=(e.clientY-r.top)/r.height*BG.H;return Math.round(clamp((1-(py-BG.t)/(BG.H-BG.t-BG.b))*100,0,100));}
+  s.addEventListener("pointerdown",e=>{const i=idx(e);hoverBand=i;if(revealed[mode]){drawBars();return}drag=i;s.setPointerCapture(e.pointerId);predBars[mode][i]=val(e);shown[mode][i]=predBars[mode][i];drawBars();});
+  s.addEventListener("pointermove",e=>{if(drag>=0){predBars[mode][drag]=val(e);shown[mode][drag]=predBars[mode][drag];drawBars();}else{const i=idx(e);if(i!==hoverBand){hoverBand=i;drawBars();}}});
+  const end=()=>{if(drag>=0){store.set("predBars",predBars);}drag=-1;};s.addEventListener("pointerup",end);s.addEventListener("pointercancel",end);
+  s.addEventListener("pointerleave",()=>{if(drag<0){hoverBand=-1;drawBars();}});})();
+function animateTo(target){const from=shown[mode].slice();const t0=performance.now();cancelAnimationFrame(animT);
+  const step=t=>{const p=Math.min(1,(t-t0)/1100);const e=1-Math.pow(1-p,3);shown[mode]=from.map((f,i)=>f+(target[i]-f)*e);drawBars();if(p<1)animT=requestAnimationFrame(step);};animT=requestAnimationFrame(step);}
+function score(){const err=REFL[mode].reduce((s,v,i)=>s+Math.abs(v-predBars[mode][i]),0)/6;return Math.max(0,Math.round(100-err*1.4));}
+function showScore(){if(!revealed[mode]){$("#scoreBox").style.display="none";return}const sc=score();$("#scoreBox").style.display="block";$("#scoreVal").textContent=sc+"%";$("#scoreVal").style.color=sc>=75?"var(--good)":sc>=50?"var(--warn)":"var(--bad)";
+  $("#scoreMsg").innerHTML=mode==="summer"?(sc>=75?"Excellent! You predicted that green is reflected most and blue/red least.":"Look at the pattern: <b>green</b> is high, <b>violet/blue</b> and <b>red</b> are low, which mirrors the absorption spectrum."):(sc>=75?"You understood that carotenoids reflect yellow, orange and red.":"Without chlorophyll, red/orange/yellow are no longer absorbed, so they're reflected!");}
+$("#revealBtn").onclick=()=>{revealed[mode]=true;store.set("revealed",revealed);animateTo(REFL[mode]);showScore();$("#revealBtn").disabled=true;if(revealed.summer)setTimeout(confettiSmall,900);};
+function confettiSmall(){const r=$("#barSvg").getBoundingClientRect();for(let i=0;i<24;i++){const c=document.createElement("div");c.className="confetti";c.style.left=(r.left+r.width*(.2+Math.random()*.6))+"px";c.style.top=(r.top+40)+"px";c.style.position="fixed";c.style.background=BANDS[i%6].c;document.body.appendChild(c);c.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${(Math.random()-.5)*240}px,${-80-Math.random()*120}px) rotate(${Math.random()*500}deg)`,opacity:0}],{duration:1200,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>c.remove();}}
+$("#resetBars").onclick=()=>{predBars[mode]=[50,50,50,50,50,50];revealed[mode]=false;store.set("predBars",predBars);store.set("revealed",revealed);shown[mode]=predBars[mode].slice();$("#revealBtn").disabled=false;showScore();drawBars();};
+$$("#leafMode button").forEach(b=>b.onclick=()=>{$$("#leafMode button").forEach(x=>x.classList.remove("on"));b.classList.add("on");mode=b.dataset.m;$("#revealBtn").disabled=revealed[mode];showScore();drawBars();});
+function updateSwatch(){const sw=$("#leafSwatch");let c;if(revealed[mode]){c=perceived(mode==="summer"?absChl:absC);}else{const ws=[425,470,525,575,612,668];let r=0,gg=0,b=0;shown[mode].forEach((v,i)=>{const k=wl2rgb(ws[i]);r+=v*k[0];gg+=v*k[1];b+=v*k[2]});const m=Math.max(r,gg,b)||1;c=[r,gg,b].map(x=>Math.round(x/m*220));}
+  sw.style.background=`radial-gradient(circle at 50% 40%,${rgbStr(c)},rgba(${c[0]*.45|0},${c[1]*.45|0},${c[2]*.45|0}))`;
+  $("#swatchTxt").innerHTML=revealed[mode]?(mode==="summer"?"Real data: mixing the reflected light gives a <b>green</b> leaf. ✓":"Real data: an autumn leaf with only carotenoids looks <b>yellow-orange</b>. (Red maple leaves also make new red pigments called anthocyanins.)"):"Based on <b>your prediction</b>, a leaf would look like this. Does it match a real leaf?";}
+function drawMini(){const s=$("#miniAbs");s.innerHTML="";const L=10,R=290,T=8,Bm=108;const mx=x=>L+(x-400)/300*(R-L),my=y=>T+(1-y)*(Bm-T);
+  const defs=el("defs",{},s);const lg=el("linearGradient",{id:"mspec",x1:0,x2:1},defs);for(let x=400;x<=700;x+=20)el("stop",{offset:(x-400)/300,"stop-color":wlColor(x)},lg);
+  if(hoverBand>=0){const B=BANDS[hoverBand];el("rect",{x:mx(B.a),y:T,width:mx(B.b)-mx(B.a),height:Bm-T,fill:B.c,opacity:.2},s);}
+  const f=mode==="summer"?absChl:absC;let d="";for(let x=400;x<=700;x+=2)d+=(x===400?"M":"L")+mx(x).toFixed(1)+" "+my(f(x)).toFixed(1);
+  el("path",{d,fill:"none",stroke:mode==="summer"?"#22c3a6":"#ffa62b","stroke-width":2.5},s);
+  el("rect",{x:L,y:Bm+4,width:R-L,height:8,rx:3,fill:"url(#mspec)"},s);
+  const t=el("text",{x:R,y:T+10,"text-anchor":"end",fill:"#8e9abb","font-size":10,"font-family":"Inter"},s);t.textContent=(mode==="summer"?"Chlorophyll a+b":"Carotenoids")+" absorbance";
+  if(hoverBand>=0){const B=BANDS[hoverBand];let s2=0,c=0;for(let x=B.a;x<B.b;x++){s2+=f(x);c++}const t2=el("text",{x:(mx(B.a)+mx(B.b))/2,y:Bm-6,"text-anchor":"middle",fill:"#fff","font-size":10,"font-family":"JetBrains Mono","font-weight":700},s);t2.textContent=(s2/c>.3?"HIGH":"LOW")+" abs";}}
+buildQuiz($("#quiz4"),[
+ {q:"According to the bar graph, which color of light does chlorophyll reflect the <b>most</b>?",o:["Violet","Blue","Green","Red"],a:2,gate:()=>revealed.summer,e:`Green has the tallest bar (~${REFL.summer[2]}%). That's the light that reaches your eyes.`,h:"Find the tallest bar on the Summer leaf graph."},
+ {q:"Approximately what percentage of <b>violet</b> light is reflected by chlorophyll?",o:[`About ${REFL.summer[0]}%`,"About 25%","About 50%","About 75%"],a:0,gate:()=>revealed.summer,e:"Almost none! Violet light is nearly all absorbed. Find 430 nm on the absorption spectrum: it's the tallest peak.",h:"Read the height of the violet bar against the y-axis."},
+ {q:"How are the two graphs related?",o:["They show the same thing, so they have the same shape","Where absorbance is high, reflection is low. They are roughly mirror images","Reflection is always higher than absorbance","They are unrelated"],a:1,gate:()=>revealed.summer,e:"Light is either absorbed or not. High absorbance (violet, blue, red) means low reflection, and low absorbance (green) means high reflection.",h:"Compare the violet bar to the 400–450 nm region on the absorption spectrum."},
+ {q:"Switch to 🍁 Autumn and reveal. Why do leaves turn yellow-orange in fall?",o:["Leaves make carotenoids only in autumn","Chlorophyll breaks down, so carotenoids that were always there now determine which light is reflected","The Sun's light turns orange in fall","Leaves absorb more green light in fall"],a:1,gate:()=>revealed.autumn,e:"Carotenoids are present all summer but masked by abundant chlorophyll. Once chlorophyll breaks down, the yellow, orange and red light it used to absorb is reflected.",h:"Remember Evidence E. Were the orange pigments new, or hidden?"}
+],$("#q4score"),"q4",()=>complete("t4"));
+$("#revealBtn").disabled=revealed[mode];showScore();
+
+/* ================= TAB 5: Grow light lab ================= */
+const LEDS={B:450,G:530,R:660};
+function captureFrac(w){let s=0,c=0;for(let x=w-15;x<=w+15;x++){s+=fracAbs(absLeaf,x)*g(x,w,8);c+=g(x,w,8)}return s/c;}
+const CAP={B:captureFrac(450),G:captureFrac(530),R:captureFrac(660)};
+const chamber=$("#chamber");
+function drawChamber(b,gg,r,growth,leggy){chamber.innerHTML="";const tot=b+gg+r||1;
+  const mx0=Math.max(b,gg,r,1);const col=[Math.min(255,(r*255+gg*40)/mx0),Math.min(255,(gg*230)/mx0),Math.min(255,(b*2.6*255+gg*30)/mx0)].map(v=>Math.round(v||0));
+  const inten=Math.min(1,tot/120);
+  const defs=el("defs",{},chamber);const rg=el("radialGradient",{id:"lampG",cx:"50%",cy:"0%",r:"95%"},defs);el("stop",{offset:0,"stop-color":rgbStr(col),"stop-opacity":.75*inten},rg);el("stop",{offset:1,"stop-color":rgbStr(col),"stop-opacity":0},rg);
+  el("rect",{x:0,y:0,width:520,height:440,fill:"#05070c"},chamber);el("rect",{x:0,y:0,width:520,height:440,fill:"url(#lampG)"},chamber);
+  // lamp bar
+  el("rect",{x:90,y:22,width:340,height:22,rx:8,fill:"#1a1d26",stroke:"#333"},chamber);
+  for(let i=0;i<12;i++){const k=i%3===0?"B":i%3===1?"G":"R";const v=k==="B"?b:k==="G"?gg:r;const c=k==="B"?"#3b6bff":k==="G"?"#2bdc5a":"#ff2d2d";const cc=el("circle",{cx:110+i*27,cy:33,r:6,fill:c,opacity:.15+.85*v/100},chamber);if(v>0)cc.style.filter=`drop-shadow(0 0 ${4+v/12}px ${c})`;}
+  // light cone
+  el("path",{d:"M100 44 L430 44 L500 380 L20 380Z",fill:rgbStr(col),opacity:.07*inten},chamber);
+  // soil tray
+  el("rect",{x:110,y:380,width:300,height:36,rx:8,fill:"#2a1d14"},chamber);el("rect",{x:110,y:380,width:300,height:8,rx:4,fill:"#3e2a1b"},chamber);
+  // plant
+  const h=30+growth*230*(leggy?1.15:1);const baseX=260,baseY=382;const stemW=leggy?3:6;
+  const leafC=perceivedUnder(b,gg,r);
+  el("path",{d:`M${baseX} ${baseY} C${baseX-6} ${baseY-h*.4} ${baseX+6} ${baseY-h*.7} ${baseX} ${baseY-h}`,stroke:"#3c8a3a","stroke-width":stemW,fill:"none","stroke-linecap":"round"},chamber);
+  const nLeaves=Math.max(1,Math.round(1+growth*(leggy?3:6)));
+  for(let i=0;i<nLeaves;i++){const t=(i+1)/(nLeaves+1);const y=baseY-h*t;const side=i%2?1:-1;const sz=(leggy?16:26)+growth*(leggy?8:20)*(1-t*.4);
+    el("path",{d:`M${baseX} ${y} q${side*sz*.6} ${-sz*.9} ${side*sz*1.6} ${-sz*.4} q${-side*sz*.5} ${sz*.7} ${-side*sz*1.6} ${sz*.4}Z`,fill:leafC,stroke:"rgba(0,0,0,.3)","stroke-width":1},chamber);}
+  el("ellipse",{cx:baseX,cy:baseY-h-4,rx:10+growth*10,ry:7+growth*6,fill:leafC},chamber);
+  const lbl=el("text",{x:20,y:420,fill:"#8e9abb","font-size":13,"font-family":"JetBrains Mono"},chamber);lbl.textContent="lamp color you'd see";
+  el("rect",{x:190,y:409,width:16,height:16,rx:4,fill:rgbStr(col),stroke:"#fff","stroke-opacity":.5},chamber);}
+function perceivedUnder(b,gg,r){ // leaf color = lamp light it reflects (absorbed colors make it look dark)
+  const m=Math.max(b,gg,r,1);const R=r/m*(1-CAP.R),G=gg/m*(1-CAP.G),B=b/m*(1-CAP.B);
+  return `rgb(${Math.round(28+R*200+r/m*22)},${Math.round(34+G*190)},${Math.round(30+B*200+b/m*22)})`;}
+function updateLab(){const b=+$("#ledB").value,gg=+$("#ledG").value,r=+$("#ledR").value;$("#ledBv").textContent=b;$("#ledGv").textContent=gg;$("#ledRv").textContent=r;
+  const used=b+gg+r;const cap=b*CAP.B+gg*CAP.G+r*CAP.R;const eff=used?cap/used:0;
+  const blueShare=used?b/used:0;const leggy=used>0&&blueShare<0.08;
+  const growth=Math.min(1,cap/110)*(leggy?.9:1);
+  $("#mUsed").textContent=used+" W";$("#mCap").textContent=cap.toFixed(0)+" W";$("#mEff").textContent=Math.round(eff*100)+"%";$("#mEffBar").style.width=(eff*100)+"%";
+  drawChamber(b,gg,r,growth,leggy);
+  const st=$("#labStatus");let html,bg;
+  if(!used){html="💡 Turn on some LEDs!";bg="rgba(255,255,255,.04)";}
+  else if(gg/used>.6){html=`😟 <b>Wasteful.</b> Chlorophyll captures only ~${Math.round(CAP.G*100)}% of green light. Most of it is reflected, and you're paying for light the plant can't use.`;bg="rgba(255,107,107,.1)";}
+  else if(leggy){html="🥀 <b>Efficient, but unhealthy.</b> With almost no blue light, real plants grow tall, thin and pale (“leggy”). Plants use blue light as a signal for compact growth and opening stomata. Add a little blue!";bg="rgba(255,209,102,.1)";}
+  else if(eff>=.9){html=`🌱 <b>Excellent design!</b> ${Math.round(eff*100)}% of your electricity becomes light that chlorophyll absorbs. Red + blue matches chlorophyll's absorption peaks. <b>This is exactly why vertical farms glow purple!</b>`;bg="rgba(62,224,143,.12)";if(cap>=40)complete("t5");}
+  else{html=`🤔 ${Math.round(eff*100)}% efficient. Which LED color is chlorophyll worst at absorbing? Check the absorption spectrum.`;bg="rgba(183,124,255,.08)";}
+  st.innerHTML=html;st.style.background=bg;}
+["ledB","ledG","ledR"].forEach(id=>$("#"+id).addEventListener("input",updateLab));
+$$("[data-pre]").forEach(b=>b.onclick=()=>{const [bb,gg,rr]=b.dataset.pre.split(",");$("#ledB").value=bb;$("#ledG").value=gg;$("#ledR").value=rr;updateLab();});
+function showPred(){const box=$("#predShow");box.innerHTML="";if(!pred.length){box.innerHTML='<span class="muted">No prediction locked yet. Go back to Mission 1.</span>';return}
+  pred.forEach(n=>{const B=BANDS.find(x=>x.n===n);const used=["Violet","Blue","Red"].includes(n);const s=document.createElement("span");s.className="chip on";s.style.setProperty("--glow",B.c);s.innerHTML=`<span class="dot" style="background:${B.c}"></span>${n} ${used?"✓":"✗"}`;box.appendChild(s);});
+  const hits=pred.filter(n=>["Violet","Blue","Red"].includes(n)).length;const p=document.createElement("p");p.style.cssText="margin:8px 0 0;font-size:.88rem;color:var(--ink2);width:100%";p.innerHTML=hits===pred.length?"Great prediction! Every color you chose is strongly absorbed.":`${hits} of ${pred.length} of your picks are strongly absorbed. Scientists revise their ideas when the evidence says so, and that's good science!`;box.appendChild(p);}
+
+/* CER */
+let cer=store.get("cer",{claim:-1,ev:[],r:""});
+$$("#claimOpts .opt").forEach(b=>b.onclick=()=>{const c=+b.dataset.c;cer.claim=c;store.set("cer",cer);$$("#claimOpts .opt").forEach(x=>x.classList.remove("right","wrong"));b.classList.add(c===1?"right":"wrong");const fb=$("#claimFb");fb.classList.add("show");fb.innerHTML=c===1?'<b class="ok">Strong claim.</b> It answers the question and is supported by the data.':c===0?'<b class="no">Check the data.</b> Purple LEDs aren\'t brighter. They\'re chosen for <i>which wavelengths</i> they emit.':'<b class="no">No evidence for that.</b> Leaves look green because they reflect green light.';});
+if(cer.claim>=0)$$("#claimOpts .opt")[cer.claim].click();
+const EVS=[{t:"The absorption spectrum shows chlorophyll a peaks near 430 nm (violet-blue) and 662 nm (red).",ok:true},{t:"Absorbance is lowest between about 500–600 nm (green), and the bar graph shows green light is reflected the most.",ok:true},{t:"The action spectrum shows photosynthesis is fastest at blue and red wavelengths.",ok:true},{t:"In the grow-light lab, red + blue LEDs reached over 90% efficiency while green-only stayed low.",ok:true},{t:"Purple is a popular color in supermarkets.",ok:false},{t:"Green light has the highest photon energy of visible light.",ok:false}];
+const evl=$("#evList");EVS.forEach((e,i)=>{const l=document.createElement("label");l.className="ev";l.innerHTML=`<input type="checkbox" ${cer.ev.includes(i)?"checked":""}><span>${e.t}</span>`;l.querySelector("input").onchange=ev=>{if(ev.target.checked){if(!cer.ev.includes(i))cer.ev.push(i)}else cer.ev=cer.ev.filter(x=>x!==i);store.set("cer",cer);};evl.appendChild(l);});
+$("#checkEv").onclick=()=>{let right=0,wrong=0;$$("#evList .ev").forEach((l,i)=>{const c=l.querySelector("input").checked;l.classList.remove("good","badpick");if(c&&EVS[i].ok){l.classList.add("good");right++}if(c&&!EVS[i].ok){l.classList.add("badpick");wrong++}});const fb=$("#evFb");fb.classList.add("show");
+  fb.innerHTML=right===4&&!wrong?'<b class="ok">Perfect evidence set!</b> You used data from all three graphs/tools.':wrong?`<b class="no">${wrong} pick${wrong>1?"s":""} aren't scientific evidence</b> or aren't accurate. Evidence must come from data.`:`<b class="no">${right} of 4 found.</b> Look for data from the absorption spectrum, bar graph, action spectrum and lab.`;};
+const rt=$("#reasoning");rt.value=cer.r||"";rt.addEventListener("input",()=>{cer.r=rt.value;store.set("cer",cer);});
+$("#checkR").onclick=()=>{const t=rt.value.toLowerCase();const terms=["wavelength","pigment","absorb","reflect","energy"];const have=terms.filter(w=>t.includes(w));const miss=terms.filter(w=>!t.includes(w));const fb=$("#rFb");fb.classList.add("show");
+  fb.innerHTML=(miss.length?`Used <b>${have.length}/5</b> key terms. Still missing: <b>${miss.join(", ")}</b>.`:'<b class="ok">All 5 key terms used!</b>')+(t.length<120?" Try writing at least 2–3 sentences that link evidence → science → claim.":" Nice detail.");};
+$("#copyCER").onclick=async()=>{const claim=cer.claim>=0?$$("#claimOpts .opt")[cer.claim].textContent:"(no claim selected)";const ev=cer.ev.map(i=>"• "+EVS[i].t).join("\n")||"(no evidence selected)";
+  const txt=`CHASING THE LIGHT: CER\nQuestion: Why do vertical farms use purple (red + blue) light instead of white light?\n\nCLAIM: ${claim}\n\nEVIDENCE:\n${ev}\n\nREASONING: ${rt.value||"(not written yet)"}\n\nMy Mission 1 prediction: ${pred.join(", ")||"none"}\nNotice: ${store.get("notice","")}\nWonder: ${store.get("wonder","")}`;
+  try{await navigator.clipboard.writeText(txt);toast("📋","Copied!","Paste it into your class assignment.")}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("📋","Copied!","Paste it into your class assignment.")}catch(_){toast("⚠️","Couldn't copy automatically","Select and copy your reasoning manually.")}ta.remove();}};
+
+/* ================= Init ================= */
+const startTab=store.get("tab","t1");if(startTab!=="t1")go(startTab);
+})();
+</script>
+</body>
+</html>

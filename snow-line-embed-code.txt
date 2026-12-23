@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Survival on the Snow Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060b17; --bg2:#0b1428; --bg3:#111d38;
+  --panel:rgba(148,178,230,.07); --panel2:rgba(148,178,230,.12);
+  --line:rgba(170,200,255,.14); --line2:rgba(170,200,255,.26);
+  --text:#eaf1fc; --muted:#a2b3cf; --dim:#6f83a6;
+  --ice:#7dd3fc; --ice2:#38bdf8; --aurora:#5eead4; --aurora2:#34d399;
+  --amber:#fbbf24; --rose:#fb7185; --violet:#a78bfa;
+  --snow:#f4f8ff; --earth:#8a6440; --earth2:#5e4329;
+  --radius:22px; --shadow:0 30px 80px -30px rgba(0,0,0,.7);
+  --display:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,Segoe UI,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.6;overflow-x:hidden;
+  background-image:radial-gradient(1200px 600px at 80% -10%,rgba(94,234,212,.10),transparent 60%),radial-gradient(900px 600px at 0% 30%,rgba(125,211,252,.08),transparent 60%),radial-gradient(900px 700px at 100% 70%,rgba(167,139,250,.07),transparent 60%);}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:var(--ice)}
+::selection{background:rgba(125,211,252,.35)}
+#snowfall{position:fixed;inset:0;pointer-events:none;z-index:60}
+.wrap{max-width:1200px;margin:0 auto;padding:0 22px}
+
+/* ---------- NAV ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);background:rgba(6,11,23,.62);border-bottom:1px solid var(--line);transform:translateY(-100%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.nav.show{transform:none}
+.nav-in{display:flex;align-items:center;gap:18px;height:60px;max-width:1300px;margin:0 auto;padding:0 18px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:19px;white-space:nowrap;letter-spacing:-.01em}
+.brand svg{width:24px;height:24px;color:var(--ice);animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nav-links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:flex-end}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;padding:7px 11px;border-radius:999px;white-space:nowrap;transition:.25s;display:flex;gap:7px;align-items:center}
+.nav-links a i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--dim)}
+.nav-links a:hover{color:var(--text);background:var(--panel)}
+.nav-links a.active{color:#04121c;background:linear-gradient(135deg,var(--ice),var(--aurora))}
+.nav-links a.active i{color:#04313a}
+.nav-links a.done:not(.active)::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--aurora)}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--ice),var(--aurora),var(--violet));width:0}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;isolation:isolate}
+.hero-bg{position:absolute;inset:-4%;background-size:cover;background-position:65% 50%;z-index:-3;animation:kenburns 28s ease-in-out infinite alternate;filter:saturate(1.05) brightness(1.08)}
+@keyframes kenburns{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.12) translate(-2%,-1.5%)}}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(6,11,23,.94) 0%,rgba(6,11,23,.72) 36%,rgba(6,11,23,.08) 66%,rgba(6,11,23,0) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 30%)}
+.aurora{position:absolute;inset:0;z-index:-1;pointer-events:none;mix-blend-mode:screen;opacity:.55}
+.aurora span{position:absolute;width:60vw;height:30vh;filter:blur(60px);border-radius:50%;animation:drift 16s ease-in-out infinite alternate}
+.aurora span:nth-child(1){background:rgba(94,234,212,.35);top:-8%;left:-10%}
+.aurora span:nth-child(2){background:rgba(125,211,252,.28);top:5%;left:30%;animation-duration:22s}
+.aurora span:nth-child(3){background:rgba(167,139,250,.25);top:-12%;left:55%;animation-duration:19s}
+@keyframes drift{to{transform:translate(8vw,6vh) rotate(8deg) scaleX(1.2)}}
+.hero-content{max-width:700px;padding:110px 0 80px}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--aurora);padding:8px 14px;border:1px solid rgba(94,234,212,.35);border-radius:999px;background:rgba(94,234,212,.08)}
+.kicker b{width:7px;height:7px;border-radius:50%;background:var(--aurora);box-shadow:0 0 12px var(--aurora);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(46px,7.6vw,96px);line-height:.96;letter-spacing:-.035em;margin:26px 0 22px}
+h1 em{font-style:italic;font-weight:500;background:linear-gradient(120deg,#fff 10%,var(--ice) 45%,var(--aurora) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-q{font-size:clamp(19px,2.1vw,23px);color:#d5e2f7;max-width:600px;line-height:1.5}
+.hero-q strong{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 34px}
+.chip{font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:#cfe0f7}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:700;font-size:15px;padding:13px 22px;border-radius:14px;background:var(--panel2);border:1px solid var(--line2);transition:transform .2s,background .2s,box-shadow .2s;text-decoration:none;color:var(--text);user-select:none}
+.btn:hover{transform:translateY(-2px);background:rgba(148,178,230,.2)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary{background:linear-gradient(135deg,var(--ice),var(--aurora));color:#04121c;border:0;box-shadow:0 12px 40px -10px rgba(94,234,212,.6)}
+.btn.primary:hover{box-shadow:0 16px 50px -8px rgba(94,234,212,.8)}
+.btn.warn{background:linear-gradient(135deg,var(--amber),#fb923c);color:#1d1003;border:0}
+.btn.sm{padding:9px 14px;font-size:13.5px;border-radius:11px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.hero-stats{position:absolute;right:4%;bottom:12%;display:grid;gap:12px;width:280px}
+.stat{padding:16px 18px;border-radius:18px;background:rgba(6,11,23,.55);border:1px solid var(--line2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:float 6s ease-in-out infinite}
+.stat:nth-child(2){animation-delay:-3s;margin-left:-40px}
+@keyframes float{50%{transform:translateY(-10px)}}
+.stat .n{font-family:var(--display);font-size:30px;font-weight:700;line-height:1.1}
+.stat .n small{font-size:15px;color:var(--muted);font-weight:500}
+.stat p{font-size:13px;color:var(--muted);line-height:1.4;margin-top:4px}
+.scroll-cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll-cue span{width:22px;height:36px;border:2px solid var(--line2);border-radius:12px;position:relative}
+.scroll-cue span::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--ice);animation:wheel 1.8s infinite}
+@keyframes wheel{to{transform:translateY(12px);opacity:0}}
+
+/* ---------- SECTIONS ---------- */
+section.ch{position:relative;padding:120px 0 40px;scroll-margin-top:50px}
+.ch-head{max-width:820px;margin-bottom:44px}
+.eyebrow{font-family:var(--mono);font-size:13px;color:var(--aurora);letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.eyebrow::after{content:"";height:1px;width:80px;background:linear-gradient(90deg,var(--aurora),transparent)}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(34px,4.6vw,58px);line-height:1.04;letter-spacing:-.025em;margin:14px 0 18px}
+h2 em{font-style:italic;font-weight:500;color:var(--ice)}
+h3{font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:-.01em;line-height:1.2}
+.lede{font-size:19px;color:#c7d5ec;max-width:760px}
+.muted{color:var(--muted)}
+.card{background:linear-gradient(180deg,rgba(148,178,230,.08),rgba(148,178,230,.04));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:26px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.keyidea{display:flex;gap:14px;align-items:flex-start;margin-top:22px;padding:16px 18px;border-radius:16px;background:rgba(94,234,212,.07);border:1px solid rgba(94,234,212,.25);font-size:15.5px;color:#d3efe9}
+.keyidea b.tag{flex:none;font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:4px 8px;border-radius:6px;background:var(--aurora);color:#03231d;margin-top:2px}
+.term{color:var(--aurora);font-weight:600;border-bottom:1px dashed rgba(94,234,212,.5);cursor:help}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- SPOT GAME ---------- */
+.spot{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:stretch}
+.spot-frame{position:relative;aspect-ratio:3/2;border-radius:var(--radius);overflow:hidden;cursor:crosshair;background:#1a2438;box-shadow:var(--shadow);border:1px solid var(--line)}
+.spot-frame img{width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;transition:filter .6s}
+.spot-frame .hud{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none}
+.pill{font-family:var(--mono);font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(6,11,23,.7);border:1px solid var(--line2);backdrop-filter:blur(8px)}
+.marker{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;pointer-events:none;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.marker.miss{border:3px solid var(--rose);opacity:.9;animation:pop .4s both,fadeout 1.2s .6s forwards}
+.marker.hit{width:120px;height:120px;margin:-60px 0 0 -60px;border:4px solid var(--aurora);box-shadow:0 0 0 9999px rgba(6,11,23,.55),0 0 40px var(--aurora)}
+.marker.hint{width:260px;height:260px;margin:-130px 0 0 -130px;border:2px dashed rgba(251,191,36,.8);animation:pop .5s both,breathe 2s infinite}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+@keyframes fadeout{to{opacity:0}}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.spot-side{display:flex;flex-direction:column;gap:16px}
+.round-steps{display:flex;gap:8px}
+.round-steps span{flex:1;height:5px;border-radius:3px;background:var(--panel2)}
+.round-steps span.on{background:linear-gradient(90deg,var(--ice),var(--aurora))}
+.timebars{display:grid;gap:12px;margin-top:6px}
+.tb{display:grid;grid-template-columns:120px 1fr 60px;align-items:center;gap:10px;font-size:14px}
+.tb .bar{height:12px;border-radius:6px;background:var(--panel2);overflow:hidden}
+.tb .bar i{display:block;height:100%;width:0;border-radius:6px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- CAST ---------- */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.seg{display:inline-flex;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line);gap:3px;flex-wrap:wrap}
+.seg button{padding:8px 14px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--muted);transition:.2s}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--text);color:#06101f}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.flip{perspective:1400px;height:450px;cursor:pointer;transition:opacity .4s,transform .4s}
+.flip.hide{display:none}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:var(--radius);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);box-shadow:var(--shadow)}
+.front{background-size:cover;background-position:center}
+.front::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(4,8,18,.92))}
+.front .meta{position:absolute;left:18px;right:18px;bottom:16px;z-index:1}
+.front .role{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:6px;margin-bottom:8px}
+.role.pred{background:var(--amber);color:#2a1800}.role.prey{background:var(--ice);color:#04202e}.role.both{background:var(--violet);color:#160b33}
+.front h4{font-family:var(--display);font-size:25px;font-weight:700;line-height:1.1}
+.front .sci{font-style:italic;color:var(--muted);font-size:13.5px}
+.front .tapme{position:absolute;top:14px;right:14px;z-index:1;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(6,11,23,.6);border:1px solid var(--line2);backdrop-filter:blur(6px)}
+.back{transform:rotateY(180deg);background:linear-gradient(160deg,#13213f,#0a1226);padding:18px;display:flex;flex-direction:column;gap:8px;font-size:13.2px;line-height:1.45;overflow-y:auto;scrollbar-width:thin}
+.back h4{font-family:var(--display);font-size:21px}
+.back .row{display:flex;gap:9px}
+.back .row b{flex:none;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;width:66px;color:var(--aurora);padding-top:2px}
+.snowmeter{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.snowmeter .sm{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--rose),#64748b 50%,var(--aurora2));position:relative}
+.snowmeter .sm i{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:3px solid #0a1226;box-shadow:0 0 0 2px #fff}
+
+/* ---------- LAB ---------- */
+.lab{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
+.controls{position:sticky;top:80px;display:flex;flex-direction:column;gap:20px}
+.ctrl label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.ctrl label output{font-family:var(--mono);color:var(--text);text-transform:none;font-size:14px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ice) 0 var(--p,50%),var(--panel2) var(--p,50%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--ice2);box-shadow:0 4px 14px rgba(56,189,248,.5);cursor:grab;transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:active{transform:scale(1.2);cursor:grabbing}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--ice2);cursor:grab}
+.ctrl .seg{width:100%}.ctrl .seg button{flex:1;padding:8px 6px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab{display:flex;align-items:center;gap:9px;padding:11px 16px;border-radius:14px;font-weight:700;font-size:14.5px;background:var(--panel);border:1px solid var(--line);color:var(--muted);transition:.25s}
+.tab .ic{font-size:17px}
+.tab.on{color:#05111f;background:linear-gradient(135deg,var(--ice),var(--aurora));border-color:transparent;box-shadow:0 10px 30px -10px rgba(94,234,212,.6)}
+.stage{position:relative;border-radius:var(--radius);overflow:hidden;background:#0c1730;border:1px solid var(--line);box-shadow:var(--shadow)}
+.stage svg,.stage canvas{display:block;width:100%;height:auto}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.ro{padding:14px 16px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.ro .k{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ro .v{font-family:var(--display);font-size:26px;font-weight:700;line-height:1.2;margin-top:2px}
+.ro .s{font-size:12.5px;color:var(--muted)}
+.explain{margin-top:16px;padding:18px 20px;border-radius:16px;background:linear-gradient(135deg,rgba(125,211,252,.09),rgba(94,234,212,.05));border:1px solid rgba(125,211,252,.22);font-size:15.5px;min-height:70px}
+.explain b{color:var(--ice)}
+.pane{display:none}.pane.on{display:block;animation:fadein .5s}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}}
+.race{margin-top:14px;padding:16px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.lane{position:relative;height:42px;border-bottom:1px dashed var(--line)}
+.lane:last-child{border:0}
+.lane .lab-n{position:absolute;left:0;top:11px;font-size:12px;font-weight:700;color:var(--muted);width:70px}
+.lane .track{position:absolute;left:76px;right:44px;top:0;bottom:0}
+.lane .runner{position:absolute;top:5px;width:32px;height:32px;margin-left:-16px;border-radius:50%;background-size:cover;background-position:center;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.lane .cover{position:absolute;right:0;top:6px;font-size:22px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* ---------- SIM ---------- */
+.sim{display:grid;grid-template-columns:1fr 330px;gap:22px;align-items:start}
+.sim-stage{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#0c1730;touch-action:manipulation}
+.sim-stage canvas{display:block;width:100%;height:auto}
+#simCanvas.hunting{cursor:none}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(6,11,23,.55),rgba(6,11,23,.85));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:opacity .4s;padding:20px}
+.overlay.hidden{opacity:0;pointer-events:none}
+.ov-card{max-width:520px;text-align:center;padding:28px;border-radius:22px;background:rgba(11,20,40,.88);border:1px solid var(--line2);box-shadow:var(--shadow);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.ov-card h3{font-size:28px;margin-bottom:8px}
+.ov-card p{color:#c7d5ec;font-size:15.5px}
+.ov-card .cta{justify-content:center;margin-top:18px}
+.geno{display:flex;height:30px;border-radius:9px;overflow:hidden;margin:6px 0 4px;border:1px solid var(--line)}
+.geno span{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:700;transition:flex 1s cubic-bezier(.2,.8,.2,1);overflow:hidden;white-space:nowrap}
+.g-ww{background:#eef3fb;color:#1a2438}.g-wb{background:linear-gradient(135deg,#eef3fb 50%,#b48a5f 50%);color:#1a2438}.g-bb{background:#7b5a3a;color:#fff}
+.hud2{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;flex-wrap:wrap}
+.chart-card{margin-top:22px;padding:20px}
+.chart-card canvas{width:100%;height:auto;display:block}
+.log{font-size:14px;color:#c7d5ec;max-height:180px;overflow:auto;display:flex;flex-direction:column-reverse;gap:6px}
+.log div{padding:8px 10px;border-radius:10px;background:var(--panel);border-left:3px solid var(--ice)}
+.log div.warn{border-color:var(--amber)}
+.allele-big{font-family:var(--display);font-size:42px;font-weight:700;line-height:1}
+.mini{font-size:12.5px;color:var(--muted)}
+
+/* ---------- ENERGY ---------- */
+.flow{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:30px 20px 24px;border-radius:var(--radius);overflow:hidden}
+.flow canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.node{position:relative;z-index:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.node .orb{width:118px;height:118px;border-radius:50%;background-size:cover;background-position:center;border:3px solid rgba(255,255,255,.85);box-shadow:0 0 0 8px rgba(125,211,252,.1),0 20px 40px -10px rgba(0,0,0,.8)}
+.node .orb.sun{background:radial-gradient(circle at 40% 40%,#fff7c2,#fbbf24 45%,#f97316 75%);border-color:#fde68a;box-shadow:0 0 60px 10px rgba(251,191,36,.45);animation:sunpulse 4s ease-in-out infinite}
+@keyframes sunpulse{50%{box-shadow:0 0 90px 20px rgba(251,191,36,.6)}}
+.node .lv{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.node .nm{font-family:var(--display);font-weight:700;font-size:19px}
+.node .kc{font-family:var(--mono);font-size:15px;color:var(--amber);font-weight:700}
+.node .kc small{color:var(--muted);font-weight:500}
+.mols{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.mol{perspective:900px}
+.mol-in{height:100%;padding:16px;border-radius:20px;background:linear-gradient(180deg,#f5f8ff,#dfe7f5);color:#0b1428;transition:transform .2s ease-out,box-shadow .3s;transform-style:preserve-3d;cursor:pointer;display:flex;flex-direction:column;gap:6px;border:1px solid #fff}
+.mol-in:hover{box-shadow:0 30px 60px -20px rgba(125,211,252,.55)}
+.mol-in .im{height:120px;display:flex;align-items:center;justify-content:center;transform:translateZ(40px)}
+.mol-in .im img{max-height:120px;object-fit:contain;animation:wobble 7s ease-in-out infinite}
+@keyframes wobble{50%{transform:rotate(-4deg) scale(1.04)}}
+.mol-in h5{font-family:var(--display);font-size:18px;transform:translateZ(25px)}
+.mol-in .f{font-family:var(--mono);font-size:12px;color:#0e7490;font-weight:700}
+.mol-in p{font-size:13px;color:#33415c;line-height:1.45}
+.mol-in .where{margin-top:auto;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7c3aed}
+.atp-stage{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;align-items:center}
+.budget{display:grid;gap:14px}
+.bbar{display:grid;grid-template-columns:90px 1fr 80px;gap:12px;align-items:center;font-size:13.5px}
+.bbar .track{height:30px;border-radius:9px;background:var(--panel);display:flex;overflow:hidden;border:1px solid var(--line)}
+.bbar .track i{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#06101f;transition:width .8s cubic-bezier(.2,.8,.2,1);white-space:nowrap;overflow:hidden}
+.verdict{font-family:var(--display);font-size:28px;font-weight:700}
+details.math{margin-top:14px;font-size:13.5px;color:var(--muted)}
+details.math summary{cursor:pointer;font-weight:700;color:var(--ice)}
+details.math code{font-family:var(--mono);font-size:12.5px;color:#cfe0f7;display:block;white-space:pre-wrap;margin-top:8px;padding:12px;border-radius:10px;background:rgba(0,0,0,.25)}
+
+/* ---------- DISRUPTOR ---------- */
+.switch{display:flex;align-items:center;gap:16px;padding:10px;border-radius:20px;background:var(--panel);border:1px solid var(--line);width:max-content;max-width:100%;margin-bottom:20px}
+.switch button{padding:12px 20px;border-radius:14px;font-weight:800;font-size:15px;color:var(--muted);transition:.3s;display:flex;gap:8px;align-items:center}
+.switch button.on.n{background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#06283d}
+.switch button.on.l{background:linear-gradient(135deg,var(--amber),#fb923c);color:#2a1300}
+.diorama{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);position:relative}
+.diorama svg{display:block;width:100%;height:auto}
+.dz *{transition:opacity 1.4s ease,transform 1.4s cubic-bezier(.2,.8,.2,1),fill 1.4s ease}
+.impact{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:22px}
+.imp{display:flex;gap:14px;padding:16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);transition:border-color .6s,background .6s}
+.imp .av{flex:none;width:58px;height:58px;border-radius:50%;background-size:cover;background-position:center;border:2px solid var(--line2)}
+.imp h5{font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+.imp p{font-size:13.5px;color:var(--muted);line-height:1.45;margin-top:3px}
+.arrow{font-family:var(--mono);font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px}
+.arrow.up{background:rgba(52,211,153,.18);color:#6ee7b7}.arrow.down{background:rgba(251,113,133,.18);color:#fda4af}.arrow.mix{background:rgba(251,191,36,.16);color:#fcd34d}
+.evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+.ev{border-radius:var(--radius);overflow:hidden;background:var(--panel);border:1px solid var(--line)}
+.ev .ph{aspect-ratio:4/3;background-size:cover;background-position:center;transition:transform 6s ease}
+.ev:hover .ph{transform:scale(1.08)}
+.ev .tx{padding:16px 18px;font-size:14px;color:#c7d5ec}
+.ev .tx b{display:block;font-family:var(--display);font-size:18px;color:#fff;margin-bottom:4px}
+.research{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.rs{padding:18px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(167,139,250,.1),transparent)}
+.rs .yr{font-family:var(--mono);font-size:12px;color:var(--violet);font-weight:700}
+.rs p{font-size:14px;color:#c7d5ec;margin-top:6px}
+
+/* ---------- EXPLAIN ---------- */
+.chain{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.pool,.slots{display:flex;flex-direction:column;gap:10px;min-height:120px}
+.cc{padding:14px 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line2);font-size:14.5px;cursor:grab;transition:transform .2s,background .2s,border-color .3s;display:flex;gap:12px;align-items:center;user-select:none}
+.cc:hover{transform:translateX(4px);background:rgba(148,178,230,.2)}
+.cc .num{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:700;background:var(--bg3);border:1px solid var(--line2)}
+.cc.good{border-color:var(--aurora2);background:rgba(52,211,153,.13)}
+.cc.bad{border-color:var(--rose);background:rgba(251,113,133,.12);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.slots{padding:14px;border-radius:18px;border:2px dashed var(--line2);background:rgba(0,0,0,.15)}
+.slots.over{border-color:var(--aurora);background:rgba(94,234,212,.06)}
+.slots .empty{color:var(--dim);font-size:14px;text-align:center;margin:auto}
+.quiz{display:grid;gap:16px}
+.q{padding:22px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+.q .qt{font-weight:700;font-size:16.5px;margin-bottom:12px;display:flex;gap:12px}
+.q .qt span{flex:none;font-family:var(--mono);color:var(--aurora);font-size:14px;padding-top:2px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.opt{text-align:left;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:14.5px;transition:.2s}
+.opt:hover{border-color:var(--line2);background:var(--panel2)}
+.opt.right{border-color:var(--aurora2);background:rgba(52,211,153,.16)}
+.opt.wrong{border-color:var(--rose);background:rgba(251,113,133,.13)}
+.q .fb{display:none;margin-top:12px;font-size:14.5px;padding:12px 14px;border-radius:12px;background:rgba(125,211,252,.08);color:#d2e5f7}
+.q.answered .fb{display:block;animation:fadein .4s}
+.cer{display:grid;gap:14px}
+.cer label{font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--ice);display:block;margin-bottom:6px}
+.cer textarea{width:100%;min-height:90px;resize:vertical;padding:14px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line2);color:var(--text);font:15px/1.55 var(--sans)}
+.cer textarea:focus{outline:2px solid var(--ice);outline-offset:1px}
+.vocab{display:flex;flex-wrap:wrap;gap:7px}
+.vocab span{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);transition:.3s}
+.vocab span.hit{color:#03231d;background:var(--aurora);border-color:var(--aurora)}
+.badge-wrap{display:none;text-align:center;padding:40px 20px;margin-top:30px;border-radius:28px;background:radial-gradient(circle at 50% 0%,rgba(94,234,212,.25),transparent 70%),var(--panel);border:1px solid rgba(94,234,212,.4)}
+.badge-wrap.show{display:block;animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
+.badge{width:150px;height:150px;margin:0 auto 18px;border-radius:50%;background:conic-gradient(from 0deg,var(--ice),var(--aurora),var(--violet),var(--ice));display:flex;align-items:center;justify-content:center;animation:spin 10s linear infinite;box-shadow:0 0 60px rgba(94,234,212,.5)}
+.badge div{width:128px;height:128px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;animation:spin 10s linear infinite reverse}
+.badge svg{width:70px;height:70px;color:var(--snow)}
+.score{font-family:var(--mono);font-weight:700;font-size:15px;padding:8px 14px;border-radius:999px;background:var(--panel2)}
+
+/* ---------- FOOTER ---------- */
+footer{padding:80px 0 60px;margin-top:80px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer h4{font-family:var(--display);font-size:20px;color:var(--text);margin-bottom:10px}
+.credits{columns:2;column-gap:40px;margin-top:10px}
+.credits li{break-inside:avoid;margin:0 0 6px 16px}
+details.teacher{margin-top:30px;padding:20px 22px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+details.teacher summary{cursor:pointer;font-weight:800;color:var(--text);font-size:15px}
+details.teacher ul{margin:10px 0 0 18px}
+details.teacher li{margin:5px 0}
+
+/* ---------- TOAST ---------- */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,140%);z-index:80;padding:13px 20px;border-radius:14px;background:rgba(11,20,40,.94);border:1px solid var(--line2);font-weight:600;font-size:14.5px;box-shadow:var(--shadow);transition:transform .45s cubic-bezier(.2,1.3,.4,1);max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0)}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:1050px){
+  .mols{grid-template-columns:repeat(3,1fr)}
+  .hero-stats{display:none}
+  .sim{grid-template-columns:1fr}
+  .lab{grid-template-columns:1fr}
+  .controls{position:static;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+}
+@media (max-width:820px){
+  body{font-size:16px}
+  section.ch{padding-top:90px}
+  .grid2,.spot,.chain,.atp-stage,.evidence,.research{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr 1fr;row-gap:26px}
+  .mols{grid-template-columns:1fr 1fr}
+  .opts{grid-template-columns:1fr}
+  .controls{grid-template-columns:1fr}
+  .credits{columns:1}
+  .brand span{display:none}
+  .tb{grid-template-columns:96px 1fr 52px}
+}
+@media (max-width:480px){.wrap{padding:0 16px}.mols{grid-template-columns:1fr}.node .orb{width:90px;height:90px}.pad{padding:18px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="snowfall"></canvas>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="flake" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.5 10.2l3.4-.9-.9-3.4M20.5 13.8l-3.4.9.9 3.4M3.5 13.8l3.4.9-.9 3.4M20.5 10.2l-3.4-.9.9-3.4"/></g></symbol>
+</svg>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-in">
+    <div class="brand"><svg><use href="#flake"/></svg><span>Snow Line</span></div>
+    <div class="nav-links" id="navLinks">
+      <a href="#spot"><i>01</i>Phenomenon</a>
+      <a href="#cast"><i>02</i>Cast</a>
+      <a href="#lab"><i>03</i>Snow Lab</a>
+      <a href="#selection"><i>04</i>Selection</a>
+      <a href="#energy"><i>05</i>Energy</a>
+      <a href="#cycles"><i>06</i>Cycles</a>
+      <a href="#disruptor"><i>07</i>Disruptor</a>
+      <a href="#explain"><i>08</i>Explain</a>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="hero-bg" data-file="Edmonton_Leporidae_(winter_1).jpg" data-w="1920"></div>
+  <div class="aurora"><span></span><span></span><span></span></div>
+  <div class="wrap" style="width:100%">
+    <div class="hero-content">
+      <div class="kicker"><b></b>Honors Biology · Interactive Investigation</div>
+      <h1>Survival on the <em>Snow Line</em></h1>
+      <p class="hero-q"><strong>How does a snowy winter affect predator–prey relationships?</strong> Snow changes how predators find prey, and how prey find food or avoid capture. Investigate the mechanism, run the evolution, and test what happens when the snow doesn't come.</p>
+      <div class="chips"><span class="chip">🧬 Natural selection</span><span class="chip">🦶 Adaptations</span><span class="chip">⚡ Energy transfer</span><span class="chip">🌲 Ecosystem interactions</span></div>
+      <div class="cta">
+        <a class="btn primary" href="#spot">Begin the investigation <span>→</span></a>
+        <a class="btn" href="#selection">Jump to the simulation</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="n">−30°<small>C air</small> → −2°<small>C</small></div><p>Under 50+ cm of snow, the <b>subnivean zone</b> stays near freezing while the air above is brutal.</p></div>
+    <div class="stat"><div class="n">Day length</div><p>Not snow. Snowshoe hares molt white on a schedule set by <b>photoperiod</b>, whether the snow arrives or not.</p></div>
+  </div>
+  <div class="scroll-cue">Scroll<span></span></div>
+</header>
+
+<main>
+<!-- 01 SPOT -->
+<section class="ch" id="spot">
+  <div class="wrap">
+    <div class="ch-head reveal">
+      <div class="eyebrow">01 · The Phenomenon</div>
+      <h2>Think like a predator. <em>Find the prey.</em></h2>
+      <p class="lede">Every predator is solving the same puzzle: find the prey before the prey notices you. Click the animal hiding in each real photograph. The timer is running.</p>
+    </div>
+    <div class="spot reveal">
+      <div class="spot-frame" id="spotFrame">
+        <img id="spotImg" alt="Field photograph containing a camouflaged animal" draggable="false">
+        <div class="hud"><span class="pill" id="spotRound">ROUND 1 / 2</span><span class="pill" id="spotTimer">0.0 s</span></div>
+      </div>
+      <div class="spot-side card pad">
+        <div class="round-steps"><span class="on"></span><span id="rs2"></span></div>
+        <h3 id="spotTitle">Find the snowshoe hare</h3>
+        <p class="muted" id="spotPrompt"></p>
+        <div id="spotResult"></div>
+        <div class="cta" style="margin-top:auto">
+          <button class="btn sm" id="spotHint">💡 Hint</button>
+          <button class="btn sm primary" id="spotNext" style="display:none">Next photo →</button>
+          <button class="btn sm" id="spotReplay" style="display:none">↺ Play again</button>
+        </div>
+      </div>
+    </div>
+    <div class="keyidea reveal"><b class="tag">KEY IDEA</b><div><span class="term" title="Background matching: an animal's color and pattern resemble its surroundings">Camouflage</span> only works when an animal's coat matches its <em>background</em>. Change the background (more snow, less snow) and the same coat can go from invisible to a bullseye.</div></div>
+  </div>
+</section>
+
+<!-- 02 CAST -->
+<section class="ch" id="cast">
+  <div class="wrap">
+    <div class="ch-head reveal">
+      <div class="eyebrow">02 · The Cast</div>
+      <h2>Meet the <em>boreal winter</em> food web.</h2>
+      <p class="lede">These real animals share northern forests and meadows. Tap each card to reveal its winter <b>adaptations</b> and whether deep snow helps or hurts it.</p>
+    </div>
+    <div class="filters reveal">
+      <div class="seg" id="castFilter">
+        <button class="on" data-f="all">All</button><button data-f="pred">Predators</button><button data-f="prey">Prey</button>
+      </div>
+    </div>
+    <div class="cast" id="castGrid"></div>
+  </div>
+</section>
+
+<!-- 03 LAB -->
+<section class="ch" id="lab">
+  <div class="wrap">
+    <div class="ch-head reveal">
+      <div class="eyebrow">03 · The Snow Lab</div>
+      <h2>Four ways snow <em>rewrites the rules.</em></h2>
+      <p class="lede">Set the winter conditions, then explore each mechanism: <b>camouflage</b>, <b>movement</b>, <b>access to food</b>, and <b>hidden prey</b>. Every scene updates live.</p>
+    </div>
+    <div class="lab">
+      <aside class="controls card pad reveal" id="labControls"></aside>
+      <div class="reveal">
+        <div class="tabs" id="labTabs">
+          <button class="tab on" data-t="camo"><span class="ic">🎨</span>Camouflage</button>
+          <button class="tab" data-t="move"><span class="ic">🦶</span>Movement</button>
+          <button class="tab" data-t="food"><span class="ic">🌿</span>Food access</button>
+          <button class="tab" data-t="hunt"><span class="ic">👂</span>Hidden prey</button>
+        </div>
+
+        <div class="pane on" data-p="camo">
+          <div class="stage"><svg id="camoSvg" viewBox="0 0 800 380"></svg></div>
+          <div class="cta" style="margin-top:12px"><button class="btn sm" id="predView">👁 Toggle predator's-eye view</button></div>
+          <div class="readouts" id="camoRO"></div>
+          <div class="explain" id="camoEx"></div>
+        </div>
+
+        <div class="pane" data-p="move">
+          <div class="stage"><svg id="moveSvg" viewBox="0 0 800 400"></svg></div>
+          <div class="race">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+              <b>Chase test: can the predator catch a hare before it reaches cover?</b>
+              <button class="btn sm primary" id="raceBtn">▶ Run the chase</button>
+            </div>
+            <div id="lanes"></div>
+            <div class="explain" id="raceEx" style="margin-top:10px">Press <b>Run the chase</b>. Speed in snow = running speed ÷ energy-cost multiplier.</div>
+          </div>
+          <div class="explain" id="moveEx"></div>
+        </div>
+
+        <div class="pane" data-p="food">
+          <div class="stage"><svg id="foodSvg" viewBox="0 0 800 420"></svg></div>
+          <div class="readouts" id="foodRO"></div>
+          <div class="explain" id="foodEx"></div>
+        </div>
+
+        <div class="pane" data-p="hunt">
+          <div class="stage" style="cursor:crosshair"><canvas id="huntCanvas" width="800" height="400"></canvas></div>
+          <div class="cta" style="margin-top:12px;justify-content:space-between;align-items:center">
+            <span class="muted" style="font-size:14.5px">🦊 You are a <b>red fox</b>. A vole is moving <i>under</i> the snow. Watch (and listen) for the rustle, then click to pounce.</span>
+            <button class="btn sm" id="soundBtn">🔇 Sound off</button>
+          </div>
+          <div class="readouts" id="huntRO"></div>
+          <div class="explain" id="huntEx"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 SELECTION -->
+<section class="ch" id="selection">
+  <div class="wrap">
+    <div class="ch-head reveal">
+      <div class="eyebrow">04 · Natural Selection Simulator</div>
+      <h2>You are the lynx. <em>Evolution is watching.</em></h2>
+      <p class="lede">Each hare carries two alleles for winter coat color. <b>W</b> = turns white in winter (dominant). <b>b</b> = stays brown in winter (recessive, like the real <span class="term" title="Agouti signaling protein gene: it switches pigment-producing cells on and off. A variant of it is linked to winter-brown hares.">Agouti</span> gene variant in snowshoe hares). Hunt for 15 seconds, let the survivors breed, and watch allele frequencies shift across generations.</p>
+    </div>
+    <div class="sim reveal">
+      <div>
+        <div class="sim-stage" id="simStage">
+          <canvas id="simCanvas" width="960" height="540"></canvas>
+          <div class="hud2"><span class="pill" id="simGen">GENERATION 0</span><span class="pill" id="simSnow">❄ SNOW 92%</span><span class="pill" id="simTime" style="display:none">15.0 s</span><span class="pill" id="simKills" style="display:none">🍖 0</span></div>
+          <div class="overlay" id="simOverlay"><div class="ov-card" id="simCard"></div></div>
+        </div>
+        <div class="card chart-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+            <h3 style="font-size:19px">Change across generations</h3>
+            <div class="legend" style="margin:0"><span><i style="background:#c08a55"></i>Winter-brown hares (bb) %</span><span><i style="background:var(--amber)"></i>b allele frequency %</span><span><i style="background:rgba(125,211,252,.5)"></i>Snow cover %</span></div>
+          </div>
+          <canvas id="simChart" width="960" height="280"></canvas>
+        </div>
+      </div>
+      <aside class="card pad" style="display:flex;flex-direction:column;gap:18px">
+        <div>
+          <div class="mini" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px">1 · Choose the winter</div>
+          <div class="presets" id="scenarios">
+            <button class="btn sm on" data-s="deep">❄️ Deep, long winter</button>
+            <button class="btn sm" data-s="patchy">🌤 Patchy snow</button>
+            <button class="btn sm" data-s="low">⚠️ Low-snow winter</button>
+            <button class="btn sm" data-s="trend">📉 Warming trend</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <label>Starting b allele frequency <output id="q0o">35%</output></label>
+          <input type="range" id="q0" min="5" max="95" value="35">
+        </div>
+        <div>
+          <div class="mini" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px">2 · Run it</div>
+          <div style="display:grid;gap:8px">
+            <button class="btn primary" id="huntBtn">🐾 Hunt as the lynx (15 s)</button>
+            <button class="btn" id="autoBtn">⏩ Auto-run 20 generations</button>
+            <button class="btn sm" id="resetBtn">↺ Reset population</button>
+          </div>
+        </div>
+        <div>
+          <div class="mini" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase">Population genotypes</div>
+          <div class="geno" id="genoBar"><span class="g-ww">WW</span><span class="g-wb">Wb</span><span class="g-bb">bb</span></div>
+          <div class="mini" id="genoTxt"></div>
+        </div>
+        <div style="display:flex;gap:18px">
+          <div><div class="mini">b allele</div><div class="allele-big" id="qBig" style="color:var(--amber)">35%</div></div>
+          <div><div class="mini">Brown in winter</div><div class="allele-big" id="pBig" style="color:#c08a55">12%</div></div>
+        </div>
+        <div><div class="mini" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px">Field notebook</div><div class="log" id="simLog"></div></div>
+      </aside>
+    </div>
+    <div class="keyidea reveal"><b class="tag">THINK</b><div>Notice that the <b>b</b> allele almost never disappears completely in deep-snow winters. Why? Because it hides inside <b>Wb</b> heterozygotes, which look white and survive. Recessive alleles can persist as hidden variation, and that variation is exactly what lets a population adapt when the environment changes.</div></div>
+  </div>
+</section>
+
+<!-- 05 ENERGY -->
+<section class="ch" id="energy">
+  <div class="wrap">
+    <div class="ch-head reveal">
+      <div class="eyebrow">05 · Energy Transfer</div>
+      <h2>Winter is an <em>energy budget</em> problem.</h2>
+      <p class="lede">Every step through snow, every degree of warmth, and every chase is paid for with <b>ATP</b> made by cellular respiration. Watch energy flow up the food chain, and see how much is lost as heat at each step.</p>
+    </div>
+    <div class="card flow reveal" id="flow">
+      <canvas id="flowCanvas"></canvas>
+      <div class="node"><div class="orb sun"></div><div class="lv">Energy source</div><div class="nm">Sunlight</div><div class="kc" id="k0">1,000,000 <small>kcal</small></div></div>
+      <div class="node"><div class="orb" data-file="Върба_(вид_1)_–_зимни_пъпки.jpg" data-w="400" style="background-position:50% 30%"></div><div class="lv">Producers · ~1% captured</div><div class="nm">Willow & birch twigs</div><div class="kc" id="k1">10,000 <small>kcal</small></div></div>
+      <div class="node"><div class="orb" data-file="Snowshoe_hare_in_winter_(6ff16019-41d3-4369-8fa7-667b2ec8624e).jpg" data-w="400"></div><div class="lv">Primary consumer · ~10%</div><div class="nm">Snowshoe hare</div><div class="kc" id="k2">1,000 <small>kcal</small></div></div>
+      <div class="node"><div class="orb" data-file="Canadian_lynx_by_Keith_Williams.jpg" data-w="400"></div><div class="lv">Secondary consumer · ~10%</div><div class="nm">Canada lynx</div><div class="kc" id="k3">100 <small>kcal</small></div></div>
+    </div>
+    <div class="legend reveal" style="justify-content:center"><span><i style="background:#fde68a;border-radius:50%"></i>Energy passed up the chain</span><span><i style="background:#fb7185;border-radius:50%"></i>Energy lost as heat (cellular respiration, movement, staying warm)</span></div>
+
+    <h3 class="reveal" style="margin:56px 0 8px">The molecules behind the story</h3>
+    <p class="muted reveal" style="margin-bottom:20px">Real 3D molecular models. Hover or tap to inspect each one. These molecules carry energy and color through the winter food web.</p>
+    <div class="mols" id="mols"></div>
+
+    <div class="card pad reveal" style="margin-top:26px">
+      <div class="atp-stage">
+        <div>
+          <h3>Spend ATP: every hop has a price</h3>
+          <p class="muted" style="margin:8px 0 14px">Tap <b>Hop!</b> to watch ATP hydrolysis power a muscle contraction. Deeper, softer snow costs more ATP per hop, so more glucose has to be oxidized.</p>
+          <svg id="atpSvg" viewBox="0 0 520 200" style="width:100%;height:auto"></svg>
+          <div class="cta" style="margin-top:10px"><button class="btn sm primary" id="hopBtn">🐇 Hop!</button><span class="pill" id="atpCount">ATP spent: 0</span></div>
+        </div>
+        <div>
+          <div class="mini" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase">Cellular respiration</div>
+          <div style="font-family:var(--mono);font-size:15px;margin:10px 0;line-height:1.9;padding:14px;border-radius:12px;background:rgba(0,0,0,.25)">C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + <span style="color:var(--amber)">~30 ATP</span> + <span style="color:var(--rose)">heat</span></div>
+          <p class="muted" style="font-size:14.5px">Only about a third of glucose's energy is captured as ATP. The rest becomes heat, which a hare <i>needs</i> to stay warm at −30 °C. That heat is also why only ~10% of energy moves up each trophic level.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card pad reveal" style="margin-top:26px">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:18px">
+        <h3>Daily winter energy budget</h3>
+        <div class="seg" id="budgetAnimal"><button class="on" data-a="hare">Snowshoe hare</button><button data-a="lynx">Canada lynx</button><button data-a="deer">White-tailed deer</button></div>
+      </div>
+      <div class="grid2" style="align-items:start">
+        <div id="budgetControls" style="display:grid;gap:18px"></div>
+        <div class="budget">
+          <div class="bbar"><b>Energy in</b><div class="track" id="bIn"></div><span class="mono" id="bInV"></span></div>
+          <div class="bbar"><b>Energy out</b><div class="track" id="bOut"></div><span class="mono" id="bOutV"></span></div>
+          <div class="legend" style="margin:0"><span><i style="background:#93c5fd"></i>Basal metabolism</span><span><i style="background:#fda4af"></i>Staying warm</span><span><i style="background:#fcd34d"></i>Moving through snow</span></div>
+          <div class="verdict" id="bVerdict"></div>
+          <p class="muted" id="bText" style="font-size:14.5px"></p>
+        </div>
+      </div>
+      <details class="math"><summary>Show the model's math</summary><code id="bMath"></code></details>
+    </div>
+  </div>
+</section>
+
+<!-- 06 CYCLES -->
+<section class="ch" id="cycles">
+  <div class="wrap">
+    <div class="ch-head reveal">
+      <div class="eyebrow">06 · Population Cycles</div>
+      <h2>The famous <em>10-year cycle.</em></h2>
+      <p class="lede">Fur-trading records from the Hudson's Bay Company (1840s–1930s) revealed that lynx and snowshoe hare numbers rise and crash in a cycle of roughly 8–11 years. This <b>Lotka–Volterra model</b> shows why. Change the winter, and watch how predation pressure reshapes the cycle.</p>
+    </div>
+    <div class="grid2 reveal" style="grid-template-columns:1.6fr 1fr">
+      <div class="card" style="padding:18px"><canvas id="lvCanvas" width="900" height="420" style="width:100%;height:auto;display:block"></canvas></div>
+      <div class="card pad" style="display:flex;flex-direction:column;gap:18px">
+        <div>
+          <div class="mini" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px">Winter type</div>
+          <div class="seg" id="lvWinter" style="width:100%"><button class="on" data-w="1">❄️ Snowy (hares camouflaged)</button><button data-w="1.45">⚠️ Low-snow (hares mismatched)</button></div>
+        </div>
+        <div class="ctrl"><label>Hare birth rate <output id="lvAo">0.60</output></label><input type="range" id="lvA" min="30" max="100" value="60"></div>
+        <div class="ctrl"><label>Lynx death rate <output id="lvDo">0.50</output></label><input type="range" id="lvD" min="25" max="90" value="50"></div>
+        <button class="btn primary" id="lvPlay">▶ Replay 50 years</button>
+        <canvas id="lvPhase" width="400" height="300" style="width:100%;height:auto;border-radius:14px;background:rgba(0,0,0,.18)"></canvas>
+        <p class="mini">Phase plot: each loop is one full cycle. Hares rise → lynx rise (lag) → hares crash → lynx crash.</p>
+      </div>
+    </div>
+    <div class="keyidea reveal"><b class="tag">ENERGY LINK</b><div>Lynx numbers lag behind hares because energy has to move up a trophic level first. Lynx need to eat many hares to fuel survival <i>and</i> reproduction. When hares crash, lynx starve or stop reproducing a year or two later.</div></div>
+  </div>
+</section>
+
+<!-- 07 DISRUPTOR -->
+<section class="ch" id="disruptor">
+  <div class="wrap">
+    <div class="ch-head reveal">
+      <div class="eyebrow">07 · The Disruptor</div>
+      <h2>The winter that <em>didn't snow.</em></h2>
+      <p class="lede">Hares and stoats turn white on a calendar set by day length. What happens when the snow is late, thin, or melts early? Flip the switch.</p>
+    </div>
+    <div class="switch reveal" id="winterSwitch">
+      <button class="n on" data-m="normal">❄️ Normal snowy winter</button>
+      <button class="l" data-m="low">🟫 Low-snow winter</button>
+    </div>
+    <div class="diorama reveal"><svg id="dio" viewBox="0 0 1000 440" class="dz"></svg></div>
+    <div class="impact" id="impact"></div>
+
+    <h3 class="reveal" style="margin-top:56px">Real evidence from the field</h3>
+    <div class="evidence reveal">
+      <div class="ev"><div class="ph" data-file="035_Stoat_in_winter_coat_in_Parc_naturel_régional_Jura_vaudois_Photo_by_Giles_Laurent.jpg" data-w="800"></div><div class="tx"><b>Mismatched stoat</b>A stoat (ermine) in full white winter coat on bare, snowless grass. You found it in about a second. So would a hawk.</div></div>
+      <div class="ev"><div class="ph" data-file="Snowshoe_hare_transitioning.png" data-w="800"></div><div class="tx"><b>Hare mid-molt</b>A snowshoe hare partway through its color change. The molt takes weeks and cannot be sped up just because the snow is late.</div></div>
+      <div class="ev"><div class="ph" data-file="Camouflaged_snowshoe_hare_(51327851346).jpg" data-w="800"></div><div class="tx"><b>Matched hare</b>The same species in summer brown, nearly invisible against forest litter. Camouflage depends on context.</div></div>
+    </div>
+    <div class="research reveal">
+      <div class="rs"><div class="yr">MILLS ET AL. · 2013</div><p>Tracked snowshoe hare molts in Montana and projected that as snow seasons shorten, the number of days hares spend <b>mismatched</b> (white on brown) will increase several-fold by late this century.</p></div>
+      <div class="rs"><div class="yr">ZIMOVA ET AL. · 2016</div><p>Radio-collared hares that were mismatched had <b>lower weekly survival</b> (up to ~7% lower) than matched hares, mostly from predation. Mismatch has a measurable fitness cost.</p></div>
+      <div class="rs"><div class="yr">JONES ET AL. · 2018</div><p>Some hares in low-snow regions (like the Pacific Northwest) <b>stay brown all winter</b>. This is linked to a recessive variant of the <i>Agouti</i> pigment gene, which is <b>natural selection in action</b>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 EXPLAIN -->
+<section class="ch" id="explain">
+  <div class="wrap">
+    <div class="ch-head reveal">
+      <div class="eyebrow">08 · Explain the Mechanism</div>
+      <h2>Build the <em>causal chain.</em></h2>
+      <p class="lede">Put the events in order to explain how a low-snow winter can lead to evolutionary change. Drag the cards, or tap them to add them to the chain.</p>
+    </div>
+    <div class="chain reveal">
+      <div><div class="mini" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px">Event cards</div><div class="pool" id="pool"></div></div>
+      <div><div class="mini" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px">Your explanation (first → last)</div><div class="slots" id="slots"><div class="empty">Drop cards here</div></div>
+        <div class="cta" style="margin-top:12px"><button class="btn sm primary" id="checkChain">✓ Check my chain</button><button class="btn sm" id="resetChain">↺ Reset</button><span class="score" id="chainScore" style="display:none"></span></div>
+      </div>
+    </div>
+
+    <h3 class="reveal" style="margin:60px 0 18px">Check your understanding</h3>
+    <div class="quiz" id="quiz"></div>
+    <div class="reveal" style="margin-top:14px"><span class="score" id="quizScore">Score: 0 / 7</span></div>
+
+    <h3 class="reveal" style="margin:60px 0 6px">Claim · Evidence · Reasoning</h3>
+    <p class="muted reveal" style="margin-bottom:18px">Answer the driving question in your own words, using evidence from the simulations. Key vocabulary lights up as you use it.</p>
+    <div class="card pad cer reveal">
+      <div><label>Claim</label><textarea id="cerC" placeholder="A snowy winter affects predator–prey relationships by…"></textarea></div>
+      <div><label>Evidence</label><textarea id="cerE" placeholder="In the Snow Lab, when the snow was ___ cm deep, the lynx… In the selection simulator, after ___ generations of low-snow winters, the b allele frequency changed from ___ to ___…"></textarea></div>
+      <div><label>Reasoning</label><textarea id="cerR" placeholder="This happens because… (connect to natural selection, energy, and camouflage)"></textarea></div>
+      <div class="vocab" id="vocab"></div>
+      <div class="cta"><button class="btn primary" id="copyCer">📋 Copy my CER</button><span class="muted" id="cerMsg" style="align-self:center;font-size:14px"></span></div>
+    </div>
+
+    <div class="badge-wrap" id="badge">
+      <div class="badge"><div><svg><use href="#flake"/></svg></div></div>
+      <h2 style="margin:0 0 6px">Snow Line <em>Field Biologist</em></h2>
+      <p class="lede" style="margin:0 auto">You built the causal chain and mastered the concepts. You can explain how snow shapes camouflage, movement, food access, energy, and evolution.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h4>Photo & image credits</h4>
+    <p>All photographs and molecular models are from Wikimedia Commons and shown under their licenses (public domain, CC0, CC BY, or CC BY-SA). Population and energy models are simplified for learning; values are approximate.</p>
+    <ul class="credits" id="credits"></ul>
+    <details class="teacher">
+      <summary>🍎 Teacher notes: standards & suggested use</summary>
+      <ul>
+        <li><b>NGSS HS-LS4-4:</b> Construct an explanation based on evidence for how natural selection leads to adaptation of populations (Ch. 04, 07, 08).</li>
+        <li><b>NGSS HS-LS4-3 / HS-LS4-5:</b> Statistics of trait distribution; how environmental change affects species (Ch. 04, 07).</li>
+        <li><b>NGSS HS-LS2-4:</b> Mathematical representations of energy flow among trophic levels (Ch. 05).</li>
+        <li><b>NGSS HS-LS2-1 / HS-LS2-6:</b> Factors affecting carrying capacity and ecosystem stability (Ch. 06, 07).</li>
+        <li><b>Crosscutting concepts:</b> Cause & effect, Energy & matter, Stability & change, Patterns.</li>
+        <li><b>Suggested 50-minute flow:</b> Phenomenon hook (5) → Cast + Snow Lab in pairs (15) → Selection simulator, each pair runs "Deep" and "Low-snow" and records b-allele data (15) → Disruptor discussion (5) → Causal chain + CER exit ticket (10).</li>
+        <li><b>Extension:</b> Have groups compare results from "Warming trend" with a starting b-frequency of 5% vs 50%. Why does starting variation matter for adaptation speed?</li>
+      </ul>
+    </details>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const IMG=(f,w=900)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width='+w;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=n=>Math.round(n).toLocaleString();
+
+const P={
+  hareWinter:'Snowshoe_hare_in_winter_(6ff16019-41d3-4369-8fa7-667b2ec8624e).jpg',
+  hareSummer:'Summer_snowshoe_hare_(51328570634).jpg',
+  hareCamo:'Camouflaged_snowshoe_hare_(51327851346).jpg',
+  hareTrans:'Snowshoe_hare_transitioning.png',
+  hareHero:'Edmonton_Leporidae_(winter_1).jpg',
+  hareUS:'Snowshoe_Hare_(17420261010).jpg',
+  lynx:'Canadian_lynx_by_Keith_Williams.jpg',
+  lynxWalk:'Canada_lynx_(6002291242).jpg',
+  fox:'Red_fox_mousing.jpg',
+  stoat:'035_Stoat_in_winter_coat_in_Parc_naturel_régional_Jura_vaudois_Photo_by_Giles_Laurent.jpg',
+  ptarmigan:'Willow_ptarmigan_winter_plumage.png',
+  vole:'Eastern_meadow_vole_(Microtus_pennsylvanicus)_emerging_from_a_runway_in_the_snow_in_Kennebunk,_Maine,_USA.jpg',
+  moose:'Moose_in_deep_snow_(50832633948).jpg',
+  coyote:'Coyote_on_Snow_(49649251182).jpg',
+  wolf:'Canis_lupus_standing_in_snow.jpg',
+  deer:'White-tailed_Deer_(24317724466).jpg',
+  atp:'Adenosine-triphosphate-3D-balls.png',
+  glucose:'Beta-D-glucose-3D-balls.png',
+  cellulose:'Cellulose-3D-balls.png',
+  melanin:'Eumelanine.svg',
+  fat:'Triglyceride-3D-spacefill.png'
+};
+const CREDITS=[
+  [P.hareHero,'Jeffery J. Nichols','CC BY-SA 3.0'],[P.hareWinter,'NPS / Jim Peaco','Public domain'],[P.hareSummer,'Glacier NPS','Public domain'],
+  [P.hareCamo,'Glacier NPS','Public domain'],[P.hareTrans,'Colin Canterbury / USFWS','Public domain'],['Върба_(вид_1)_–_зимни_пъпки.jpg','Utar Sigmal (willow winter buds)','CC BY-SA 4.0'],
+  [P.lynx,'Keith Williams','CC BY 2.0'],[P.lynxWalk,'USFWS Mountain-Prairie','Public domain'],[P.fox,'Goutham89','CC BY-SA 4.0'],
+  [P.stoat,'Giles Laurent','CC BY-SA 4.0'],[P.ptarmigan,'Colin Canterbury / USFWS','Public domain'],[P.vole,'Chuck Homler, Focus On Wildlife','CC BY-SA 4.0'],
+  [P.moose,'BLM Alaska','Public domain'],[P.coyote,'Larry Lamsa','CC BY 2.0'],[P.wolf,'Tracy Brooks / USFWS','Public domain'],[P.deer,'tuchodi','CC BY 2.0'],
+  [P.atp,'Jynto','CC0'],[P.glucose,'Benjah-bmm27','Public domain'],[P.cellulose,'Benjah-bmm27','Public domain'],[P.melanin,'Roland Mattern','Public domain'],[P.fat,'Hoa112008','Public domain']
+];
+
+/* ---------- image loader ---------- */
+function hydrate(root=document){
+  $$('[data-file]',root).forEach(el=>{
+    const u=IMG(el.dataset.file,el.dataset.w||900);
+    if(el.tagName==='IMG') el.src=u; else el.style.backgroundImage=`url("${u}")`;
+  });
+}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ---------- visibility helper ---------- */
+function whenVisible(el,cb){
+  const io=new IntersectionObserver(es=>es.forEach(e=>cb(e.isIntersecting)),{threshold:0.05});
+  io.observe(el);
+}
+
+/* =========================================================
+   GLOBAL SNOWFALL
+   ========================================================= */
+const Snow=(()=>{
+  const cv=$('#snowfall'),ctx=cv.getContext('2d');let W,H,flakes=[],target=1,level=1,dpr=1;
+  function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.round(clamp(W*H/9000,60,220));flakes=Array.from({length:n},()=>mk(true));}
+  function mk(any){return{x:Math.random()*W,y:any?Math.random()*H:-10,r:Math.random()*2.4+.6,s:Math.random()*.6+.35,w:Math.random()*Math.PI*2,o:Math.random()*.5+.35}}
+  function tick(){
+    level+= (target-level)*.02;
+    ctx.clearRect(0,0,W,H);
+    const active=Math.round(flakes.length*level);
+    for(let i=0;i<active;i++){const f=flakes[i];f.y+=f.s*(1+f.r*.3);f.w+=.012;f.x+=Math.sin(f.w)*.45;
+      if(f.y>H+10){Object.assign(f,mk(false));}
+      ctx.globalAlpha=f.o*Math.min(1,level*1.5);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill();}
+    ctx.globalAlpha=1;requestAnimationFrame(tick);
+  }
+  if(!REDUCE){addEventListener('resize',size);size();tick();}
+  return{set(v){target=v}};
+})();
+
+/* =========================================================
+   NAV / REVEAL / PROGRESS
+   ========================================================= */
+(function(){
+  const nav=$('#nav'),prog=$('#progress'),links=$$('#navLinks a');
+  const secs=links.map(a=>$(a.getAttribute('href')));
+  function onScroll(){
+    const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
+    nav.classList.toggle('show',y>innerHeight*.5);
+    prog.style.width=(y/h*100)+'%';
+    let cur=-1;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)cur=i});
+    links.forEach((a,i)=>{a.classList.toggle('active',i===cur);if(i<cur)a.classList.add('done')});
+    const act=links[cur];if(act&&nav.classList.contains('show')){const box=$('#navLinks');const l=act.offsetLeft-box.clientWidth/2+act.clientWidth/2;if(Math.abs(box.scrollLeft-l)>40)box.scrollTo({left:l,behavior:'smooth'})}
+  }
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+  $$('.reveal').forEach(el=>io.observe(el));
+})();
+
+/* =========================================================
+   01 SPOT THE PREY
+   ========================================================= */
+(function(){
+  const rounds=[
+    {file:P.hareCamo,t:{x:.455,y:.53,r:.085},title:'Find the snowshoe hare',
+     prompt:'Glacier National Park, summer. A snowshoe hare in its brown summer coat is sitting in this tangle of branches. Click it.',
+     win:'Brown fur on brown, shadowy litter: <b>background matching</b>. A lynx scanning this scene faces the same problem you just did.'},
+    {file:P.stoat,t:{x:.515,y:.56,r:.1},title:'Find the stoat (ermine)',
+     prompt:'Switzerland, winter. A stoat has molted into its white winter coat, but this winter has almost no snow. Click it.',
+     win:'Way faster, right? The stoat\'s coat changed on schedule, but the <b>snow didn\'t come</b>. Its adaptation became a liability. This is called <b>camouflage mismatch</b>.'}
+  ];
+  const frame=$('#spotFrame'),img=$('#spotImg');let r=0,t0=0,running=false,times=[],hintT,raf;
+  function load(i){
+    r=i;const R=rounds[i];$$('.marker',frame).forEach(m=>m.remove());
+    img.src=IMG(R.file,1280);$('#spotTitle').textContent=R.title;$('#spotPrompt').innerHTML=R.prompt;$('#spotResult').innerHTML='';
+    $('#spotRound').textContent=`ROUND ${i+1} / 2`;$('#rs2').classList.toggle('on',i===1);
+    $('#spotNext').style.display='none';$('#spotReplay').style.display='none';$('#spotHint').style.display='';
+    running=false;$('#spotTimer').textContent='0.0 s';
+    const start=()=>{if(!inView){pending=start;return}pending=null;t0=performance.now();running=true;loop();clearTimeout(hintT);hintT=setTimeout(()=>{if(running)$('#spotHint').classList.add('primary')},9000)};
+    if(img.complete&&img.naturalWidth)start();else img.onload=start;
+  }
+  let inView=false,pending=null;
+  new IntersectionObserver(es=>es.forEach(e=>{inView=e.intersectionRatio>.6;if(inView&&pending)pending()}),{threshold:[0,.6,1]}).observe(frame);
+  function loop(){if(!running)return;$('#spotTimer').textContent=((performance.now()-t0)/1000).toFixed(1)+' s';raf=requestAnimationFrame(loop)}
+  function mark(x,y,cls){const m=document.createElement('div');m.className='marker '+cls;m.style.left=x*100+'%';m.style.top=y*100+'%';frame.appendChild(m);if(cls==='miss')setTimeout(()=>m.remove(),2000);return m}
+  frame.addEventListener('click',e=>{
+    if(!running)return;const b=frame.getBoundingClientRect();const x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
+    const T=rounds[r].t;const d=Math.hypot((x-T.x)*1.5,(y-T.y));
+    if(d<T.r){running=false;const s=(performance.now()-t0)/1000;times[r]=s;$$('.marker.hint',frame).forEach(m=>m.remove());mark(T.x,T.y,'hit');
+      $('#spotHint').style.display='none';$('#spotHint').classList.remove('primary');
+      $('#spotResult').innerHTML=`<p style="margin-top:6px"><span class="pill" style="color:var(--aurora)">FOUND IN ${s.toFixed(1)} s</span></p><p style="margin-top:12px">${rounds[r].win}</p>`;
+      if(r===0)$('#spotNext').style.display='';else{showCompare();$('#spotReplay').style.display=''}
+    }else{mark(x,y,'miss')}
+  });
+  function showCompare(){
+    const mx=Math.max(times[0],times[1],1);
+    $('#spotResult').innerHTML+=`<div class="timebars"><div class="tb"><span>Matched hare</span><div class="bar"><i style="background:var(--aurora)"></i></div><b class="mono">${times[0].toFixed(1)}s</b></div><div class="tb"><span>Mismatched stoat</span><div class="bar"><i style="background:var(--rose)"></i></div><b class="mono">${times[1].toFixed(1)}s</b></div></div>`;
+    requestAnimationFrame(()=>{const bars=$$('#spotResult .bar i');bars[0].style.width=(times[0]/mx*100)+'%';bars[1].style.width=(times[1]/mx*100)+'%'});
+  }
+  $('#spotHint').onclick=()=>{const T=rounds[r].t;if(!$('.marker.hint',frame))mark(T.x+(Math.random()-.5)*.08,T.y+(Math.random()-.5)*.08,'hint');$('#spotHint').classList.remove('primary')};
+  $('#spotNext').onclick=()=>load(1);
+  $('#spotReplay').onclick=()=>{times=[];load(0)};
+  load(0);
+})();
+
+/* =========================================================
+   02 CAST
+   ========================================================= */
+const CAST=[
+  {id:'hare',name:'Snowshoe hare',sci:'Lepus americanus',role:'prey',file:P.hareWinter,pos:'50% 40%',level:'Primary consumer (herbivore)',
+   adapt:'Huge furry hind feet spread its weight like snowshoes. Molts from brown to white each fall, triggered by shortening day length.',
+   eats:'Willow, birch & aspen twigs, buds, bark in winter.',snow:'Deep snow lifts it up to reach higher twigs and lets it outrun heavier predators. No snow = white coat on brown ground.',score:.85},
+  {id:'lynx',name:'Canada lynx',sci:'Lynx canadensis',role:'pred',file:P.lynx,pos:'50% 30%',level:'Secondary consumer (specialist carnivore)',
+   adapt:'Enormous, densely furred paws and long legs. A specialist: snowshoe hares can make up most of its winter diet.',
+   eats:'Mostly snowshoe hares; also squirrels, grouse, voles.',snow:'Deep soft snow gives it an edge over heavier competitors like coyotes. Fewer hares = fewer lynx.',score:.6},
+  {id:'fox',name:'Red fox',sci:'Vulpes vulpes',role:'pred',file:P.fox,pos:'50% 50%',level:'Secondary consumer (omnivore)',
+   adapt:'Exceptional hearing locates voles moving beneath the snow; catches them with a high "mousing" pounce.',
+   eats:'Voles, mice, hares, birds, berries.',snow:'Can pounce through soft snow to reach hidden prey, but a hard icy crust blocks it.',score:.1},
+  {id:'stoat',name:'Stoat (ermine)',sci:'Mustela erminea',role:'both',file:P.stoat,pos:'50% 45%',level:'Secondary consumer · prey for hawks & foxes',
+   adapt:'Turns white in winter except for a black tail tip. Its slender body slips into vole tunnels under the snow.',
+   eats:'Voles, mice, young hares.',snow:'Snow hides it and gives tunnel access to voles. In low-snow winters its white coat stands out.',score:.7},
+  {id:'ptarmigan',name:'Willow ptarmigan',sci:'Lagopus lagopus',role:'prey',file:P.ptarmigan,pos:'50% 50%',level:'Primary consumer (herbivore)',
+   adapt:'White winter plumage and feathered "snowshoe" feet. Dives into soft snow to roost overnight in an insulated burrow.',
+   eats:'Willow buds and twigs.',snow:'Snow roosts save a lot of energy on cold nights. Without snow: cold, exposed, and conspicuous.',score:.85},
+  {id:'vole',name:'Meadow vole',sci:'Microtus pennsylvanicus',role:'prey',file:P.vole,pos:'50% 50%',level:'Primary consumer (herbivore)',
+   adapt:'Lives all winter in the subnivean zone, a network of tunnels between the ground and the snowpack.',
+   eats:'Grasses, seeds, roots, bark at ground level.',snow:'Snow is a warm, hidden refuge (≈ 0 °C). Thin snow exposes voles to deadly cold and predators.',score:.95},
+  {id:'coyote',name:'Coyote',sci:'Canis latrans',role:'pred',file:P.coyote,pos:'50% 50%',level:'Secondary consumer (generalist)',
+   adapt:'Adaptable generalist. Smaller feet for its weight, so it sinks in soft snow. Uses packed trails to travel.',
+   eats:'Hares, voles, deer (especially weakened), carrion.',snow:'Deep powder slows it down. Low-snow winters let coyotes compete with lynx for hares.',score:.15},
+  {id:'deer',name:'White-tailed deer',sci:'Odocoileus virginianus',role:'prey',file:P.deer,pos:'50% 50%',level:'Primary consumer (browser)',
+   adapt:'Gathers in sheltered "deer yards" under conifers and packs down trails to save energy.',
+   eats:'Twigs, buds, evergreen browse; ground plants when snow is shallow.',snow:'Small hooves punch deep into snow, so moving is extremely costly. Deep snow buries ground food.',score:.15},
+  {id:'wolf',name:'Gray wolf',sci:'Canis lupus',role:'pred',file:P.wolf,pos:'50% 40%',level:'Tertiary / apex consumer',
+   adapt:'Cooperative pack hunting; can run on top of crusted snow where heavy deer and moose break through.',
+   eats:'Deer, moose, elk, beavers, hares.',snow:'Deep, crusted snow makes hoofed prey flounder, so kill rates rise in snowy winters.',score:.75},
+  {id:'moose',name:'Moose',sci:'Alces alces',role:'prey',file:P.moose,pos:'50% 50%',level:'Primary consumer (browser)',
+   adapt:'Very long legs let it stride through deep snow that would trap a deer. Thick coat, large body conserves heat.',
+   eats:'Willow, birch, fir twigs and bark.',snow:'Handles deep snow well, but very deep or crusted snow drains energy and favors wolves.',score:.45}
+];
+(function(){
+  const g=$('#castGrid');
+  g.innerHTML=CAST.map(c=>`<div class="flip reveal" data-role="${c.role}" tabindex="0" role="button" aria-label="${c.name}: flip card">
+    <div class="flip-in">
+      <div class="face front" data-file="${c.file}" data-w="700" style="background-position:${c.pos}">
+        <span class="tapme">Tap to flip ↻</span>
+        <div class="meta"><span class="role ${c.role}">${c.role==='pred'?'Predator':c.role==='prey'?'Prey':'Predator & prey'}</span><h4>${c.name}</h4><div class="sci">${c.sci}</div></div>
+      </div>
+      <div class="face back">
+        <h4>${c.name}</h4>
+        <div class="row"><b>Role</b><span>${c.level}</span></div>
+        <div class="row"><b>Adapt.</b><span>${c.adapt}</span></div>
+        <div class="row"><b>Eats</b><span>${c.eats}</span></div>
+        <div class="row"><b>Snow</b><span>${c.snow}</span></div>
+        <div class="snowmeter"><span>Deep snow hurts</span><div class="sm"><i style="left:${c.score*100}%"></i></div><span>helps</span></div>
+      </div>
+    </div></div>`).join('');
+  hydrate(g);
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+  $$('.flip',g).forEach((f,i)=>{f.style.transitionDelay=(i%4)*60+'ms';io.observe(f);
+    const t=()=>f.classList.toggle('on');f.addEventListener('click',t);f.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})});
+  $$('#castFilter button').forEach(b=>b.onclick=()=>{$$('#castFilter button').forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;
+    $$('.flip',g).forEach(c=>c.classList.toggle('hide',!(f==='all'||c.dataset.role===f||c.dataset.role==='both')))});
+})();
+
+/* =========================================================
+   SHARED WINTER STATE + PHYSICS MODEL
+   ========================================================= */
+const W={depth:60,type:'powder',temp:-20};
+const subs=[];
+function onWinter(fn){subs.push(fn)}
+function emit(){subs.forEach(f=>f())}
+const SNOWK={powder:120,settled:300,crust:1500};
+const ANIMALS={
+  hare:{n:'Snowshoe hare',load:12,chest:25,speed:1.0,file:P.hareWinter,pos:'50% 40%'},
+  lynx:{n:'Canada lynx',load:35,chest:45,speed:1.6,file:P.lynx,pos:'50% 30%'},
+  fox:{n:'Red fox',load:70,chest:35,speed:1.5,file:P.fox,pos:'55% 45%'},
+  coyote:{n:'Coyote',load:100,chest:45,speed:1.8,file:P.coyote,pos:'50% 45%'},
+  wolf:{n:'Gray wolf',load:110,chest:60,speed:1.9,file:P.wolf,pos:'50% 35%'},
+  deer:{n:'White-tailed deer',load:400,chest:55,speed:1.9,file:P.deer,pos:'50% 35%'}
+};
+function sinkOf(a,depth=W.depth,type=W.type){const A=ANIMALS[a];return depth*(1-Math.exp(-A.load/SNOWK[type]))}
+function costOf(a,depth=W.depth,type=W.type){const A=ANIMALS[a];const r=Math.min(1.25,sinkOf(a,depth,type)/A.chest);return 1+3.5*Math.pow(r,1.6)}
+function coverOf(depth=W.depth){return clamp(depth/25,0,1)}
+function subTemp(){return W.temp+(-1-W.temp)*(1-Math.exp(-W.depth/16))}
+
+function makeWinterControls(box,opts={}){
+  box.innerHTML=`
+   <div class="ctrl"><label>Snow depth <output data-o="depth"></output></label><input type="range" data-k="depth" min="0" max="120" step="1"></div>
+   <div class="ctrl"><label>Snow type</label><div class="seg" data-k="type"><button data-v="powder">Powder</button><button data-v="settled">Settled</button><button data-v="crust">Icy crust</button></div></div>
+   <div class="ctrl"><label>Air temperature <output data-o="temp"></output></label><input type="range" data-k="temp" min="-40" max="5" step="1"></div>
+   ${opts.presets?`<div><div class="mini" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px">Quick winters</div><div class="presets">
+     <button class="btn sm" data-pre="0,settled,-15">🟫 No snow</button><button class="btn sm" data-pre="15,settled,-10">🌤 Thin snow</button>
+     <button class="btn sm" data-pre="60,powder,-22">❄️ Deep powder</button><button class="btn sm" data-pre="70,crust,-28">🧊 Crusted</button></div></div>`:''}`;
+  const sync=()=>{
+    $$('input[data-k]',box).forEach(i=>{i.value=W[i.dataset.k];i.style.setProperty('--p',((i.value-i.min)/(i.max-i.min)*100)+'%')});
+    $('[data-o=depth]',box).textContent=W.depth+' cm';$('[data-o=temp]',box).textContent=W.temp+' °C';
+    $$('.seg[data-k=type] button',box).forEach(b=>b.classList.toggle('on',b.dataset.v===W.type));
+  };
+  $$('input[data-k]',box).forEach(i=>i.addEventListener('input',()=>{W[i.dataset.k]=+i.value;emit()}));
+  $$('.seg[data-k=type] button',box).forEach(b=>b.onclick=()=>{W.type=b.dataset.v;emit()});
+  $$('[data-pre]',box).forEach(b=>b.onclick=()=>{const [d,t,tp]=b.dataset.pre.split(',');W.depth=+d;W.type=t;W.temp=+tp;emit()});
+  onWinter(sync);sync();
+}
+makeWinterControls($('#labControls'),{presets:true});
+
+/* hare SVG */
+function hareSVG(x,y,s,coat,flip){
+  const C=coat==='white'?{b:'#f4f7fc',s:'#d6dfec',t:'#22262e'}:coat==='brown'?{b:'#8a6440',s:'#664a2f',t:'#2a2018'}:{b:'url(#moltG)',s:'#b9a690',t:'#2a2018'};
+  return `<g transform="translate(${x},${y}) scale(${flip?-s:s},${s})">
+   <ellipse cx="0" cy="24" rx="34" ry="6" fill="rgba(0,0,0,.22)"/>
+   <ellipse cx="-4" cy="4" rx="27" ry="19" fill="${C.b}"/>
+   <ellipse cx="-14" cy="9" rx="15" ry="13" fill="${C.s}" opacity=".8"/>
+   <ellipse cx="-10" cy="21" rx="19" ry="4.5" fill="${C.s}"/>
+   <circle cx="-30" cy="0" r="5.5" fill="${C.b}"/>
+   <circle cx="18" cy="-8" r="12.5" fill="${C.b}"/>
+   <g transform="rotate(-14 12 -18)"><ellipse cx="12" cy="-33" rx="5.2" ry="16" fill="${C.b}"/><ellipse cx="12" cy="-46" rx="4" ry="4" fill="${C.t}"/></g>
+   <g transform="rotate(6 19 -18)"><ellipse cx="19" cy="-33" rx="5.2" ry="16" fill="${C.s}"/><ellipse cx="19" cy="-46" rx="4" ry="4" fill="${C.t}"/></g>
+   <circle cx="23" cy="-10" r="2.6" fill="#0d0d0d"/><circle cx="23.8" cy="-10.8" r=".8" fill="#fff"/>
+   <circle cx="30" cy="-5" r="1.7" fill="#c98b8b"/>
+  </g>`;
+}
+const DEFS_SRC=`<defs>
+  <linearGradient id="moltG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6440"/><stop offset=".45" stop-color="#a7896a"/><stop offset=".55" stop-color="#eef2f8"/><stop offset="1" stop-color="#f4f7fc"/></linearGradient>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a64"/><stop offset="1" stop-color="#7aa3c9"/></linearGradient>
+  <linearGradient id="snowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfdcec"/></linearGradient>
+  <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4f36"/><stop offset="1" stop-color="#3b2b1e"/></linearGradient>
+  <pattern id="grass" width="14" height="10" patternUnits="userSpaceOnUse"><path d="M2 10 L4 2 M7 10 L7 1 M11 10 L10 3" stroke="#a88a5c" stroke-width="1.2" opacity=".7"/></pattern>
+  <filter id="blur3"><feGaussianBlur stdDeviation="2.2"/></filter>
+  <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+</defs>`;
+document.body.insertAdjacentHTML("afterbegin",`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${DEFS_SRC}</svg>`);
+const DEFS="";
+
+/* seeded random for stable scenes */
+function rng(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
+
+/* =========================================================
+   03a CAMOUFLAGE
+   ========================================================= */
+let predView=false;
+const camoBlobs=(()=>{const r=rng(7);return Array.from({length:70},()=>({x:r()*820-10,y:200+r()*180,rx:30+r()*70,ry:10+r()*22,th:r()}))})();
+function renderCamo(){
+  const c=coverOf();
+  const blobs=camoBlobs.map(b=>`<ellipse cx="${b.x}" cy="${b.y}" rx="${b.rx}" ry="${b.ry}" fill="url(#snowG)" opacity="${clamp((c-b.th*.95)*6,0,1)}"/>`).join('');
+  const full=c>=.98?`<rect x="0" y="195" width="800" height="185" fill="url(#snowG)"/>`:'';
+  const r=rng(3);let trees='';for(let i=0;i<9;i++){const x=20+i*95+r()*30,h=90+r()*60;trees+=`<g transform="translate(${x},205)"><rect x="-4" y="-${h*.25}" width="8" height="${h*.25}" fill="#3b2b1e"/><path d="M0 -${h} L${h*.28} -${h*.25} L-${h*.28} -${h*.25}Z" fill="#1f3b30"/>${c>.3?`<path d="M0 -${h} L${h*.16} -${h*.6} L-${h*.16} -${h*.6}Z" fill="#e8f0fa" opacity="${c}"/>`:''}</g>`}
+  const coats=[['white',200,300],['molt',420,318],['brown',640,302]];
+  const bgL=c*.93+(1-c)*.36;
+  const lum={white:.95,molt:.65,brown:.36};
+  const det=coats.map(([k])=>clamp(Math.abs(lum[k]-bgL)/.57,0,1));
+  const best=det.indexOf(Math.max(...det));
+  const hares=coats.map(([k,x,y],i)=>hareSVG(x,y,1.05,k,i===2)).join('');
+  const labels=coats.map(([k,x],i)=>`<g transform="translate(${x},350)"><rect x="-52" y="-12" width="104" height="22" rx="11" fill="rgba(6,11,23,.7)"/><text x="0" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Inter">${k==='white'?'White coat':k==='molt'?'Molting':'Brown coat'}</text></g>`).join('');
+  const reticle=predView?`<g transform="translate(${coats[best][1]},${coats[best][2]-8})"><circle r="56" fill="none" stroke="#fb7185" stroke-width="3" stroke-dasharray="10 8"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/></circle><circle r="4" fill="#fb7185"/></g>`:'';
+  $('#camoSvg').innerHTML=DEFS+`<rect width="800" height="380" fill="url(#sky)"/>
+    <path d="M0 170 L120 110 L230 150 L360 90 L480 150 L600 100 L720 140 L800 120 L800 210 L0 210Z" fill="#2c4a6b" opacity=".7"/>
+    ${c>.2?`<path d="M360 90 L395 112 L330 110Z M600 100 L630 118 L575 116Z" fill="#fff" opacity="${c}"/>`:''}
+    ${trees}
+    <rect x="0" y="195" width="800" height="185" fill="#7b5c3f"/><rect x="0" y="195" width="800" height="185" fill="url(#grass)"/>
+    ${blobs}${full}
+    <g ${predView?'filter="url(#blur3)"':''}>${hares}</g>
+    ${predView?`<rect width="800" height="380" fill="url(#vig)"/><rect width="800" height="380" fill="#173a2a" opacity=".18"/>`:''}
+    ${reticle}${labels}`;
+  $('#camoRO').innerHTML=coats.map(([k],i)=>{const d=det[i];const col=d>.6?'var(--rose)':d>.3?'var(--amber)':'var(--aurora)';
+    return `<div class="ro"><div class="k">${k==='white'?'White hare':k==='molt'?'Molting hare':'Brown hare'} · detectability</div><div class="v" style="color:${col}">${Math.round(d*100)}%</div><div class="bar" style="height:6px;border-radius:3px;background:var(--panel2);margin-top:6px"><i style="display:block;height:100%;width:${d*100}%;background:${col};border-radius:3px;transition:width .6s"></i></div></div>`}).join('')+
+    `<div class="ro"><div class="k">Ground covered by snow</div><div class="v">${Math.round(c*100)}%</div><div class="s">at ${W.depth} cm depth</div></div>`;
+  const ex= c>.9?`With <b>${Math.round(c*100)}% snow cover</b>, the white hare almost disappears while the brown hare is a dark target. In this environment, <b>white coats have higher fitness</b>.`
+   : c<.15?`With <b>bare ground</b>, the white hare glows like a beacon. Its molt was triggered by <b>day length</b>, not snow, so it can't "decide" to stay brown. Now the <b>brown</b> phenotype has the survival advantage.`
+   : `<b>Patchy snow</b> means no coat is perfect everywhere. The molting hare is a compromise; real hares molt over ~6–8 weeks, timed to when snow <i>usually</i> arrives.`;
+  $('#camoEx').innerHTML=ex+(predView?' <span class="muted">Predator view blurs detail. Predators detect <b>contrast</b> and <b>movement</b> first, not fine pattern.</span>':'');
+}
+$('#predView').onclick=()=>{predView=!predView;renderCamo()};
+
+/* =========================================================
+   03b MOVEMENT
+   ========================================================= */
+const MOVE_ORDER=['hare','lynx','fox','coyote','wolf','deer'];
+function renderMove(){
+  const scale=2.0,ground=370,surf=ground-W.depth*scale;
+  let cols='';
+  const r=rng(11);let flakes='';for(let i=0;i<70;i++)flakes+=`<circle cx="${r()*800}" cy="${surf+r()*(ground-surf)}" r="${r()*1.6+.4}" fill="#fff" opacity=".5"/>`;
+  MOVE_ORDER.forEach((k,i)=>{
+    const A=ANIMALS[k],x=70+i*132,sink=sinkOf(k),cost=costOf(k);
+    const feetY=surf+sink*scale, bodyR=26, bodyY=feetY-A.chest*scale*.75-bodyR*.4;
+    const flounder=sink>A.chest*.9;
+    cols+=`<g>
+     <line x1="${x-10}" y1="${bodyY+bodyR-4}" x2="${x-12}" y2="${feetY}" stroke="#2a2018" stroke-width="5" stroke-linecap="round"/>
+     <line x1="${x+10}" y1="${bodyY+bodyR-4}" x2="${x+12}" y2="${feetY}" stroke="#2a2018" stroke-width="5" stroke-linecap="round"/>
+     <ellipse cx="${x}" cy="${feetY}" rx="${clamp(26-A.load/22,7,22)}" ry="3.5" fill="#2a2018"/>
+     <clipPath id="cl${k}"><circle cx="${x}" cy="${bodyY}" r="${bodyR}"/></clipPath>
+     <image href="${IMG(A.file,300)}" x="${x-bodyR}" y="${bodyY-bodyR}" width="${bodyR*2}" height="${bodyR*2}" clip-path="url(#cl${k})" preserveAspectRatio="xMidYMid slice"/>
+     <circle cx="${x}" cy="${bodyY}" r="${bodyR}" fill="none" stroke="${flounder?'#fb7185':'#fff'}" stroke-width="3"/>
+     ${flounder?`<text x="${x}" y="${bodyY-bodyR-8}" text-anchor="middle" font-size="12" font-weight="800" fill="#fb7185" font-family="Inter">FLOUNDERING</text>`:''}
+    </g>`;
+  });
+  let labels='';MOVE_ORDER.forEach((k,i)=>{const A=ANIMALS[k],x=70+i*132,s=sinkOf(k),c=costOf(k);
+    const col=c>3?'#fb7185':c>1.8?'#fbbf24':'#5eead4';
+    labels+=`<g transform="translate(${x},20)"><text text-anchor="middle" font-size="13" font-weight="800" fill="#eaf1fc" font-family="Inter">${A.n.replace('White-tailed ','')}</text>
+      <text y="17" text-anchor="middle" font-size="11" fill="#a2b3cf" font-family="JetBrains Mono">~${A.load} g/cm²</text>
+      <text y="36" text-anchor="middle" font-size="12" fill="#a2b3cf" font-family="Inter">sinks ${Math.round(s)} cm</text>
+      <rect x="-34" y="44" width="68" height="22" rx="11" fill="${col}"/><text y="59" text-anchor="middle" font-size="12.5" font-weight="800" fill="#06101f" font-family="JetBrains Mono">×${c.toFixed(1)}</text></g>`});
+  let ridge=`M0 ${ground}`;for(let i=0;i<=40;i++){const x=i*20;ridge+=` L${x} ${ground-90-((i*37)%11)*7-(i%2?0:28)}`}ridge+=` L800 ${ground}Z`;
+  $('#moveSvg').innerHTML=DEFS+`<rect width="800" height="400" fill="url(#sky)"/><path d="${ridge}" fill="#1d3a2e" opacity=".7"/>
+    <rect x="0" y="${ground}" width="800" height="30" fill="url(#soil)"/>
+    ${cols}
+    ${W.depth>0?`<rect x="0" y="${surf}" width="800" height="${ground-surf}" fill="url(#snowG)" opacity="${W.type==='crust'?.82:.7}"/>
+     <line x1="0" y1="${surf}" x2="800" y2="${surf}" stroke="${W.type==='crust'?'#93c5fd':'#fff'}" stroke-width="${W.type==='crust'?5:2}"/>${flakes}`:''}
+    <text x="790" y="${Math.min(surf+20,ground-6)}" text-anchor="end" font-size="12" font-weight="700" fill="#334155" font-family="JetBrains Mono">${W.depth} cm ${W.type}</text>
+    ${labels}
+    <text x="10" y="395" font-size="10.5" fill="#6f83a6" font-family="Inter">Foot load = body weight ÷ foot area (approximate). ×N = energy cost of travel compared with bare ground.</text>`;
+  const h=costOf('hare'),l=costOf('lynx'),co=costOf('coyote'),d=costOf('deer');
+  $('#moveEx').innerHTML=W.depth<5?`No snow: everyone moves at normal cost. Speed and stamina decide chases, which favors <b>larger predators like coyotes and wolves</b>.`:
+   W.type==='crust'?`An <b>icy crust</b> supports light animals. Hares, lynx, foxes and even wolves run on top, while the deer punches through (×${d.toFixed(1)}). This is when wolves catch deer most easily.`:
+   `In ${W.depth} cm of ${W.type} snow, the hare pays only ×${h.toFixed(1)} and the lynx ×${l.toFixed(1)}, but the coyote pays ×${co.toFixed(1)}. <b>Low foot loading is an adaptation</b> that turns deep snow into a refuge for hares and an exclusive hunting ground for lynx.`;
+  resetRace();
+}
+/* race */
+const RACERS=['hare','lynx','coyote'];
+function resetRace(){
+  $('#lanes').innerHTML=RACERS.map(k=>`<div class="lane"><span class="lab-n">${ANIMALS[k].n.split(' ').pop()}</span><div class="track"><div class="runner" id="run-${k}" style="left:${k==='hare'?20:0}%;background-image:url('${IMG(ANIMALS[k].file,200)}');background-position:${ANIMALS[k].pos}"></div></div><span class="cover">🌲</span></div>`).join('');
+}
+let racing=false;
+$('#raceBtn').onclick=()=>{
+  if(racing)return;racing=true;resetRace();
+  const v={};RACERS.forEach(k=>v[k]=ANIMALS[k].speed/costOf(k));
+  const head=20,hareT=(100-head)/v.hare;
+  const catchT=k=>v[k]>v.hare?head/(v[k]-v.hare):Infinity;
+  const res={lynx:catchT('lynx'),coyote:catchT('coyote')};
+  const endT=Math.min(hareT,Math.max(Math.min(res.lynx,hareT),Math.min(res.coyote,hareT)));
+  const dur=3200,t0=performance.now();
+  const pos={hare:head,lynx:0,coyote:0},stopped={};
+  function step(now){
+    const tt=Math.min(1,(now-t0)/dur)*hareT;
+    pos.hare=Math.min(100,head+v.hare*tt);
+    ['lynx','coyote'].forEach(k=>{const ct=res[k];const t=Math.min(tt,ct);pos[k]=Math.min(100,v[k]*t);if(tt>=ct&&!stopped[k]){stopped[k]=1;const el=$('#run-'+k);el.style.boxShadow='0 0 0 4px #fb7185,0 0 20px #fb7185'}});
+    RACERS.forEach(k=>$('#run-'+k).style.left=pos[k]+'%');
+    if(tt<hareT)requestAnimationFrame(step);else{racing=false;
+      const lc=res.lynx<hareT,cc=res.coyote<hareT;
+      $('#run-hare').style.boxShadow=(lc||cc)?'0 0 0 4px #fb7185':'0 0 0 4px #5eead4,0 0 20px #5eead4';
+      $('#raceEx').innerHTML=`Lynx: <b style="color:${lc?'var(--rose)':'var(--aurora)'}">${lc?'CATCHES the hare':'falls behind'}</b> · Coyote: <b style="color:${cc?'var(--rose)':'var(--aurora)'}">${cc?'CATCHES the hare':'falls behind'}</b>. `+
+       (lc&&cc?'With little resistance from the snow, faster predators win the chase.':!lc&&!cc?'Deep, soft snow is the hare\'s refuge. Every predator is slowed more than the hare is.':lc?'The lynx\'s big paws pay off: it can hunt where the coyote cannot. This <b>reduces competition</b> between the two predators.':'Unusual: the coyote outperforms the lynx here.')+` <span class="muted">(Speed in snow = running speed ÷ cost multiplier.)</span>`;
+    }
+  }
+  requestAnimationFrame(step);
+};
+
+/* =========================================================
+   03c FOOD ACCESS
+   ========================================================= */
+const TWIGS=(()=>{const r=rng(21);const a=[];for(let i=0;i<34;i++){a.push({x:120+r()*230,h:8+r()*150})}return a})();
+const GRASS=(()=>{const r=rng(5);return Array.from({length:40},()=>({x:r()*800,h:6+r()*14}))})();
+function renderFood(){
+  const sc=1.6,ground=360,surf=ground-W.depth*sc;
+  const hareSink=sinkOf('hare'),hareFeet=W.depth-hareSink;
+  const reachLo=hareFeet,reachHi=hareFeet+50;
+  let reach=0,buried=0,high=0;
+  const twigs=TWIGS.map(t=>{let col,st='';if(t.h<W.depth){buried++;col='#5b6b80';st='opacity=".45"'}else if(t.h<=reachHi&&t.h>=reachLo){reach++;col='#4ade80'}else{high++;col='#a16207'}
+    return `<g ${st}><line x1="235" y1="${ground}" x2="${t.x}" y2="${ground-t.h*sc}" stroke="#5a3d26" stroke-width="2"/><circle cx="${t.x}" cy="${ground-t.h*sc}" r="5" fill="${col}" ${col==='#4ade80'?'stroke="#bbf7d0" stroke-width="2"':''}/></g>`}).join('');
+  const grass=GRASS.map(g=>`<path d="M${g.x} ${ground} l-3 -${g.h} M${g.x} ${ground} l2 -${g.h+3} M${g.x} ${ground} l5 -${g.h-2}" stroke="#a3a35a" stroke-width="2" opacity="${W.depth>g.h?.35:1}"/>`).join('');
+  const st=subTemp(),insulated=W.depth>=15;
+  const hareY=ground-hareFeet*sc;
+  const deerSink=sinkOf('deer'),deerFeet=ground-(W.depth-deerSink)*sc;
+  const groundOK=W.depth<20;
+  const thermo=(x,label,t)=>{const f=clamp((t+40)/45,0,1);const col=t>-8?'#5eead4':t>-20?'#fbbf24':'#fb7185';
+    return `<g transform="translate(${x},40)"><rect x="-9" y="0" width="18" height="150" rx="9" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.35)"/><rect x="-5" y="${4+142*(1-f)}" width="10" height="${142*f}" rx="5" fill="${col}"/><circle cy="162" r="14" fill="${col}"/><text y="196" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="JetBrains Mono">${Math.round(t)}°C</text><text y="-10" text-anchor="middle" font-size="11.5" font-weight="700" fill="#cfe0f7" font-family="Inter">${label}</text></g>`};
+  $('#foodSvg').innerHTML=DEFS+`<rect width="800" height="420" fill="url(#sky)"/>
+   <rect x="0" y="${ground}" width="800" height="60" fill="url(#soil)"/>${grass}
+   ${twigs}
+   <rect x="225" y="${ground-170*sc*.55}" width="20" height="${170*sc*.55}" fill="#4a3322" rx="5"/>
+   ${W.depth>0?`<rect x="0" y="${surf}" width="800" height="${ground-surf}" fill="url(#snowG)" opacity=".86"/>`:''}
+   ${insulated?`<rect x="430" y="${ground-16}" width="300" height="16" rx="8" fill="#2a1f17" opacity=".85"/><g id="voleG"><ellipse cx="0" cy="${ground-8}" rx="11" ry="6" fill="#6b5240"/><circle cx="9" cy="${ground-10}" r="1.4" fill="#000"/><animateTransform attributeName="transform" type="translate" values="440 0;700 0;440 0" dur="9s" repeatCount="indefinite"/></g>
+     <text x="580" y="${ground-24}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155" font-family="Inter">subnivean tunnel</text>`:
+     `<g transform="translate(560,${ground-8})"><ellipse rx="11" ry="6" fill="#6b5240"/><circle cx="9" cy="-2" r="1.4" fill="#000"/></g><text x="560" y="${ground-22}" text-anchor="middle" font-size="12" font-weight="800" fill="#fb7185" font-family="Inter">vole exposed!</text>`}
+   ${hareSVG(330,hareY-24,.85,'white',false)}
+   <rect x="300" y="${ground-reachHi*sc}" width="70" height="${(reachHi-reachLo)*sc}" fill="#4ade80" opacity=".1" stroke="#4ade80" stroke-dasharray="4 4"/>
+   <text x="378" y="${ground-reachHi*sc+12}" font-size="11" fill="#bbf7d0" font-family="Inter" font-weight="700">hare's reach</text>
+   <g transform="translate(470,${deerFeet})"><clipPath id="dclip"><circle cx="0" cy="-90" r="30"/></clipPath><line x1="-8" y1="-62" x2="-10" y2="0" stroke="#3b2b1e" stroke-width="5"/><line x1="8" y1="-62" x2="10" y2="0" stroke="#3b2b1e" stroke-width="5"/>
+     <image href="${IMG(P.deer,300)}" x="-30" y="-120" width="60" height="60" clip-path="url(#dclip)" preserveAspectRatio="xMidYMid slice"/><circle cx="0" cy="-90" r="30" fill="none" stroke="#fff" stroke-width="3"/></g>
+   ${W.depth>0?`<rect x="0" y="${surf}" width="800" height="${Math.min(ground-surf,deerSink*sc+2)}" fill="url(#snowG)" opacity=".55"/>`:''}
+   ${thermo(80,'AIR',W.temp)}${thermo(760,'UNDER SNOW',st)}`;
+  $('#foodRO').innerHTML=`<div class="ro"><div class="k">Twigs hare can reach</div><div class="v" style="color:#4ade80">${reach}</div><div class="s">${buried} buried · ${high} too high</div></div>
+   <div class="ro"><div class="k">Deer ground forage</div><div class="v" style="color:${groundOK?'var(--aurora)':'var(--rose)'}">${groundOK?'Accessible':'Buried'}</div><div class="s">must browse twigs instead</div></div>
+   <div class="ro"><div class="k">Subnivean temp</div><div class="v">${Math.round(st)}°C</div><div class="s">air is ${W.temp}°C</div></div>
+   <div class="ro"><div class="k">Vole heat stress</div><div class="v" style="color:${st<-10?'var(--rose)':st<-5?'var(--amber)':'var(--aurora)'}">${st<-10?'Severe':st<-5?'Moderate':'Low'}</div><div class="s">${insulated?'insulated refuge':'no snow blanket'}</div></div>`;
+  $('#foodEx').innerHTML=(W.depth>=40?`Deep snow <b>lifts the hare</b> so it can browse twigs that were out of reach in fall, but it buries low shrubs and all the grass. `:W.depth<10?`Little snow: low twigs and grasses are easy to reach, `:`Moderate snow buries the lowest twigs and grasses. `)+
+   (insulated?`Under ${W.depth} cm of snow, voles live in the <b>subnivean zone</b> at about ${Math.round(st)} °C while the air is ${W.temp} °C. Snow is an <b>insulator</b>, saving them huge amounts of energy, and it hides them from hawks and owls.`:`<b>Without at least ~15 cm of snow</b>, voles lose their insulated refuge. They must burn more energy to stay warm and are exposed to predators.`);
+}
+
+/* =========================================================
+   03d HIDDEN PREY (fox mousing)
+   ========================================================= */
+const Hunt=(()=>{
+  const cv=$('#huntCanvas'),ctx=cv.getContext('2d');const w=800,h=400;
+  let vole={x:400,y:200,vx:.6,vy:.2},rings=[],splash=[],stats={p:0,c:0,e:0},visible=false,lastRing=0,ac=null,sound=false,msg=null;
+  const bgc=document.createElement('canvas');bgc.width=w;bgc.height=h;
+  function paintBg(){const b=bgc.getContext('2d');const g=b.createLinearGradient(0,0,0,h);
+    if(W.depth<3){g.addColorStop(0,'#6f5a40');g.addColorStop(1,'#4f3f2c')}else{g.addColorStop(0,'#f3f7fd');g.addColorStop(1,'#cbd9ea')}
+    b.fillStyle=g;b.fillRect(0,0,w,h);const r=rng(9);
+    if(W.depth<3){b.strokeStyle='rgba(190,170,110,.6)';for(let i=0;i<500;i++){const x=r()*w,y=r()*h;b.beginPath();b.moveTo(x,y);b.lineTo(x+(r()-.5)*6,y-6-r()*8);b.stroke()}}
+    else{for(let i=0;i<260;i++){b.fillStyle=`rgba(255,255,255,${r()*.9})`;b.fillRect(r()*w,r()*h,1.5,1.5)}
+      b.fillStyle='rgba(120,150,190,.08)';for(let i=0;i<40;i++){b.beginPath();b.ellipse(r()*w,r()*h,40+r()*90,8+r()*16,0,0,7);b.fill()}
+      if(W.type==='crust'){b.fillStyle='rgba(147,197,253,.18)';b.fillRect(0,0,w,h)}}
+  }
+  const clarity=()=>Math.exp(-W.depth/70)*(W.type==='crust'?.45:W.type==='settled'?.8:1);
+  const penetrable=()=>W.type==='crust'?W.depth<15:W.type==='settled'?W.depth<=75:W.depth<=100;
+  function tick(now){
+    vole.vx+=(Math.random()-.5)*.15;vole.vy+=(Math.random()-.5)*.15;const sp=Math.hypot(vole.vx,vole.vy);if(sp>1.3){vole.vx*=1.3/sp;vole.vy*=1.3/sp}
+    vole.x+=vole.vx;vole.y+=vole.vy;if(vole.x<40||vole.x>w-40)vole.vx*=-1;if(vole.y<40||vole.y>h-40)vole.vy*=-1;vole.x=clamp(vole.x,40,w-40);vole.y=clamp(vole.y,40,h-40);
+    if(now-lastRing>1100+Math.random()*700){lastRing=now;const j=W.depth*.55;rings.push({x:vole.x+(Math.random()-.5)*j,y:vole.y+(Math.random()-.5)*j,r:4,a:clarity()});blip()}
+    ctx.drawImage(bgc,0,0);
+    rings=rings.filter(r=>r.a>.01);rings.forEach(r=>{r.r+=1.3;r.a*=.975;ctx.strokeStyle=`rgba(${W.depth<3?'255,255,255':'30,64,120'},${r.a*.8})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.55,0,0,7);ctx.stroke()});
+    if(W.depth<3){ctx.fillStyle='#7a5e45';ctx.beginPath();ctx.ellipse(vole.x,vole.y,12,7,Math.atan2(vole.vy,vole.vx),0,7);ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(vole.x+Math.cos(Math.atan2(vole.vy,vole.vx))*9,vole.y+Math.sin(Math.atan2(vole.vy,vole.vx))*9,1.6,0,7);ctx.fill()}
+    splash=splash.filter(s=>s.t<1);splash.forEach(s=>{s.t+=.025;ctx.fillStyle=s.ok?`rgba(94,234,212,${1-s.t})`:`rgba(255,255,255,${.9-s.t})`;
+      for(let i=0;i<14;i++){const a=i/14*6.28,d=s.t*46;ctx.beginPath();ctx.arc(s.x+Math.cos(a)*d,s.y+Math.sin(a)*d*.6-s.t*20,4*(1-s.t)+1,0,7);ctx.fill()}
+      if(s.ok){ctx.font='800 18px Inter';ctx.textAlign='center';ctx.fillText('+ vole! (~30 kcal)',s.x,s.y-40-s.t*20)}
+      else if(s.msg){ctx.font='700 15px Inter';ctx.textAlign='center';ctx.fillStyle=`rgba(190,30,60,${1-s.t})`;ctx.fillText(s.msg,s.x,s.y-36-s.t*20)}});
+    ctx.fillStyle='rgba(6,11,23,.7)';ctx.fillRect(10,10,250,30);ctx.fillStyle='#fff';ctx.font='600 13px Inter';ctx.textAlign='left';
+    ctx.fillText(`Sound clarity: ${Math.round(clarity()*100)}%  ·  ${W.depth} cm ${W.type}`,20,30);
+    if(visible)requestAnimationFrame(tick);
+  }
+  function blip(){if(!sound||!ac)return;const c=clarity();const n=ac.createBufferSource();const buf=ac.createBuffer(1,ac.sampleRate*.12,ac.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+    n.buffer=buf;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2500+Math.random()*1500;const g=ac.createGain();g.gain.value=.5*c;n.connect(f).connect(g).connect(ac.destination);n.start()}
+  cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect();const x=(e.clientX-b.left)*w/b.width,y=(e.clientY-b.top)*h/b.height;
+    stats.p++;const cost=3*Math.max(1,costOf('fox'));stats.e-=cost;const near=Math.hypot(x-vole.x,y-vole.y)<34;
+    if(near&&penetrable()){stats.c++;stats.e+=30;splash.push({x,y,t:0,ok:true});vole.x=60+Math.random()*(w-120);vole.y=60+Math.random()*(h-120)}
+    else splash.push({x,y,t:0,ok:false,msg:near?'Blocked by the crust!':'missed'});
+    ro()});
+  function ro(){
+    $('#huntRO').innerHTML=`<div class="ro"><div class="k">Pounces</div><div class="v">${stats.p}</div></div><div class="ro"><div class="k">Voles caught</div><div class="v" style="color:var(--aurora)">${stats.c}</div></div>
+     <div class="ro"><div class="k">Net energy</div><div class="v" style="color:${stats.e>=0?'var(--aurora)':'var(--rose)'}">${stats.e>=0?'+':''}${Math.round(stats.e)} kcal</div><div class="s">each pounce costs ~${Math.round(3*Math.max(1,costOf('fox')))} kcal</div></div>
+     <div class="ro"><div class="k">Pounce through snow?</div><div class="v" style="color:${penetrable()?'var(--aurora)':'var(--rose)'}">${penetrable()?'Yes':'No'}</div><div class="s">${W.type}</div></div>`;
+    $('#huntEx').innerHTML=W.depth<3?`<b>No snow:</b> the vole is in plain sight. Easy for the fox, but also for hawks, owls, and weasels. Without its snow refuge, the vole's survival odds drop.`:
+     !penetrable()?`<b>Icy crust:</b> the fox can hear the vole, but its pounce can't break through. Crust events (from rain or thaw-freeze cycles) can cause foxes to go hungry while voles stay safe.`:
+     `Under ${W.depth} cm of snow the vole is invisible. The fox relies on <b>hearing</b> instead of sight. Deeper snow muffles the sound (clarity ${Math.round(clarity()*100)}%) and blurs the location, so more pounces miss and each miss costs energy.`;
+  }
+  $('#soundBtn').onclick=()=>{sound=!sound;if(sound&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}$('#soundBtn').textContent=sound?'🔊 Sound on':'🔇 Sound off'};
+  return{show(v){const was=visible;visible=v;if(v&&!was){paintBg();requestAnimationFrame(tick)}},update(){paintBg();ro()},reset(){stats={p:0,c:0,e:0};ro()}};
+})();
+
+/* ---------- lab tabs ---------- */
+let labTab='camo';
+function renderLab(){({camo:renderCamo,move:renderMove,food:renderFood,hunt:()=>Hunt.update()})[labTab]()}
+$$('#labTabs .tab').forEach(t=>t.onclick=()=>{labTab=t.dataset.t;$$('#labTabs .tab').forEach(x=>x.classList.toggle('on',x===t));$$('#lab .pane').forEach(p=>p.classList.toggle('on',p.dataset.p===labTab));
+  Hunt.show(labTab==='hunt'&&labVisible);renderLab()});
+let labVisible=false;whenVisible($('#lab'),v=>{labVisible=v;Hunt.show(v&&labTab==='hunt')});
+onWinter(renderLab);
+
+/* =========================================================
+   04 NATURAL SELECTION SIM
+   ========================================================= */
+const Sim=(()=>{
+  const cv=$('#simCanvas'),ctx=cv.getContext('2d'),w=960,h=540,N=30;
+  const bg=document.createElement('canvas');bg.width=w;bg.height=h;const bctx=bg.getContext('2d');
+  let snowF=new Float32Array(w*h),cover=.92,scenario='deep',gen=0,pop=[],hist=[],mode='idle',hunt={t:0,kills:0,start:0},fx=[],mouse={x:-99,y:-99},visible=false,autoN=0,q0=.35;
+  const COVER={deep:()=>.92,patchy:()=>.55,low:()=>.15,trend:g=>Math.max(.1,.95-.06*g)};
+
+  function noise(){
+    const mk=(gw,gh)=>{const G=new Float32Array((gw+1)*(gh+1));for(let i=0;i<G.length;i++)G[i]=Math.random();return(x,y)=>{const fx=x*gw,fy=y*gh,ix=Math.min(gw-1,fx|0),iy=Math.min(gh-1,fy|0),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
+      const a=G[iy*(gw+1)+ix],b=G[iy*(gw+1)+ix+1],c=G[(iy+1)*(gw+1)+ix],d=G[(iy+1)*(gw+1)+ix+1];return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}};
+    const n1=mk(9,5),n2=mk(26,15),n3=mk(70,40);return(x,y)=>n1(x,y)*.6+n2(x,y)*.28+n3(x,y)*.12;
+  }
+  function paint(){
+    const n=noise(),tex=noise();const vals=new Float32Array(w*h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)vals[y*w+x]=n(x/w*.9999,y/h*.9999);
+    const sorted=Float32Array.from(vals.filter((_,i)=>i%37===0)).sort();
+    const thr=cover>=.995?-1:cover<=.005?2:sorted[Math.floor((1-cover)*(sorted.length-1))];
+    const img=bctx.createImageData(w,h),d=img.data;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;const v=vals[i];
+      let s=clamp((v-thr+.012)/.024,0,1);snowF[i]=s;
+      const t=tex(x/w*.9999,y/h*.9999);
+      const gr=lerp(78,150,t),gg=lerp(58,122,t),gb=lerp(40,82,t);
+      const edge=s>0&&s<1?.85:1;const sh=.93+t*.07;
+      const sr=236*sh*edge,sg=242*sh*edge,sb=251*sh*(edge<1?.97:1);
+      const k=i*4;d[k]=lerp(gr,sr,s);d[k+1]=lerp(gg,sg,s);d[k+2]=lerp(gb,sb,s);d[k+3]=255}
+    bctx.putImageData(img,0,0);
+    const r=Math.random;
+    bctx.lineCap='round';
+    for(let i=0;i<900;i++){const x=r()*w,y=r()*h;if(snowF[(y|0)*w+(x|0)]>.4)continue;bctx.strokeStyle=`rgba(${190+r()*40},${160+r()*40},${100+r()*30},.55)`;bctx.lineWidth=1;bctx.beginPath();bctx.moveTo(x,y);bctx.lineTo(x+(r()-.5)*5,y-4-r()*7);bctx.stroke()}
+    for(let s=0;s<16;s++){const cx=r()*w,cy=r()*h;const nb=6+r()*8|0;for(let b=0;b<nb;b++){const a=-Math.PI/2+(r()-.5)*2.2,len=20+r()*45;bctx.strokeStyle=`rgba(${60+r()*30},${40+r()*20},${30},.85)`;bctx.lineWidth=1.2+r()*1.5;bctx.beginPath();bctx.moveTo(cx,cy);bctx.quadraticCurveTo(cx+Math.cos(a)*len*.5+(r()-.5)*10,cy+Math.sin(a)*len*.5,cx+Math.cos(a)*len,cy+Math.sin(a)*len);bctx.stroke()}}
+    for(let i=0;i<300;i++){const x=r()*w,y=r()*h;if(snowF[(y|0)*w+(x|0)]<.6)continue;bctx.fillStyle=`rgba(255,255,255,${r()})`;bctx.fillRect(x,y,1.4,1.4)}
+    const vg=bctx.createRadialGradient(w/2,h/2,h*.4,w/2,h/2,h*.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,10,30,.35)');bctx.fillStyle=vg;bctx.fillRect(0,0,w,h);
+  }
+  const brown=hh=>hh.g[0]&&hh.g[1];
+  function localSnow(x,y){let s=0,n=0;for(let dy=-14;dy<=14;dy+=7)for(let dx=-20;dx<=20;dx+=8){const xx=clamp(x+dx|0,0,w-1),yy=clamp(y+dy|0,0,h-1);s+=snowF[yy*w+xx];n++}return s/n}
+  function detect(hh){const s=localSnow(hh.x,hh.y);const bgL=s*.93+(1-s)*.36;const cl=brown(hh)?.36:.95;return clamp(Math.abs(cl-bgL)/.57,0,1)}
+  function place(hh){let tries=0;do{hh.x=40+Math.random()*(w-80);hh.y=50+Math.random()*(h-90);tries++}while(tries<30&&pop.some(o=>o!==hh&&o.alive&&Math.hypot(o.x-hh.x,o.y-hh.y)<50))}
+  function newPop(){pop=[];for(let i=0;i<N;i++){const hh={g:[Math.random()<q0?1:0,Math.random()<q0?1:0],alive:true,dir:Math.random()<.5?1:-1,hop:0,fade:1};pop.push(hh)}pop.forEach(place)}
+  function stats(list=pop.filter(p=>p.alive)){const n=list.length||1;const c={ww:0,wb:0,bb:0};let b=0;list.forEach(p=>{const s=p.g[0]+p.g[1];b+=s;c[s===0?'ww':s===1?'wb':'bb']++});return{...c,n:list.length,q:b/(2*n),p:c.bb/n}}
+  function record(){const s=stats();hist.push({g:gen,p:s.p,q:s.q,c:cover});drawChart();ui()}
+  function ui(){const s=stats();$('#simGen').textContent='GENERATION '+gen;$('#simSnow').textContent=`❄ SNOW ${Math.round(cover*100)}%`;
+    const bar=$('#genoBar').children;const tot=s.n||1;[['ww',0],['wb',1],['bb',2]].forEach(([k,i])=>{bar[i].style.flex=s[k]/tot+' 1 0';bar[i].textContent=s[k]?`${k==='ww'?'WW':k==='wb'?'Wb':'bb'} ${s[k]}`:''});
+    $('#genoTxt').textContent=`${s.n} living hares · WW & Wb turn white, bb stays brown`;$('#qBig').textContent=Math.round(s.q*100)+'%';$('#pBig').textContent=Math.round(s.p*100)+'%'}
+  function log(t,warn){const d=document.createElement('div');d.innerHTML=t;if(warn)d.className='warn';$('#simLog').prepend(d);const l=$('#simLog');while(l.children.length>30)l.lastChild.remove()}
+  function overlay(html){$('#simCard').innerHTML=html;$('#simOverlay').classList.remove('hidden')}
+  function hideOverlay(){$('#simOverlay').classList.add('hidden')}
+
+  function drawHare(hh,t){
+    if(hh.fade<=0)return;const b=brown(hh);let {x,y}=hh;let hopY=0;
+    if(hh.hop>0){const k=1-hh.hop;hopY=-Math.sin(k*Math.PI)*16;hh.x+=hh.dir*1.6;hh.hop-=.035;if(hh.hop<=0){hh.x=clamp(hh.x,30,w-30)}}
+    x=hh.x;y=hh.y;
+    ctx.save();ctx.globalAlpha=hh.fade;ctx.translate(x,y+hopY);ctx.scale(hh.dir*.62,.62);
+    const body=b?'#7b5a3a':'#e4eaf3',shade=b?'#5e4329':'#d2dae6',tip='#221a14';
+    ctx.fillStyle='rgba(20,30,50,.09)';ctx.beginPath();ctx.ellipse(0,24-hopY/.62,30,6,0,0,7);ctx.fill();
+    ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(-4,4,27,19,0,0,7);ctx.fill();
+    ctx.fillStyle=shade;ctx.beginPath();ctx.ellipse(-12,20,19,4.5,0,0,7);ctx.fill();ctx.globalAlpha=hh.fade*.7;ctx.beginPath();ctx.ellipse(-14,9,14,12,0,0,7);ctx.fill();ctx.globalAlpha=hh.fade;
+    ctx.fillStyle=body;ctx.beginPath();ctx.arc(18,-8,12.5,0,7);ctx.fill();
+    [[12,-14],[19,6]].forEach(([ex,rot],i)=>{ctx.save();ctx.translate(ex,-18);ctx.rotate(rot*Math.PI/180);ctx.fillStyle=i?shade:body;ctx.beginPath();ctx.ellipse(0,-15,5.2,16,0,0,7);ctx.fill();ctx.fillStyle=tip;ctx.beginPath();ctx.ellipse(0,-28,4,4,0,0,7);ctx.fill();ctx.restore()});
+    ctx.fillStyle='#0d0d0d';ctx.beginPath();ctx.arc(23,-10,2.6,0,7);ctx.fill();
+    ctx.restore();
+  }
+  function frame(now){
+    ctx.drawImage(bg,0,0);
+    const t=now/1000;
+    pop.forEach(hh=>{if(!hh.alive&&hh.fade>0)hh.fade-=.04;if(hh.alive&&hh.hop<=0&&Math.random()<(mode==='hunt'?.0035:.0015)){hh.hop=1;if(Math.random()<.3)hh.dir*=-1}drawHare(hh,t)});
+    fx=fx.filter(f=>f.t<1);fx.forEach(f=>{f.t+=.03;
+      if(f.k==='kill'){ctx.strokeStyle=`rgba(251,113,133,${1-f.t})`;ctx.lineWidth=4;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(f.x-16+i*10,f.y-20);ctx.lineTo(f.x+4+i*10,f.y+18);ctx.stroke()}
+        ctx.fillStyle=`rgba(251,113,133,${(1-f.t)*.5})`;ctx.beginPath();ctx.arc(f.x,f.y,10+f.t*40,0,7);ctx.fill()}
+      else if(f.k==='other'){ctx.fillStyle=`rgba(167,139,250,${1-f.t})`;ctx.font='700 14px Inter';ctx.textAlign='center';ctx.fillText(f.label,f.x,f.y-30-f.t*20);ctx.strokeStyle=`rgba(167,139,250,${1-f.t})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,14+f.t*20,0,7);ctx.stroke()}
+      else{ctx.fillStyle=`rgba(255,255,255,${.8-f.t})`;for(let i=0;i<10;i++){const a=i/10*6.28;ctx.beginPath();ctx.arc(f.x+Math.cos(a)*f.t*28,f.y+Math.sin(a)*f.t*16,3*(1-f.t)+.5,0,7);ctx.fill()}}});
+    if(mode==='hunt'){
+      const left=Math.max(0,15-(now-hunt.start)/1000);$('#simTime').textContent=left.toFixed(1)+' s';
+      ctx.save();ctx.translate(mouse.x,mouse.y);ctx.strokeStyle='rgba(251,191,36,.95)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,22,0,7);ctx.stroke();
+      [[0,-30,0,-14],[0,14,0,30],[-30,0,-14,0],[14,0,30,0]].forEach(([a,b,c,d])=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()});ctx.restore();
+      const ring=left/15;ctx.strokeStyle='rgba(251,191,36,.9)';ctx.lineWidth=6;ctx.beginPath();ctx.arc(w-40,h-40,22,-Math.PI/2,-Math.PI/2+ring*6.283);ctx.stroke();
+      if(left<=0)endHunt();
+    }
+    if(visible)requestAnimationFrame(frame);
+  }
+  function setWinter(){cover=COVER[scenario](gen);paint();pop.forEach(p=>{if(p.alive)place(p)})}
+  function reset(){gen=0;hist=[];mode='idle';fx=[];newPop();setWinter();$('#simLog').innerHTML='';record();
+    log(`Generation 0: ${N} hares, b allele at ${Math.round(q0*100)}%. Winter: <b>${scenLabel()}</b>.`);
+    overlay(`<h3>🐾 Ready to hunt?</h3><p>You're a hungry Canada lynx. You have <b>15 seconds</b> to catch as many snowshoe hares as you can by clicking them. Hares that blend in are hard to spot; hares that move give themselves away.</p><div class="cta"><button class="btn primary" data-act="hunt">Start hunting</button><button class="btn" data-act="auto">Auto-run instead</button></div>`)}
+  function scenLabel(){return {deep:'Deep, long winter',patchy:'Patchy snow',low:'Low-snow winter',trend:'Warming trend'}[scenario]}
+  function startHunt(){if(mode==='auto')return;hideOverlay();mode='hunt';hunt={start:performance.now(),kills:0};cv.classList.add('hunting');$('#simTime').style.display='';$('#simKills').style.display='';$('#simKills').textContent='🍖 0'}
+  function endHunt(){mode='idle';cv.classList.remove('hunting');$('#simTime').style.display='none';
+    const alive=pop.filter(p=>p.alive);const need=Math.max(0,10-hunt.kills);const others=[];
+    for(let k=0;k<need&&alive.filter(p=>p.alive).length>2;k++){const cand=alive.filter(p=>p.alive);const ws=cand.map(p=>.04+Math.pow(detect(p),1.5));const tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot,i=0;while(r>ws[i]){r-=ws[i];i++}const v=cand[Math.min(i,cand.length-1)];v.alive=false;others.push(v);fx.push({k:'other',x:v.x,y:v.y,t:0,label:Math.random()<.5?'🦉 owl':'🐺 coyote'})}
+    setTimeout(()=>spring(hunt.kills,others.length),900)}
+  function spring(byYou,byOthers){
+    const s=stats();const fed=byYou>=4;
+    const dead=pop.filter(p=>!p.alive);const deadBrown=dead.filter(brown).length;
+    log(`Gen ${gen} winter (${Math.round(cover*100)}% snow): you caught <b>${byYou}</b>, other predators caught ${byOthers}. Of the ${dead.length} hares eaten, <b>${deadBrown}</b> were brown.`);
+    overlay(`<h3>🌱 Spring: survivors breed</h3><p>${byYou>0?`You caught <b>${byYou}</b> hare${byYou>1?'s':''}${fed?': enough energy to survive and raise kittens.':'. Not enough energy to reproduce this year.'}`:'You caught nothing!'} Owls & coyotes took ${byOthers} more.</p>
+      <p style="margin-top:10px">Survivors: <b>${s.n}</b>: ${s.ww} WW · ${s.wb} Wb · ${s.bb} bb</p>
+      <div class="geno"><span class="g-ww" style="flex:${s.ww} 1 0">${s.ww?'WW':''}</span><span class="g-wb" style="flex:${s.wb} 1 0">${s.wb?'Wb':''}</span><span class="g-bb" style="flex:${s.bb} 1 0">${s.bb?'bb':''}</span></div>
+      <p class="mini">Each offspring inherits one random allele from each parent (Mendelian inheritance).</p>
+      <div class="cta"><button class="btn primary" data-act="breed">Breed & start next winter →</button></div>`)}
+  function breed(){
+    const S=pop.filter(p=>p.alive);if(S.length<2){log('The population crashed. Resetting.',true);reset();return}
+    const kids=[];for(let i=0;i<N;i++){const a=S[Math.random()*S.length|0];let b=S[Math.random()*S.length|0];if(b===a&&S.length>1)b=S[(S.indexOf(a)+1)%S.length];
+      kids.push({g:[a.g[Math.random()*2|0],b.g[Math.random()*2|0]],alive:true,dir:Math.random()<.5?1:-1,hop:0,fade:1})}
+    pop=kids;gen++;setWinter();record();
+    if(scenario==='trend'&&gen%3===0)log(`Snow cover has dropped to ${Math.round(cover*100)}%.`,true);
+  }
+  function autoGen(){
+    pop.forEach(p=>{const pk=clamp(.08+.36*Math.pow(detect(p),1.3),0,.9);if(Math.random()<pk){p.alive=false;fx.push({k:'kill',x:p.x,y:p.y,t:.3})}});
+    const dead=pop.filter(p=>!p.alive),db=dead.filter(brown).length;
+    if(autoN%4===0||autoN===1)log(`Gen ${gen} (${Math.round(cover*100)}% snow): ${dead.length} eaten, ${db} of them brown. b = ${Math.round(stats().q*100)}%.`);
+  }
+  function runAuto(){if(mode!=='idle')return;hideOverlay();mode='auto';autoN=0;$('#autoBtn').disabled=true;$('#huntBtn').disabled=true;
+    const step=()=>{if(autoN>=20||!document.body.contains(cv)){mode='idle';$('#autoBtn').disabled=false;$('#huntBtn').disabled=false;summary();return}
+      autoN++;autoGen();setTimeout(()=>{breed();setTimeout(step,REDUCE?50:380)},REDUCE?50:520)};step()}
+  function summary(){const a=hist[0],b=hist[hist.length-1];const dq=Math.round((b.q-a.q)*100);
+    overlay(`<h3>📊 ${hist.length-1} generations later</h3><p>Winter: <b>${scenLabel()}</b>. The <b>b</b> (winter-brown) allele went from <b>${Math.round(a.q*100)}%</b> to <b>${Math.round(b.q*100)}%</b> (${dq>=0?'+':''}${dq} points).</p>
+      <p style="margin-top:10px">${dq>5?'Brown-in-winter hares survived predation more often in this environment, so their alleles became more common. <b>The population adapted, not individual hares.</b>':dq<-5?'White-in-winter hares were better camouflaged, so <b>W</b> alleles increased. Notice <b>b</b> lingers, hidden in Wb carriers.':'Little net change. Selection was weak or balanced, and random chance (<b>genetic drift</b>) had a visible effect in this small population.'}</p>
+      <div class="cta"><button class="btn primary" data-act="close">Explore the graph</button><button class="btn" data-act="reset">Reset</button></div>`)}
+  cv.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();mouse.x=(e.clientX-b.left)*w/b.width;mouse.y=(e.clientY-b.top)*h/b.height});
+  cv.addEventListener('pointerdown',e=>{if(mode!=='hunt')return;const b=cv.getBoundingClientRect();const x=(e.clientX-b.left)*w/b.width,y=(e.clientY-b.top)*h/b.height;mouse.x=x;mouse.y=y;
+    let best=null,bd=30;pop.forEach(p=>{if(!p.alive)return;const d=Math.hypot(p.x-x,(p.y-6)-y);if(d<bd){bd=d;best=p}});
+    if(best){best.alive=false;hunt.kills++;fx.push({k:'kill',x:best.x,y:best.y,t:0});$('#simKills').textContent='🍖 '+hunt.kills}else fx.push({k:'miss',x,y,t:0});
+    if(pop.filter(p=>p.alive).length<=4)endHunt()});
+  $('#simOverlay').addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
+    if(act==='hunt')startHunt();else if(act==='auto')runAuto();else if(act==='breed'){breed();overlay(`<h3>❄ Generation ${gen}</h3><p>Snow cover this winter: <b>${Math.round(cover*100)}%</b>. Brown-in-winter hares: <b>${Math.round(stats().p*100)}%</b>.</p><div class="cta"><button class="btn primary" data-act="hunt">Hunt again</button><button class="btn" data-act="auto">Auto-run 20 gens</button></div>`)}
+    else if(act==='close')hideOverlay();else if(act==='reset')reset()});
+  $('#huntBtn').onclick=()=>{if(mode==='idle')startHunt()};
+  $('#autoBtn').onclick=runAuto;
+  $('#resetBtn').onclick=()=>{if(mode==='idle')reset()};
+  $$('#scenarios button').forEach(b=>b.onclick=()=>{if(mode!=='idle')return;scenario=b.dataset.s;$$('#scenarios button').forEach(x=>x.classList.toggle('primary',x===b));
+    setWinter();if(hist.length)hist[hist.length-1].c=cover;drawChart();ui();log(`Winter changed to <b>${scenLabel()}</b> (${Math.round(cover*100)}% snow).`,scenario!=='deep')});
+  const q0i=$('#q0');q0i.addEventListener('input',()=>{q0=q0i.value/100;$('#q0o').textContent=q0i.value+'%';q0i.style.setProperty('--p',((q0i.value-5)/90*100)+'%')});
+  q0i.addEventListener('change',()=>{if(mode==='idle')reset()});q0i.style.setProperty('--p',((35-5)/90*100)+'%');
+
+  /* chart */
+  const ch=$('#simChart'),cc=ch.getContext('2d');
+  function drawChart(){
+    const W2=960,H2=280,L=50,R=20,T=16,B=36;cc.clearRect(0,0,W2,H2);
+    const maxG=Math.max(10,hist.length-1);const X=g=>L+(W2-L-R)*g/maxG,Y=v=>T+(H2-T-B)*(1-v);
+    cc.font='15px JetBrains Mono';cc.fillStyle='#6f83a6';cc.strokeStyle='rgba(170,200,255,.1)';cc.lineWidth=1;
+    for(let v=0;v<=1.001;v+=.25){cc.beginPath();cc.moveTo(L,Y(v));cc.lineTo(W2-R,Y(v));cc.stroke();cc.textAlign='right';cc.fillText(Math.round(v*100)+'%',L-8,Y(v)+4)}
+    cc.textAlign='center';for(let g=0;g<=maxG;g+=maxG>20?5:maxG>10?2:1)cc.fillText(g,X(g),H2-14);cc.fillText('generation',W2/2,H2-1);
+    if(!hist.length)return;
+    cc.beginPath();cc.moveTo(X(0),Y(0));hist.forEach((p,i)=>cc.lineTo(X(i),Y(p.c)));cc.lineTo(X(hist.length-1),Y(0));cc.closePath();cc.fillStyle='rgba(125,211,252,.12)';cc.fill();
+    cc.beginPath();hist.forEach((p,i)=>i?cc.lineTo(X(i),Y(p.c)):cc.moveTo(X(i),Y(p.c)));cc.strokeStyle='rgba(125,211,252,.5)';cc.setLineDash([5,5]);cc.lineWidth=2;cc.stroke();cc.setLineDash([]);
+    const line=(k,col)=>{cc.beginPath();hist.forEach((p,i)=>i?cc.lineTo(X(i),Y(p[k])):cc.moveTo(X(i),Y(p[k])));cc.strokeStyle=col;cc.lineWidth=3.5;cc.lineJoin='round';cc.stroke();
+      hist.forEach((p,i)=>{cc.fillStyle=col;cc.beginPath();cc.arc(X(i),Y(p[k]),4,0,7);cc.fill()})};
+    line('p','#c08a55');line('q','#fbbf24');
+  }
+  return{show(v){const was=visible;visible=v;if(v&&!was)requestAnimationFrame(frame)},init(){reset();ui()}};
+})();
+Sim.init();$('#scenarios button[data-s=deep]').classList.add('primary');
+whenVisible($('#simStage'),v=>Sim.show(v));
+
+/* =========================================================
+   05 ENERGY FLOW
+   ========================================================= */
+(function(){
+  hydrate($('#flow'));
+  const box=$('#flow'),cv=$('#flowCanvas'),ctx=cv.getContext('2d');let pts=[],parts=[],visible=false,last=0,dpr=1;
+  function layout(){dpr=Math.min(2,devicePixelRatio||1);const b=box.getBoundingClientRect();cv.width=b.width*dpr;cv.height=b.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    pts=$$('.orb',box).map(o=>{const r=o.getBoundingClientRect();return{x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2,r:r.width/2}})}
+  function spawn(){if(pts.length<4)return;parts.push({seg:0,t:0,x:pts[0].x,y:pts[0].y,heat:false,a:1,sp:.012+Math.random()*.006,off:(Math.random()-.5)*30})}
+  function tick(now){
+    if(now-last>28){last=now;spawn()}
+    const W2=cv.width/dpr,H2=cv.height/dpr;ctx.clearRect(0,0,W2,H2);
+    const wide=pts.length&&Math.abs(pts[1].y-pts[0].y)<10;
+    for(let i=0;i<3&&pts.length;i++){const a=pts[i],b=pts[i+1];ctx.strokeStyle='rgba(253,230,138,.18)';ctx.lineWidth=2;ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([])}
+    parts=parts.filter(p=>p.a>.02);
+    parts.forEach(p=>{
+      if(p.heat){p.y-=1.1;p.x+=Math.sin(p.y*.08)*.6;p.a*=.975;ctx.fillStyle=`rgba(251,113,133,${p.a})`;ctx.beginPath();ctx.arc(p.x,p.y,2.4,0,7);ctx.fill();return}
+      const a=pts[p.seg],b=pts[p.seg+1];p.t+=p.sp;
+      const nx=-(b.y-a.y),ny=b.x-a.x,nl=Math.hypot(nx,ny)||1;const bow=Math.sin(p.t*Math.PI)*p.off;
+      p.x=lerp(a.x,b.x,p.t)+nx/nl*bow;p.y=lerp(a.y,b.y,p.t)+ny/nl*bow;
+      if(p.t>=1){const keep=p.seg===0?.1:.1;if(Math.random()<keep&&p.seg<2){p.seg++;p.t=0}else if(p.seg===2&&Math.random()<keep){p.a=0;pulse(3)}else{p.heat=true;p.x=b.x+(Math.random()-.5)*b.r*1.2;p.y=b.y-b.r*.4}
+        if(!p.heat&&p.a)pulse(p.seg)}
+      const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,6);g.addColorStop(0,'rgba(255,247,194,1)');g.addColorStop(1,'rgba(251,191,36,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,6,0,7);ctx.fill()});
+    if(visible)requestAnimationFrame(tick);
+  }
+  function pulse(i){const o=$$('.orb',box)[i];if(!o)return;o.animate([{transform:'scale(1)'},{transform:'scale(1.07)'},{transform:'scale(1)'}],{duration:350})}
+  addEventListener('resize',layout);
+  whenVisible(box,v=>{const was=visible;visible=v;if(v&&!was){layout();requestAnimationFrame(tick)}});
+})();
+
+/* molecules */
+(function(){
+  const M=[
+    {f:P.cellulose,n:'Cellulose',fm:'(C₆H₁₀O₅)ₙ',p:'The tough structural sugar in winter twigs and bark. Hares digest it with help from gut microbes and by re-eating soft pellets (cecotrophy).',w:'In: willow twigs'},
+    {f:P.glucose,n:'Glucose',fm:'C₆H₁₂O₆',p:'Released when cellulose and other carbohydrates are broken down. The main fuel for cellular respiration in hare and lynx cells.',w:'In: hare bloodstream'},
+    {f:P.atp,n:'ATP',fm:'C₁₀H₁₆N₅O₁₃P₃',p:'The cell\'s energy currency. Breaking its last phosphate bond powers every muscle contraction in a chase through snow.',w:'In: muscle cells'},
+    {f:P.fat,n:'Triglyceride (fat)',fm:'glycerol + 3 fatty acids',p:'Stores ~9 kcal/g vs ~4 for carbohydrates. Winter fat reserves buffer animals through cold snaps and lean weeks.',w:'In: fat tissue'},
+    {f:P.melanin,n:'Eumelanin',fm:'pigment polymer',p:'Dark brown–black pigment. Winter-white hairs grow with almost no melanin. Agouti gene variants change how much is made.',w:'In: hair cells'}
+  ];
+  const g=$('#mols');g.innerHTML=M.map(m=>`<div class="mol reveal"><div class="mol-in"><div class="im"><img src="${IMG(m.f,400)}" alt="${m.n} molecular model" loading="lazy"></div><h5>${m.n}</h5><div class="f">${m.fm}</div><p>${m.p}</p><div class="where">${m.w}</div></div></div>`).join('');
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+  $$('.mol',g).forEach((m,i)=>{m.style.transitionDelay=i*80+'ms';io.observe(m);const inn=$('.mol-in',m);
+    m.addEventListener('pointermove',e=>{const b=m.getBoundingClientRect();const x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;inn.style.transform=`rotateY(${x*22}deg) rotateX(${-y*22}deg)`});
+    m.addEventListener('pointerleave',()=>inn.style.transform='')});
+})();
+
+/* ATP hop animation */
+(function(){
+  const s=$('#atpSvg');let spent=0,busy=false;
+  const atom=(x,y,r,c,t='')=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="rgba(0,0,0,.25)"/>${t?`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="JetBrains Mono">${t}</text>`:''}</g>`;
+  function base(){s.innerHTML=`
+   <defs><radialGradient id="pg" cx=".35" cy=".35"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient><radialGradient id="ag" cx=".35" cy=".35"><stop offset="0" stop-color="#93c5fd"/><stop offset="1" stop-color="#2563eb"/></radialGradient></defs>
+   <rect width="520" height="200" rx="16" fill="rgba(0,0,0,.2)"/>
+   <g id="adn">${atom(70,90,30,'url(#ag)','A')}<line x1="100" y1="90" x2="124" y2="90" stroke="#cbd5e1" stroke-width="4"/>${atom(140,90,16,'#a78bfa','R')}<line x1="156" y1="90" x2="172" y2="90" stroke="#cbd5e1" stroke-width="4"/></g>
+   <g id="p1">${atom(188,90,16,'url(#pg)','P')}</g><line x1="204" y1="90" x2="220" y2="90" stroke="#cbd5e1" stroke-width="4"/>
+   <g id="p2">${atom(236,90,16,'url(#pg)','P')}</g><line id="bond" x1="252" y1="90" x2="268" y2="90" stroke="#fbbf24" stroke-width="5"/>
+   <g id="p3">${atom(284,90,16,'url(#pg)','P')}</g>
+   <text x="160" y="150" text-anchor="middle" font-size="14" font-weight="800" fill="#eaf1fc" font-family="Inter" id="lbl">ATP</text>
+   <g id="muscle" transform="translate(420,90)"><rect x="-60" y="-22" width="120" height="44" rx="22" fill="#e11d48" opacity=".75"/><g id="fibers" stroke="#fecdd3" stroke-width="2">${[-12,0,12].map(y=>`<line x1="-48" y1="${y}" x2="48" y2="${y}"/>`).join('')}</g><text y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#fda4af" font-family="Inter">leg muscle</text></g>`}
+  base();
+  $('#hopBtn').onclick=()=>{if(busy)return;busy=true;const per=Math.max(1,Math.round(costOf('hare')*10));spent+=per;$('#atpCount').textContent=`ATP spent: ${spent.toLocaleString()} (+${per}/hop at ${W.depth} cm)`;
+    const p3=$('#p3',s),bond=$('#bond',s),lbl=$('#lbl',s),m=$('#muscle',s);
+    bond.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'});
+    p3.animate([{transform:'translate(0,0)'},{transform:'translate(60px,-50px) rotate(180deg)'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+    lbl.textContent='ADP + Pᵢ + energy ⚡';
+    const spark=document.createElementNS('http://www.w3.org/2000/svg','circle');spark.setAttribute('cx',260);spark.setAttribute('cy',90);spark.setAttribute('r',6);spark.setAttribute('fill','#fde68a');s.appendChild(spark);
+    spark.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate(160px,0)',opacity:1},{transform:'translate(160px,0) scale(4)',opacity:0}],{duration:700,fill:'forwards'});
+    setTimeout(()=>m.animate([{transform:'translate(420px,90px) scaleX(1)'},{transform:'translate(420px,90px) scaleX(.72)'},{transform:'translate(420px,90px) scaleX(1)'}],{duration:450}),500);
+    setTimeout(()=>{base();busy=false},1400)};
+})();
+
+/* energy budget */
+(function(){
+  makeWinterControls($('#budgetControls'));
+  let animal='hare';
+  $$('#budgetAnimal button').forEach(b=>b.onclick=()=>{animal=b.dataset.a;$$('#budgetAnimal button').forEach(x=>x.classList.toggle('on',x===b));render()});
+  function model(){
+    const T=W.temp,d=W.depth,c=coverOf();
+    if(animal==='hare'){const cm=costOf('hare');const bmr=120,warm=Math.max(0,-5-T)*2.2,move=55*cm;const access=d<5?.9:clamp(.85+d/200,.85,1.2);const inn=290*access;
+      return{bmr,warm,move,inn,unit:'kcal/day',math:`basal = 120\nwarm  = max(0, −5 − T) × 2.2 = ${warm.toFixed(0)}\nmove  = 55 × snow cost (×${cm.toFixed(2)}) = ${move.toFixed(0)}\nin    = 290 × browse access (${access.toFixed(2)}) = ${inn.toFixed(0)}`,
+      txt:d>=40?'Deep snow raises the hare to fresh twigs, and its big feet keep travel cheap. Cold is its main cost.':d<5?'Without snow, food is reachable and travel is cheap. But a white hare on brown ground pays a different price: predation risk.':'Moderate snow: travel cost rising slightly; browse still available.'}}
+    if(animal==='lynx'){const cl=costOf('lynx'),ch=costOf('hare');const bmr=420,warm=Math.max(0,-15-T)*5,move=200*cl;const camo=c>.8?.85:c<.2?1.3:1.05;const mob=clamp(ch/cl*1.25,.5,1.4);const succ=clamp(.16*camo*mob,.03,.6);const kills=4*succ;const inn=kills*1200;
+      return{bmr,warm,move,inn,unit:'kcal/day',math:`basal = 420\nwarm  = max(0, −15 − T) × 5 = ${warm.toFixed(0)}\nmove  = 200 × snow cost (×${cl.toFixed(2)}) = ${move.toFixed(0)}\nsuccess = 0.16 × camouflage (${camo}) × mobility (${mob.toFixed(2)}) = ${(succ*100).toFixed(0)}%\nin    = 4 chases × ${(succ*100).toFixed(0)}% × 1200 kcal/hare = ${inn.toFixed(0)}`,
+      txt:c<.2?'Low snow: white hares are easier to spot (success ↑), but coyotes can now compete for the same hares, which this model doesn\'t include.':W.type==='crust'?'Crust lets everything move cheaply, so the lynx\'s big-paw advantage disappears.':'Camouflaged white hares on snow keep lynx success low; each failed chase still burns ATP.'}}
+    const cd=costOf('deer');const bmr=1900,warm=Math.max(0,-10-T)*14,move=700*cd;const forage=d<20?1:clamp(1-(d-20)/90,.35,1);const inn=4300*forage;
+    return{bmr,warm,move,inn,unit:'kcal/day',math:`basal = 1900\nwarm  = max(0, −10 − T) × 14 = ${warm.toFixed(0)}\nmove  = 700 × snow cost (×${cd.toFixed(2)}) = ${move.toFixed(0)}\nin    = 4300 × forage access (${forage.toFixed(2)}) = ${inn.toFixed(0)}`,
+      txt:d>45?'Deep snow is a double hit: food buried AND movement extremely costly. Deer "yard up" on packed trails under conifers and live off fat reserves.':d<10?'Little snow makes winter much easier for deer, and harder for wolves.':'Travel cost climbing as hooves punch through.'};
+  }
+  function render(){
+    const m=model();const out=m.bmr+m.warm+m.move;const mx=Math.max(out,m.inn)*1.05;
+    $('#bIn').innerHTML=`<i style="width:${m.inn/mx*100}%;background:linear-gradient(90deg,#34d399,#5eead4)">${fmt(m.inn)}</i>`;
+    $('#bOut').innerHTML=`<i style="width:${m.bmr/mx*100}%;background:#93c5fd">BMR</i><i style="width:${m.warm/mx*100}%;background:#fda4af">${m.warm>out*.08?'warm':''}</i><i style="width:${m.move/mx*100}%;background:#fcd34d">${m.move>out*.08?'move':''}</i>`;
+    $('#bInV').textContent=fmt(m.inn);$('#bOutV').textContent=fmt(out);
+    const net=m.inn-out;$('#bVerdict').innerHTML=`<span style="color:${net>=0?'var(--aurora)':'var(--rose)'}">${net>=0?'Surplus':'Deficit'} ${net>=0?'+':'−'}${fmt(Math.abs(net))}</span> <small class="muted" style="font-size:15px">${m.unit}</small>`;
+    $('#bText').innerHTML=(net<0?'<b>Burning stored fat (triglycerides) to make up the difference.</b> ':'<b>Extra energy can be stored as fat or used for growth and reproduction.</b> ')+m.txt;
+    $('#bMath').textContent=m.math+`\n\nT = ${W.temp} °C · snow = ${W.depth} cm ${W.type}\n(Simplified teaching model; values are approximate.)`;
+  }
+  onWinter(render);render();
+})();
+
+/* =========================================================
+   06 LOTKA–VOLTERRA
+   ========================================================= */
+(function(){
+  const cv=$('#lvCanvas'),ctx=cv.getContext('2d'),ph=$('#lvPhase'),pc=ph.getContext('2d');let a=.6,d=.5,snowMult=1,data=[],prog=0,raf,visible=false,played=false;
+  const b=.04,c=.25,YEARS=50,dt=.02;
+  function sim(){data=[];let H=60,L=10;const bb=b*snowMult;
+    const f=(H,L)=>[a*H-bb*H*L,c*bb*H*L-d*L];
+    for(let t=0;t<=YEARS;t+=dt){if(Math.abs(t*10-Math.round(t*10))<1e-6)data.push({t,H,L});
+      const k1=f(H,L),k2=f(H+k1[0]*dt/2,L+k1[1]*dt/2),k3=f(H+k2[0]*dt/2,L+k2[1]*dt/2),k4=f(H+k3[0]*dt,L+k3[1]*dt);
+      H+=dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);L+=dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);H=Math.max(H,.01);L=Math.max(L,.01)}}
+  function draw(n){
+    const w=900,h=420,Lm=56,R=56,T=30,B=40;ctx.clearRect(0,0,w,h);
+    const mH=Math.max(...data.map(p=>p.H))*1.1,mL=Math.max(...data.map(p=>p.L))*1.1;
+    const X=t=>Lm+(w-Lm-R)*t/YEARS,YH=v=>T+(h-T-B)*(1-v/mH),YL=v=>T+(h-T-B)*(1-v/mL);
+    ctx.font='15px JetBrains Mono';ctx.strokeStyle='rgba(170,200,255,.1)';ctx.fillStyle='#6f83a6';
+    for(let i=0;i<=4;i++){const y=T+(h-T-B)*i/4;ctx.beginPath();ctx.moveTo(Lm,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.textAlign='right';ctx.fillStyle='#7dd3fc';ctx.fillText(Math.round(mH*(1-i/4)),Lm-8,y+4);ctx.textAlign='left';ctx.fillStyle='#fbbf24';ctx.fillText(Math.round(mL*(1-i/4)),w-R+8,y+4)}
+    ctx.fillStyle='#6f83a6';ctx.textAlign='center';for(let t=0;t<=YEARS;t+=10)ctx.fillText(t+' yr',X(t),h-14);
+    ctx.font='700 17px Inter';ctx.textAlign='left';ctx.fillStyle='#7dd3fc';ctx.fillText('● Snowshoe hares',Lm,20);ctx.fillStyle='#fbbf24';ctx.fillText('● Canada lynx',Lm+190,20);
+    const pts=data.slice(0,n);
+    const line=(k,Y,col,fill)=>{if(pts.length<2)return;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p.t),Y(p[k])):ctx.moveTo(X(p.t),Y(p[k])));ctx.strokeStyle=col;ctx.lineWidth=3.5;ctx.lineJoin='round';ctx.stroke();
+      if(fill){ctx.lineTo(X(pts[pts.length-1].t),h-B);ctx.lineTo(X(0),h-B);ctx.closePath();const g=ctx.createLinearGradient(0,T,0,h-B);g.addColorStop(0,fill);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fill()}};
+    line('H',YH,'#7dd3fc','rgba(125,211,252,.22)');line('L',YL,'#fbbf24','rgba(251,191,36,.12)');
+    const p=pts[pts.length-1];if(p){[[YH(p.H),'#7dd3fc','🐇'],[YL(p.L),'#fbbf24','🐈']].forEach(([y,col,em])=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(p.t),y,7,0,7);ctx.fill();ctx.font='20px serif';ctx.textAlign='center';ctx.fillText(em,X(p.t),y-14)})}
+    // phase
+    const pw=400,phh=300;pc.clearRect(0,0,pw,phh);const PX=v=>30+(pw-50)*v/mH,PY=v=>phh-30-(phh-50)*v/mL;
+    pc.strokeStyle='rgba(170,200,255,.2)';pc.beginPath();pc.moveTo(30,10);pc.lineTo(30,phh-30);pc.lineTo(pw-10,phh-30);pc.stroke();
+    pc.fillStyle='#6f83a6';pc.font='15px Inter';pc.textAlign='center';pc.fillText('hares →',pw/2,phh-10);pc.save();pc.translate(14,phh/2);pc.rotate(-Math.PI/2);pc.fillText('lynx →',0,0);pc.restore();
+    if(pts.length>1){pc.beginPath();pts.forEach((p,i)=>i?pc.lineTo(PX(p.H),PY(p.L)):pc.moveTo(PX(p.H),PY(p.L)));const g=pc.createLinearGradient(0,0,pw,0);g.addColorStop(0,'#7dd3fc');g.addColorStop(1,'#fbbf24');pc.strokeStyle=g;pc.lineWidth=2.5;pc.stroke();
+      pc.fillStyle='#fff';pc.beginPath();pc.arc(PX(p.H),PY(p.L),5,0,7);pc.fill()}
+  }
+  function play(){cancelAnimationFrame(raf);sim();prog=0;const step=()=>{prog+=REDUCE?data.length:4;draw(Math.min(prog,data.length));if(prog<data.length)raf=requestAnimationFrame(step)};step()}
+  const sync=(el,o,div)=>{el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');$(o).textContent=(el.value/div).toFixed(2)};
+  $('#lvA').addEventListener('input',e=>{a=e.target.value/100;sync(e.target,'#lvAo',100);sim();draw(data.length)});
+  $('#lvD').addEventListener('input',e=>{d=e.target.value/100;sync(e.target,'#lvDo',100);sim();draw(data.length)});
+  sync($('#lvA'),'#lvAo',100);sync($('#lvD'),'#lvDo',100);
+  $$('#lvWinter button').forEach(bt=>bt.onclick=()=>{snowMult=+bt.dataset.w;$$('#lvWinter button').forEach(x=>x.classList.toggle('on',x===bt));play()});
+  $('#lvPlay').onclick=play;
+  sim();draw(1);
+  whenVisible(cv,v=>{if(v&&!played){played=true;play()}});
+})();
+
+/* =========================================================
+   07 DISRUPTOR
+   ========================================================= */
+(function(){
+  const s=$('#dio');let mode='normal';
+  const r=rng(42);let trees='';for(let i=0;i<14;i++){const x=i*75+r()*40,hh=110+r()*80,y=250+r()*10;trees+=`<g transform="translate(${x},${y})"><rect x="-5" y="-12" width="10" height="20" fill="#3b2b1e"/><path d="M0 -${hh} L${hh*.3} -10 L-${hh*.3} -10Z" fill="#1d3a2e"/><path class="tsnow" d="M0 -${hh} L${hh*.17} -${hh*.55} L-${hh*.17} -${hh*.55}Z M-${hh*.22} -${hh*.3} L${hh*.22} -${hh*.3} L${hh*.12} -${hh*.42} L-${hh*.12} -${hh*.42}Z" fill="#f1f6fd"/></g>`}
+  let grass='';for(let i=0;i<180;i++){const x=r()*1000,y=270+r()*170;grass+=`<path d="M${x} ${y} l-2 -8 M${x} ${y} l2 -10 M${x} ${y} l5 -7" stroke="#b49a63" stroke-width="1.4"/>`}
+  const hares=[[250,345],[520,395],[790,350]].map(([x,y],i)=>`<g class="hz"><circle class="spot" cx="${x}" cy="${y-6}" r="46" fill="none" stroke="#fb7185" stroke-width="3" stroke-dasharray="8 6"/>${hareSVG(x,y,.9,'white',i===1)}</g>`).join('');
+  s.innerHTML=DEFS+`
+   <linearGradient id="skyN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b335a"/><stop offset="1" stop-color="#9dbad8"/></linearGradient>
+   <linearGradient id="skyL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3d5c"/><stop offset="1" stop-color="#b9a98f"/></linearGradient>
+   <rect width="1000" height="440" fill="url(#skyL)"/><rect id="skyNr" width="1000" height="440" fill="url(#skyN)"/>
+   <path d="M0 230 L140 140 L260 200 L420 110 L560 190 L700 120 L860 190 L1000 150 L1000 280 L0 280Z" fill="#33506f"/>
+   <path id="mtnSnow" d="M420 110 L470 140 L440 138 L410 150 L380 135Z M700 120 L745 148 L700 145 L665 150Z M140 140 L180 165 L120 160Z" fill="#fff"/>
+   ${trees}
+   <rect x="0" y="262" width="1000" height="178" fill="#6e5236"/>${grass}
+   <g id="subniv"><rect x="600" y="418" width="300" height="14" rx="7" fill="#3a2a1d"/><g><ellipse cx="0" cy="425" rx="10" ry="5.5" fill="#6b5240"/><animateTransform attributeName="transform" type="translate" values="610 0;880 0;610 0" dur="10s" repeatCount="indefinite"/></g></g>
+   <path id="snowLayer" d="M0 258 C200 248 400 266 600 252 C800 242 900 262 1000 254 L1000 440 L0 440Z" fill="url(#snowG)"/>
+   <g id="tunnel"><rect x="600" y="418" width="300" height="14" rx="7" fill="#c3d2e6"/><g><ellipse cx="0" cy="425" rx="10" ry="5.5" fill="#6b5240"/><animateTransform attributeName="transform" type="translate" values="610 0;880 0;610 0" dur="10s" repeatCount="indefinite"/></g></g>
+   ${hares}
+   <g id="coyote" transform="translate(1100,300)">
+     <clipPath id="cyc"><circle r="38"/></clipPath><image href="${IMG(P.coyote,300)}" x="-38" y="-38" width="76" height="76" clip-path="url(#cyc)" preserveAspectRatio="xMidYMid slice"/><circle r="38" fill="none" stroke="#fbbf24" stroke-width="3"/>
+     <text y="56" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Inter">coyote moves in</text></g>
+   <g transform="translate(90,320)"><clipPath id="lyc"><circle r="38"/></clipPath><image href="${IMG(P.lynx,300)}" x="-38" y="-38" width="76" height="76" clip-path="url(#lyc)" preserveAspectRatio="xMidYMid slice"/><circle r="38" fill="none" stroke="#fff" stroke-width="3"/><text y="56" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Inter">lynx</text></g>
+   <g transform="translate(955,40)"><rect x="-80" y="-24" width="110" height="128" rx="14" fill="rgba(6,11,23,.6)"/><text x="-25" y="-6" text-anchor="middle" font-size="11" font-weight="700" fill="#cfe0f7" font-family="Inter">UNDER SNOW</text>
+     <rect x="-33" y="6" width="16" height="70" rx="8" fill="rgba(255,255,255,.15)"/><rect id="thermo" x="-29" y="20" width="8" height="56" rx="4" fill="#5eead4"/><circle cx="-25" cy="82" r="10" id="thermoB" fill="#5eead4"/><text id="thermoT" x="5" y="50" font-size="16" font-weight="800" fill="#fff" font-family="JetBrains Mono">−2°</text></g>
+   <g id="callout"><rect x="300" y="24" width="400" height="44" rx="22" fill="rgba(6,11,23,.72)"/><text id="calloutT" x="500" y="52" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="Inter"></text></g>`;
+  const IMPACT=[
+    {k:'hare',n:'Snowshoe hare',f:P.hareWinter,N:['up','Camouflaged on snow; big feet outrun heavier predators.'],L:['down','White coat on brown ground: conspicuous. Mismatched hares have lower survival.']},
+    {k:'lynx',n:'Canada lynx',f:P.lynx,N:['up','Deep-snow specialist with little competition from coyotes.'],L:['mix','Hares easier to spot short-term, but loses its snow advantage over coyotes.']},
+    {k:'coyote',n:'Coyote',f:P.coyote,N:['down','Sinks in soft snow; excluded from prime hare habitat.'],L:['up','Moves freely; competes with lynx for the same hares.']},
+    {k:'vole',n:'Meadow vole',f:P.vole,N:['up','Insulated subnivean refuge near 0 °C, hidden from owls.'],L:['down','Exposed to deadly cold and to hawks, owls, and foxes.']},
+    {k:'ptarmigan',n:'Willow ptarmigan',f:P.ptarmigan,N:['up','Roosts in snow burrows; white plumage hides it.'],L:['down','No snow roosts; white bird on brown tundra.']},
+    {k:'deer',n:'White-tailed deer',f:P.deer,N:['down','Costly travel; food buried; vulnerable to wolves in crust.'],L:['up','Cheap travel and accessible ground forage.']}
+  ];
+  function render(){
+    const low=mode==='low';
+    $('#skyNr',s).style.opacity=low?0:1;$('#mtnSnow',s).style.opacity=low?.25:1;$$('.tsnow',s).forEach(t=>t.style.opacity=low?0:1);
+    $('#snowLayer',s).style.transform=low?'translateY(190px)':'none';$('#snowLayer',s).style.opacity=low?0:1;
+    $('#tunnel',s).style.opacity=low?0:1;$('#subniv',s).style.opacity=low?1:0;
+    $$('.spot',s).forEach(c=>c.style.opacity=low?1:0);
+    $('#coyote',s).style.transform=low?'translate(920px,310px)':'translate(1100px,310px)';
+    $('#thermo',s).setAttribute('height',low?14:56);$('#thermo',s).setAttribute('y',low?62:20);
+    ['#thermo','#thermoB'].forEach(q=>$(q,s).style.fill=low?'#fb7185':'#5eead4');$('#thermoT',s).textContent=low?'−24°':'−2°';
+    $('#calloutT',s).textContent=low?'⚠ White hares exposed · voles freezing · coyotes advance':'❄ Hares hidden · voles insulated · lynx advantage';
+    Snow.set(low?0.04:1);
+    $('#impact').innerHTML=IMPACT.map(i=>{const [dir,txt]=low?i.L:i.N;return`<div class="imp" style="border-color:${dir==='up'?'rgba(52,211,153,.4)':dir==='down'?'rgba(251,113,133,.4)':'rgba(251,191,36,.4)'}"><div class="av" style="background-image:url('${IMG(i.f,200)}')"></div><div><h5>${i.n} <span class="arrow ${dir}">${dir==='up'?'▲ helped':dir==='down'?'▼ hurt':'◆ mixed'}</span></h5><p>${txt}</p></div></div>`}).join('');
+  }
+  $$('#winterSwitch button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#winterSwitch button').forEach(x=>x.classList.toggle('on',x===b));render()});
+  render();
+  whenVisible($('#disruptor'),v=>{if(!v)Snow.set(1);else if(mode==='low')Snow.set(.04)});
+})();
+
+/* =========================================================
+   08 EXPLAIN: CHAIN, QUIZ, CER
+   ========================================================= */
+let chainOK=false,quizScore=0;
+function checkBadge(){if(chainOK&&quizScore>=6){const b=$('#badge');if(!b.classList.contains('show')){b.classList.add('show');burst();toast('🏅 Field Biologist badge earned!')}}}
+function burst(){if(REDUCE)return;const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:90';document.body.appendChild(c);c.width=innerWidth;c.height=innerHeight;const x=c.getContext('2d');
+  const ps=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*16,vy:(Math.random()-.8)*16,r:Math.random()*5+2,c:['#7dd3fc','#5eead4','#a78bfa','#fff','#fbbf24'][Math.random()*5|0],a:1}));
+  (function f(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a*=.985;x.globalAlpha=p.a;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});if(ps[0].a>.05)requestAnimationFrame(f);else c.remove()})()}
+(function(){
+  const steps=['A winter with unusually little snow leaves the ground brown.','Hares still molt to white, because the molt is triggered by day length, not snow.','White hares contrast with the brown background (camouflage mismatch).','Predators detect and capture mismatched white hares more often.','Hares carrying alleles for a brown winter coat survive and reproduce more.','Over generations, the frequency of the winter-brown allele increases in the population.'];
+  const pool=$('#pool'),slots=$('#slots');let drag=null;
+  function card(i){const d=document.createElement('div');d.className='cc';d.draggable=true;d.dataset.i=i;d.innerHTML=`<span class="num">•</span><span>${steps[i]}</span>`;
+    d.addEventListener('dragstart',e=>{drag=d;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',i)}catch(_){}});
+    d.addEventListener('click',()=>{(d.parentElement===pool?slots:pool).appendChild(d);tidy()});return d}
+  function tidy(){$$('.cc',slots).forEach((c,i)=>{$('.num',c).textContent=i+1});$$('.cc',pool).forEach(c=>{$('.num',c).textContent='•';c.classList.remove('good','bad')});
+    const e=$('.empty',slots);if($$('.cc',slots).length){e&&e.remove()}else if(!e){slots.insertAdjacentHTML('afterbegin','<div class="empty">Drop cards here</div>')}}
+  function reset(){pool.innerHTML='';slots.innerHTML='<div class="empty">Drop cards here</div>';[...steps.keys()].sort(()=>Math.random()-.5).forEach(i=>pool.appendChild(card(i)));$('#chainScore').style.display='none'}
+  [pool,slots].forEach(z=>{z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over');if(!drag)return;const after=[...z.querySelectorAll('.cc:not([style*="opacity: 0"])')].find(c=>{const b=c.getBoundingClientRect();return e.clientY<b.top+b.height/2});if(after&&after!==drag)z.insertBefore(drag,after);else if(!after)z.appendChild(drag)});
+    z.addEventListener('dragleave',()=>z.classList.remove('over'));z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');tidy();drag=null})});
+  $('#checkChain').onclick=()=>{const cs=$$('.cc',slots);let ok=0;cs.forEach((c,i)=>{const g=+c.dataset.i===i;c.classList.toggle('good',g);c.classList.toggle('bad',!g);if(g)ok++});
+    const sc=$('#chainScore');sc.style.display='';sc.textContent=`${ok} / ${steps.length} in the right place`;
+    if(ok===steps.length){chainOK=true;toast('✅ Perfect causal chain!');checkBadge()}else if(cs.length<steps.length)toast('Add all six cards to the chain first.')};
+  $('#resetChain').onclick=reset;reset();
+})();
+(function(){
+  const Q=[
+    {q:'Snowshoe hares begin turning white in autumn mainly in response to…',o:['The first snowfall','Shortening day length (photoperiod)','Colder temperatures only','Eating less food'],a:1,e:'The molt is triggered by photoperiod, a reliable seasonal cue. That is exactly why hares can\'t adjust when snow comes late or melts early.'},
+    {q:'Why can a Canada lynx hunt in deep, soft snow better than a coyote?',o:['It is heavier','Its large furry paws give it a lower foot load','It hunts only at night','It has thicker fur'],a:1,e:'Spreading body weight over a larger area (low foot load) means less sinking, so movement costs less ATP.'},
+    {q:'After many low-snow winters, a hare population has more winter-brown individuals. The best explanation is:',o:['Individual hares chose to stay brown','Hares with the brown allele survived and reproduced more','Brown fur was caused by warm weather','Predators preferred brown hares'],a:1,e:'Natural selection acts on existing heritable variation. Individuals don\'t change their genes; populations change in allele frequency.'},
+    {q:'A lynx eats a hare containing 2,000 kcal. About how much becomes new lynx biomass?',o:['2,000 kcal','1,000 kcal','~200 kcal','0 kcal'],a:2,e:'Roughly 10% passes to the next trophic level. Most energy is released as heat during cellular respiration or lost as waste.'},
+    {q:'Why does the subnivean zone help voles survive winter?',o:['It has more sunlight','Snow insulates, keeping it near 0 °C and hidden','Predators can\'t hear there','Plants grow faster there'],a:1,e:'Snow traps air, which is a great insulator, so voles spend far less energy on thermoregulation and stay hidden from sight-hunting predators.'},
+    {q:'Running through deep snow most directly increases a deer\'s…',o:['Rate of photosynthesis','Rate of ATP use and cellular respiration','Melanin production','Number of alleles'],a:1,e:'More muscle work requires more ATP, which requires oxidizing more glucose and fat. That is why deep-snow winters drain deer energy reserves.'},
+    {q:'Which molecule is nearly absent from the hairs of a winter-white coat?',o:['Cellulose','ATP','Melanin','Glucose'],a:2,e:'White hairs grow without melanin pigment. Variants of the Agouti gene affect melanin production and are linked to winter-brown coats.'}
+  ];
+  const box=$('#quiz');const answered=new Set();
+  box.innerHTML=Q.map((q,i)=>`<div class="q reveal" data-i="${i}"><div class="qt"><span>Q${i+1}</span>${q.q}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});$$('.q',box).forEach(q=>io.observe(q));
+  box.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const qd=b.closest('.q'),i=+qd.dataset.i,j=+b.dataset.j;if(answered.has(i))return;answered.add(i);qd.classList.add('answered');
+    $$('.opt',qd).forEach((o,k)=>{if(k===Q[i].a)o.classList.add('right');else if(k===j)o.classList.add('wrong')});
+    const ok=j===Q[i].a;if(ok)quizScore++;$('.fb',qd).innerHTML=(ok?'<b style="color:var(--aurora)">Correct.</b> ':'<b style="color:var(--rose)">Not quite.</b> ')+Q[i].e;
+    $('#quizScore').textContent=`Score: ${quizScore} / ${Q.length}`;if(answered.size===Q.length)toast(`Quiz complete: ${quizScore}/${Q.length}`);checkBadge()});
+})();
+(function(){
+  const V=[['camouflage',/camoufl/],['natural selection',/natural selection/],['allele',/allele/],['adaptation',/adapt/],['predation',/predat/],['reproduce',/reproduc|offspring/],['fitness',/fitness|surviv/],['energy',/energy/],['ATP',/\batp\b/],['cellular respiration',/respiration/],['foot load',/foot ?load|snowshoe|paw/],['photoperiod',/photoperiod|day length|daylight/],['trophic level',/trophic|10 ?%|food (web|chain)/],['subnivean',/subnivean|insulat/],['mismatch',/mismatch/]];
+  const vb=$('#vocab');vb.innerHTML=V.map(v=>`<span>${v[0]}</span>`).join('');
+  const ta=['#cerC','#cerE','#cerR'].map(s=>$(s));
+  const KEY='snowline-cer';try{const sv=JSON.parse(localStorage.getItem(KEY)||'[]');ta.forEach((t,i)=>t.value=sv[i]||'')}catch(e){}
+  function upd(){const txt=ta.map(t=>t.value).join(' ').toLowerCase();const sp=$$('span',vb);let n=0;V.forEach((v,i)=>{const h=v[1].test(txt);sp[i].classList.toggle('hit',h);if(h)n++});
+    $('#cerMsg').textContent=n?`${n} / ${V.length} key terms used`:'';try{localStorage.setItem(KEY,JSON.stringify(ta.map(t=>t.value)))}catch(e){}}
+  ta.forEach(t=>t.addEventListener('input',upd));upd();
+  $('#copyCer').onclick=async()=>{const txt=`Driving question: How does a snowy winter affect predator–prey relationships?\n\nCLAIM:\n${ta[0].value}\n\nEVIDENCE:\n${ta[1].value}\n\nREASONING:\n${ta[2].value}`;
+    try{await navigator.clipboard.writeText(txt);toast('📋 Copied! Paste it into your assignment.')}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('📋 Copied!')}catch(_){toast('Select your text and copy it manually.')}t.remove()}};
+})();
+
+/* credits */
+$('#credits').innerHTML=CREDITS.map(([f,a,l])=>`<li><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">${f.replace(/_/g,' ').replace(/\.(jpg|png|svg|JPG)$/,'')}</a> by ${a} (${l})</li>`).join('');
+
+hydrate();
+renderLab();emit();
+})();
+</script>
+</body>
+</html>

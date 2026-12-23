@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neuron Lab · The Action Potential Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050816; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.08);
+  --line:rgba(160,180,255,.14); --text:#eaf0ff; --muted:#9aa6cb; --dim:#6d78a0;
+  --na:#ffb020; --k:#b07cff; --ca:#34f5a2; --cl:#4fd1ff; --nt:#ff5fa2; --atp:#ffe45c;
+  --cyan:#3ee6ff; --pink:#ff4fd8; --good:#3dffa0; --bad:#ff5a6e; --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden;background:
+  radial-gradient(1100px 600px at 8% -10%,rgba(62,230,255,.13),transparent 60%),
+  radial-gradient(900px 600px at 100% 0%,rgba(255,79,216,.11),transparent 60%),
+  radial-gradient(1000px 800px at 50% 115%,rgba(120,90,255,.14),transparent 60%),var(--bg)}
+b{font-weight:700}
+b.na,.na-t{color:var(--na)} b.k,.k-t{color:var(--k)} b.ca{color:var(--ca)} b.nt{color:var(--nt)} b.cy{color:var(--cyan)}
+.app{max-width:1380px;margin:0 auto;padding:16px 16px 36px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:4px 2px 10px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(62,230,255,.16),rgba(255,79,216,.16));border:1px solid var(--line);box-shadow:0 0 34px -6px rgba(62,230,255,.5)}
+.logo svg{animation:breathe 3.5s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.08);filter:drop-shadow(0 0 6px #3ee6ff)}}
+h1{font-family:"Space Grotesk",sans-serif;font-size:30px;margin:0;letter-spacing:-.02em;line-height:1}
+h1 span{background:linear-gradient(90deg,var(--cyan),#8f7bff,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin:5px 0 0;color:var(--muted);font-size:13.5px}
+.xp{flex:0 1 330px;min-width:250px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.xp-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600}
+.xp-row b{color:var(--text);font-family:"Space Grotesk"}
+.xp-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin:7px 0 5px}
+.xp-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--cyan),#7d6bff,var(--pink));box-shadow:0 0 14px var(--cyan);transition:width .9s cubic-bezier(.2,.9,.2,1)}
+.xp-rank{font-size:12px;color:var(--muted)} .xp-rank b{color:var(--atp)}
+
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;position:sticky;top:0;z-index:30;padding:10px 0 12px;background:linear-gradient(var(--bg) 72%,rgba(5,8,22,0))}
+.tab{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:600 14px Inter,sans-serif;cursor:pointer;text-align:left;transition:.25s}
+.tab:hover{color:var(--text);background:var(--panel2);transform:translateY(-1px)}
+.tab .num{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.07);font:700 15px "Space Grotesk";color:var(--text);transition:.25s}
+.tab .tl{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.tab small{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);font-weight:700}
+.tab.active{color:#fff;border-color:transparent;background:linear-gradient(135deg,rgba(62,230,255,.2),rgba(255,79,216,.15));box-shadow:inset 0 0 0 1px rgba(62,230,255,.5),0 10px 30px -12px rgba(62,230,255,.7)}
+.tab.active .num{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#06101f}
+.tab .done{position:absolute;top:-6px;right:-6px;width:21px;height:21px;border-radius:50%;background:var(--good);color:#04210f;font-size:12px;font-weight:900;display:none;place-items:center;box-shadow:0 0 14px var(--good)}
+.tab.complete .done{display:grid;animation:pop .5s}
+@media(max-width:1120px){.tabs{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:8px 2px 10px}.tabs::-webkit-scrollbar{display:none}.tab{flex:none;padding:7px 11px 7px 8px;font-size:13px}.tab small{display:none}.tab .num{width:26px;height:26px}.tab .done{top:-3px;right:-3px;width:17px;height:17px;font-size:10px}}
+
+/* views */
+.view{display:none}
+.view.active{display:block;animation:fadeUp .45s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.intro{margin:4px 2px 16px}
+.kicker{font:700 12px Inter;text-transform:uppercase;letter-spacing:.13em;color:var(--cyan);display:flex;align-items:center;gap:8px}
+h2{font-family:"Space Grotesk",sans-serif;font-size:clamp(26px,3.3vw,40px);margin:6px 0 6px;letter-spacing:-.02em;line-height:1.08}
+.intro p{color:var(--muted);max-width:860px;font-size:15.5px;line-height:1.6;margin:0}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.058),rgba(255,255,255,.022));border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:0 24px 60px -34px rgba(0,0,0,.9)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.side{display:flex;flex-direction:column;gap:12px}
+.stage{padding:10px}
+.canvas-wrap,.svg-wrap{position:relative;border-radius:14px;overflow:hidden;background:#040713;border:1px solid rgba(160,180,255,.08)}
+canvas{display:block;width:100%;touch-action:none}
+svg{display:block;width:100%;height:auto}
+.eyebrow{font:800 11px Inter;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+h3{font-family:"Space Grotesk",sans-serif;font-size:20px;margin:0 0 6px;letter-spacing:-.01em}
+.side p,.card p{color:#c6cee9;font-size:14px;line-height:1.58;margin:0}
+.hidden{display:none!important}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 4px 4px}
+.btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font:700 14px Inter,sans-serif;padding:10px 16px;border-radius:12px;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px) scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#22cdef,#6a5cff);border-color:transparent;color:#fff;box-shadow:0 10px 26px -10px #3ee6ff}
+.btn.zap{background:linear-gradient(135deg,#ffd447,#ff7a1a);border-color:transparent;color:#2a1300;box-shadow:0 10px 26px -10px #ffb020}
+.btn.zap:hover{box-shadow:0 12px 32px -8px #ffb020}
+.btn.zap.fired{animation:zapPulse .5s}
+@keyframes zapPulse{0%{box-shadow:0 0 0 0 rgba(255,200,60,.9)}100%{box-shadow:0 0 0 22px rgba(255,200,60,0)}}
+.btn.icon{padding:10px 13px}
+.btn.ghost{background:transparent}
+.slider{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;font-weight:700}
+.slider output{min-width:30px;color:var(--text);font-family:"Space Grotesk"}
+input[type=range]{-webkit-appearance:none;appearance:none;width:130px;height:6px;border-radius:99px;background:rgba(255,255,255,.13);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(62,230,255,.35),0 0 14px var(--cyan)}
+input[type=range]::-moz-range-thumb{width:19px;height:19px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(62,230,255,.35),0 0 14px var(--cyan)}
+.slider.wide input{width:200px}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:700;cursor:pointer;user-select:none}
+.toggle input{display:none}
+.toggle span{width:40px;height:23px;border-radius:99px;background:rgba(255,255,255,.13);position:relative;transition:.25s;flex:none}
+.toggle span::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#cfd7f5;transition:.25s}
+.toggle input:checked+span{background:linear-gradient(135deg,var(--cyan),#6a5cff)}
+.toggle input:checked+span::after{left:20px;background:#fff}
+.chips,.phase-pills{display:flex;flex-wrap:wrap;gap:6px;padding:10px 4px 2px}
+.chip,.pp{font:700 12.5px Inter;padding:7px 11px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;display:inline-flex;gap:7px;align-items:center;transition:.2s}
+.chip:hover,.pp:hover{color:#fff;background:rgba(255,255,255,.09)}
+.chip b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.1);font-size:11px;color:#fff}
+.chip.on{color:#fff;border-color:rgba(62,230,255,.6);background:rgba(62,230,255,.14);box-shadow:0 0 18px -6px var(--cyan)}
+.chip.on b{background:linear-gradient(135deg,var(--cyan),var(--pink));color:#06101f}
+.pp i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.pp.on{color:#fff;border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:0 0 18px -6px var(--c)}
+.pp.static{cursor:default}
+.seg{display:inline-flex;padding:4px;border-radius:13px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin:2px 2px 10px}
+.seg button{border:0;background:none;color:var(--muted);font:700 13px Inter;padding:8px 14px;border-radius:10px;cursor:pointer;transition:.2s}
+.seg button.on{background:linear-gradient(135deg,rgba(62,230,255,.28),rgba(106,92,255,.28));color:#fff;box-shadow:inset 0 0 0 1px rgba(62,230,255,.4)}
+
+/* HUD overlays */
+.hud{position:absolute;display:flex;gap:6px;flex-wrap:wrap;font-size:12px;pointer-events:none}
+.hud.tl{top:10px;left:10px} .hud.tr{top:10px;right:10px} .hud.bl{bottom:10px;left:10px}
+.legend{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:rgba(5,8,22,.75);border:1px solid var(--line);font-weight:700;color:#dfe6ff}
+.legend i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.vmhud{flex-direction:column;align-items:flex-end;gap:2px;padding:9px 12px;border-radius:14px;background:rgba(5,8,22,.8);border:1px solid var(--line)}
+.vmhud span{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);font-weight:800}
+.vmhud b{font:700 26px "Space Grotesk";transition:color .2s}
+.vmhud canvas{width:160px;height:40px}
+.caption{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:8px 16px;border-radius:99px;background:rgba(5,8,22,.85);border:1px solid rgba(62,230,255,.4);font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 0 24px -6px var(--cyan);transition:opacity .3s;pointer-events:none;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+
+/* side cards */
+.step-card{display:flex;gap:14px;align-items:flex-start}
+.step-num{flex:none;width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font:700 23px "Space Grotesk";background:linear-gradient(135deg,var(--cyan),var(--pink));color:#071022;box-shadow:0 8px 24px -8px var(--pink)}
+.step-card h3{animation:fadeUp .35s}
+.facing{font:700 19px "Space Grotesk";margin-bottom:4px}
+.meter{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-top:9px;font-weight:600}
+.meter span{width:96px}
+.bar{flex:1;height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:50%;background:var(--c);box-shadow:0 0 10px var(--c);border-radius:inherit;transition:width .25s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:rgba(255,255,255,.035);border-radius:13px;padding:10px 12px;border:1px solid var(--line)}
+.stat b{display:block;font:700 27px "Space Grotesk";line-height:1.1}
+.stat span{font-size:12px;color:var(--muted);font-weight:600}
+.stat.na b{color:var(--na)} .stat.k b{color:var(--k)} .stat.atp b{color:var(--atp)} .stat.ca b{color:var(--ca)} .stat.nt b{color:var(--nt)} .stat.cy b{color:var(--cyan)}
+.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.32)}}
+.tip{border-color:rgba(255,228,92,.28);background:linear-gradient(180deg,rgba(255,228,92,.09),rgba(255,228,92,.02))}
+.tip>b:first-child{color:var(--atp);display:block;margin-bottom:4px;font-size:14px}
+.info h3{font-size:22px}
+.info .emoji{font-size:30px;line-height:1;margin-bottom:6px}
+.info .role{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(62,230,255,.07);border:1px solid rgba(62,230,255,.25);font-size:13.5px;color:#d8f8ff;line-height:1.5}
+.info .facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.info .facts span{font-size:12px;font-weight:700;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:#dfe6ff}
+.info.flash{animation:cardIn .4s}
+@keyframes cardIn{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mv{font:700 30px "Space Grotesk";margin:2px 0 8px;transition:color .2s}
+.chan-states{display:grid;gap:6px;margin-top:8px;font-size:13px;color:var(--muted);font-weight:600}
+.chan-states i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px;box-shadow:0 0 8px var(--c)}
+.chan-states b{color:#fff;text-transform:uppercase;font-size:12px;letter-spacing:.05em;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.08);margin-left:4px}
+.chan-states b.open{background:rgba(61,255,160,.18);color:var(--good)}
+.chan-states b.inact{background:rgba(255,90,110,.18);color:#ff8d9b}
+.keylist{display:flex;flex-direction:column;gap:9px;font-size:13.5px;color:#c6cee9}
+.keylist div{display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+.keylist i{flex:none;width:14px;height:14px;border-radius:4px;margin-top:3px;background:var(--c);box-shadow:0 0 10px var(--c)}
+.keylist i.round{border-radius:50%}
+.conc-row{display:grid;grid-template-columns:42px 1fr;gap:10px;align-items:center;margin:10px 0}
+.conc-row>b{font:700 15px "Space Grotesk"}
+.cb{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);font-weight:600;margin:3px 0}
+.cb em{font-style:normal;width:48px}
+.cb i{height:8px;border-radius:99px;background:var(--c);box-shadow:0 0 8px var(--c)}
+
+/* AP graph */
+#apSvg text{font-family:Inter,sans-serif;fill:#8d97b8;font-size:11px}
+#apSvg .band{transition:opacity .3s}
+#apSvg .mk{cursor:pointer}
+#apSvg .mk circle{transition:r .2s}
+#apSvg .mk:hover circle{r:14}
+#apSvg .mk text{fill:#08101f;font-weight:800;font-size:12px;pointer-events:none}
+.phase-card{border-left:4px solid var(--c,#4fd1ff)}
+.lab{margin-top:16px;padding:18px}
+.lab-head h3{font-size:24px;margin-top:4px}
+.lab-head p{color:var(--muted);max-width:760px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;margin-top:12px}
+@media(max-width:900px){.lab-grid{grid-template-columns:1fr}}
+.msg{margin-top:10px;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:14px;line-height:1.5;min-height:46px;transition:background .3s,border-color .3s}
+.msg.good{border-color:rgba(61,255,160,.45);background:rgba(61,255,160,.08)}
+.msg.warn{border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.08)}
+.msg.bad{border-color:rgba(255,90,110,.45);background:rgba(255,90,110,.08)}
+.challenges ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.challenges li{display:flex;gap:10px;align-items:center;font-size:13.5px;color:#c6cee9;padding:10px 11px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);transition:.3s;line-height:1.35}
+.challenges li::before{content:"";flex:none;width:20px;height:20px;border-radius:7px;border:2px solid rgba(255,255,255,.25);display:grid;place-items:center;font-size:12px;font-weight:900;color:#032}
+.challenges li.done{color:#fff;border-color:rgba(61,255,160,.45);background:rgba(61,255,160,.07)}
+.challenges li.done::before{content:"✓";background:var(--good);border-color:var(--good);box-shadow:0 0 10px var(--good)}
+.spikecount{margin-top:14px;font-size:13px;color:var(--muted);font-weight:600;display:flex;align-items:baseline;gap:6px}
+.spikecount b{font:700 34px "Space Grotesk";color:var(--na)}
+
+/* neuron */
+#neuronSvg .part{cursor:pointer;transition:opacity .3s,filter .3s}
+#neuronSvg .part:hover{filter:brightness(1.35) drop-shadow(0 0 6px rgba(255,255,255,.55))}
+#neuronSvg.has-sel .part{opacity:.3}
+#neuronSvg.has-sel .part.sel{opacity:1;filter:brightness(1.25) drop-shadow(0 0 10px #3ee6ff)}
+#neuronSvg .part.good{animation:goodFlash .8s}
+#neuronSvg .part.bad{animation:badFlash .6s}
+@keyframes goodFlash{30%{filter:brightness(1.6) drop-shadow(0 0 16px #3dffa0)}}
+@keyframes badFlash{30%{filter:brightness(1.3) drop-shadow(0 0 14px #ff5a6e)}}
+#neuronSvg .nlabel{cursor:pointer}
+#neuronSvg .nlabel rect{fill:rgba(6,10,26,.88);stroke:rgba(160,180,255,.4);transition:stroke .2s}
+#neuronSvg .nlabel text{fill:#e3e9ff;font:700 13px Inter,sans-serif}
+#neuronSvg .nlabel line{stroke:rgba(210,220,255,.55);stroke-width:1.3;stroke-dasharray:3 3}
+#neuronSvg .nlabel:hover rect,#neuronSvg .nlabel.sel rect{stroke:#3ee6ff;stroke-width:2}
+#nLabels{transition:opacity .35s}
+#nLabels.off{opacity:0;pointer-events:none}
+#neuronSvg .node-r{transition:fill-opacity .2s}
+#neuronSvg .node-r.fire{fill-opacity:1;filter:drop-shadow(0 0 10px #3ee6ff)}
+#neuronSvg .glowfire{filter:brightness(1.7) drop-shadow(0 0 14px #fff)}
+.game .prompt{font:700 26px "Space Grotesk";color:var(--cyan);margin:4px 0 8px;animation:fadeUp .3s}
+.gstats{display:flex;gap:18px;color:var(--muted);font-size:13px;font-weight:700}
+.gstats b{color:#fff;font-family:"Space Grotesk";font-size:18px;display:block}
+.gprog{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:12px 0 4px}
+.gprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .4s}
+.stars{font-size:30px;letter-spacing:4px;color:var(--atp);text-shadow:0 0 14px rgba(255,228,92,.6)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;font-weight:700}
+.flow span{padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.flow em{color:var(--cyan);font-style:normal}
+
+/* synapse */
+.posthud .pbar{position:relative;width:170px;height:9px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:6px}
+.posthud .pbar i{position:absolute;left:0;top:0;bottom:0;width:20%;border-radius:inherit;background:linear-gradient(90deg,#4fd1ff,#ffb020,#ff5a6e);transition:width .15s}
+.posthud .pbar em{position:absolute;top:-5px;bottom:-5px;width:2px;background:#fff;left:62.5%;box-shadow:0 0 6px #fff}
+.posthud small{font-size:10px;color:var(--dim);font-weight:700;margin-top:3px}
+.drugs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;padding:10px 4px 2px}
+.drugs .eyebrow{grid-column:1/-1;margin:4px 0 0}
+.drug{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;font-size:13px;font-weight:700;transition:.2s;user-select:none}
+.drug:hover{background:rgba(255,255,255,.07)}
+.drug input{display:none}
+.drug .ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.07);font-size:15px}
+.drug small{display:block;color:var(--dim);font-size:11.5px;font-weight:600;margin-top:1px}
+.drug:has(input:checked){border-color:rgba(255,90,110,.6);background:rgba(255,90,110,.1);box-shadow:0 0 20px -8px var(--bad)}
+.drug:has(input:checked) .ic{background:var(--bad)}
+.steps ol{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;padding:8px 9px;border-radius:12px;color:var(--muted);font-size:13px;line-height:1.4;transition:.3s}
+.steps li::before{content:counter(s);flex:none;width:25px;height:25px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.07);font-weight:800;font-size:12px;color:var(--text);transition:.3s}
+.steps li b{display:block;color:#e6ebff;font-size:14px}
+.steps li.on{background:rgba(255,95,162,.12);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,95,162,.45)}
+.steps li.on::before{background:var(--nt);color:#2a0716;box-shadow:0 0 12px var(--nt)}
+.steps li.past::before{background:rgba(255,95,162,.35)}
+
+/* quiz */
+.quiz{margin-top:16px;padding:18px 20px}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.quiz-head h3{margin:0;font-size:20px}
+.qdots{display:flex;gap:6px}
+.qdots i{width:30px;height:7px;border-radius:99px;background:rgba(255,255,255,.12);transition:.3s}
+.qdots i.cur{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.qdots i.ok{background:var(--good);box-shadow:0 0 8px var(--good)}
+.qtext{font:600 19px "Space Grotesk";margin:14px 0 12px;line-height:1.35;animation:fadeUp .3s}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:720px){.opts{grid-template-columns:1fr}}
+.opt{text-align:left;padding:12px 14px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font:500 14.5px Inter,sans-serif;cursor:pointer;transition:.2s;display:flex;gap:11px;align-items:center;line-height:1.4}
+.opt .l{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-weight:800;font-size:12px}
+.opt:hover:not(:disabled){border-color:rgba(62,230,255,.55);background:rgba(62,230,255,.08);transform:translateY(-1px)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good);background:rgba(61,255,160,.12)}
+.opt.right .l{background:var(--good);color:#032}
+.opt.wrong{border-color:var(--bad);background:rgba(255,90,110,.1);animation:shake .4s;opacity:.75}
+.opt.wrong .l{background:var(--bad);color:#fff}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.qfb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.55;display:none;color:#dfe6ff}
+.qfb.show{display:block;animation:fadeUp .3s}
+.qfb.good{background:rgba(61,255,160,.08);border:1px solid rgba(61,255,160,.35)}
+.qfb.bad{background:rgba(255,90,110,.08);border:1px solid rgba(255,90,110,.35)}
+.qfoot{display:flex;justify-content:flex-end;margin-top:12px}
+.qdone{text-align:center;padding:8px 0 4px}
+.qdone .big{font-size:46px;animation:pop .6s}
+.qdone h3{font-size:24px;margin:6px 0}
+.qdone p{color:var(--muted)}
+.nextbar{display:flex;justify-content:flex-end;margin-top:14px}
+.btn.next{background:linear-gradient(135deg,rgba(62,230,255,.16),rgba(255,79,216,.16));border-color:rgba(62,230,255,.35)}
+footer{margin-top:28px;text-align:center;color:var(--dim);font-size:12.5px}
+kbd{font:700 11px Inter;padding:2px 7px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#dfe6ff}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);z-index:101;padding:12px 20px;border-radius:16px;background:linear-gradient(135deg,rgba(20,30,70,.96),rgba(50,20,70,.96));border:1px solid rgba(62,230,255,.45);font-weight:700;box-shadow:0 18px 50px -12px rgba(62,230,255,.6);transition:transform .45s cubic-bezier(.2,1.3,.4,1);max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+@media(max-width:640px){.legend{font-size:10px;padding:2px 7px}.legend i{width:8px;height:8px}.hud.bl{bottom:6px;left:6px;gap:4px}.vmhud{transform:scale(.6);transform-origin:top right}.caption{font-size:11.5px;padding:6px 11px;bottom:8px;white-space:normal;text-align:center;width:max-content;line-height:1.3}.controls{gap:8px}.btn{padding:9px 13px;font-size:13px}.slider input{width:100px}.slider.wide input{width:140px}.stage{padding:6px}.card{padding:12px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 48 48" width="34" height="34"><defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee6ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient></defs><g fill="none" stroke="url(#logoG)" stroke-width="2.6" stroke-linecap="round"><path d="M15 24h21M36 24l6-6M36 24l6 6M36 24h7"/><path d="M15 24 7 14M15 24 4 26M15 24l-5 10M9 17 6 9M8 31l-5 2"/></g><circle cx="15" cy="24" r="6" fill="url(#logoG)"/><g fill="#ffe45c"><circle cx="23" cy="24" r="1.9"/><circle cx="29" cy="24" r="1.9"/></g></svg></div>
+    <div><h1>Neuron<span>Lab</span></h1><p>Follow an action potential from the pump to the synapse</p></div>
+  </div>
+  <div class="xp" title="Earn XP by answering the Quick Check questions at each station">
+    <div class="xp-row"><span>⚡ Neuro XP</span><b id="xpVal">0 / 180</b></div>
+    <div class="xp-bar"><i id="xpFill"></i></div>
+    <div class="xp-rank">Rank: <b id="xpRank">Curious Cell</b></div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="pump"><span class="num">1</span><span class="tl"><small>Station 1</small>Na⁺/K⁺ Pump</span><span class="done">✓</span></button>
+  <button class="tab" data-tab="graph"><span class="num">2</span><span class="tl"><small>Station 2</small>The AP Graph</span><span class="done">✓</span></button>
+  <button class="tab" data-tab="neuron"><span class="num">3</span><span class="tl"><small>Station 3</small>The Neuron</span><span class="done">✓</span></button>
+  <button class="tab" data-tab="membrane"><span class="num">4</span><span class="tl"><small>Station 4</small>The Membrane</span><span class="done">✓</span></button>
+  <button class="tab" data-tab="prop"><span class="num">5</span><span class="tl"><small>Station 5</small>Propagation</span><span class="done">✓</span></button>
+  <button class="tab" data-tab="synapse"><span class="num">6</span><span class="tl"><small>Station 6</small>The Synapse</span><span class="done">✓</span></button>
+</nav>
+
+<main>
+<!-- ============ 1 PUMP ============ -->
+<section class="view active" id="view-pump">
+  <div class="intro">
+    <div class="kicker">Station 1 · Charging the battery</div>
+    <h2>The Sodium–Potassium Pump</h2>
+    <p>Before a neuron can fire, it has to be <b>charged up</b>. The Na⁺/K⁺ pump spends ATP to push <b class="na">3 Na⁺ out</b> and pull <b class="k">2 K⁺ in</b> — every single cycle — building the ion gradients that power every action potential.</p>
+  </div>
+  <div class="grid">
+    <div class="card stage">
+      <div class="canvas-wrap"><canvas id="pumpCv" style="aspect-ratio:900/560"></canvas>
+        <div class="hud bl"><span class="legend"><i style="--c:var(--na)"></i>Na⁺ sodium</span><span class="legend"><i style="--c:var(--k)"></i>K⁺ potassium</span><span class="legend"><i style="--c:var(--atp)"></i>ATP / phosphate</span></div>
+      </div>
+      <div class="controls">
+        <button class="btn icon" id="pPrev" title="Previous step">⏮</button>
+        <button class="btn primary" id="pPlay">❚❚ Pause</button>
+        <button class="btn icon" id="pNext" title="Next step">⏭</button>
+        <label class="slider">Speed <input type="range" id="pSpeed" min="0.25" max="2.5" step="0.25" value="1"><output id="pSpeedOut">1×</output></label>
+      </div>
+      <div class="chips" id="pChips"></div>
+    </div>
+    <aside class="side">
+      <div class="card step-card"><div class="step-num" id="pNum">1</div><div><div class="eyebrow">Step <span id="pNumTxt">1</span> of 8</div><h3 id="pTitle">—</h3><p id="pDesc"></p></div></div>
+      <div class="card"><div class="eyebrow">The pump is open to the…</div><div class="facing" id="pFacing">Inside ↓</div>
+        <div class="meter"><span>Na⁺ affinity</span><div class="bar"><i id="affNa" style="--c:var(--na)"></i></div></div>
+        <div class="meter"><span>K⁺ affinity</span><div class="bar"><i id="affK" style="--c:var(--k)"></i></div></div>
+      </div>
+      <div class="card stats">
+        <div class="stat cy"><b id="cCyc">0</b><span>cycles completed</span></div>
+        <div class="stat atp"><b id="cAtp">0</b><span>ATP used</span></div>
+        <div class="stat na"><b id="cNa">0</b><span>Na⁺ pumped out</span></div>
+        <div class="stat k"><b id="cK">0</b><span>K⁺ pumped in</span></div>
+      </div>
+      <div class="card tip"><b>💡 Why it matters</b><p>Each cycle sends out one more positive charge than it brings in, helping keep the inside <b>negative (−70 mV)</b>. Neurons can spend up to two-thirds of their energy running these pumps!</p></div>
+    </aside>
+  </div>
+  <div class="quiz card" data-quiz="pump"></div>
+  <div class="nextbar"><button class="btn next" data-goto="graph">Next station: The Action Potential Graph →</button></div>
+</section>
+
+<!-- ============ 2 GRAPH ============ -->
+<section class="view" id="view-graph">
+  <div class="intro">
+    <div class="kicker">Station 2 · Reading the spike</div>
+    <h2>Breaking Down the Action Potential</h2>
+    <p>An action potential is a lightning-fast rise and fall in voltage that lasts only a few <b>milliseconds</b>. Drag across the graph or tap a numbered phase to see exactly which channels are open and which ions are moving.</p>
+  </div>
+  <div class="grid">
+    <div class="card stage">
+      <div class="svg-wrap"><svg id="apSvg" viewBox="0 0 760 420"></svg></div>
+      <div class="controls">
+        <button class="btn primary" id="gPlay">❚❚ Pause</button>
+        <label class="slider">Speed <input type="range" id="gSpeed" min="0.25" max="2" step="0.25" value="1"><output id="gSpeedOut">1×</output></label>
+        <label class="toggle"><input type="checkbox" id="gRefr"><span></span>Show refractory periods</label>
+      </div>
+      <div class="phase-pills" id="gPills"></div>
+    </div>
+    <aside class="side">
+      <div class="card phase-card" id="gPhaseCard"><div class="eyebrow">Phase <span id="gPhNum">1</span> of 6</div><h3 id="gPhName">—</h3><div class="mv" id="gMv">−70 mV</div><p id="gPhDesc"></p></div>
+      <div class="card"><div class="eyebrow">Zoom into the membrane right now</div>
+        <div class="canvas-wrap"><canvas id="chanCv" style="aspect-ratio:420/230"></canvas></div>
+        <div class="chan-states"><div><i style="--c:var(--na)"></i>Voltage-gated Na⁺ <b id="gNaSt">closed</b></div><div><i style="--c:var(--k)"></i>Voltage-gated K⁺ <b id="gKSt">closed</b></div></div>
+      </div>
+    </aside>
+  </div>
+  <div class="card lab">
+    <div class="lab-head"><div class="kicker">🧪 Stimulus Lab · live Hodgkin–Huxley neuron model</div><h3>Can you make the neuron fire?</h3><p>This is a real mathematical model of a neuron. Choose a stimulus strength and <b>zap</b> it. Hunt for the <b class="na">threshold</b>, test the <b class="cy">all-or-none</b> law, and try to beat the <b class="nt">refractory period</b>.</p></div>
+    <div class="lab-grid">
+      <div>
+        <div class="canvas-wrap"><canvas id="hhCv" style="aspect-ratio:900/320"></canvas></div>
+        <div class="controls">
+          <label class="slider wide">Stimulus strength <input type="range" id="hhStr" min="1" max="10" step="1" value="2"><output id="hhStrOut">2</output></label>
+          <button class="btn zap" id="hhZap">⚡ Zap!</button>
+          <span style="color:var(--dim);font-size:12.5px;font-weight:600">or press <kbd>Space</kbd></span>
+        </div>
+        <div class="msg" id="hhMsg">Pick a strength and press <b>Zap!</b> Start weak, then work your way up.</div>
+      </div>
+      <div class="challenges"><div class="eyebrow">Lab challenges</div>
+        <ul id="hhCh">
+          <li data-ch="sub">Give a stimulus that is too weak to fire (subthreshold)</li>
+          <li data-ch="fire">Fire an action potential</li>
+          <li data-ch="refr">Get blocked by the refractory period</li>
+          <li data-ch="train">Fire 3 spikes within 50 ms</li>
+        </ul>
+        <div class="spikecount"><b id="hhCount">0</b> spikes fired</div>
+      </div>
+    </div>
+  </div>
+  <div class="quiz card" data-quiz="graph"></div>
+  <div class="nextbar"><button class="btn next" data-goto="neuron">Next station: Meet the Neuron →</button></div>
+</section>
+
+<!-- ============ 3 NEURON ============ -->
+<section class="view" id="view-neuron">
+  <div class="intro">
+    <div class="kicker">Station 3 · The whole cell</div>
+    <h2>A Close-Up of the Neuron</h2>
+    <p>Tap any part of the neuron to discover what it does. Then press <b>Send a signal</b> to watch an impulse race from the dendrites to the axon terminals — or take the <b>Find-It Challenge</b> to test yourself.</p>
+  </div>
+  <div class="grid">
+    <div class="card stage">
+      <div class="svg-wrap">
+        <svg id="neuronSvg" viewBox="0 0 1000 440" aria-label="Interactive diagram of a neuron">
+          <defs>
+            <radialGradient id="ngBg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#0d1438"/><stop offset="1" stop-color="#040713"/></radialGradient>
+            <pattern id="ngDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="rgba(160,180,255,.09)"/></pattern>
+            <radialGradient id="ngSoma" cx="42%" cy="36%" r="68%"><stop offset="0" stop-color="#c3ceff"/><stop offset=".45" stop-color="#6d7bff"/><stop offset="1" stop-color="#3a2a9e"/></radialGradient>
+            <radialGradient id="ngNuc" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffd0f4"/><stop offset=".6" stop-color="#c04fd8"/><stop offset="1" stop-color="#6a1f8a"/></radialGradient>
+            <linearGradient id="ngMy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset=".45" stop-color="#f5cf7a"/><stop offset="1" stop-color="#b8862c"/></linearGradient>
+            <radialGradient id="ngBout" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffd6ea"/><stop offset=".6" stop-color="#ff5fa2"/><stop offset="1" stop-color="#a01e5c"/></radialGradient>
+            <linearGradient id="ngHill" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#6d7bff"/><stop offset="1" stop-color="#3ee6ff"/></linearGradient>
+            <filter id="ngBlur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+            <path id="d1" d="M158,186 C130,155 105,125 70,95"/><path id="d1a" d="M108,128 C100,100 98,78 104,54"/><path id="d1b" d="M86,110 C62,104 44,108 22,98"/>
+            <path id="d1c" d="M104,54 C96,42 86,36 74,32"/><path id="d1d" d="M104,54 C112,42 118,34 130,28"/>
+            <path id="d2" d="M148,216 C112,214 82,222 44,214"/><path id="d2a" d="M84,220 C70,244 52,256 26,262"/><path id="d2b" d="M70,218 C56,196 42,186 18,182"/><path id="d2c" d="M44,214 C34,206 26,204 14,206"/>
+            <path id="d3" d="M164,256 C140,290 122,320 92,350"/><path id="d3a" d="M124,314 C130,342 132,366 142,396"/><path id="d3b" d="M106,334 C82,342 62,346 34,340"/><path id="d3c" d="M92,350 C80,360 72,372 66,392"/>
+            <path id="d4" d="M198,168 C200,130 210,100 232,64"/><path id="d4a" d="M210,116 C188,94 172,80 160,50"/><path id="d4b" d="M222,86 C240,72 254,58 264,34"/>
+            <path id="d5" d="M214,274 C224,314 238,344 254,386"/><path id="d5a" d="M232,330 C254,336 272,346 290,366"/>
+            <path id="t1" d="M830,220 C860,218 878,182 902,152"/><path id="t2" d="M830,220 C866,220 890,204 926,200"/><path id="t3" d="M830,220 C864,224 888,246 922,262"/><path id="t4" d="M830,220 C852,226 866,280 886,316"/><path id="t5" d="M846,214 C858,180 866,130 884,102"/>
+          </defs>
+          <rect width="1000" height="440" fill="url(#ngBg)"/><rect width="1000" height="440" fill="url(#ngDots)"/>
+          <path id="nSigPath" d="M14,206 C26,204 34,206 44,214 C82,222 112,214 148,216 L200,220 L832,220 C866,220 890,204 926,200" fill="none" stroke="none"/>
+          <g id="nParts" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <g class="part" data-part="dendrites" stroke="#7d8bff">
+              <g stroke-width="9"><use href="#d1"/><use href="#d2"/><use href="#d3"/><use href="#d4"/><use href="#d5"/></g>
+              <g stroke-width="5.5"><use href="#d1a"/><use href="#d1b"/><use href="#d2a"/><use href="#d2b"/><use href="#d3a"/><use href="#d3b"/><use href="#d4a"/><use href="#d4b"/><use href="#d5a"/></g>
+              <g stroke-width="3.2"><use href="#d1c"/><use href="#d1d"/><use href="#d2c"/><use href="#d3c"/></g>
+              <g stroke="transparent" stroke-width="22"><use href="#d1"/><use href="#d2"/><use href="#d3"/><use href="#d4"/><use href="#d5"/><use href="#d1a"/><use href="#d1b"/><use href="#d2a"/><use href="#d2b"/><use href="#d3a"/><use href="#d3b"/><use href="#d4a"/><use href="#d4b"/><use href="#d5a"/></g>
+            </g>
+            <g class="part" data-part="axon"><path d="M300,220 L834,220" stroke="#7d8bff" stroke-width="11"/><path d="M300,220 L834,220" stroke="transparent" stroke-width="26"/></g>
+            <g class="part" data-part="terminal" stroke="#d76be0">
+              <g stroke-width="6"><use href="#t1"/><use href="#t2"/><use href="#t3"/><use href="#t4"/><use href="#t5"/></g>
+              <g stroke="transparent" stroke-width="20"><use href="#t1"/><use href="#t2"/><use href="#t3"/><use href="#t4"/><use href="#t5"/></g>
+              <g stroke="rgba(255,220,240,.6)" stroke-width="1.5" fill="url(#ngBout)" id="nBoutons"><circle cx="912" cy="141" r="14"/><circle cx="939" cy="199" r="14"/><circle cx="934" cy="268" r="14"/><circle cx="893" cy="328" r="14"/><circle cx="888" cy="90" r="13"/></g>
+            </g>
+            <g class="part" data-part="hillock"><path d="M250,194 C272,204 288,212 308,214 L308,226 C288,228 272,236 250,246 Z" fill="url(#ngHill)" stroke="rgba(200,250,255,.5)" stroke-width="1.5"/></g>
+            <g class="part" data-part="soma"><path d="M200,166 C232,164 258,188 263,214 C268,242 248,270 220,278 C190,286 156,272 147,246 C138,218 164,168 200,166Z" fill="url(#ngSoma)" stroke="rgba(220,230,255,.6)" stroke-width="2"/></g>
+            <g class="part" data-part="nucleus"><circle cx="200" cy="221" r="22" fill="url(#ngNuc)" stroke="rgba(255,220,250,.6)" stroke-width="1.5"/><circle cx="206" cy="215" r="6.5" fill="#ffe0f8" opacity=".85"/></g>
+            <g class="part" data-part="myelin" stroke="rgba(255,240,200,.7)" stroke-width="1.5" fill="url(#ngMy)">
+              <rect x="345" y="200" width="75" height="40" rx="19"/><rect x="440" y="200" width="75" height="40" rx="19"/><rect x="535" y="200" width="75" height="40" rx="19"/><rect x="630" y="200" width="75" height="40" rx="19"/><rect x="725" y="200" width="75" height="40" rx="19"/>
+              <g fill="#c48a2a" stroke="none" opacity=".75"><ellipse cx="382" cy="208" rx="10" ry="4"/><ellipse cx="477" cy="232" rx="10" ry="4"/><ellipse cx="572" cy="208" rx="10" ry="4"/><ellipse cx="667" cy="232" rx="10" ry="4"/><ellipse cx="762" cy="208" rx="10" ry="4"/></g>
+            </g>
+            <g class="part" data-part="node" fill="#3ee6ff" stroke="#3ee6ff" stroke-width="1.5">
+              <rect class="node-r" x="421" y="206" width="18" height="28" rx="5" fill-opacity=".28"/><rect class="node-r" x="516" y="206" width="18" height="28" rx="5" fill-opacity=".28"/><rect class="node-r" x="611" y="206" width="18" height="28" rx="5" fill-opacity=".28"/><rect class="node-r" x="706" y="206" width="18" height="28" rx="5" fill-opacity=".28"/>
+            </g>
+          </g>
+          <g id="nFx"></g>
+          <g id="nSig" opacity="0"><circle r="20" fill="#3ee6ff" opacity=".55" filter="url(#ngBlur)"/><circle r="7" fill="#fff"/></g>
+          <g id="nLabels"></g>
+        </svg>
+        <div class="caption hidden" id="nCaption"></div>
+      </div>
+      <div class="controls">
+        <button class="btn zap" id="nSignal">⚡ Send a signal</button>
+        <button class="btn primary" id="nGame">🎯 Find-It Challenge</button>
+        <label class="toggle"><input type="checkbox" id="nLabelsT" checked><span></span>Labels</label>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="card info" id="nInfo"></div>
+      <div class="card game hidden" id="nGamePanel"></div>
+      <div class="card"><div class="eyebrow">Direction of the signal</div><div class="flow"><span>Dendrites</span><em>→</em><span>Cell body</span><em>→</em><span>Axon hillock</span><em>→</em><span>Axon</span><em>→</em><span>Terminals</span></div></div>
+    </aside>
+  </div>
+  <div class="quiz card" data-quiz="neuron"></div>
+  <div class="nextbar"><button class="btn next" data-goto="membrane">Next station: Zoom into the Membrane →</button></div>
+</section>
+
+<!-- ============ 4 MEMBRANE ============ -->
+<section class="view" id="view-membrane">
+  <div class="intro">
+    <div class="kicker">Station 4 · Zooming in 1,000,000×</div>
+    <h2>A Close-Up of the Neuron Membrane</h2>
+    <p>The membrane is a <b>phospholipid bilayer</b> studded with protein gates. Tap a protein to learn its job, then hit <b>Stimulate</b> and watch <b class="na">Na⁺</b> flood in and <b class="k">K⁺</b> rush out as the voltage flips.</p>
+  </div>
+  <div class="grid">
+    <div class="card stage">
+      <div class="canvas-wrap"><canvas id="memCv" style="aspect-ratio:900/560"></canvas>
+        <div class="hud tr vmhud"><span>Membrane potential</span><b id="mVm">−70 mV</b><canvas id="mSpark" width="320" height="80"></canvas></div>
+      </div>
+      <div class="controls">
+        <button class="btn zap" id="mFire">⚡ Stimulate</button>
+        <button class="btn" id="mPause">❚❚ Pause</button>
+        <label class="toggle"><input type="checkbox" id="mCharges" checked><span></span>Charges</label>
+        <label class="toggle"><input type="checkbox" id="mLabels" checked><span></span>Labels</label>
+      </div>
+      <div class="phase-pills" id="mSteps"></div>
+    </div>
+    <aside class="side">
+      <div class="card info" id="mInfo"></div>
+      <div class="card"><div class="eyebrow">Ion concentrations (mM)</div>
+        <div class="conc-row"><b class="na-t">Na⁺</b><div><div class="cb"><em>outside</em><i style="--c:var(--na);width:72%"></i>145</div><div class="cb"><em>inside</em><i style="--c:var(--na);width:8%"></i>15</div></div></div>
+        <div class="conc-row"><b class="k-t">K⁺</b><div><div class="cb"><em>outside</em><i style="--c:var(--k);width:3%"></i>5</div><div class="cb"><em>inside</em><i style="--c:var(--k);width:70%"></i>140</div></div></div>
+        <div class="conc-row"><b style="color:var(--cl)">Cl⁻</b><div><div class="cb"><em>outside</em><i style="--c:var(--cl);width:55%"></i>110</div><div class="cb"><em>inside</em><i style="--c:var(--cl);width:5%"></i>10</div></div></div>
+        <p style="font-size:12.5px;color:var(--muted)">Ions always "want" to move from high to low concentration — open a channel and they rush through!</p>
+      </div>
+      <div class="card"><div class="eyebrow">Key</div><div class="keylist">
+        <div><i class="round" style="--c:var(--na)"></i>Na⁺ — sodium ion</div>
+        <div><i class="round" style="--c:var(--k)"></i>K⁺ — potassium ion</div>
+        <div><i class="round" style="--c:var(--cl)"></i>Cl⁻ — chloride ion</div>
+        <div><i class="round" style="--c:#7d88a8"></i>A⁻ — large negative proteins (stuck inside)</div>
+      </div></div>
+    </aside>
+  </div>
+  <div class="quiz card" data-quiz="membrane"></div>
+  <div class="nextbar"><button class="btn next" data-goto="prop">Next station: Propagation →</button></div>
+</section>
+
+<!-- ============ 5 PROPAGATION ============ -->
+<section class="view" id="view-prop">
+  <div class="intro">
+    <div class="kicker">Station 5 · The domino effect</div>
+    <h2>The Action Potential Travels Down the Axon</h2>
+    <p>Each patch of membrane triggers the next, like falling dominoes. Fire an action potential and watch <b class="na">Na⁺ rush in</b> at the front of the wave while <b class="k">K⁺ flows out</b> behind it. Drag the <b class="cy">electrode</b> to record the voltage anywhere — then race a myelinated axon!</p>
+  </div>
+  <div class="grid">
+    <div class="card stage">
+      <div class="seg" id="prMode"><button class="on" data-m="close">🔬 Ion close-up</button><button data-m="race">🏁 Myelin race</button></div>
+      <div class="canvas-wrap"><canvas id="propCv" style="aspect-ratio:1000/560"></canvas><div class="caption hidden" id="prCaption"></div></div>
+      <div class="controls">
+        <button class="btn zap" id="prFire">⚡ Fire action potential</button>
+        <label class="toggle" id="prMyWrap"><input type="checkbox" id="prMyelin"><span></span>Myelinated</label>
+        <label class="slider" id="prSpeedWrap">Speed <input type="range" id="prSpeed" min="0.4" max="2" step="0.2" value="1"><output id="prSpeedOut">1×</output></label>
+        <label class="toggle" id="prChWrap"><input type="checkbox" id="prCharges" checked><span></span>Charges</label>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="card"><div class="eyebrow">What you're seeing</div><div class="keylist">
+        <div><i style="--c:#2d6ee6"></i><span><b>Blue membrane</b> = resting (−70 mV), inside negative</span></div>
+        <div><i style="--c:#ffb020"></i><span><b>Glowing orange/red</b> = depolarized — Na⁺ channels open, Na⁺ rushing in</span></div>
+        <div><i style="--c:#7a5cff"></i><span><b>Purple</b> = repolarizing / hyperpolarized — K⁺ flowing out</span></div>
+        <div><i class="round" style="--c:var(--na)"></i><span>Na⁺ that enters drifts forward inside the axon, pushing the next patch to threshold</span></div>
+      </div></div>
+      <div class="card stats">
+        <div class="stat na"><b id="prNa">0</b><span>Na⁺ entered</span></div>
+        <div class="stat k"><b id="prK">0</b><span>K⁺ exited</span></div>
+      </div>
+      <div class="card tip" id="prTip"><b>🎯 Try this</b><p>Fire twice, very quickly. The second spike can't start until the hillock recovers — that's the <b>refractory period</b>, and it's also why the signal never travels backward.</p></div>
+    </aside>
+  </div>
+  <div class="quiz card" data-quiz="prop"></div>
+  <div class="nextbar"><button class="btn next" data-goto="synapse">Next station: The Synapse →</button></div>
+</section>
+
+<!-- ============ 6 SYNAPSE ============ -->
+<section class="view" id="view-synapse">
+  <div class="intro">
+    <div class="kicker">Station 6 · Passing the message on</div>
+    <h2>At the Synapse: Releasing Neurotransmitters</h2>
+    <p>When the action potential reaches the axon terminal, electricity becomes chemistry. Send an action potential and watch <b class="ca">Ca²⁺</b> rush in, vesicles fuse, and <b class="nt">neurotransmitters</b> spill across the synaptic cleft to the next neuron.</p>
+  </div>
+  <div class="grid">
+    <div class="card stage">
+      <div class="canvas-wrap"><canvas id="synCv" style="aspect-ratio:1000/600"></canvas>
+        <div class="hud tr vmhud posthud"><span>Postsynaptic potential</span><b id="sVm">−70 mV</b><div class="pbar"><i id="sBar"></i><em></em></div><small>threshold −55 mV ▲</small></div>
+        <div class="caption hidden" id="sCaption"></div>
+      </div>
+      <div class="controls">
+        <button class="btn zap" id="sFire">⚡ Send action potential</button>
+        <button class="btn primary hidden" id="sCont">Continue ▶</button>
+        <label class="toggle"><input type="checkbox" id="sGuided"><span></span>Guided (pause at each step)</label>
+        <label class="toggle"><input type="checkbox" id="sLabels" checked><span></span>Labels</label>
+      </div>
+      <div class="drugs">
+        <div class="eyebrow">🧪 Drug lab — what happens if we block…</div>
+        <label class="drug"><input type="checkbox" data-drug="ca"><span class="ic">🚫</span><span>Ca²⁺ channels<small>like ω-conotoxin (cone snail venom)</small></span></label>
+        <label class="drug"><input type="checkbox" data-drug="reup"><span class="ic">♻️</span><span>Reuptake pumps<small>like SSRIs or cocaine</small></span></label>
+        <label class="drug"><input type="checkbox" data-drug="rec"><span class="ic">🔒</span><span>Receptors<small>like curare (arrow poison)</small></span></label>
+        <label class="drug"><input type="checkbox" data-drug="enz"><span class="ic">✂️</span><span>Breakdown enzymes<small>like some Alzheimer's drugs</small></span></label>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="card steps"><div class="eyebrow">The sequence</div><ol id="sSteps">
+        <li><span><b>Action potential arrives</b>Depolarization reaches the axon terminal.</span></li>
+        <li><span><b>Ca²⁺ channels open</b>Voltage-gated Ca²⁺ channels open and Ca²⁺ floods in.</span></li>
+        <li><span><b>Vesicles dock</b>Ca²⁺ triggers vesicles to move to the membrane and attach.</span></li>
+        <li><span><b>Exocytosis</b>Vesicles fuse with the membrane and dump neurotransmitter into the cleft.</span></li>
+        <li><span><b>Binding</b>Neurotransmitter binds receptors; channels open and Na⁺ enters the next neuron.</span></li>
+        <li><span><b>Clean-up</b>Reuptake pumps and enzymes clear the cleft; vesicles are refilled.</span></li>
+      </ol></div>
+      <div class="card stats">
+        <div class="stat nt"><b id="sRel">0</b><span>NT released</span></div>
+        <div class="stat cy"><b id="sBind">0</b><span>receptor bindings</span></div>
+        <div class="stat ca"><b id="sRec">0</b><span>recycled (reuptake)</span></div>
+        <div class="stat na"><b id="sPost">0</b><span>postsynaptic APs</span></div>
+      </div>
+      <div class="card tip" id="sTip"><b>🎯 Challenge</b><p>One release usually isn't enough to make the next neuron fire. Can you push the postsynaptic potential past <b>−55 mV</b>? Hint: fire rapidly (summation) — or experiment in the drug lab.</p></div>
+    </aside>
+  </div>
+  <div class="quiz card" data-quiz="synapse"></div>
+  <div class="nextbar"><button class="btn next" data-goto="pump">Back to the start: the pump keeps it all going ↺</button></div>
+</section>
+</main>
+<footer>NeuronLab · Simplified models for learning — not to scale · Press <kbd>Space</kbd> for each station's main action</footer>
+</div>
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ================= CORE UTILITIES ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const TAU=Math.PI*2;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>{t=clamp(t,0,1);return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2};
+const rand=(a,b)=>a+Math.random()*(b-a);
+const fmtV=v=>{const r=Math.round(v);return (r>0?'+':r<0?'−':'')+Math.abs(r)+' mV'};
+function hexRgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]}
+function rgba(h,a){const c=hexRgb(h);return`rgba(${c[0]},${c[1]},${c[2]},${a})`}
+function mix(h1,h2,t){const a=hexRgb(h1),b=hexRgb(h2);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`}
+function rr(ctx,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function makeCanvas(cv,W,H){
+  const ctx=cv.getContext('2d');const o={cv,ctx,W,H,k:1};
+  const fit=()=>{const w=cv.clientWidth;if(!w)return;const d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);o.k=cv.width/W};
+  fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);else addEventListener('resize',fit);
+  o.begin=()=>{ctx.setTransform(o.k,0,0,o.k,0,0);ctx.clearRect(0,0,W,H)};
+  o.pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
+  return o;
+}
+function pill(ctx,text,x,y,o={}){
+  ctx.font=o.font||'700 12px Inter, system-ui, sans-serif';
+  const w=ctx.measureText(text).width+(o.px??11)*2,h=o.h||23,bx=o.left?x:x-w/2;
+  rr(ctx,bx,y-h/2,w,h,h/2);ctx.fillStyle=o.bg||'rgba(6,10,26,.84)';ctx.fill();
+  if(o.stroke){ctx.strokeStyle=o.stroke;ctx.lineWidth=1.2;ctx.stroke()}
+  ctx.fillStyle=o.color||'#e8eeff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,bx+w/2,y+.5);return w;
+}
+/* glowing ball sprites (cached) */
+const SPR=new Map();
+function ballSprite(color,r,lab,glow){
+  const key=color+'|'+r+'|'+lab+'|'+glow;let sp=SPR.get(key);if(sp)return sp;
+  const S=3,pad=glow?r*1.05+3:1.5,size=(r+pad)*2,cv=document.createElement('canvas');
+  cv.width=cv.height=Math.ceil(size*S);const c=cv.getContext('2d');c.scale(S,S);const m=size/2;
+  if(glow){const g=c.createRadialGradient(m,m,r*.5,m,m,m);g.addColorStop(0,rgba(color,.5*glow));g.addColorStop(1,rgba(color,0));c.fillStyle=g;c.beginPath();c.arc(m,m,m,0,TAU);c.fill()}
+  const g2=c.createRadialGradient(m-r*.35,m-r*.4,r*.12,m,m,r);
+  g2.addColorStop(0,mix(color,'#ffffff',.7));g2.addColorStop(.5,color);g2.addColorStop(1,mix(color,'#000000',.38));
+  c.fillStyle=g2;c.beginPath();c.arc(m,m,r,0,TAU);c.fill();
+  if(lab){c.fillStyle='rgba(18,8,30,.9)';c.font=`800 ${Math.round(r*(lab.length>2?.74:.95))}px Inter, system-ui, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(lab,m,m+r*.07)}
+  sp={cv,size};SPR.set(key,sp);return sp;
+}
+function ball(ctx,color,x,y,r,a=1,lab='',glow=1){if(a<=0.01)return;const sp=ballSprite(color,r,lab,glow);ctx.globalAlpha=clamp(a,0,1);ctx.drawImage(sp.cv,x-sp.size/2,y-sp.size/2,sp.size,sp.size);ctx.globalAlpha=1}
+const ION={na:{c:'#ffb020',l:'Na⁺'},k:{c:'#b07cff',l:'K⁺'},ca:{c:'#34f5a2',l:'Ca²⁺'},cl:{c:'#4fd1ff',l:'Cl⁻'},an:{c:'#7d88a8',l:'A⁻'},nt:{c:'#ff5fa2',l:''}};
+function ion(ctx,t,x,y,r=10,a=1,lab=true){ball(ctx,ION[t].c,x,y,r,a,lab&&r>=7.5?ION[t].l:'',1)}
+/* phospholipid bilayer */
+function bilayer(ctx,x0,x1,yT,yB,gaps=[],step=15){
+  const hr=Math.min(6.5,(yB-yT)/9),mid=(yT+yB)/2;
+  const g=ctx.createLinearGradient(0,yT,0,yB);g.addColorStop(0,'rgba(255,200,120,.02)');g.addColorStop(.5,'rgba(255,200,120,.11)');g.addColorStop(1,'rgba(255,200,120,.02)');
+  ctx.fillStyle=g;ctx.fillRect(x0,yT,x1-x0,yB-yT);
+  const xs=[];for(let x=x0+step/2;x<x1;x+=step){if(gaps.some(q=>x>q[0]-hr&&x<q[1]+hr))continue;xs.push(x)}
+  ctx.strokeStyle='rgba(255,214,150,.42)';ctx.lineWidth=1.4;ctx.beginPath();
+  for(const x of xs){for(const[hy,d]of[[yT+hr,1],[yB-hr,-1]]){const e=mid-d*1.5,s=hy+d*hr*.7;
+    ctx.moveTo(x-2.4,s);ctx.quadraticCurveTo(x-5.5,(s+e)/2,x-2.4,e);ctx.moveTo(x+2.4,s);ctx.quadraticCurveTo(x+.6,(s+e)/2,x+2.4,e)}}
+  ctx.stroke();
+  for(const x of xs){ball(ctx,'#8ea2e0',x,yT+hr,hr,1,'',0);ball(ctx,'#8ea2e0',x,yB-hr,hr,1,'',0)}
+}
+/* ================= SHARED ACTION-POTENTIAL MODEL ================= */
+function monotone(pts){
+  const n=pts.length,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),h=[],d=[],m=new Array(n);
+  for(let i=0;i<n-1;i++){h[i]=xs[i+1]-xs[i];d[i]=(ys[i+1]-ys[i])/h[i]}
+  m[0]=d[0];m[n-1]=d[n-2];
+  for(let i=1;i<n-1;i++){if(d[i-1]*d[i]<=0)m[i]=0;else{const w1=2*h[i]+h[i-1],w2=h[i]+2*h[i-1];m[i]=(w1+w2)/(w1/d[i-1]+w2/d[i])}}
+  return x=>{if(x<=xs[0])return ys[0];if(x>=xs[n-1])return ys[n-1];let i=0;while(x>xs[i+1])i++;
+    const t=(x-xs[i])/h[i],t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*ys[i]+(t3-2*t2+t)*h[i]*m[i]+(-2*t3+3*t2)*ys[i+1]+(t3-t2)*h[i]*m[i+1]};
+}
+const apV=monotone([[0,-70],[1,-70],[1.25,-64],[1.5,-55],[1.7,-25],[1.9,15],[2.08,37],[2.2,40],[2.34,32],[2.6,-2],[2.9,-45],[3.15,-70],[3.45,-80],[3.8,-79.5],[4.5,-75.5],[5.4,-71.2],[6.2,-70],[8,-70]]);
+function naState(ms){
+  if(ms<1.3)return{s:'closed',o:0,i:0};
+  if(ms<1.55){const o=(ms-1.3)/.25;return{s:o>.4?'open':'closed',o,i:0}}
+  if(ms<2.2)return{s:'open',o:1,i:0};
+  if(ms<3.7)return{s:'inactivated',o:1,i:clamp((ms-2.2)/.15,0,1)};
+  if(ms<3.95){const r=(ms-3.7)/.25;return{s:'closed',o:1-r,i:1-r}}
+  return{s:'closed',o:0,i:0};
+}
+function kState(ms){
+  if(ms<2.05)return{s:'closed',o:0};
+  if(ms<2.4){const o=(ms-2.05)/.35;return{s:o>.4?'open':'closed',o}}
+  if(ms<4.4)return{s:'open',o:1};
+  if(ms<5.2){const o=1-(ms-4.4)/.8;return{s:o>.4?'open':'closed',o}}
+  return{s:'closed',o:0};
+}
+const VST=[[-85,[120,80,255]],[-70,[45,110,230]],[-55,[40,200,235]],[-25,[255,205,70]],[40,[255,75,60]]];
+function vRGB(v){if(v<=VST[0][0])return VST[0][1];for(let i=1;i<VST.length;i++){if(v<=VST[i][0]){const t=(v-VST[i-1][0])/(VST[i][0]-VST[i-1][0]),a=VST[i-1][1],b=VST[i][1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}}return VST[VST.length-1][1]}
+function vColor(v,a=1){const c=vRGB(v);return`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`}
+/* ================= SHARED PROTEIN DRAWINGS ================= */
+function drawNaCh(ctx,x,y,sc,st,hi){
+  const o=st.o,inact=st.i||0,gap=lerp(3,20,o),flow=o*(1-inact);
+  ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);
+  if(flow>.05){const g=ctx.createLinearGradient(0,-56,0,56);g.addColorStop(0,rgba('#ffb020',0));g.addColorStop(.5,rgba('#ffb020',.6*flow));g.addColorStop(1,rgba('#ffb020',0));ctx.fillStyle=g;ctx.fillRect(-gap/2-3,-58,gap+6,116)}
+  for(const s of[-1,1]){const cx=s*(gap/2+14);const g=ctx.createLinearGradient(cx-14,0,cx+14,0);g.addColorStop(0,'#b5521a');g.addColorStop(.5,'#ffa24a');g.addColorStop(1,'#b5521a');
+    ctx.fillStyle=g;rr(ctx,cx-14,-52,28,104,12);ctx.shadowColor=hi?'#3ee6ff':'rgba(255,160,60,.6)';ctx.shadowBlur=sc>.4?(hi?20:8):0;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,225,190,.7)';ctx.lineWidth=1.3;ctx.stroke()}
+  // activation gate (outside)
+  ctx.save();ctx.translate(-gap/2-1,-50);ctx.rotate(-o*1.25);ctx.fillStyle='#ffe1a8';rr(ctx,0,-4,gap+4+(1-o)*2,8,4);ctx.fill();ctx.restore();
+  // inactivation ball & chain (inside)
+  const ax=gap/2+14,ay=52,bx=lerp(gap/2+26,0,inact),by=lerp(80,44,inact);
+  ctx.strokeStyle='#ffe1a8';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo(lerp(ax+12,ax,inact),lerp(ay+30,ay+6,inact),bx,by);ctx.stroke();
+  ctx.fillStyle=inact>.5?'#ff6b7d':'#ffe1a8';ctx.beginPath();ctx.arc(bx,by,8,0,TAU);ctx.fill();
+  ctx.restore();
+}
+function drawKCh(ctx,x,y,sc,st,hi){
+  const o=st.o,gap=lerp(3,20,o);
+  ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);
+  if(o>.05){const g=ctx.createLinearGradient(0,-56,0,56);g.addColorStop(0,rgba('#b07cff',0));g.addColorStop(.5,rgba('#c9a2ff',.6*o));g.addColorStop(1,rgba('#b07cff',0));ctx.fillStyle=g;ctx.fillRect(-gap/2-3,-58,gap+6,116)}
+  for(const s of[-1,1]){const cx=s*(gap/2+14);const g=ctx.createLinearGradient(cx-14,0,cx+14,0);g.addColorStop(0,'#4f2aa6');g.addColorStop(.5,'#b48bff');g.addColorStop(1,'#4f2aa6');
+    ctx.fillStyle=g;rr(ctx,cx-14,-52,28,104,12);ctx.shadowColor=hi?'#3ee6ff':'rgba(176,124,255,.6)';ctx.shadowBlur=sc>.4?(hi?20:8):0;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(225,210,255,.7)';ctx.lineWidth=1.3;ctx.stroke()}
+  ctx.save();ctx.translate(-gap/2-1,50);ctx.rotate(o*1.25);ctx.fillStyle='#e4d4ff';rr(ctx,0,-4,gap+4+(1-o)*2,8,4);ctx.fill();ctx.restore();
+  ctx.restore();
+}
+function drawLeak(ctx,x,y,sc,t,hi){
+  const col=t==='na'?['#8a5a1a','#e0a85a']:['#3f2a7a','#a68ae6'],gap=13;
+  ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);
+  const g0=ctx.createLinearGradient(0,-50,0,50);g0.addColorStop(0,rgba(ION[t].c,0));g0.addColorStop(.5,rgba(ION[t].c,.25));g0.addColorStop(1,rgba(ION[t].c,0));ctx.fillStyle=g0;ctx.fillRect(-gap/2,-50,gap,100);
+  for(const s of[-1,1]){const cx=s*(gap/2+11);const g=ctx.createLinearGradient(cx-11,0,cx+11,0);g.addColorStop(0,col[0]);g.addColorStop(.5,col[1]);g.addColorStop(1,col[0]);
+    ctx.fillStyle=g;rr(ctx,cx-11,-46,22,92,10);ctx.shadowColor=hi?'#3ee6ff':'transparent';ctx.shadowBlur=hi?20:0;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.2;ctx.stroke()}
+  ctx.restore();
+}
+function drawPump(ctx,cx,cy,sc,o,opt={}){
+  const u=(o+1)/2,gT=lerp(5,58,u),gB=lerp(58,5,u),site=u<.5?'#ffb020':'#b07cff';
+  ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);
+  const cg=ctx.createRadialGradient(0,0,4,0,0,62);cg.addColorStop(0,rgba(site,.4));cg.addColorStop(1,rgba(site,0));ctx.fillStyle=cg;ctx.fillRect(-62,-95,124,190);
+  for(const s of[-1,1]){
+    ctx.save();ctx.scale(s,1);
+    ctx.beginPath();ctx.moveTo(-gT/2,-92);ctx.bezierCurveTo(-30,-110,-88,-106,-82,-60);ctx.lineTo(-84,60);ctx.bezierCurveTo(-88,106,-30,110,-gB/2,92);ctx.quadraticCurveTo(-36,48,-33,0);ctx.quadraticCurveTo(-36,-48,-gT/2,-92);ctx.closePath();
+    const g=ctx.createLinearGradient(-84,0,0,0);g.addColorStop(0,'#14548a');g.addColorStop(.6,'#1fa4b8');g.addColorStop(1,'#4fe6d4');
+    ctx.fillStyle=g;ctx.shadowColor=opt.hi?'#3ee6ff':'rgba(62,230,255,.45)';ctx.shadowBlur=opt.hi?30:16;ctx.fill();ctx.shadowBlur=0;
+    ctx.strokeStyle='rgba(190,255,250,.8)';ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle='rgba(210,255,250,.16)';ctx.lineWidth=6;ctx.lineCap='round';
+    for(let i=0;i<3;i++){const xx=-72+i*13;ctx.beginPath();ctx.moveTo(xx,-66);ctx.lineTo(xx+2,66);ctx.stroke()}
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function drawPill(ctx,x,y,txt,a){
+  if(a<=.01)return;ctx.save();ctx.globalAlpha=a;
+  const g=ctx.createLinearGradient(x,y-14,x,y+14);g.addColorStop(0,'#fff6b0');g.addColorStop(1,'#ffbf1f');
+  rr(ctx,x-34,y-14,68,28,14);ctx.fillStyle=g;ctx.shadowColor='#ffe45c';ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#3a2600';ctx.font='800 13px Inter, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+.5);ctx.restore();
+}
+
+/* ================= FX: confetti + toast ================= */
+const FX=(()=>{
+  const cv=$('#fx'),ctx=cv.getContext('2d');let P=[],dirty=false;
+  const fit=()=>{const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0)};fit();addEventListener('resize',fit);
+  const COLS=['#3ee6ff','#ff4fd8','#ffe45c','#3dffa0','#ffb020','#b07cff'];
+  function burst(x,y,n=40,spread=1){for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(150,480)*spread;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-rand(120,300),r:rand(3,7),c:COLS[i%6],rot:rand(0,TAU),vr:rand(-10,10),life:rand(1.1,1.9),t:0,sq:Math.random()<.5})}}
+  function at(el,n=36){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,n)}
+  function frame(dt){
+    if(!P.length){if(dirty){ctx.clearRect(0,0,innerWidth,innerHeight);dirty=false}return}
+    dirty=true;ctx.clearRect(0,0,innerWidth,innerHeight);
+    P=P.filter(p=>(p.t+=dt)<p.life);
+    for(const p of P){p.vy+=700*dt;p.vx*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+      ctx.save();ctx.globalAlpha=1-Math.pow(p.t/p.life,3);ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;
+      if(p.sq)ctx.fillRect(-p.r,-p.r/2,p.r*2,p.r);else{ctx.beginPath();ctx.arc(0,0,p.r*.7,0,TAU);ctx.fill()}ctx.restore()}
+  }
+  let tt;function toast(html){const t=$('#toast');t.innerHTML=html;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
+  return{burst,at,frame,toast};
+})();
+function bump(el,v){el.textContent=v;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+
+/* ================= STATION 1 · PUMP ================= */
+const Pump=(()=>{
+  const S=makeCanvas($('#pumpCv'),900,560),ctx=S.ctx,W=900,H=560,CX=450,CY=280,MT=236,MB=324;
+  const STEPS=[
+    {t:'Open to the inside',d:'The pump faces the cytoplasm. In this shape its binding sites have a <b class="na">high affinity for Na⁺</b> — they grab sodium easily.',dur:1.6,cap:'Pump open to the inside'},
+    {t:'3 Na⁺ bind',d:'Three sodium ions from the cytoplasm snap into their binding sites inside the pump.',dur:2,cap:'3 Na⁺ bind'},
+    {t:'ATP is split',d:'ATP → ADP + phosphate. The phosphate attaches to the pump (<b>phosphorylation</b>), handing the protein a burst of energy.',dur:2.3,cap:'ATP → ADP + P'},
+    {t:'The pump changes shape',d:'Phosphorylation makes the protein flip. It now opens to the <b>outside</b> and loses its grip on Na⁺.',dur:1.8,cap:'Shape change!'},
+    {t:'3 Na⁺ released outside',d:'Three Na⁺ are pushed into the extracellular fluid — <b>against</b> their concentration gradient, where Na⁺ is already crowded.',dur:1.8,cap:'3 Na⁺ pushed out'},
+    {t:'2 K⁺ bind',d:'The outward-facing pump now has a <b class="k">high affinity for K⁺</b>. Two potassium ions bind.',dur:1.8,cap:'2 K⁺ bind'},
+    {t:'Phosphate is released',d:'K⁺ binding triggers release of the phosphate. Without it, the pump snaps back to face the inside.',dur:1.9,cap:'Phosphate released'},
+    {t:'2 K⁺ released inside',d:'Two K⁺ are released into the cytoplasm. Cycle complete: <b class="na">3 Na⁺ out</b>, <b class="k">2 K⁺ in</b>, 1 ATP used. Repeat!',dur:1.8,cap:'2 K⁺ pulled in'}];
+  const NA_A=[[350,470],[450,500],[555,465]],NA_S=[[434,300],[466,300],[450,268]],NA_B=[[330,95],[450,60],[575,100]];
+  const K_A=[[380,88],[525,80]],K_S=[[450,262],[450,300]],K_B=[[372,482],[532,494]];
+  let step=0,t=0,playing=true,speed=1,oNow=-1;const cnt={cyc:0,na:0,k:0,atp:0};
+  const amb=[];
+  const addAmb=(type,n,top)=>{for(let i=0;i<n;i++){let x;do{x=rand(20,880)}while(Math.abs(x-CX)<120);amb.push({type,top,x,y:top?rand(40,200):rand(360,520),vx:rand(-20,20),vy:rand(-20,20)})}};
+  addAmb('na',22,true);addAmb('k',4,true);addAmb('k',22,false);addAmb('na',4,false);
+  const L=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
+  const stag=(t,i,n)=>{const s=.16;return ease((t-i*s)/(1-s*(n-1)))};
+  function state(st,t){
+    const e=ease(t),R={na:[],k:[],o:-1,atp:null,adp:null,p:null,flash:0};
+    const set=(arr,pos,a=1)=>pos.forEach(p=>arr.push({x:p[0],y:p[1],a}));
+    const P0={x:504,y:352,a:1};
+    switch(st){
+      case 0:set(R.na,NA_A,t);set(R.k,K_A,t);R.atp={x:700,y:470,a:t};break;
+      case 1:NA_A.forEach((p,i)=>{const q=L(p,NA_S[i],stag(t,i,3));R.na.push({x:q[0],y:q[1],a:1})});set(R.k,K_A);R.atp={x:700,y:470,a:1};break;
+      case 2:set(R.na,NA_S);set(R.k,K_A);
+        if(t<.5){const q=L([700,470],[530,380],ease(t/.5));R.atp={x:q[0],y:q[1],a:1}}
+        else{const u=(t-.5)/.5,q=L([530,380],[705,505],ease(u));R.adp={x:q[0],y:q[1],a:1-u*.85};R.p=P0;R.flash=1-u}break;
+      case 3:set(R.na,NA_S);set(R.k,K_A);R.o=lerp(-1,1,e);R.p=P0;break;
+      case 4:NA_S.forEach((p,i)=>{const q=L(p,NA_B[i],stag(t,i,3));R.na.push({x:q[0],y:q[1],a:1})});set(R.k,K_A);R.o=1;R.p=P0;break;
+      case 5:set(R.na,NA_B,1-e);K_A.forEach((p,i)=>{const q=L(p,K_S[i],stag(t,i,2));R.k.push({x:q[0],y:q[1],a:1})});R.o=1;R.p=P0;break;
+      case 6:{set(R.k,K_S);R.o=lerp(1,-1,e);const q=L([504,352],[650,470],ease((t-.1)/.9));R.p={x:q[0],y:q[1],a:1-clamp((t-.55)/.45,0,1)};break}
+      case 7:K_S.forEach((p,i)=>{const q=L(p,K_B[i],stag(t,i,2));R.k.push({x:q[0],y:q[1],a:t<.75?1:1-(t-.75)/.25})});R.o=-1;break;
+    }
+    return R;
+  }
+  // UI
+  const chips=STEPS.map((s,i)=>{const b=document.createElement('button');b.className='chip';b.innerHTML=`<b>${i+1}</b>${s.cap}`;b.onclick=()=>{go(i)};$('#pChips').appendChild(b);return b});
+  const playBtn=$('#pPlay');
+  function setPlay(p){playing=p;playBtn.innerHTML=p?'❚❚ Pause':'▶ Play'}
+  playBtn.onclick=()=>setPlay(!playing);
+  $('#pNext').onclick=()=>{complete(step);go((step+1)%8)};
+  $('#pPrev').onclick=()=>go((step+7)%8);
+  $('#pSpeed').oninput=e=>{speed=+e.target.value;$('#pSpeedOut').textContent=speed+'×'};
+  function go(i){step=i;t=0;panel()}
+  function panel(){$('#pNum').textContent=step+1;$('#pNumTxt').textContent=step+1;$('#pTitle').textContent=STEPS[step].t;$('#pDesc').innerHTML=STEPS[step].d;chips.forEach((c,i)=>c.classList.toggle('on',i===step));
+    const h=$('#pTitle');h.style.animation='none';void h.offsetWidth;h.style.animation=''}
+  function complete(s){
+    if(s===2)bump($('#cAtp'),++cnt.atp);
+    if(s===4){cnt.na+=3;bump($('#cNa'),cnt.na)}
+    if(s===7){cnt.k+=2;bump($('#cK'),cnt.k);bump($('#cCyc'),++cnt.cyc);if(cnt.cyc===3)FX.toast('🔋 3 cycles complete — the gradients are building!')}
+  }
+  let lastFacing='';
+  function facing(o){const u=(o+1)/2;$('#affNa').style.width=(6+(1-u)*90)+'%';$('#affK').style.width=(6+u*90)+'%';
+    const f=u<.5?'Inside ↓ (cytoplasm)':'Outside ↑ (extracellular fluid)';if(f!==lastFacing){$('#pFacing').textContent=f;$('#pFacing').style.color=u<.5?'#ffb020':'#b07cff';lastFacing=f}}
+  function updAmb(dt){for(const a of amb){a.vx+=rand(-80,80)*dt;a.vy+=rand(-80,80)*dt;const sp=Math.hypot(a.vx,a.vy);if(sp>26){a.vx*=26/sp;a.vy*=26/sp}
+    a.x+=a.vx*dt;a.y+=a.vy*dt;const y0=a.top?36:MB+22,y1=a.top?MT-22:H-50;
+    if(a.x<14){a.x=14;a.vx=Math.abs(a.vx)}if(a.x>886){a.x=886;a.vx=-Math.abs(a.vx)}if(a.y<y0){a.y=y0;a.vy=Math.abs(a.vy)}if(a.y>y1){a.y=y1;a.vy=-Math.abs(a.vy)}
+    if(Math.abs(a.x-CX)<115)a.vx+=Math.sign(a.x-CX||1)*140*dt}}
+  function draw(){
+    S.begin();
+    let g=ctx.createLinearGradient(0,0,0,MT);g.addColorStop(0,'#081430');g.addColorStop(1,'#0e2552');ctx.fillStyle=g;ctx.fillRect(0,0,W,MT);
+    g=ctx.createLinearGradient(0,MB,0,H);g.addColorStop(0,'#1f1245');g.addColorStop(1,'#0d0822');ctx.fillStyle=g;ctx.fillRect(0,MB,W,H-MB);
+    ctx.font='800 11.5px Inter, sans-serif';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    ctx.fillStyle='rgba(150,200,255,.6)';ctx.fillText('OUTSIDE THE CELL · EXTRACELLULAR FLUID',16,24);
+    ctx.fillStyle='rgba(200,170,255,.6)';ctx.fillText('INSIDE THE CELL · CYTOPLASM',16,MB+24);
+    ctx.textAlign='right';ctx.font='700 12px Inter, sans-serif';
+    ctx.fillStyle='rgba(255,176,32,.85)';ctx.fillText('lots of Na⁺',W-16,24);ctx.fillStyle='rgba(176,124,255,.85)';ctx.fillText('lots of K⁺',W-16,MB+24);
+    for(const a of amb)ion(ctx,a.type,a.x,a.y,9,.45);
+    bilayer(ctx,0,W,MT,MB,[[CX-90,CX+90]]);
+    ctx.font='700 15px Inter';ctx.textAlign='center';ctx.textBaseline='middle';
+    for(let x=24;x<W;x+=40){if(Math.abs(x-CX)<110)continue;ctx.fillStyle='rgba(255,120,160,.7)';ctx.fillText('+',x,MT-11);ctx.fillStyle='rgba(110,200,255,.7)';ctx.fillText('−',x,MB+12)}
+    const st=state(step,t);oNow=st.o;
+    drawPump(ctx,CX,CY,1,st.o);
+    if(st.flash>0){ctx.strokeStyle=rgba('#ffe45c',st.flash);ctx.lineWidth=4;ctx.beginPath();ctx.arc(504,352,(1-st.flash)*80+12,0,TAU);ctx.stroke();
+      ctx.fillStyle=rgba('#ffe45c',st.flash*.35);ctx.beginPath();ctx.arc(504,352,(1-st.flash)*50+10,0,TAU);ctx.fill()}
+    st.na.forEach(p=>ion(ctx,'na',p.x,p.y,12.5,p.a));
+    st.k.forEach(p=>ion(ctx,'k',p.x,p.y,13.5,p.a));
+    if(st.atp)drawPill(ctx,st.atp.x,st.atp.y,'ATP',st.atp.a);
+    if(st.adp)drawPill(ctx,st.adp.x,st.adp.y,'ADP',st.adp.a);
+    if(st.p)ball(ctx,'#ffd23f',st.p.x,st.p.y,12,st.p.a,'P',1.2);
+    // step caption
+    const a=Math.min(1,t*5);ctx.globalAlpha=a;
+    pill(ctx,`Step ${step+1} · ${STEPS[step].cap}`,CX,30,{font:'800 15px Inter, sans-serif',h:32,px:16,bg:'rgba(6,10,26,.88)',stroke:'rgba(62,230,255,.5)'});ctx.globalAlpha=1;
+    // gradient arrows hints
+    if(step===4&&t>.2){arrow(ctx,620,200,620,110,'#ffb020',Math.min(1,(t-.2)*3))}
+    if(step===7&&t>.2){arrow(ctx,620,360,620,450,'#b07cff',Math.min(1,(t-.2)*3))}
+  }
+  function arrow(ctx,x0,y0,x1,y1,c,a){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=4;ctx.shadowColor=c;ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+    const an=Math.atan2(y1-y0,x1-x0);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-14*Math.cos(an-.5),y1-14*Math.sin(an-.5));ctx.lineTo(x1-14*Math.cos(an+.5),y1-14*Math.sin(an+.5));ctx.closePath();ctx.fill();ctx.restore()}
+  panel();
+  return{
+    frame(dt){if(playing){t+=dt*speed/STEPS[step].dur;if(t>=1){complete(step);t=0;step=(step+1)%8;panel()}}updAmb(dt);draw();facing(oNow)},
+    space(){setPlay(!playing)}
+  };
+})();
+
+/* ================= STATION 2 · AP GRAPH ================= */
+const PHASES=[
+  {n:'Resting Potential',r:[0,1],c:'#4fd1ff',mid:.5,d:'The neuron is at rest at about <b>−70 mV</b>: the inside is negative compared to the outside. The Na⁺/K⁺ pump and K⁺ leak channels hold it here. Voltage-gated channels are <b>closed</b>.'},
+  {n:'Stimulus → Threshold',r:[1,1.5],c:'#3dffa0',mid:1.28,d:'A stimulus lets a little Na⁺ in, so the inside becomes less negative. If this reaches the <b>threshold of −55 mV</b>, an action potential fires. If it falls short, nothing happens. It\'s <b>all-or-none</b>.'},
+  {n:'Depolarization',r:[1.5,2.2],c:'#ffb020',mid:1.85,d:'At threshold, <b class="na">voltage-gated Na⁺ channels fly open</b>. Na⁺ rushes in down its gradient and the inside turns <b>positive</b>, peaking near <b>+40 mV</b>. Each channel that opens helps open more (positive feedback).'},
+  {n:'Repolarization',r:[2.2,3.15],c:'#b07cff',mid:2.7,d:'At the peak, Na⁺ channels <b>inactivate</b> (a gate plugs them) and the slower <b class="k">voltage-gated K⁺ channels open</b>. K⁺ flows out, carrying positive charge with it, so the voltage falls.'},
+  {n:'Hyperpolarization',r:[3.15,5.4],c:'#ff5fa2',mid:3.95,d:'K⁺ channels are slow to close, so extra K⁺ escapes and the voltage <b>undershoots</b> to about −80 mV. During this time the neuron is harder to fire (refractory period).'},
+  {n:'Return to Rest',r:[5.4,8],c:'#5ab0ff',mid:6.6,d:'K⁺ channels close, and the <b>Na⁺/K⁺ pump</b> plus leak channels restore the resting potential of −70 mV. The neuron is ready to fire again!'}];
+const Graph=(()=>{
+  const svg=$('#apSvg'),X=ms=>70+ms/8*670,Y=v=>370-(v+90)/140*340;
+  let h=`<defs><linearGradient id="apGrad" gradientUnits="userSpaceOnUse" x1="70" y1="0" x2="740" y2="0">${PHASES.map(p=>`<stop offset="${(X(p.mid)-70)/670}" stop-color="${p.c}"/>`).join('')}</linearGradient>
+  <filter id="apGlow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+  <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="8" fill="rgba(255,90,110,.25)"/></pattern>
+  <radialGradient id="apBg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#0d1438"/><stop offset="1" stop-color="#040713"/></radialGradient></defs>
+  <rect width="760" height="420" fill="url(#apBg)"/>`;
+  PHASES.forEach((p,i)=>{h+=`<rect class="band" data-i="${i}" x="${X(p.r[0])}" y="30" width="${X(p.r[1])-X(p.r[0])}" height="340" fill="${p.c}" opacity=".05"/>`});
+  h+=`<g id="apRefr" style="display:none"><rect x="${X(1.5)}" y="30" width="${X(3.15)-X(1.5)}" height="340" fill="url(#hatch)"/><rect x="${X(3.15)}" y="30" width="${X(5.4)-X(3.15)}" height="340" fill="rgba(255,176,32,.08)"/>
+    <text x="${X(2.32)}" y="46" text-anchor="middle" style="fill:#ff8d9b;font-weight:800;font-size:10.5px">ABSOLUTE</text><text x="${X(2.32)}" y="59" text-anchor="middle" style="fill:#ff8d9b;font-size:10px">refractory</text>
+    <text x="${X(4.27)}" y="46" text-anchor="middle" style="fill:#ffc35a;font-weight:800;font-size:10.5px">RELATIVE</text><text x="${X(4.27)}" y="59" text-anchor="middle" style="fill:#ffc35a;font-size:10px">refractory</text></g>`;
+  for(let v=-90;v<=50;v+=10)h+=`<line x1="70" x2="740" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,${v===0?.16:.05})"/>`;
+  for(const v of[-80,-60,-40,-20,0,20,40])h+=`<text x="62" y="${Y(v)+4}" text-anchor="end">${v>0?'+':''}${v}</text>`;
+  for(let ms=0;ms<=8;ms++)h+=`<line x1="${X(ms)}" x2="${X(ms)}" y1="30" y2="370" stroke="rgba(255,255,255,.04)"/><text x="${X(ms)}" y="388" text-anchor="middle">${ms}</text>`;
+  h+=`<text x="405" y="410" text-anchor="middle" style="font-weight:700">Time (milliseconds)</text><text transform="translate(20,200) rotate(-90)" text-anchor="middle" style="font-weight:700">Membrane potential (mV)</text>
+  <line x1="70" x2="740" y1="${Y(-55)}" y2="${Y(-55)}" stroke="#ffb020" stroke-width="1.6" stroke-dasharray="7 6"/><text x="736" y="${Y(-55)-7}" text-anchor="end" style="fill:#ffb020;font-weight:800">Threshold −55 mV</text>
+  <line x1="70" x2="740" y1="${Y(-70)}" y2="${Y(-70)}" stroke="#4fd1ff" stroke-width="1.4" stroke-dasharray="2 5"/><text x="736" y="${Y(-70)+16}" text-anchor="end" style="fill:#4fd1ff;font-weight:800">Resting −70 mV</text>
+  <text x="736" y="${Y(0)-6}" text-anchor="end" style="fill:#aab4d6">0 mV</text>
+  <g transform="translate(${X(1)},${Y(-70)+38})"><text text-anchor="middle" style="font-size:17px">⚡</text><text y="15" text-anchor="middle" style="font-size:10px;fill:#3dffa0;font-weight:700">stimulus</text></g>`;
+  let d='';for(let ms=0;ms<=8.0001;ms+=.02)d+=(ms?'L':'M')+X(ms).toFixed(1)+','+Y(apV(ms)).toFixed(1);
+  h+=`<path d="${d}" fill="none" stroke="url(#apGrad)" stroke-width="10" opacity=".5" filter="url(#apGlow)"/><path id="apCurve" d="${d}" fill="none" stroke="url(#apGrad)" stroke-width="3.6" stroke-linejoin="round"/>
+  <rect id="apHit" x="70" y="30" width="670" height="340" fill="transparent" style="cursor:ew-resize"/>`;
+  PHASES.forEach((p,i)=>{h+=`<g class="mk" data-i="${i}"><circle cx="${X(p.mid)}" cy="${Y(apV(p.mid))}" r="11" fill="${p.c}" stroke="#040713" stroke-width="2.5"/><text x="${X(p.mid)}" y="${Y(apV(p.mid))+4}" text-anchor="middle">${i+1}</text></g>`});
+  h+=`<g id="apHead" style="pointer-events:none"><line id="apHL" y1="30" y2="370" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><circle id="apHC2" r="17" fill="#fff" opacity=".16"/><circle id="apHC" r="7.5" fill="#fff"/>
+  <g id="apHT"><rect x="-40" y="-36" width="80" height="25" rx="12.5" fill="rgba(6,10,26,.92)" stroke="rgba(255,255,255,.35)"/><text id="apHTx" y="-19" text-anchor="middle" style="fill:#fff;font-weight:800;font-size:13px">−70 mV</text></g></g>`;
+  svg.innerHTML=h;
+  const bands=$$('.band',svg),HL=$('#apHL'),HC=$('#apHC'),HC2=$('#apHC2'),HT=$('#apHT'),HTx=$('#apHTx');
+  const pills=PHASES.map((p,i)=>{const b=document.createElement('button');b.className='pp';b.style.setProperty('--c',p.c);b.innerHTML=`<i></i>${i+1}. ${p.n}`;b.onclick=()=>jump(i);$('#gPills').appendChild(b);return b});
+  let apT=0,playing=true,rate=1,cur=-1,drawn=false;
+  const playBtn=$('#gPlay');const setPlay=p=>{playing=p;playBtn.innerHTML=p?'❚❚ Pause':'▶ Play'};
+  playBtn.onclick=()=>setPlay(!playing);
+  $('#gSpeed').oninput=e=>{rate=+e.target.value;$('#gSpeedOut').textContent=rate+'×'};
+  $('#gRefr').onchange=e=>{$('#apRefr').style.display=e.target.checked?'':'none'};
+  function jump(i){apT=PHASES[i].r[0]+.001;if(i===0)apT=.3;setPlay(false);update()}
+  $$('.mk',svg).forEach(m=>m.addEventListener('click',()=>jump(+m.dataset.i)));
+  const hit=$('#apHit');let drag=false;
+  const fromEv=e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*760;apT=clamp((x-70)/670*8,0,8);update()};
+  hit.addEventListener('pointerdown',e=>{drag=true;hit.setPointerCapture(e.pointerId);setPlay(false);fromEv(e)});
+  hit.addEventListener('pointermove',e=>{if(drag)fromEv(e)});
+  hit.addEventListener('pointerup',()=>drag=false);
+  function update(){
+    const v=apV(apT),x=X(apT),y=Y(v);
+    HL.setAttribute('x1',x);HL.setAttribute('x2',x);HC.setAttribute('cx',x);HC.setAttribute('cy',y);HC2.setAttribute('cx',x);HC2.setAttribute('cy',y);
+    HT.setAttribute('transform',`translate(${clamp(x,112,700)},${v>18?y+54:y})`);HTx.textContent=fmtV(v);
+    const i=PHASES.findIndex(p=>apT>=p.r[0]&&apT<p.r[1]),idx=i<0?5:i;
+    const p=PHASES[idx];$('#gMv').textContent=fmtV(v);$('#gMv').style.color=vColor(v);
+    if(idx!==cur){cur=idx;$('#gPhNum').textContent=idx+1;$('#gPhName').textContent=p.n;$('#gPhName').style.color=p.c;$('#gPhDesc').innerHTML=p.d;$('#gPhaseCard').style.setProperty('--c',p.c);
+      bands.forEach((b,j)=>b.setAttribute('opacity',j===idx?.16:.05));pills.forEach((b,j)=>b.classList.toggle('on',j===idx));
+      const c=$('#gPhaseCard');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}
+    const na=naState(apT),k=kState(apT),ne=$('#gNaSt'),ke=$('#gKSt');
+    ne.textContent=na.s;ne.className=na.s==='open'?'open':na.s==='inactivated'?'inact':'';
+    ke.textContent=k.s;ke.className=k.s==='open'?'open':'';
+  }
+  // mini channel canvas
+  const C=makeCanvas($('#chanCv'),420,230),cx=C.ctx,parts=[];let accN=0,accK=0;
+  const ambC=[];for(let i=0;i<9;i++)ambC.push({t:'na',x:rand(20,400),y:rand(14,52)});for(let i=0;i<9;i++)ambC.push({t:'k',x:rand(20,400),y:rand(178,216)});
+  function chan(dt){
+    const na=naState(apT),k=kState(apT),v=apV(apT),nf=na.o*(1-(na.i||0));
+    if(playing||drag){accN+=dt*nf*7;accK+=dt*k.o*6}
+    while(accN>1){accN--;parts.push({t:'na',x:130+rand(-3,3),y:-8,vy:150})}
+    while(accK>1){accK--;parts.push({t:'k',x:300+rand(-3,3),y:238,vy:-150})}
+    C.begin();
+    let g=cx.createLinearGradient(0,0,0,230);g.addColorStop(0,'#0b1a3a');g.addColorStop(.5,'#11143a');g.addColorStop(1,'#1d1042');cx.fillStyle=g;cx.fillRect(0,0,420,230);
+    for(const a of ambC)ion(cx,a.t,a.x,a.y,6.5,.45,false);
+    bilayer(cx,0,420,88,142,[[100,160],[270,330]],14);
+    const f=clamp((v+20)/40,0,1);cx.font='800 13px Inter';cx.textAlign='center';cx.textBaseline='middle';
+    for(let x=20;x<420;x+=34){if(Math.abs(x-130)<36||Math.abs(x-300)<36)continue;
+      cx.globalAlpha=1-f;cx.fillStyle='#ff7ea6';cx.fillText('+',x,78);cx.fillStyle='#6ec8ff';cx.fillText('−',x,153);
+      cx.globalAlpha=f;cx.fillStyle='#6ec8ff';cx.fillText('−',x,78);cx.fillStyle='#ff7ea6';cx.fillText('+',x,153);cx.globalAlpha=1}
+    drawNaCh(cx,130,115,.62,na);drawKCh(cx,300,115,.62,k);
+    for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.y+=p.vy*dt;if(p.y<-12||p.y>244){parts.splice(i,1);continue}ion(cx,p.t,p.x,p.y,8.5,1)}
+    cx.font='800 9.5px Inter';cx.textAlign='left';cx.fillStyle='rgba(150,200,255,.6)';cx.fillText('OUTSIDE',8,12);cx.fillStyle='rgba(200,170,255,.6)';cx.fillText('INSIDE',8,222);
+  }
+  update();
+  return{
+    frame(dt){if(playing){apT+=dt*.8*rate;if(apT>=8)apT=0;update()}chan(dt);HH.frame(dt)},
+    show(){if(drawn)return;drawn=true;const p=$('#apCurve'),L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 2.2s ease';p.style.strokeDashoffset=0;setTimeout(()=>{p.style.strokeDasharray='none'},2400)},
+    space(){HH.zap()}
+  };
+})();
+
+/* ---- Hodgkin–Huxley stimulus lab ---- */
+const HH=(()=>{
+  const S=makeCanvas($('#hhCv'),900,320),ctx=S.ctx,SPAN=30,RES=.01,N=3000,buf=new Float32Array(N).fill(NaN);
+  const am=v=>{const x=v+40;return Math.abs(x)<1e-4?1:.1*x/(1-Math.exp(-x/10))},bm=v=>4*Math.exp(-(v+65)/18),
+        ah=v=>.07*Math.exp(-(v+65)/20),bh=v=>1/(1+Math.exp(-(v+35)/10)),
+        an=v=>{const x=v+55;return Math.abs(x)<1e-4?.1:.01*x/(1-Math.exp(-x/10))},bn=v=>.125*Math.exp(-(v+65)/80);
+  let V=-65,m=am(V)/(am(V)+bm(V)),h=ah(V)/(ah(V)+bh(V)),n=an(V)/(an(V)+bn(V));
+  let simT=0,stimEnd=-1,stimAmp=0,lastSpike=-1e9,prevVd=-70,zaps=[],spikes=[],pending=null,peak=-99,peakWatch=0,count=0;
+  const K=2.2,done=new Set(),msg=$('#hhMsg'),str=$('#hhStr');
+  str.oninput=()=>$('#hhStrOut').textContent=str.value;
+  $('#hhZap').onclick=()=>zap();
+  function say(html,cls){msg.innerHTML=html;msg.className='msg '+(cls||'')}
+  function challenge(id){if(done.has(id))return;done.add(id);const li=$(`#hhCh li[data-ch="${id}"]`);li.classList.add('done');FX.at(li,22);
+    if(done.size===4)setTimeout(()=>FX.toast('🧪 All lab challenges complete — you\'re a neurophysiologist!'),600)}
+  function zap(){
+    const s=+str.value;stimAmp=s*K;stimEnd=simT+1;zaps.push(simT);if(zaps.length>30)zaps.shift();
+    if(pending)resolve();pending={t0:simT,since:simT-lastSpike,spiked:false};
+    const b=$('#hhZap');b.classList.remove('fired');void b.offsetWidth;b.classList.add('fired');
+  }
+  function onSpike(){
+    lastSpike=simT;spikes.push(simT);if(spikes.length>10)spikes.shift();count++;bump($('#hhCount'),count);peak=-99;peakWatch=1.2;
+    if(pending&&simT-pending.t0<6)pending.spiked=true;
+    if(spikes.length>=3&&simT-spikes[spikes.length-3]<=50)challenge('train');
+  }
+  function resolve(){
+    const p=pending;pending=null;if(!p)return;
+    if(p.spiked){challenge('fire');
+      if(p.since<16)say(`⚡ <b>Fired during the relative refractory period!</b> Only a strong stimulus can do that — the neuron is still recovering.`,'good');
+      else say(`⚡ <b>Action potential!</b> It crossed threshold and fired completely, peaking at <b>${fmtV(peak)}</b>. Try a stronger zap: the spike stays the same height. That's the <b>all-or-none</b> law.`,'good');
+    }else if(p.since<9){challenge('refr');say(`⛔ <b>Absolute refractory period!</b> The Na⁺ channels are still inactivated, so <i>no</i> stimulus can fire the neuron right now — no matter how strong.`,'bad')}
+    else if(p.since<16){challenge('refr');say(`⏳ <b>Relative refractory period.</b> The neuron is recovering (K⁺ channels still open). It would need an <i>extra-strong</i> stimulus to fire now.`,'warn')}
+    else{challenge('sub');say(`〰️ <b>Subthreshold.</b> The voltage rose a little but never reached −55 mV, so the small graded potential just faded away. Try a stronger stimulus!`,'warn')}
+  }
+  function step(){const I=simT<stimEnd?stimAmp:0,gNa=120*m*m*m*h,gK=36*n*n*n*n;
+    V+=RES*(I-gNa*(V-50)-gK*(V+77)-.3*(V+54.387));m+=RES*(am(V)*(1-m)-bm(V)*m);h+=RES*(ah(V)*(1-h)-bh(V)*h);n+=RES*(an(V)*(1-n)-bn(V)*n);simT+=RES}
+  const x0=56,x1=700,y0=18,y1=292,Yv=v=>y1-(v+90)/140*(y1-y0);
+  function draw(){
+    S.begin();ctx.fillStyle='#040814';ctx.fillRect(0,0,900,320);
+    ctx.font='600 10.5px Inter';ctx.textAlign='right';ctx.textBaseline='middle';
+    for(let v=-80;v<=40;v+=20){ctx.strokeStyle=`rgba(255,255,255,${v===0?.14:.05})`;ctx.beginPath();ctx.moveTo(x0,Yv(v));ctx.lineTo(x1,Yv(v));ctx.stroke();ctx.fillStyle='#6d78a0';ctx.fillText((v>0?'+':'')+v,x0-8,Yv(v))}
+    ctx.textAlign='center';for(let t=0;t<=SPAN;t+=5){const x=x0+t/SPAN*(x1-x0);ctx.strokeStyle='rgba(255,255,255,.04)';ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,y1);ctx.stroke();ctx.fillStyle='#6d78a0';ctx.fillText(t+' ms',x,y1+16)}
+    ctx.setLineDash([7,6]);ctx.strokeStyle='#ffb020';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0,Yv(-55));ctx.lineTo(x1,Yv(-55));ctx.stroke();
+    ctx.setLineDash([2,5]);ctx.strokeStyle='#4fd1ff';ctx.beginPath();ctx.moveTo(x0,Yv(-70));ctx.lineTo(x1,Yv(-70));ctx.stroke();ctx.setLineDash([]);
+    ctx.font='800 10.5px Inter';ctx.textAlign='left';ctx.fillStyle='#ffb020';ctx.fillText('threshold −55',x0+6,Yv(-55)-9);ctx.fillStyle='#4fd1ff';ctx.fillText('rest −70',x0+6,Yv(-70)+11);
+    // trace
+    const grad=ctx.createLinearGradient(0,Yv(40),0,Yv(-80));grad.addColorStop(0,'#ff5a3c');grad.addColorStop(.35,'#ffb020');grad.addColorStop(.6,'#3ee6ff');grad.addColorStop(1,'#8f7bff');
+    for(const[w,a]of[[7,.18],[2.4,1]]){ctx.strokeStyle=grad;ctx.globalAlpha=a;ctx.lineWidth=w;ctx.lineJoin='round';ctx.beginPath();let pen=false;
+      for(let i=0;i<N;i+=2){const v=buf[i];if(v!==v){pen=false;continue}const x=x0+i/N*(x1-x0),y=Yv(v);if(pen)ctx.lineTo(x,y);else{ctx.moveTo(x,y);pen=true}}ctx.stroke()}
+    ctx.globalAlpha=1;
+    const cxp=x0+((simT%SPAN)/SPAN)*(x1-x0),vd=V-5;
+    ctx.strokeStyle='rgba(62,230,255,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cxp,y0);ctx.lineTo(cxp,y1);ctx.stroke();
+    ball(ctx,'#ffffff',cxp,Yv(vd),4.5,1,'',1.5);
+    ctx.font='16px sans-serif';ctx.textAlign='center';
+    for(const z of zaps){if(simT-z>SPAN*.97)continue;const x=x0+((z%SPAN)/SPAN)*(x1-x0);ctx.globalAlpha=1-(simT-z)/SPAN*.7;ctx.fillText('⚡',x,y1-12);ctx.globalAlpha=1}
+    // readout
+    pill(ctx,fmtV(vd),x1-44,y0+14,{font:'800 13px Inter',color:vColor(vd)});
+    // channel bars
+    const bx=[748,822],vals=[clamp(m*m*m*h/.4,0,1),clamp(n*n*n*n/.45,0,1)],cols=['#ffb020','#b07cff'],labs=['Na⁺','K⁺'];
+    ctx.textAlign='center';ctx.font='800 10.5px Inter';ctx.fillStyle='#8d97b8';ctx.fillText('CHANNELS OPEN',822,24);
+    for(let i=0;i<2;i++){const x=bx[i],top=46,bot=262,hh=bot-top;rr(ctx,x,top,50,hh,12);ctx.fillStyle='rgba(255,255,255,.06)';ctx.fill();
+      const fh=Math.max(4,vals[i]*hh);const g=ctx.createLinearGradient(0,bot-fh,0,bot);g.addColorStop(0,mix(cols[i],'#ffffff',.4));g.addColorStop(1,cols[i]);
+      rr(ctx,x,bot-fh,50,fh,12);ctx.fillStyle=g;ctx.shadowColor=cols[i];ctx.shadowBlur=vals[i]*24;ctx.fill();ctx.shadowBlur=0;
+      ctx.fillStyle=cols[i];ctx.font='800 15px Inter';ctx.fillText(labs[i],x+25,bot+20);ctx.font='700 11px Inter';ctx.fillStyle='#c6cee9';ctx.fillText(Math.round(vals[i]*100)+'%',x+25,bot+36)}
+  }
+  return{
+    zap,
+    frame(dt){const steps=Math.min(60,Math.round(dt*6/RES));
+      for(let s=0;s<steps;s++){step();const vd=V-5,idx=Math.floor((simT%SPAN)/RES)%N;buf[idx]=vd;for(let j=1;j<=45;j++)buf[(idx+j)%N]=NaN;
+        if(prevVd<0&&vd>=0)onSpike();prevVd=vd;if(peakWatch>0){peak=Math.max(peak,vd);peakWatch-=RES}
+        if(pending&&simT>pending.t0+6)resolve()}
+      draw()}
+  };
+})();
+
+/* ================= STATION 3 · NEURON ================= */
+const Neuron=(()=>{
+  const svg=$('#neuronSvg'),NS='http://www.w3.org/2000/svg';
+  const INFO={
+    dendrites:{n:'Dendrites',q:'the dendrites',e:'🌿',w:'Branch-like extensions that <b>receive signals</b> from other neurons. Receptors on the dendrites catch neurotransmitters and open ion channels.',r:'<b>Role in the AP:</b> Inputs arrive here as small "graded" voltage changes that spread toward the cell body.',f:['Input zone','Thousands of synapses']},
+    soma:{n:'Cell Body (Soma)',q:'the cell body (soma)',e:'🫧',w:'The neuron\'s control center. It contains the nucleus and organelles and keeps the cell alive.',r:'<b>Role in the AP:</b> Adds up (integrates) all the excitatory and inhibitory signals arriving from the dendrites.',f:['Integration','Organelles']},
+    nucleus:{n:'Nucleus',q:'the nucleus',e:'🧬',w:'Holds the cell\'s DNA — the instructions for building proteins such as ion channels, pumps, and enzymes.',r:'<b>Role in the AP:</b> Behind the scenes — every channel and pump in this lab was built from its genetic instructions.',f:['DNA','Protein blueprints']},
+    hillock:{n:'Axon Hillock',q:'the axon hillock',e:'🎯',w:'The cone-shaped region where the axon leaves the cell body. It is packed with <b>voltage-gated Na⁺ channels</b>.',r:'<b>Role in the AP:</b> The <b>trigger zone</b>. If the summed signal reaches threshold (−55 mV) here, an action potential fires.',f:['Trigger zone','Threshold −55 mV']},
+    axon:{n:'Axon',q:'the axon',e:'⚡',w:'A long, thin fiber that carries the signal away from the cell body. Some axons run over a meter, from your spine to your toes!',r:'<b>Role in the AP:</b> The highway the action potential travels along — and it never gets weaker on the way.',f:['Output cable','Up to ~1 m long']},
+    myelin:{n:'Myelin Sheath',q:'the myelin sheath',e:'🧈',w:'A fatty, insulating wrap made by <b>Schwann cells</b> (in body nerves) or oligodendrocytes (in the brain and spinal cord).',r:'<b>Role in the AP:</b> Stops ions leaking and lets the signal jump between gaps, speeding it up to <b>~120 m/s</b>.',f:['Insulation','Made by glial cells','Damaged in MS']},
+    node:{n:'Nodes of Ranvier',q:'a node of Ranvier',e:'💠',w:'Tiny gaps between myelin segments where the axon membrane is exposed and crowded with voltage-gated Na⁺ channels.',r:'<b>Role in the AP:</b> The action potential regenerates only at the nodes, "jumping" node to node — <b>saltatory conduction</b>.',f:['~1 µm gaps','Saltatory conduction']},
+    terminal:{n:'Axon Terminals',q:'the axon terminals',e:'🎆',w:'The branched endings of the axon. Each ends in a swollen knob (synaptic bouton) filled with vesicles of neurotransmitter.',r:'<b>Role in the AP:</b> When the AP arrives, Ca²⁺ rushes in and neurotransmitter is released into the synapse (Station 6!).',f:['Output','Neurotransmitter release']}};
+  const LABS=[['dendrites','Dendrites',62,18,78,98],['soma','Cell Body (Soma)',336,92,246,186],['nucleus','Nucleus',336,146,214,214],['hillock','Axon Hillock',318,292,284,230],['axon','Axon',446,338,326,224],['myelin','Myelin Sheath',482,150,478,202],['node','Node of Ranvier',626,312,620,234],['terminal','Axon Terminals',900,410,893,343]];
+  $('#nLabels').innerHTML=LABS.map(([p,t,x,y,lx,ly])=>{const w=t.length*7.7+26;return`<g class="nlabel" data-part="${p}"><line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}"/><circle cx="${lx}" cy="${ly}" r="3" fill="#e3e9ff"/><rect x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="13"/><text x="${x}" y="${y+4.5}" text-anchor="middle">${t}</text></g>`}).join('');
+  let sel=null,game=null,best=null;
+  const infoEl=$('#nInfo'),gp=$('#nGamePanel'),cap=$('#nCaption');
+  function info(p){
+    if(!p){infoEl.innerHTML=`<div class="emoji">👆</div><div class="eyebrow">Explore</div><h3>Tap any part</h3><p>Click a structure on the neuron — or its label — to find out what it does and how it helps an action potential travel.</p>`;return}
+    const I=INFO[p];infoEl.innerHTML=`<div class="emoji">${I.e}</div><div class="eyebrow">Neuron part</div><h3>${I.n}</h3><p>${I.w}</p><div class="role">${I.r}</div><div class="facts">${I.f.map(x=>`<span>${x}</span>`).join('')}</div>`;
+    infoEl.classList.remove('flash');void infoEl.offsetWidth;infoEl.classList.add('flash');
+  }
+  function select(p){sel=p;svg.classList.toggle('has-sel',!!p);$$('.part,.nlabel',svg).forEach(g=>g.classList.toggle('sel',g.dataset.part===p));info(p)}
+  const partEl=p=>$(`.part[data-part="${p}"]`,svg);
+  svg.addEventListener('click',e=>{const g=e.target.closest('[data-part]');if(game&&!game.over){if(g)guess(g.dataset.part);return}if(!g){select(null);return}select(g.dataset.part===sel?null:g.dataset.part)});
+  const labelsOn=on=>{$('#nLabels').classList.toggle('off',!on);$('#nLabelsT').checked=on};
+  $('#nLabelsT').onchange=e=>labelsOn(e.target.checked);
+  // ---- signal animation
+  const path=$('#nSigPath'),sigG=$('#nSig'),nodes=$$('.node-r',svg),NODEX=[430,525,620,715],fxG=$('#nFx'),fx=[];let sig=null,L=0,capT=0;
+  function caption(t){cap.textContent=t;cap.classList.remove('hidden');capT=0}
+  function flash(p){const g=partEl(p);g.classList.add('glowfire');setTimeout(()=>g.classList.remove('glowfire'),550)}
+  function spark(x,y,c,n,sp=60,life=.9,r=3.2){for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(sp*.4,sp);const el=document.createElementNS(NS,'circle');el.setAttribute('r',r);el.setAttribute('fill',c);fxG.appendChild(el);fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,life:life*rand(.7,1.2),el})}}
+  function send(){if(game&&!game.over)return;if(!L)L=path.getTotalLength();select(null);sig={s:0,pause:0,hit:new Set(),ev:{}};sigG.setAttribute('opacity',1)}
+  $('#nSignal').onclick=send;
+  // ---- find-it game
+  const ORDER=Object.keys(INFO);
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+  $('#nGame').onclick=()=>{if(game&&!game.over){endGame();return}startGame()};
+  function startGame(){select(null);game={q:shuffle(ORDER.slice()),i:0,miss:0,t0:performance.now(),over:false};labelsOn(false);gp.classList.remove('hidden');$('#nGame').innerHTML='✖ Quit challenge';renderGame()}
+  function endGame(){game=null;gp.classList.add('hidden');labelsOn(true);$('#nGame').innerHTML='🎯 Find-It Challenge'}
+  function renderGame(hint){const tg=game.q[game.i];gp.innerHTML=`<div class="eyebrow">Find-It Challenge · ${game.i+1} of ${ORDER.length}</div><div class="prompt">Find ${INFO[tg].q}</div><p id="gHint">${hint||'Tap it on the neuron — no labels allowed!'}</p><div class="gprog"><i style="width:${game.i/ORDER.length*100}%"></i></div><div class="gstats"><div><b id="gTime">0.0s</b>time</div><div><b>${game.miss}</b>misses</div>${best?`<div><b>${best.toFixed(1)}s</b>best</div>`:''}</div>`}
+  function guess(p){
+    const tg=game.q[game.i],el=partEl(p);
+    if(p===tg){el.classList.remove('good');void el.getBoundingClientRect();el.classList.add('good');setTimeout(()=>el.classList.remove('good'),800);game.i++;
+      if(game.i>=ORDER.length)finish();else renderGame(`✅ Yes! That's ${INFO[tg].q}.`)}
+    else{game.miss++;el.classList.remove('bad');void el.getBoundingClientRect();el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),600);renderGame(`❌ Oops — that's ${INFO[p].q}. Try again!`)}
+  }
+  function finish(){
+    game.over=true;const t=(performance.now()-game.t0)/1000,st=game.miss===0?3:game.miss<=2?2:1,nb=!best||t<best;if(nb)best=t;
+    gp.innerHTML=`<div class="eyebrow">Challenge complete!</div><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><h3>${t.toFixed(1)} s · ${game.miss} miss${game.miss===1?'':'es'}</h3><p>${st===3?'Flawless! You know your neuron anatomy.':st===2?'Great job — just a slip or two.':'Nice work! Explore the labels and try again for 3 stars.'}${nb?' <b class="cy">New best time!</b>':''}</p><div class="controls"><button class="btn primary" id="gAgain">↻ Play again</button><button class="btn" id="gDone">Done</button></div>`;
+    $('#gAgain').onclick=startGame;$('#gDone').onclick=endGame;labelsOn(true);$('#nGame').innerHTML='🎯 Find-It Challenge';
+    FX.at(gp,st*30);if(st===3)FX.toast('🎯 Perfect score — Neuron Navigator!');
+  }
+  info(null);
+  return{
+    frame(dt){
+      if(sig){
+        if(sig.pause>0)sig.pause-=dt;
+        else{
+          const p=path.getPointAtLength(sig.s),fast=p.x>350&&p.x<800;sig.s+=dt*(fast?1050:280);
+          if(!sig.ev.d){sig.ev.d=1;caption('🌿 Dendrites receive a chemical signal…');flash('dendrites')}
+          if(p.x>150&&!sig.ev.s){sig.ev.s=1;caption('🫧 The cell body adds up all the incoming signals…');flash('soma');sig.pause=.4}
+          if(p.x>285&&!sig.ev.h){sig.ev.h=1;caption('🎯 Threshold reached at the axon hillock — FIRE!');flash('hillock');spark(292,220,'#ffe45c',16,90);sig.pause=.5}
+          if(p.x>345&&!sig.ev.m){sig.ev.m=1;caption('💠 Jumping from node to node — saltatory conduction!')}
+          NODEX.forEach((nx,i)=>{if(p.x>=nx&&!sig.hit.has(i)){sig.hit.add(i);nodes[i].classList.add('fire');setTimeout(()=>nodes[i].classList.remove('fire'),450);spark(nx,220,'#3ee6ff',8,60,.6);sig.pause=.16}});
+          if(Math.random()<.7)spark(p.x,p.y,fast?'#3ee6ff':'#ffe45c',1,12,.5,4);
+          if(sig.s>=L){caption('🎆 Axon terminals release neurotransmitter into the synapse!');flash('terminal');
+            $$('#nBoutons circle').forEach(c=>spark(+c.getAttribute('cx'),+c.getAttribute('cy'),'#ff5fa2',9,70,1.2,3));sig=null;sigG.setAttribute('opacity',0)}
+          else sigG.setAttribute('transform',`translate(${p.x},${p.y})`);
+        }
+      }else if(!cap.classList.contains('hidden')){capT+=dt;if(capT>3)cap.classList.add('hidden')}
+      for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;if(f.t>=f.life){f.el.remove();fx.splice(i,1);continue}f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.97;f.vy*=.97;
+        f.el.setAttribute('cx',f.x.toFixed(1));f.el.setAttribute('cy',f.y.toFixed(1));f.el.setAttribute('opacity',(1-f.t/f.life).toFixed(2))}
+      if(game&&!game.over){const e=$('#gTime');if(e)e.textContent=((performance.now()-game.t0)/1000).toFixed(1)+'s'}
+    },
+    space:send
+  };
+})();
+
+/* ================= STATION 4 · MEMBRANE ================= */
+const Mem=(()=>{
+  const S=makeCanvas($('#memCv'),900,560),ctx=S.ctx,W=900,H=560,YT=246,YB=314,MID=280;
+  const PROT=[
+    {id:'naLeak',x:105,w:40,n:'Na⁺ Leak Channel',s:'Na⁺ leak',e:'💧',d:'A channel that is <b>always open</b> — but neurons have very few of them. A slow trickle of Na⁺ leaks <b>in</b>, down its concentration gradient.',f:['Passive transport','Na⁺ moves IN','Few in number']},
+    {id:'kLeak',x:240,w:40,n:'K⁺ Leak Channel',s:'K⁺ leak',e:'🚰',d:'Always open — and there are <b>many more</b> of these than Na⁺ leak channels. K⁺ leaking <b>out</b> leaves negative charge behind. This is the main reason the inside rests at −70 mV.',f:['Passive transport','K⁺ moves OUT','Sets resting potential']},
+    {id:'vgNa',x:410,w:44,n:'Voltage-Gated Na⁺ Channel',s:'Voltage-gated Na⁺',e:'🚪',d:'Closed at rest. At threshold (−55 mV) its <b>activation gate</b> swings open and Na⁺ floods in. About 1 ms later the <b>inactivation gate</b> (the "ball") plugs it shut.',f:['Opens at −55 mV','Causes depolarization','Two gates']},
+    {id:'vgK',x:580,w:44,n:'Voltage-Gated K⁺ Channel',s:'Voltage-gated K⁺',e:'⏱️',d:'Also opens when the membrane depolarizes — but <b>slowly</b>. K⁺ rushes out, causing repolarization. Because it is slow to close, the voltage overshoots into hyperpolarization.',f:['Slow to open & close','Causes repolarization','K⁺ moves OUT']},
+    {id:'pump',x:760,w:62,n:'Na⁺/K⁺ Pump',s:'Na⁺/K⁺ pump',e:'🔋',d:'Uses ATP to move <b>3 Na⁺ out</b> and <b>2 K⁺ in</b>, against their gradients. It keeps the concentrations different on each side (Station 1!).',f:['Active transport','Uses ATP','3 Na⁺ out · 2 K⁺ in']}];
+  const R={na:9,k:10,cl:8,an:14},ions=[];
+  const add=(t,n,side)=>{for(let i=0;i<n;i++)ions.push({t,side,x:rand(16,884),y:side==='out'?rand(24,216):rand(344,540),vx:rand(-20,20),vy:rand(-20,20),tr:null})};
+  add('na',30,'out');add('cl',14,'out');add('k',4,'out');add('k',30,'in');add('na',5,'in');add('an',6,'in');
+  let seq=-1,paused=false,charges=true,labels=true,sel=null,hover=null,Vm=-70,histAcc=0,lastVm=null,curPh=-1;
+  const cd={naLeak:rand(3,6),kLeak:rand(.8,2),vgNa:0,vgK:0},pump={t:rand(1.5,3),run:-1,o:-1},hist=new Array(120).fill(-70);
+  const infoEl=$('#mInfo');
+  function info(p){
+    if(!p){infoEl.innerHTML=`<div class="emoji">🔍</div><div class="eyebrow">Explore</div><h3>Tap a protein</h3><p>Each protein in the membrane has a different job. Tap one to find out what it does — then press <b>Stimulate</b> to see them in action.</p>`;return}
+    infoEl.innerHTML=`<div class="emoji">${p.e}</div><div class="eyebrow">Membrane protein</div><h3>${p.n}</h3><p>${p.d}</p><div class="facts">${p.f.map(x=>`<span>${x}</span>`).join('')}</div>`;
+    infoEl.classList.remove('flash');void infoEl.offsetWidth;infoEl.classList.add('flash');
+  }
+  const hitTest=p=>PROT.find(q=>Math.abs(p.x-q.x)<q.w+8&&p.y>200&&p.y<362)||null;
+  S.cv.addEventListener('pointermove',e=>{hover=hitTest(S.pt(e));S.cv.style.cursor=hover?'pointer':'default'});
+  S.cv.addEventListener('pointerleave',()=>hover=null);
+  S.cv.addEventListener('click',e=>{const h=hitTest(S.pt(e));sel=h&&h!==sel?h:null;info(sel)});
+  const pills=PHASES.map((p,i)=>{const b=document.createElement('span');b.className='pp static';b.style.setProperty('--c',p.c);b.innerHTML=`<i></i>${p.n}`;$('#mSteps').appendChild(b);return b});
+  function fire(){const ms=seq>=0?1+seq*.75:99;if(seq>=0&&ms<5.4){FX.toast('⏳ Hold on — the membrane is still recovering (refractory period)!');return}seq=0;const b=$('#mFire');b.classList.remove('fired');void b.offsetWidth;b.classList.add('fired')}
+  $('#mFire').onclick=fire;
+  $('#mPause').onclick=()=>{paused=!paused;$('#mPause').innerHTML=paused?'▶ Play':'❚❚ Pause'};
+  $('#mCharges').onchange=e=>charges=e.target.checked;
+  $('#mLabels').onchange=e=>labels=e.target.checked;
+  function trPos(T){let p=T.p,i=0;while(i<2&&p>T.w[i]){p-=T.w[i];i++}const u=ease(Math.min(1,p/T.w[i])),a=T.pts[i],b=T.pts[i+1];return[lerp(a[0],b[0],u),lerp(a[1],b[1],u)]}
+  function capture(type,from,x,dur,w=[.35,.3,.35],maxD=280){
+    const my=from==='out'?YT-30:YB+30;let best=null,bd=maxD;
+    for(const a of ions){if(a.tr||a.t!==type||a.side!==from)continue;const d=Math.hypot(a.x-x,a.y-my);if(d<bd){bd=d;best=a}}
+    if(!best)return null;const to=from==='out'?'in':'out';
+    best.tr={p:0,dur,w,to,pts:[[best.x,best.y],[x,my],[x,from==='out'?YB+30:YT-30],[clamp(x+rand(-80,80),20,880),to==='in'?rand(380,470):rand(90,180)]]};return best;
+  }
+  function update(dt){
+    if(seq>=0){seq+=dt;if(1+seq*.75>8.5)seq=-1}
+    const ms=seq>=0?1+seq*.75:99,na=seq>=0?naState(ms):{s:'closed',o:0,i:0},k=seq>=0?kState(ms):{s:'closed',o:0};
+    Vm=seq>=0?apV(ms):-70;
+    cd.kLeak-=dt;if(cd.kLeak<=0){capture('k','in',240,1.7);cd.kLeak=rand(2,3.6)}
+    cd.naLeak-=dt;if(cd.naLeak<=0){capture('na','out',105,1.7);cd.naLeak=rand(6,10)}
+    if(na.s==='open'){cd.vgNa-=dt;if(cd.vgNa<=0){capture('na','out',410,1.05,[.4,.25,.35]);cd.vgNa=.1}}
+    if(k.s==='open'){cd.vgK-=dt;if(cd.vgK<=0){capture('k','in',580,1.05,[.4,.25,.35]);cd.vgK=.26}}
+    pump.t-=dt;
+    if(pump.run<0&&pump.t<=0){pump.run=0;for(let i=0;i<3;i++)capture('na','in',760,1.9,[.3,.25,.45],330);for(let i=0;i<2;i++)capture('k','out',760,1.9,[.55,.2,.25],330)}
+    if(pump.run>=0){pump.run+=dt/1.9;pump.o=pump.run<.5?lerp(-1,1,ease(pump.run/.5)):lerp(1,-1,ease((pump.run-.5)/.5));if(pump.run>=1){pump.run=-1;pump.o=-1;pump.t=seq>=0?1:rand(3,4.5)}}
+    for(const a of ions){
+      if(a.tr){const T=a.tr;T.p+=dt/T.dur;if(T.p>=1){a.tr=null;a.side=T.to;const e=T.pts[3];a.x=e[0];a.y=e[1];a.vx=rand(-15,15);a.vy=(T.to==='in'?1:-1)*15}else{const q=trPos(T);a.x=q[0];a.y=q[1]}continue}
+      a.vx+=rand(-70,70)*dt;a.vy+=rand(-70,70)*dt;const sp=Math.hypot(a.vx,a.vy),mx=a.t==='an'?9:24;if(sp>mx){a.vx*=mx/sp;a.vy*=mx/sp}
+      a.x+=a.vx*dt;a.y+=a.vy*dt;const y0=a.side==='out'?20:344,y1=a.side==='out'?216:544;
+      if(a.x<12){a.x=12;a.vx=Math.abs(a.vx)}if(a.x>888){a.x=888;a.vx=-Math.abs(a.vx)}if(a.y<y0){a.y=y0;a.vy=Math.abs(a.vy)}if(a.y>y1){a.y=y1;a.vy=-Math.abs(a.vy)}
+    }
+    histAcc+=dt;if(histAcc>1/30){histAcc=0;hist.push(Vm);hist.shift()}
+    return{na,k,ms};
+  }
+  let st={na:{s:'closed',o:0,i:0},k:{s:'closed',o:0},ms:99};
+  const sp=$('#mSpark'),spx=sp.getContext('2d');
+  function hud(){
+    const r=Math.round(Vm);if(r!==lastVm){lastVm=r;const e=$('#mVm');e.textContent=fmtV(Vm);e.style.color=vColor(Vm)}
+    spx.clearRect(0,0,320,80);const Yp=v=>72-(v+90)/140*64;
+    spx.setLineDash([6,6]);spx.strokeStyle='rgba(255,176,32,.6)';spx.lineWidth=2;spx.beginPath();spx.moveTo(0,Yp(-55));spx.lineTo(320,Yp(-55));spx.stroke();spx.setLineDash([]);
+    spx.strokeStyle=vColor(Vm);spx.lineWidth=4;spx.lineJoin='round';spx.beginPath();hist.forEach((v,i)=>{const x=i/(hist.length-1)*320;i?spx.lineTo(x,Yp(v)):spx.moveTo(x,Yp(v))});spx.stroke();
+    const idx=seq<0?0:Math.max(0,PHASES.findIndex(p=>st.ms>=p.r[0]&&st.ms<p.r[1]));if(idx!==curPh){curPh=idx;pills.forEach((p,i)=>p.classList.toggle('on',i===idx))}
+  }
+  function draw(){
+    S.begin();
+    let g=ctx.createLinearGradient(0,0,0,YT);g.addColorStop(0,'#081430');g.addColorStop(1,'#0f2858');ctx.fillStyle=g;ctx.fillRect(0,0,W,YT);
+    g=ctx.createLinearGradient(0,YB,0,H);g.addColorStop(0,'#211248');g.addColorStop(1,'#0d0822');ctx.fillStyle=g;ctx.fillRect(0,YB,W,H-YB);
+    ctx.font='800 11.5px Inter';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(150,200,255,.6)';ctx.fillText('OUTSIDE · EXTRACELLULAR FLUID',16,24);ctx.fillStyle='rgba(200,170,255,.6)';ctx.fillText('INSIDE · CYTOPLASM',16,H-14);
+    for(const a of ions)if(!a.tr)ion(ctx,a.t,a.x,a.y,R[a.t],.92);
+    bilayer(ctx,0,W,YT,YB,PROT.map(p=>[p.x-p.w+4,p.x+p.w-4]),15);
+    for(const p of PROT){const hl=p===hover||p===sel;
+      if(p.id==='naLeak')drawLeak(ctx,p.x,MID,.8,'na',hl);
+      else if(p.id==='kLeak')drawLeak(ctx,p.x,MID,.8,'k',hl);
+      else if(p.id==='vgNa')drawNaCh(ctx,p.x,MID,.82,st.na,hl);
+      else if(p.id==='vgK')drawKCh(ctx,p.x,MID,.82,st.k,hl);
+      else drawPump(ctx,p.x,MID,.62,pump.o,{hi:hl});
+      if(p===sel){ctx.setLineDash([6,5]);ctx.strokeStyle='#3ee6ff';ctx.lineWidth=2;rr(ctx,p.x-p.w-10,MID-80,(p.w+10)*2,160,18);ctx.stroke();ctx.setLineDash([])}}
+    for(const a of ions)if(a.tr)ion(ctx,a.t,a.x,a.y,R[a.t]+1,1);
+    if(charges){const f=clamp((Vm+20)/40,0,1);ctx.font='800 16px Inter';ctx.textAlign='center';ctx.textBaseline='middle';
+      for(let x=24;x<W;x+=34){if(PROT.some(p=>Math.abs(x-p.x)<p.w+12))continue;
+        ctx.globalAlpha=1-f;ctx.fillStyle='#ff7ea6';ctx.fillText('+',x,YT-12);ctx.fillStyle='#6ec8ff';ctx.fillText('−',x,YB+13);
+        ctx.globalAlpha=f;ctx.fillStyle='#6ec8ff';ctx.fillText('−',x,YT-12);ctx.fillStyle='#ff7ea6';ctx.fillText('+',x,YB+13);ctx.globalAlpha=1}}
+    if(labels){for(const p of PROT)pill(ctx,p.s,p.x,MID-102,{font:'700 12px Inter',stroke:p===sel?'#3ee6ff':'rgba(160,180,255,.3)'});
+      const tag=(x,s)=>{const c=s==='open'?'#3dffa0':s==='inactivated'?'#ff6b7d':'#8d97b8';pill(ctx,s.toUpperCase(),x,MID+100,{font:'800 10.5px Inter',h:20,px:8,color:c,stroke:rgba('#ffffff',.15)})};
+      tag(410,st.na.s);tag(580,st.k.s);pill(ctx,'ALWAYS OPEN',105,MID+96,{font:'800 10px Inter',h:19,px:7,color:'#ffcf7a'});pill(ctx,'ALWAYS OPEN',240,MID+96,{font:'800 10px Inter',h:19,px:7,color:'#cdb4ff'});
+      pill(ctx,pump.run>=0?'PUMPING':'USES ATP',760,MID+100,{font:'800 10.5px Inter',h:20,px:8,color:pump.run>=0?'#3ee6ff':'#8d97b8'})}
+  }
+  info(null);
+  return{
+    frame(dt){if(!paused)st=update(dt);draw();hud()},
+    space:fire
+  };
+})();
+
+/* ================= STATION 5 · PROPAGATION ================= */
+const Prop=(()=>{
+  const S=makeCanvas($('#propCv'),1000,560),ctx=S.ctx,W=1000,H=560;
+  const X0=40,X1=975,TOP=[148,176],BOT=[344,372],PXMS=70,NSP=150,NODES=[],BASEV=85;
+  for(let x=80;x<X1-30;x+=NSP)NODES.push(x);
+  let mode='close',myelin=false,speed=1,charges=true,now=0,spikes=[],probeX=640,drag=false,naIn=0,kOut=0,shownNa=-1,shownK=-1,hAcc=0;
+  const probeHist=new Array(240).fill(-70),amb=[],flux=[];
+  for(let i=0;i<64;i++){const top=i%2===0;amb.push({t:'na',x:rand(X0,X1),y:top?rand(16,128):rand(392,548),top,vx:rand(-10,10),vy:rand(-10,10)})}
+  for(let i=0;i<38;i++)amb.push({t:'k',x:rand(X0+10,X1),y:rand(194,326),inside:true,vx:rand(-10,10),vy:rand(-10,10)});
+  const cap=$('#prCaption');let capT=0;
+  function caption(t){cap.textContent=t;cap.classList.remove('hidden');capT=0}
+  // --- voltage model
+  const nodeMs=(sp,k)=>1.5+(now-(sp.t0+k*NSP/(sp.v*5)))*sp.v/PXMS;
+  const unMs=(sp,x)=>1.5+(now-sp.t0-(x-X0)/sp.v)*sp.v/PXMS;
+  function VatNode(k){let s=-70;for(const sp of spikes)s+=apV(nodeMs(sp,k))+70;return s}
+  function VatX(x){
+    if(myelin){if(x<=NODES[0])return VatNode(0);const last=NODES.length-1;if(x>=NODES[last])return VatNode(last);
+      const k=Math.floor((x-NODES[0])/NSP),t=(x-NODES[k])/NSP;return lerp(VatNode(k),VatNode(k+1),t)}
+    let s=-70;for(const sp of spikes)s+=apV(unMs(sp,x))+70;return s;
+  }
+  function activeMs(arr){let b=null;for(const m of arr)if(m>=1.2&&m<6.5&&(b===null||m<b))b=m;return b}
+  function sites(){const out=[];
+    if(myelin)NODES.forEach((x,k)=>{out.push({x:x-6,t:'na',k});out.push({x:x+6,t:'k',k})});
+    else{let i=0;for(let x=X0+22;x<X1;x+=44)out.push({x,t:i++%2?'k':'na'})}
+    return out}
+  function spawn(t,x,top){
+    let y0,y1;if(t==='na'){y0=top?TOP[0]-26:BOT[1]+26;y1=top?TOP[1]+14:BOT[0]-14;naIn++}else{y0=top?TOP[1]+14:BOT[0]-14;y1=top?TOP[0]-26:BOT[1]+26;kOut++}
+    flux.push({t,x:x+rand(-2,2),y:y0,y0,y1,top,p:0,ph:0,vx:0,vy:0,life:0});
+  }
+  function fire(){
+    if(mode==='race'){startRace();return}
+    if(spikes.length){const sp=spikes[spikes.length-1],ms=myelin?nodeMs(sp,0):unMs(sp,X0);
+      if(ms<5.2){caption(ms<3.2?'⛔ Absolute refractory period — the hillock can\'t fire again yet!':'⏳ Relative refractory period — almost ready… try again in a moment!');return}}
+    spikes.push({t0:now,v:BASEV*speed});const b=$('#prFire');b.classList.remove('fired');void b.offsetWidth;b.classList.add('fired');
+    caption(myelin?'⚡ Fired! Watch it leap from node to node…':'⚡ Fired! Na⁺ rushes in at the front of the wave…');
+  }
+  // --- race
+  const R0=130,R1=890,RV=110,RNS=95;let race={t:0,on:false,fin:[null,null]};
+  function startRace(){race={t:0,on:true,fin:[null,null]};caption('🏁 And they\'re off!');const b=$('#prFire');b.classList.remove('fired');void b.offsetWidth;b.classList.add('fired')}
+  const rDwell=RNS/(RV*6),rNodes=[];for(let x=R0;x<=R1;x+=RNS)rNodes.push(x);
+  const raceVA=x=>apV(1.5+(race.t-(x-R0)/RV)*RV/PXMS);
+  const raceNodeV=k=>apV(1.5+(race.t-k*rDwell)*RV/PXMS);
+  function raceVB(x){if(x<=rNodes[0])return raceNodeV(0);const k=Math.min(rNodes.length-2,Math.floor((x-R0)/RNS)),t=clamp((x-rNodes[k])/RNS,0,1);return lerp(raceNodeV(k),raceNodeV(k+1),t)}
+  // --- UI
+  $$('#prMode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#prMode button').forEach(x=>x.classList.toggle('on',x===b));
+    $('#prFire').innerHTML=mode==='race'?'🏁 Start race':'⚡ Fire action potential';['#prMyWrap','#prSpeedWrap','#prChWrap'].forEach(s=>$(s).classList.toggle('hidden',mode==='race'));
+    $('#prTip').innerHTML=mode==='race'?'<b>🧠 Did you know?</b><p>In multiple sclerosis (MS), the immune system damages myelin. Signals slow down or fail — which is why myelin matters so much for movement and sensation.</p>':'<b>🎯 Try this</b><p>Fire twice, very quickly. The second spike can\'t start until the hillock recovers — that\'s the <b>refractory period</b>, and it\'s also why the signal never travels backward.</p>'});
+  $('#prFire').onclick=fire;
+  $('#prMyelin').onchange=e=>{myelin=e.target.checked;spikes=[];flux.length=0;caption(myelin?'🧈 Myelin on: channels exist only at the nodes of Ranvier':'Myelin off: channels line the whole axon')};
+  $('#prSpeed').oninput=e=>{speed=+e.target.value;$('#prSpeedOut').textContent=speed.toFixed(1).replace('.0','')+'×'};
+  $('#prCharges').onchange=e=>charges=e.target.checked;
+  S.cv.addEventListener('pointerdown',e=>{if(mode!=='close')return;const p=S.pt(e);if(Math.abs(p.x-probeX)<34&&p.y<300){drag=true;S.cv.setPointerCapture(e.pointerId)}});
+  S.cv.addEventListener('pointermove',e=>{if(mode!=='close')return;const p=S.pt(e);if(drag)probeX=clamp(p.x,X0+12,X1-12);S.cv.style.cursor=drag?'grabbing':(Math.abs(p.x-probeX)<34&&p.y<300?'grab':'default')});
+  S.cv.addEventListener('pointerup',()=>drag=false);
+  // --- update
+  function update(dt){
+    now+=dt;
+    spikes=spikes.filter(sp=>myelin?nodeMs(sp,NODES.length-1)<9:unMs(sp,X1)<9);
+    if(mode==='close'){
+      for(const s of sites()){
+        const ms=activeMs(spikes.map(sp=>myelin?nodeMs(sp,s.k):unMs(sp,s.x)));if(ms===null)continue;
+        if(s.t==='na'){const st=naState(ms);if(st.s==='open'&&Math.random()<dt*(myelin?16:13))spawn('na',s.x,Math.random()<.5)}
+        else{const st=kState(ms);if(st.s==='open'&&Math.random()<dt*(myelin?5:6.5))spawn('k',s.x,Math.random()<.5)}
+      }
+      hAcc+=dt;while(hAcc>1/60){hAcc-=1/60;probeHist.push(VatX(probeX));probeHist.shift()}
+    }
+    for(let i=flux.length-1;i>=0;i--){const f=flux[i];
+      if(f.ph===0){f.p+=dt/.45;f.y=lerp(f.y0,f.y1,ease(f.p));if(f.p>=1){f.ph=1;if(f.t==='na'){f.vx=myelin?rand(150,230):rand(45,85);f.vy=rand(-12,12)}else{f.vx=rand(-12,12);f.vy=(f.top?-1:1)*rand(20,40)}}}
+      else{f.life+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.t==='na')f.y=clamp(f.y,TOP[1]+9,BOT[0]-9);if(f.life>(f.t==='na'?1.7:1.2)||f.x>X1+10)flux.splice(i,1)}}
+    for(const a of amb){a.vx+=rand(-40,40)*dt;a.vy+=rand(-40,40)*dt;a.vx=clamp(a.vx,-14,14);a.vy=clamp(a.vy,-14,14);a.x+=a.vx*dt;a.y+=a.vy*dt;
+      if(a.x<X0){a.x=X0;a.vx=Math.abs(a.vx)}if(a.x>X1){a.x=X1;a.vx=-Math.abs(a.vx)}
+      const[y0,y1]=a.inside?[194,326]:a.top?[16,128]:[392,548];if(a.y<y0){a.y=y0;a.vy=Math.abs(a.vy)}if(a.y>y1){a.y=y1;a.vy=-Math.abs(a.vy)}}
+    if(race.on){race.t+=dt;
+      if(!race.fin[1]&&race.t>=(rNodes.length-1)*rDwell){race.fin[1]=race.t;caption('💨 The myelinated axon finishes first!')}
+      if(!race.fin[0]&&R0+race.t*RV>=R1){race.fin[0]=race.t;FX.at(S.cv,50)}
+      if(race.fin[0]&&race.t>race.fin[0]+6)race.on=false}
+    if(naIn!==shownNa){shownNa=naIn;$('#prNa').textContent=naIn}if(kOut!==shownK){shownK=kOut;$('#prK').textContent=kOut}
+    if(!cap.classList.contains('hidden')){capT+=dt;if(capT>2.8)cap.classList.add('hidden')}
+  }
+  // --- draw helpers
+  function myelinBlock(x0,x1,y,h){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#fff3d0');g.addColorStop(.5,'#efc66e');g.addColorStop(1,'#b7842c');
+    rr(ctx,x0,y,x1-x0,h,14);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='rgba(255,240,200,.7)';ctx.lineWidth=1.3;ctx.stroke();
+    ctx.strokeStyle='rgba(140,90,20,.35)';ctx.lineWidth=1;for(let j=1;j<4;j++){ctx.beginPath();ctx.moveTo(x0+10,y+h*j/4);ctx.lineTo(x1-10,y+h*j/4);ctx.stroke()}}
+  function drawClose(){
+    S.begin();
+    let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#081430');g.addColorStop(.5,'#0d1a3e');g.addColorStop(1,'#081430');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#170f3a';ctx.fillRect(X0,TOP[1],X1-X0,BOT[0]-TOP[1]);
+    const sg=ctx.createRadialGradient(-60,260,20,-60,260,170);sg.addColorStop(0,'rgba(109,123,255,.9)');sg.addColorStop(1,'rgba(109,123,255,0)');ctx.fillStyle=sg;ctx.fillRect(0,60,X0+120,400);
+    const Vs=[];for(let x=X0;x<=X1;x+=5)Vs.push(VatX(x));
+    Vs.forEach((v,i)=>{if(v>-62){ctx.fillStyle=vColor(v,clamp((v+62)/100,0,.42));ctx.fillRect(X0+i*5,TOP[1],5.6,BOT[0]-TOP[1])}});
+    for(const a of amb)ion(ctx,a.t,a.x,a.y,5.5,.5,false);
+    Vs.forEach((v,i)=>{ctx.fillStyle=vColor(v,.95);const x=X0+i*5;ctx.fillRect(x,TOP[0],5.6,TOP[1]-TOP[0]);ctx.fillRect(x,BOT[0],5.6,BOT[1]-BOT[0])});
+    ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();for(let x=X0+3;x<X1;x+=7)for(const y of[TOP[0]+3.5,TOP[1]-3.5,BOT[0]+3.5,BOT[1]-3.5]){ctx.moveTo(x+2.3,y);ctx.arc(x,y,2.3,0,TAU)}ctx.fill();
+    const tm=(TOP[0]+TOP[1])/2,bm=(BOT[0]+BOT[1])/2;
+    for(const s of sites()){const ms=activeMs(spikes.map(sp=>myelin?nodeMs(sp,s.k):unMs(sp,s.x)));
+      if(s.t==='na'){const st=ms===null?{s:'closed',o:0,i:0}:naState(ms);ctx.globalAlpha=st.o>.3?1:.55;drawNaCh(ctx,s.x,tm,.25,st);drawNaCh(ctx,s.x,bm,.25,st)}
+      else{const st=ms===null?{s:'closed',o:0}:kState(ms);ctx.globalAlpha=st.o>.3?1:.55;drawKCh(ctx,s.x,tm,.25,st);drawKCh(ctx,s.x,bm,.25,st)}ctx.globalAlpha=1}
+    if(myelin){const segs=[];for(let k=0;k<NODES.length;k++)segs.push([NODES[k]+13,k<NODES.length-1?NODES[k+1]-13:X1+20]);
+      for(const[a,b]of segs){myelinBlock(a,b,TOP[0]-22,TOP[1]-TOP[0]+30);myelinBlock(a,b,BOT[0]-8,BOT[1]-BOT[0]+30)}
+      NODES.forEach((x,k)=>{const v=VatNode(k);if(v>-50){ctx.fillStyle=vColor(v,clamp((v+50)/90,0,.5));ctx.beginPath();ctx.arc(x,(TOP[0]+BOT[1])/2,60,0,TAU);ctx.fill()}})}
+    for(const f of flux)ion(ctx,f.t,f.x,f.y,7.5,f.ph?1-f.life/(f.t==='na'?1.7:1.2):1,true);
+    if(charges){ctx.font='800 14px Inter';ctx.textAlign='center';ctx.textBaseline='middle';
+      const xs=myelin?NODES:Array.from({length:37},(_,i)=>X0+12+i*25);
+      for(const x of xs){const v=VatX(x),flip=v>-15;
+        ctx.fillStyle=flip?'#6ec8ff':'#ff7ea6';ctx.fillText(flip?'−':'+',x,TOP[0]-(myelin?32:10));ctx.fillText(flip?'−':'+',x,BOT[1]+(myelin?32:11));
+        ctx.fillStyle=flip?'#ff7ea6':'#6ec8ff';ctx.fillText(flip?'+':'−',x,TOP[1]+11);ctx.fillText(flip?'+':'−',x,BOT[0]-11)}}
+    ctx.font='800 11px Inter';ctx.textAlign='left';ctx.fillStyle='rgba(150,200,255,.6)';ctx.fillText('OUTSIDE (extracellular fluid)',X0+80,22);ctx.fillStyle='rgba(200,170,255,.65)';ctx.fillText('INSIDE THE AXON',X0+80,BOT[0]-24);
+    ctx.save();ctx.translate(18,260);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillStyle='rgba(220,225,255,.75)';ctx.fillText('FROM CELL BODY',0,0);ctx.restore();
+    // probe + inset
+    const pv=VatX(probeX);
+    const ng=ctx.createLinearGradient(probeX-3,0,probeX+3,0);ng.addColorStop(0,'#7c86a8');ng.addColorStop(.5,'#f2f5ff');ng.addColorStop(1,'#7c86a8');
+    ctx.fillStyle=ng;ctx.beginPath();ctx.moveTo(probeX-3.5,28);ctx.lineTo(probeX+3.5,28);ctx.lineTo(probeX+.8,262);ctx.lineTo(probeX-.8,262);ctx.closePath();ctx.fill();
+    ball(ctx,'#ffffff',probeX,262,4,1,'',2);ctx.fillStyle=vColor(pv,.35);ctx.beginPath();ctx.arc(probeX,262,14,0,TAU);ctx.fill();
+    rr(ctx,probeX-30,6,60,24,12);ctx.fillStyle=drag?'#3ee6ff':'rgba(62,230,255,.85)';ctx.fill();ctx.fillStyle='#04101f';ctx.font='800 11px Inter';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('⇆ drag',probeX,18.5);
+    const ix=710,iy=398,iw=270,ih=146,Yp=v=>iy+ih-14-(v+90)/140*(ih-46);
+    rr(ctx,ix,iy,iw,ih,14);ctx.fillStyle='rgba(4,8,20,.92)';ctx.fill();ctx.strokeStyle='rgba(62,230,255,.35)';ctx.lineWidth=1;ctx.stroke();
+    ctx.textAlign='left';ctx.font='800 11px Inter';ctx.fillStyle='#8d97b8';ctx.fillText('🔌 ELECTRODE READING',ix+12,iy+18);ctx.textAlign='right';ctx.font='800 15px "Space Grotesk", Inter';ctx.fillStyle=vColor(pv);ctx.fillText(fmtV(pv),ix+iw-12,iy+19);
+    ctx.setLineDash([5,5]);ctx.strokeStyle='rgba(255,176,32,.6)';ctx.beginPath();ctx.moveTo(ix+10,Yp(-55));ctx.lineTo(ix+iw-10,Yp(-55));ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle='#3ee6ff';ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.beginPath();probeHist.forEach((v,i)=>{const x=ix+10+i/(probeHist.length-1)*(iw-20);i?ctx.lineTo(x,Yp(v)):ctx.moveTo(x,Yp(v))});ctx.stroke();
+    // zone labels
+    if(spikes.length){const sp=spikes[spikes.length-1];
+      if(!myelin){const xf=X0+(now-sp.t0)*sp.v;
+        if(xf-25>X0&&xf-25<X1+20)pill(ctx,'Na⁺ rushing IN ↓',clamp(xf-25,90,900),TOP[0]-48,{color:'#ffcf6a',stroke:'rgba(255,176,32,.6)'});
+        if(xf-85>X0&&xf-85<X1)pill(ctx,'K⁺ flowing OUT ↓',clamp(xf-85,90,640),BOT[1]+48,{color:'#d4b8ff',stroke:'rgba(176,124,255,.6)'});
+        if(xf-190>X0+40&&xf-190<X1)pill(ctx,'Refractory — can\'t fire backward',clamp(xf-190,140,870),260,{color:'#ff9fbf',stroke:'rgba(255,95,162,.5)',font:'700 11.5px Inter'});
+        if(xf>X0&&xf<X1-60)pill(ctx,'next patch → threshold ⟶',Math.min(xf+80,900),232,{color:'#9ff3ff',font:'700 11px Inter',bg:'rgba(6,10,26,.6)'});
+      }else{NODES.forEach((x,k)=>{const ms=nodeMs(sp,k);if(ms>=1.5&&ms<2.3)pill(ctx,'⚡ Node fires!',x,TOP[0]-56,{color:'#ffcf6a',stroke:'rgba(255,176,32,.6)'})})}
+    }
+    pill(ctx,mode==='close'&&myelin?'Myelinated axon · saltatory conduction':'Unmyelinated axon · continuous conduction',X0+170,H-20,{font:'800 11.5px Inter',color:'#c6cee9',stroke:'rgba(160,180,255,.25)'});
+  }
+  function drawRace(){
+    S.begin();
+    let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#081430');g.addColorStop(1,'#0d0b2a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    const lanes=[{y:200,my:false,n:'Unmyelinated axon',V:raceVA,front:R0+race.t*RV},{y:410,my:true,n:'Myelinated axon',V:raceVB,front:null}];
+    ctx.setLineDash([8,8]);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(R1,90);ctx.lineTo(R1,500);ctx.stroke();ctx.setLineDash([]);
+    ctx.font='26px sans-serif';ctx.textAlign='center';ctx.fillText('🏁',R1,78);
+    lanes.forEach((L,li)=>{
+      const sg=ctx.createRadialGradient(R0-50,L.y,6,R0-50,L.y,52);sg.addColorStop(0,'#c3ceff');sg.addColorStop(.5,'#6d7bff');sg.addColorStop(1,'#3a2a9e');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(R0-50,L.y,42,0,TAU);ctx.fill();
+      for(let x=R0-12;x<R1+20;x+=4){const v=L.V(x);ctx.fillStyle=vColor(v,1);ctx.fillRect(x,L.y-17,4.6,34)}
+      const hg=ctx.createLinearGradient(0,L.y-17,0,L.y+17);hg.addColorStop(0,'rgba(255,255,255,.25)');hg.addColorStop(.5,'rgba(255,255,255,0)');hg.addColorStop(1,'rgba(0,0,0,.3)');ctx.fillStyle=hg;ctx.fillRect(R0-12,L.y-17,R1-R0+32,34);
+      if(L.my){for(let k=0;k<rNodes.length-1;k++)myelinBlock(rNodes[k]+9,rNodes[k+1]-9,L.y-26,52);
+        rNodes.forEach((x,k)=>{const v=raceNodeV(k);if(v>-40){ctx.fillStyle=vColor(v,.45);ctx.beginPath();ctx.arc(x,L.y,34,0,TAU);ctx.fill()}})}
+      for(const[dx,dy]of[[30,-28],[44,0],[30,28]]){ctx.strokeStyle='#d76be0';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(R1+18,L.y);ctx.quadraticCurveTo(R1+30,L.y+dy*.3,R1+dx+18,L.y+dy);ctx.stroke();ball(ctx,'#ff5fa2',R1+dx+22,L.y+dy,9,1,'',1)}
+      if(!L.my&&race.on&&L.front<R1){const r=ctx.createRadialGradient(L.front,L.y,2,L.front,L.y,46);r.addColorStop(0,'rgba(255,240,200,.9)');r.addColorStop(1,'rgba(255,176,32,0)');ctx.fillStyle=r;ctx.beginPath();ctx.arc(L.front,L.y,46,0,TAU);ctx.fill()}
+      ctx.textAlign='left';ctx.font='800 15px "Space Grotesk", Inter';ctx.fillStyle='#eaf0ff';ctx.fillText(L.n,R0-10,L.y-52);
+      ctx.font='700 12px Inter';ctx.fillStyle='#9aa6cb';ctx.fillText(L.my?'Channels only at the nodes — the signal jumps':'Every patch of membrane must fire in turn',R0-10,L.y-34);
+      const fin=race.fin[li],tt=fin??(race.on?race.t:null);
+      if(tt!==null)pill(ctx,fin?`🏁 ${fin.toFixed(2)} s`:`⏱ ${tt.toFixed(2)} s`,R1-70,L.y-52,{font:'800 13px Inter',color:fin?'#3dffa0':'#eaf0ff',stroke:fin?'rgba(61,255,160,.6)':'rgba(255,255,255,.2)'});
+    });
+    if(!race.on&&!race.fin[0])pill(ctx,'Press  🏁 Start race  to fire both axons at once',W/2,300,{font:'800 15px Inter',h:36,px:18,stroke:'rgba(62,230,255,.5)'});
+    if(race.fin[0]&&race.fin[1])pill(ctx,`🏆 Myelin wins — ${(race.fin[0]/race.fin[1]).toFixed(0)}× faster here! (Real axons: ~1 m/s vs up to 120 m/s)`,W/2,300,{font:'800 14px Inter',h:36,px:18,color:'#ffe45c',stroke:'rgba(255,228,92,.6)'});
+    pill(ctx,'Not to scale · slowed way down so you can see it',W/2,H-20,{font:'700 11px Inter',color:'#8d97b8'});
+  }
+  return{
+    frame(dt){update(dt);mode==='close'?drawClose():drawRace()},
+    space:fire
+  };
+})();
+
+/* ================= STATION 6 · SYNAPSE ================= */
+const Syn=(()=>{
+  const S=makeCanvas($('#synCv'),1000,600),ctx=S.ctx,W=1000,H=600,PB=262,PT=350,MIDC=(PB+PT)/2;
+  const CA=[350,650],DOCK=[395,447,500,553,605].map(x=>({x,busy:null})),TRANS=[285,715],REC=[360,430,500,570,640].map(x=>({x,nt:null}));
+  const MITO=[{x:240,y:96,a:.5},{x:768,y:82,a:-.4}];
+  const STEP_T=[0,1.0,1.5,2.6,3.4,5.0];
+  const CAPS=['⚡ The action potential arrives at the axon terminal','🟢 Voltage-gated Ca²⁺ channels open — Ca²⁺ floods in','🫧 Ca²⁺ triggers vesicles to dock at the membrane','💥 Exocytosis! Neurotransmitter spills into the cleft','🔑 Neurotransmitter binds receptors — Na⁺ enters the next cell','♻️ Clean-up: reuptake pumps & enzymes clear the cleft'];
+  const drugs={ca:false,reup:false,rec:false,enz:false};
+  let GAIN=6.5,guided=false,labels=true,paused=false,time=0,caOpen=0,postV=-70,postSpike=0,postRefr=0,lastFire=-9,succeeded=false,curStep=-2,capT=0;
+  const cnt={rel:0,bind:0,rec:0,post:0},ves=[],nts=[],caP=[],naP=[],enz=[],waves=[],fires=[],respawn=[],cleft=[];
+  const cap=$('#sCaption'),lis=$$('#sSteps li');
+  function caption(t){cap.textContent=t;cap.classList.remove('hidden');capT=0}
+  function freeHome(){for(let k=0;k<300;k++){const x=rand(250,750),y=rand(52,196);if(MITO.some(m=>Math.hypot(m.x-x,m.y-y)<78))continue;if(ves.some(v=>Math.hypot(v.hx-x,v.hy-y)<52))continue;return[x,y]}return[rand(300,700),rand(80,180)]}
+  function mkVes(x,y,st='idle',fill=1){const nt=[];for(let i=0;i<7;i++){const a=rand(0,TAU),r=rand(2,11);nt.push([Math.cos(a)*r,Math.sin(a)*r])}return{x,y,hx:x,hy:y,st,p:0,fill,nt,ph:rand(0,TAU),site:null,sx:x,sy:y,wait:0,rel:false,r:20}}
+  for(let i=0;i<9;i++){const h=freeHome();ves.push(mkVes(h[0],h[1]))}
+  for(let i=0;i<9;i++)cleft.push({t:'ca',x:rand(250,750),y:rand(PB+10,PT-10),vx:0,vy:0});
+  for(let i=0;i<10;i++)cleft.push({t:'na',x:rand(250,750),y:rand(PB+10,PT-10),vx:0,vy:0});
+  for(let i=0;i<2;i++)enz.push({x:rand(340,660),y:MIDC+rand(-8,8),vx:rand(-15,15),chomp:0});
+  // UI
+  const fireBtn=$('#sFire'),contBtn=$('#sCont');
+  function fire(){if(paused){cont();return}if(time-lastFire<.35)return;lastFire=time;fires.push({t:0,ca:false,dock:false,shown:-1});waves.push({t:0});fireBtn.classList.remove('fired');void fireBtn.offsetWidth;fireBtn.classList.add('fired')}
+  function cont(){paused=false;contBtn.classList.add('hidden')}
+  fireBtn.onclick=fire;contBtn.onclick=cont;
+  $('#sGuided').onchange=e=>{guided=e.target.checked;if(!guided)cont()};
+  $('#sLabels').onchange=e=>labels=e.target.checked;
+  const DMSG={ca:'🚫 Ca²⁺ channels blocked. Predict: what happens when the next AP arrives?',reup:'♻️ Reuptake blocked — neurotransmitter will linger in the cleft…',rec:'🔒 Receptors blocked — neurotransmitter can\'t bind to them.',enz:'✂️ Breakdown enzymes blocked — neurotransmitter isn\'t destroyed.'};
+  $$('[data-drug]').forEach(cb=>cb.onchange=()=>{drugs[cb.dataset.drug]=cb.checked;if(cb.checked)FX.toast(DMSG[cb.dataset.drug])});
+  function dock(){let n=0;for(const d of shuffleArr(DOCK.slice())){if(d.busy||n>=2)continue;let best=null,bd=1e9;for(const v of ves){if(v.st!=='idle'||v.fill<1)continue;const dd=Math.hypot(v.x-d.x,v.y-PB);if(dd<bd){bd=dd;best=v}}
+      if(best){best.st='dock';best.p=0;best.sx=best.x;best.sy=best.y;best.site=d;d.busy=best;n++}}
+    if(!n)caption('⚠️ No full vesicles ready — they need time to be recycled and refilled!')}
+  function release(v){for(let i=0;i<8;i++)nts.push({x:v.x+rand(-9,9),y:PB+5,vx:rand(-70,70),vy:rand(50,120),st:'free',t:0,a:1,age:0});cnt.rel+=8;bump($('#sRel'),cnt.rel);waves.push({ring:true,x:v.x,t:0})}
+  function update(dt){
+    time+=dt;
+    for(const f of fires){f.t+=dt;
+      if(f.t>=1&&!f.ca){f.ca=true;if(!drugs.ca)caOpen=Math.max(caOpen,1.4)}
+      if(f.t>=1.5&&!f.dock){f.dock=true;if(!drugs.ca)dock();else caption('🚫 Ca²⁺ channels are blocked — no Ca²⁺ enters, so no neurotransmitter is released!')}
+    }
+    const lf=fires[fires.length-1];
+    if(lf){let si=0;for(let i=0;i<STEP_T.length;i++)if(lf.t>=STEP_T[i])si=i;
+      if(si>lf.shown&&lf.t<9){lf.shown=si;if(!(drugs.ca&&si>=2))caption(CAPS[si]);if(guided&&si>0&&!(drugs.ca&&si>=2)){paused=true;contBtn.classList.remove('hidden')}}
+      const step=lf.t<10?si:-1;if(step!==curStep){curStep=step;lis.forEach((li,i)=>{li.classList.toggle('on',i===step);li.classList.toggle('past',step>=0&&i<step)})}}
+    for(let i=fires.length-1;i>=0;i--)if(fires[i].t>12)fires.splice(i,1);
+    for(let i=waves.length-1;i>=0;i--){waves[i].t+=dt;if(waves[i].t>(waves[i].ring?.8:1.6))waves.splice(i,1)}
+    // Ca channels & ions
+    caOpen-=dt;const caOn=caOpen>0&&!drugs.ca;
+    if(caOn)for(const x of CA)if(Math.random()<dt*10)caP.push({x:x+rand(-26,26),y:PB+rand(26,40),cx:x,ph:0,p:0,life:0,vx:0,vy:0});
+    for(let i=caP.length-1;i>=0;i--){const c=caP[i];
+      if(c.ph===0){c.p+=dt/.55;const u=ease(c.p);c.x=lerp(c.x,c.cx,Math.min(1,dt*8));c.y=lerp(PB+32,PB-22,u);if(c.p>=1){c.ph=1;c.vx=(500-c.cx)*rand(.15,.35);c.vy=-rand(10,40)}}
+      else{c.life+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=Math.pow(.4,dt);if(c.life>2.2)caP.splice(i,1)}}
+    // vesicles
+    for(const v of ves){
+      if(v.st==='idle'){v.fill=Math.min(1,v.fill+dt/3);v.x=v.hx+Math.sin(time*.8+v.ph)*4;v.y=v.hy+Math.cos(time*.7+v.ph)*4}
+      else if(v.st==='bud'){v.p+=dt/1.6;v.x=lerp(v.sx,v.hx,ease(v.p));v.y=lerp(v.sy,v.hy,ease(v.p));v.fill=Math.min(1,v.fill+dt/3);if(v.p>=1)v.st='idle'}
+      else if(v.st==='dock'){v.p+=dt/.9;v.x=lerp(v.sx,v.site.x,ease(v.p));v.y=lerp(v.sy,PB-22,ease(v.p));if(v.p>=1){v.st='docked';v.wait=.35}}
+      else if(v.st==='docked'){v.wait-=dt;if(v.wait<=0){v.st='fuse';v.p=0}}
+      else if(v.st==='fuse'){v.p+=dt/.8;v.x=v.site.x;v.y=PB-22+ease(v.p)*20;v.r=20*(1-v.p*.6);if(v.p>.3&&!v.rel){v.rel=true;release(v)}if(v.p>=1){v.st='gone';v.site.busy=null;respawn.push({t:2.2})}}
+    }
+    for(let i=ves.length-1;i>=0;i--)if(ves[i].st==='gone')ves.splice(i,1);
+    for(let i=respawn.length-1;i>=0;i--){respawn[i].t-=dt;if(respawn[i].t<=0){respawn.splice(i,1);const h=freeHome(),nv=mkVes(rand(300,700),PB-26,'bud',0);nv.sx=nv.x;nv.sy=nv.y;nv.hx=h[0];nv.hy=h[1];ves.push(nv)}}
+    // neurotransmitters
+    for(let i=nts.length-1;i>=0;i--){const n=nts[i];
+      if(n.st==='free'){n.age+=dt;n.vx+=rand(-520,520)*dt;n.vy+=rand(-520,520)*dt+25*dt;const d=Math.pow(.25,dt);n.vx*=d;n.vy*=d;const sp=Math.hypot(n.vx,n.vy);if(sp>150){n.vx*=150/sp;n.vy*=150/sp}
+        n.x+=n.vx*dt;n.y+=n.vy*dt;
+        if(n.y<PB+6){n.y=PB+6;n.vy=Math.abs(n.vy)}if(n.y>PT-7){n.y=PT-7;n.vy=-Math.abs(n.vy)}if(n.x<232){n.x=232;n.vx=Math.abs(n.vx)}if(n.x>768){n.x=768;n.vx=-Math.abs(n.vx)}
+        if(n.y>PT-17)for(const r of REC){if(!r.nt&&Math.abs(n.x-r.x)<13){if(drugs.rec){n.vy=-90;break}r.nt=n;n.rec=r;n.st='bound';n.t=rand(.8,1.5);n.x=r.x;n.y=PT-11;cnt.bind++;bump($('#sBind'),cnt.bind);break}}
+        if(n.st==='free'&&!drugs.reup)for(const tx of TRANS)if(Math.hypot(n.x-tx,n.y-(PB+8))<28&&Math.random()<dt*7){n.st='reup';n.t=0;n.sx=n.x;n.sy=n.y;n.tx=tx;break}
+        if(n.st==='free'&&!drugs.enz)for(const e of enz)if(Math.hypot(n.x-e.x,n.y-e.y)<22&&Math.random()<dt*5){n.st='deg';n.t=0;e.chomp=.35;break}
+        if(n.st==='free'&&n.age>25){n.st='deg';n.t=0}
+      }else if(n.st==='bound'){n.t-=dt;if(n.t<=0){n.st='free';n.vy=-rand(70,110);n.vx=rand(-40,40);n.y=PT-18;n.rec.nt=null;n.rec=null}}
+      else if(n.st==='reup'){n.t+=dt/.8;n.x=lerp(n.sx,n.tx,ease(n.t));n.y=lerp(n.sy,PB-34,ease(n.t));n.a=1-clamp((n.t-.6)/.4,0,1);if(n.t>=1){nts.splice(i,1);cnt.rec++;bump($('#sRec'),cnt.rec)}}
+      else if(n.st==='deg'){n.t+=dt;if(n.t>=.7)nts.splice(i,1)}
+    }
+    for(const e of enz){e.vx+=rand(-30,30)*dt;e.vx=clamp(e.vx,-18,18);e.x+=e.vx*dt;if(e.x<320){e.x=320;e.vx=Math.abs(e.vx)}if(e.x>680){e.x=680;e.vx=-Math.abs(e.vx)}e.chomp=Math.max(0,e.chomp-dt)}
+    for(const c of cleft){c.vx+=rand(-60,60)*dt;c.vy+=rand(-60,60)*dt;c.vx=clamp(c.vx,-18,18);c.vy=clamp(c.vy,-18,18);c.x+=c.vx*dt;c.y+=c.vy*dt;
+      if(c.x<240){c.x=240;c.vx=Math.abs(c.vx)}if(c.x>760){c.x=760;c.vx=-Math.abs(c.vx)}if(c.y<PB+9){c.y=PB+9;c.vy=Math.abs(c.vy)}if(c.y>PT-9){c.y=PT-9;c.vy=-Math.abs(c.vy)}}
+    // receptors -> Na into postsynaptic cell
+    let bound=0;for(const r of REC)if(r.nt){bound++;if(Math.random()<dt*7)naP.push({x:r.x+rand(-2,2),y:PT-24,p:0,life:0,vx:rand(-20,20)})}
+    for(let i=naP.length-1;i>=0;i--){const p=naP[i];if(p.p<1){p.p+=dt/.5;p.y=lerp(PT-24,PT+30,ease(p.p))}else{p.life+=dt;p.y+=30*dt;p.x+=p.vx*dt;if(p.life>1.1)naP.splice(i,1)}}
+    // postsynaptic potential
+    postV+=dt*(-(postV+70)/.8+GAIN*bound);postRefr-=dt;if(postSpike>0)postSpike-=dt;
+    if(postV>=-55&&postRefr<=0){postSpike=1.5;postRefr=2.5;postV=-74;cnt.post++;bump($('#sPost'),cnt.post);caption('⚡ Threshold reached — the postsynaptic neuron fires its own action potential!');
+      if(!succeeded){succeeded=true;FX.at(S.cv,90);FX.toast('🎉 Signal relayed! You made the next neuron fire.');$('#sTip').innerHTML='<b>🎉 Challenge complete!</b><p>Adding up many small inputs over time is called <b>temporal summation</b>. Real neurons add up thousands of synapses before deciding whether to fire.</p>'}}
+    if(!cap.classList.contains('hidden')&&!paused){capT+=dt;if(capT>3)cap.classList.add('hidden')}
+  }
+  // drawing
+  function prePath(){ctx.beginPath();ctx.moveTo(150,-10);ctx.lineTo(150,150);ctx.bezierCurveTo(150,228,195,PB,272,PB);ctx.lineTo(728,PB);ctx.bezierCurveTo(805,PB,850,228,850,150);ctx.lineTo(850,-10);ctx.closePath()}
+  function postPath(){ctx.beginPath();ctx.moveTo(110,H+10);ctx.lineTo(110,PT+46);ctx.bezierCurveTo(110,PT+10,140,PT,200,PT);ctx.lineTo(800,PT);ctx.bezierCurveTo(860,PT,890,PT+10,890,PT+46);ctx.lineTo(890,H+10);ctx.closePath()}
+  function membrane(glow){ctx.lineJoin='round';ctx.strokeStyle=glow>0?mix('#8ea2e0','#ffd36a',glow):'#8ea2e0';ctx.lineWidth=11;ctx.shadowColor='#ffb020';ctx.shadowBlur=glow*30;ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,214,150,.45)';ctx.lineWidth=3;ctx.stroke()}
+  function draw(){
+    S.begin();
+    let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#061028');g.addColorStop(1,'#08102a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    // post cell
+    postPath();g=ctx.createLinearGradient(0,PT,0,H);g.addColorStop(0,'#2a1856');g.addColorStop(1,'#120a2c');ctx.fillStyle=g;ctx.fill();
+    if(postSpike>0){const u=1-postSpike/1.5,y=PT+u*(H-PT);ctx.save();postPath();ctx.clip();const bg=ctx.createLinearGradient(0,y-90,0,y+20);bg.addColorStop(0,'rgba(255,176,32,0)');bg.addColorStop(.8,`rgba(255,176,32,${.55*(1-u)})`);bg.addColorStop(1,'rgba(255,176,32,0)');ctx.fillStyle=bg;ctx.fillRect(0,y-90,W,110);ctx.restore()}
+    postPath();membrane(postSpike>1.1?(postSpike-1.1)/.4:0);
+    // pre terminal
+    prePath();g=ctx.createLinearGradient(0,0,0,PB);g.addColorStop(0,'#17205c');g.addColorStop(1,'#291a5e');ctx.fillStyle=g;ctx.fill();
+    let mg=0;
+    for(const w of waves){if(w.ring)continue;const u=w.t/1.1,y=ease(Math.min(1,u))*PB;ctx.save();prePath();ctx.clip();const bg=ctx.createLinearGradient(0,y-110,0,y+12);bg.addColorStop(0,'rgba(255,176,32,0)');bg.addColorStop(.85,`rgba(255,190,60,${.6*clamp(1.6-w.t,0,1)})`);bg.addColorStop(1,'rgba(255,176,32,0)');ctx.fillStyle=bg;ctx.fillRect(0,y-110,W,122);ctx.restore();
+      if(w.t>.7)mg=Math.max(mg,clamp(1-(w.t-.9)/.7,0,1))}
+    // mitochondria
+    for(const m of MITO){ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.a);ctx.beginPath();ctx.ellipse(0,0,52,22,0,0,TAU);ctx.fillStyle='rgba(255,130,90,.22)';ctx.fill();ctx.strokeStyle='#ff9b6b';ctx.lineWidth=2.5;ctx.stroke();
+      ctx.strokeStyle='rgba(255,170,130,.7)';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-40,0);for(let i=0;i<8;i++)ctx.lineTo(-36+i*10,i%2?-13:13);ctx.stroke();ctx.restore()}
+    // vesicles
+    for(const v of ves){const r=v.r;ctx.beginPath();ctx.arc(v.x,v.y,r,0,TAU);ctx.fillStyle='rgba(255,95,162,.13)';ctx.fill();ctx.lineWidth=3.5;ctx.strokeStyle=v.st==='docked'||v.st==='fuse'?'#ffd0e4':'rgba(255,170,210,.85)';ctx.stroke();
+      const n=Math.round(v.nt.length*v.fill)*(v.rel?0:1);for(let i=0;i<n;i++)ball(ctx,'#ff5fa2',v.x+v.nt[i][0]*r/20,v.y+v.nt[i][1]*r/20,3.6,1,'',.6)}
+    prePath();membrane(mg);
+    // fusion pores
+    for(const v of ves)if(v.st==='fuse'&&v.p>.25){const o=clamp((v.p-.25)*2.2,0,1);ctx.fillStyle='#071028';ctx.beginPath();ctx.ellipse(v.x,PB,v.r*o+2,7,0,0,TAU);ctx.fill();
+      ctx.strokeStyle='rgba(255,170,210,.85)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(v.x,v.y,v.r,Math.PI*.15+o*.4,Math.PI*.85-o*.4,true);ctx.stroke()}
+    for(const w of waves)if(w.ring){ctx.strokeStyle=`rgba(255,95,162,${1-w.t/.8})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(w.x,PB+4,10+w.t*60,0,Math.PI);ctx.stroke()}
+    // Ca channels
+    const caOn=caOpen>0&&!drugs.ca;
+    for(const x of CA){const gap=caOn?12:3;if(caOn){const cg=ctx.createRadialGradient(x,PB,2,x,PB,34);cg.addColorStop(0,'rgba(52,245,162,.55)');cg.addColorStop(1,'rgba(52,245,162,0)');ctx.fillStyle=cg;ctx.beginPath();ctx.arc(x,PB,34,0,TAU);ctx.fill()}
+      for(const s of[-1,1]){rr(ctx,x+s*(gap/2+7)-7,PB-17,14,34,6);ctx.fillStyle='#1f9e6c';ctx.fill();ctx.strokeStyle='#8affc9';ctx.lineWidth=1.3;ctx.stroke()}
+      if(drugs.ca){ball(ctx,'#ff5a6e',x,PB+16,8,1,'',1);ctx.fillStyle='#fff';ctx.font='900 10px Inter';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✕',x,PB+16.5)}}
+    // transporters
+    for(const x of TRANS){rr(ctx,x-17,PB-14,34,28,11);ctx.fillStyle=drugs.reup?'#4a5270':'#1b8fb0';ctx.fill();ctx.strokeStyle=drugs.reup?'#8d97b8':'#8ff0ff';ctx.lineWidth=1.5;ctx.stroke();
+      ctx.fillStyle='#fff';ctx.font='800 14px Inter';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(drugs.reup?'✕':'↑',x,PB+1)}
+    // receptors
+    for(const r of REC){const open=!!r.nt,gap=open?12:3;
+      if(open){const cg=ctx.createLinearGradient(0,PT-20,0,PT+24);cg.addColorStop(0,'rgba(255,176,32,0)');cg.addColorStop(.5,'rgba(255,176,32,.6)');cg.addColorStop(1,'rgba(255,176,32,0)');ctx.fillStyle=cg;ctx.fillRect(r.x-gap/2-2,PT-20,gap+4,44)}
+      for(const s of[-1,1]){rr(ctx,r.x+s*(gap/2+7)-7,PT-18,14,38,6);ctx.fillStyle=open?'#2bd9c4':'#178f87';ctx.fill();ctx.strokeStyle='#9ffff0';ctx.lineWidth=1.3;ctx.stroke()}
+      if(drugs.rec){ctx.fillStyle='#8d97b8';ctx.beginPath();ctx.moveTo(r.x-9,PT-26);ctx.lineTo(r.x+9,PT-26);ctx.lineTo(r.x,PT-14);ctx.closePath();ctx.fill()}}
+    // cleft label
+    ctx.font='800 13px Inter';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(200,215,255,.16)';ctx.fillText('S Y N A P T I C   C L E F T',500,MIDC);
+    for(const c of cleft)ion(ctx,c.t,c.x,c.y,6.5,.55,false);
+    for(const c of caP)ion(ctx,'ca',c.x,c.y,7.5,c.ph?1-c.life/2.2:1,true);
+    for(const p of naP)ion(ctx,'na',p.x,p.y,7.5,p.p<1?1:1-p.life/1.1,true);
+    for(const e of enz){ctx.save();ctx.translate(e.x,e.y);const mo=.25+Math.abs(Math.sin(time*6))*.25+e.chomp;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,12,mo,TAU-mo);ctx.closePath();
+      ctx.fillStyle=drugs.enz?'#4a5270':'#c9b8ff';ctx.fill();ctx.strokeStyle=drugs.enz?'#8d97b8':'#fff';ctx.lineWidth=1.2;ctx.stroke();ctx.restore()}
+    for(const n of nts){if(n.st==='deg'){const u=n.t/.7;for(const s of[-1,1])ball(ctx,'#ff5fa2',n.x+s*u*10,n.y+u*4,2.4,1-u,'',.5);continue}ball(ctx,'#ff5fa2',n.x,n.y,4.6,n.a,'',1.3)}
+    if(labels){
+      ctx.font='800 11.5px Inter';ctx.textAlign='center';ctx.fillStyle='rgba(200,215,255,.7)';ctx.fillText('PRESYNAPTIC AXON TERMINAL',500,22);ctx.fillText('POSTSYNAPTIC NEURON (dendrite)',500,H-18);
+      const v0=ves.find(v=>v.st==='idle');if(v0){const lx=v0.x+(v0.x<500?80:-80),ly=v0.y-30;ctx.strokeStyle='rgba(255,200,230,.6)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(v0.x+(v0.x<500?14:-14),v0.y-12);ctx.stroke();pill(ctx,'Synaptic vesicle',lx,ly,{font:'700 11.5px Inter',color:'#ffc2dc'})}
+      pill(ctx,'Mitochondrion (ATP)',MITO[0].x,MITO[0].y+44,{font:'700 11px Inter',color:'#ffb59a'});
+      CA.forEach(x=>pill(ctx,'Ca²⁺ channel',x,PB-40,{font:'700 11px Inter',color:'#8affc9'}));
+      [[TRANS[0],170],[TRANS[1],830]].forEach(([tx,lx])=>{ctx.strokeStyle='rgba(143,240,255,.5)';ctx.beginPath();ctx.moveTo(lx,PB+52);ctx.lineTo(tx,PB+12);ctx.stroke();pill(ctx,'Reuptake pump',lx,PB+52,{font:'700 11px Inter',color:'#8ff0ff'})});
+      pill(ctx,'Receptors (ligand-gated channels)',500,PT+48,{font:'700 11px Inter',color:'#9ffff0'});
+      if(enz[0])pill(ctx,'enzyme',enz[0].x,enz[0].y-22,{font:'700 10px Inter',h:18,px:7,color:'#d8cbff',bg:'rgba(6,10,26,.6)'});
+    }
+  }
+  function hud(){const shown=postSpike>1.15?30:postV;const e=$('#sVm');e.textContent=fmtV(shown);e.style.color=vColor(shown);$('#sBar').style.width=clamp((shown+80)/40*100,0,100)+'%'}
+  return{
+    frame(dt){if(!paused)update(dt);draw();hud()},
+    space:fire,
+    dbg:()=>({postV,bound:REC.filter(r=>r.nt).length,nts:nts.length}),setGain:g=>GAIN=g
+  };
+})();
+
+/* ================= QUIZZES & XP ================= */
+const QUIZ={
+  pump:[
+    {q:'Each cycle of the Na⁺/K⁺ pump moves…',o:['3 Na⁺ out and 2 K⁺ in','2 Na⁺ out and 3 K⁺ in','3 Na⁺ in and 2 K⁺ out','1 Na⁺ out and 1 K⁺ in'],e:'Three sodium ions leave and two potassium ions enter for every ATP — a net loss of one positive charge from the cell.',h:'Watch the counters on the right as the pump cycles.'},
+    {q:'What makes the pump change shape so it opens to the outside?',o:['A phosphate from ATP attaching to it','K⁺ ions binding inside the cell','The voltage reaching −55 mV','Ca²⁺ entering the cell'],e:'ATP is split into ADP + phosphate. The phosphate attaches to the pump (phosphorylation), which flips its shape.',h:'Look at what happens right before the pump flips (step 3).'},
+    {q:'Why is the Na⁺/K⁺ pump an example of ACTIVE transport?',o:['It moves ions against their concentration gradients using energy','It moves ions down their concentration gradients','It only works during an action potential','It lets ions flow freely through an open pore'],e:'Na⁺ is already crowded outside and K⁺ inside. Pushing them further "uphill" takes energy from ATP.',h:'Active transport always costs energy. Which way are the ions going compared to where they\'re crowded?'}],
+  graph:[
+    {q:'What happens when the membrane reaches threshold (about −55 mV)?',o:['Voltage-gated Na⁺ channels open rapidly','Voltage-gated K⁺ channels close','The Na⁺/K⁺ pump stops working','Neurotransmitter is released'],e:'At threshold, voltage-gated Na⁺ channels snap open, Na⁺ rushes in, and the rising phase (depolarization) begins.',h:'Drag the playhead to phase 3 and check which channel opens.'},
+    {q:'Which ion movement causes repolarization?',o:['K⁺ flowing out of the cell','Na⁺ flowing into the cell','K⁺ flowing into the cell','Cl⁻ flowing out of the cell'],e:'Voltage-gated K⁺ channels open and positive K⁺ leaves, bringing the voltage back down.',h:'Repolarization = the voltage falls. Which positive ion leaves?'},
+    {q:'A stronger stimulus (above threshold) produces…',o:['An action potential of the same size — it\'s all-or-none','A taller action potential','A longer-lasting action potential','No action potential'],e:'Action potentials are all-or-none. A stronger stimulus causes more frequent spikes, not bigger ones. Test it in the Stimulus Lab!',h:'Try strength 4 and strength 10 in the Stimulus Lab. Compare the peaks.'}],
+  neuron:[
+    {q:'Where is an action potential normally triggered?',o:['The axon hillock','The dendrites','The nucleus','The myelin sheath'],e:'The axon hillock is the trigger zone, packed with voltage-gated Na⁺ channels.',h:'Look for the "trigger zone" — tap the parts to read about them.'},
+    {q:'What is the main job of the myelin sheath?',o:['Insulate the axon and speed up the signal','Produce neurotransmitters','Receive signals from other neurons','Store ATP for the pump'],e:'Myelin insulates the axon so the signal can jump between nodes of Ranvier — much faster!',h:'Tap the yellow segments wrapped around the axon.'},
+    {q:'In which order does a signal travel through a neuron?',o:['Dendrites → cell body → axon → axon terminals','Axon → cell body → dendrites → terminals','Axon terminals → axon → cell body → dendrites','Cell body → dendrites → axon → terminals'],e:'Signals come in at the dendrites, are summed in the cell body, fire at the hillock, travel the axon, and exit at the terminals.',h:'Press "Send a signal" and watch where it starts and ends.'}],
+  membrane:[
+    {q:'At rest, the inside of the neuron is ___ compared to the outside.',o:['Negative (about −70 mV)','Positive (about +40 mV)','Exactly neutral (0 mV)','Positive (about +70 mV)'],e:'At rest the inside is about −70 mV — negative relative to the outside.',h:'Check the + and − signs along the membrane before you stimulate.'},
+    {q:'Where is Na⁺ more concentrated at rest?',o:['Outside the cell','Inside the cell','Equal on both sides','Inside the myelin'],e:'Na⁺ is about 10× more concentrated outside, which is why it rushes in when channels open.',h:'Count the orange ions above and below the membrane.'},
+    {q:'Why does much more K⁺ than Na⁺ leak across the resting membrane?',o:['There are many more K⁺ leak channels','K⁺ ions are much larger','The pump blocks Na⁺ leak channels','Na⁺ cannot pass through any channel'],e:'The membrane has many more K⁺ leak channels, so it is far more permeable to K⁺ at rest.',h:'Tap the K⁺ leak channel and read its description.'}],
+  prop:[
+    {q:'Why does an action potential travel in only one direction?',o:['The membrane behind it is refractory (Na⁺ channels inactivated)','Myelin blocks it from going backward','The axon is shaped like a funnel','K⁺ channels push it forward'],e:'Behind the wave, Na⁺ channels are inactivated (refractory), so only the membrane ahead can fire.',h:'Look at the pink "refractory" label trailing behind the wave.'},
+    {q:'In a myelinated axon, the action potential…',o:['Jumps from node to node (saltatory conduction)','Travels more slowly','Only happens underneath the myelin','Skips the axon hillock'],e:'Channels cluster at the nodes of Ranvier, so the AP leaps node to node — saltatory conduction.',h:'Turn on "Myelinated" or try the Myelin race.'},
+    {q:'What spreads the depolarization to the next patch of membrane?',o:['Na⁺ ions that entered drift along inside the axon','K⁺ ions leaving the axon','Neurotransmitters inside the axon','ATP traveling down the axon'],e:'Na⁺ that flows in spreads forward inside the axon (local currents), pushing the next patch to threshold.',h:'Watch where the orange ions go after they enter the axon.'}],
+  synapse:[
+    {q:'Which ion entering the axon terminal triggers neurotransmitter release?',o:['Ca²⁺ (calcium)','K⁺ (potassium)','Cl⁻ (chloride)','A⁻ (proteins)'],e:'Voltage-gated Ca²⁺ channels open and Ca²⁺ triggers vesicles to fuse with the membrane.',h:'Block one channel type in the drug lab and see what stops release.'},
+    {q:'How are neurotransmitters released into the synaptic cleft?',o:['Vesicles fuse with the membrane (exocytosis)','They diffuse through ion channels','The Na⁺/K⁺ pump pushes them out','The axon terminal bursts open'],e:'Vesicles dock and fuse with the presynaptic membrane, spilling neurotransmitter into the cleft — exocytosis.',h:'Watch the pink vesicles closely at step 4.'},
+    {q:'A drug blocks the reuptake of a neurotransmitter. What happens?',o:['It stays in the cleft longer, strengthening its effect','Less neurotransmitter is released','The receptors are destroyed','The presynaptic neuron can\'t fire'],e:'With reuptake blocked, neurotransmitter lingers and keeps activating receptors — that\'s how SSRIs work.',h:'Try "Reuptake pumps" in the drug lab and watch the cleft.'}]};
+const NAMES={pump:'Na⁺/K⁺ Pump',graph:'The AP Graph',neuron:'The Neuron',membrane:'The Membrane',prop:'Propagation',synapse:'The Synapse'};
+const RANKS=[[0,'Curious Cell'],[30,'Ion Apprentice'],[60,'Gradient Guardian'],[100,'Signal Sprinter'],[140,'Synapse Specialist'],[180,'🧠 Neuro Master']];
+const XP={pts:0,got:new Set(),done:new Set()};
+function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function addXP(key){
+  if(XP.got.has(key))return false;XP.got.add(key);XP.pts+=10;
+  $('#xpVal').textContent=`${XP.pts} / 180`;$('#xpFill').style.width=XP.pts/180*100+'%';
+  const r=RANKS.filter(x=>XP.pts>=x[0]).pop()[1];
+  if($('#xpRank').textContent!==r){$('#xpRank').textContent=r;setTimeout(()=>FX.toast(`🎖️ New rank: <b>${r}</b>`),700)}
+  if(XP.pts===180)setTimeout(()=>{FX.burst(innerWidth/2,innerHeight/3,180,1.4);FX.toast('🧠 NEURO MASTER! You mastered every station!')},1200);
+  return true;
+}
+function buildQuiz(el,tab){
+  const qs=QUIZ[tab],ok=qs.map(()=>false);let i=0;
+  function render(){
+    if(i>=qs.length){el.innerHTML=`<div class="qdone"><div class="big">🏆</div><h3>Station complete!</h3><p>${tab==='synapse'?'You followed the signal all the way from pump to synapse!':'Nice work — head to the next station when you\'re ready.'}</p><div class="controls" style="justify-content:center"><button class="btn" data-r>↻ Review questions</button></div></div>`;$('[data-r]',el).onclick=()=>{i=0;render()};return}
+    const Q=qs[i],opts=shuffleArr(Q.o.map((t,j)=>({t,c:j===0})));let tries=0;
+    el.innerHTML=`<div class="quiz-head"><div><div class="eyebrow">✅ Quick Check · +10 XP each</div><h3>Question ${i+1} of ${qs.length}</h3></div><div class="qdots">${qs.map((_,j)=>`<i class="${ok[j]?'ok':j===i?'cur':''}"></i>`).join('')}</div></div>
+      <div class="qtext">${Q.q}</div><div class="opts">${opts.map((o,j)=>`<button class="opt" data-j="${j}"><span class="l">${'ABCD'[j]}</span><span>${o.t}</span></button>`).join('')}</div>
+      <div class="qfb"></div><div class="qfoot hidden"><button class="btn primary">${i<qs.length-1?'Next question →':'Finish ✓'}</button></div>`;
+    const fb=$('.qfb',el),foot=$('.qfoot',el);
+    $$('.opt',el).forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.j];tries++;
+      if(o.c){b.classList.add('right');$$('.opt',el).forEach(x=>x.disabled=true);ok[i]=true;const gained=addXP(tab+i);
+        fb.className='qfb show good';fb.innerHTML=`<b>${tries===1?'🎉 Correct!':'✅ You got it!'}</b>${gained?' <b style="color:var(--atp)">+10 XP</b>':''} — ${Q.e}`;foot.classList.remove('hidden');FX.at(b,tries===1?40:16);
+        $$('.qdots i',el)[i].className='ok';
+        if(ok.every(Boolean)&&!XP.done.has(tab)){XP.done.add(tab);$(`.tab[data-tab="${tab}"]`).classList.add('complete');setTimeout(()=>FX.toast(`⭐ Station complete: ${NAMES[tab]}`),300)}}
+      else{b.classList.add('wrong');b.disabled=true;fb.className='qfb show bad';fb.innerHTML=`<b>Not quite.</b> 💡 Hint: ${Q.h}`}});
+    $('.qfoot .btn',el).onclick=()=>{i++;render()};
+  }
+  render();
+}
+
+/* ================= APP WIRING ================= */
+const MODS={pump:Pump,graph:Graph,neuron:Neuron,membrane:Mem,prop:Prop,synapse:Syn};
+let activeTab='pump';
+function showTab(id,scroll){
+  activeTab=id;$$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));$$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+id));
+  const tb=$(`.tab[data-tab="${id}"]`);tb.parentElement.scrollTo({left:tb.offsetLeft-tb.parentElement.offsetLeft-12,behavior:'smooth'});
+  const m=MODS[id];if(m.show)requestAnimationFrame(()=>m.show());
+  if(scroll)window.scrollTo({top:0,behavior:'smooth'});
+}
+$$('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$$('[data-goto]').forEach(b=>b.onclick=()=>showTab(b.dataset.goto,true));
+$$('.quiz').forEach(q=>buildQuiz(q,q.dataset.quiz));
+addEventListener('keydown',e=>{if(e.code!=='Space'||/INPUT|TEXTAREA|BUTTON|SELECT/.test(e.target.tagName))return;const m=MODS[activeTab];if(m.space){e.preventDefault();m.space()}});
+let last=performance.now();
+function loop(ts){let dt=(ts-last)/1000;last=ts;dt=clamp(dt,0,.05);try{MODS[activeTab].frame(dt)}catch(err){console.error(err)}FX.frame(dt);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

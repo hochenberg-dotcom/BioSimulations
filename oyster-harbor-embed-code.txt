@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Billion Oyster Question</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#03111d; --bg2:#062239; --deep:#021019;
+  --ink:#eaf4f6; --muted:#9fb7c2; --dim:#6d8794;
+  --teal:#37e2c7; --sea:#2aa3d6; --pearl:#f4ecdf; --gold:#f2c46d; --coral:#ff7b5c; --algae:#8fd46a; --violet:#a78bfa;
+  --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.08); --line:rgba(255,255,255,.12);
+  --r:18px; --shadow:0 20px 60px rgba(0,0,0,.45);
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(1200px 700px at 80% -10%,rgba(42,163,214,.18),transparent 60%),
+  radial-gradient(900px 600px at -10% 40%,rgba(55,226,199,.10),transparent 60%),
+  linear-gradient(180deg,#041726 0%,#03111d 40%,#020b13 100%)}
+#bubbles{position:fixed;inset:0;z-index:-1;pointer-events:none}
+img{max-width:100%;display:block}
+a{color:var(--teal)}
+h1,h2,h3{font-family:var(--serif);line-height:1.12;margin:0 0 .5em;letter-spacing:-.01em}
+h2{font-size:clamp(2rem,4.6vw,3.4rem);font-weight:800}
+h3{font-size:clamp(1.3rem,2.4vw,1.75rem);font-weight:600}
+p{margin:0 0 1em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.tag::before{content:"";width:26px;height:2px;background:currentColor;border-radius:2px}
+button{font-family:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:13px 22px;font-weight:700;font-size:.98rem;color:#032;background:linear-gradient(135deg,var(--teal),#7af0dc);box-shadow:0 8px 30px rgba(55,226,199,.35);transition:transform .2s,box-shadow .2s,opacity .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(55,226,199,.45)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{background:var(--card2)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#ffe0a3);box-shadow:0 8px 30px rgba(242,196,109,.3)}
+.btn.coral{background:linear-gradient(135deg,var(--coral),#ffb199);box-shadow:0 8px 30px rgba(255,123,92,.3)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;backdrop-filter:blur(6px)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.photo{position:relative;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);background:linear-gradient(135deg,#0b3550,#06202f)}
+.photo img{width:100%;height:100%;object-fit:cover;transition:transform 6s ease}
+.photo:hover img{transform:scale(1.06)}
+.photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 16px 12px;font-size:.78rem;color:#dfeaee;background:linear-gradient(transparent,rgba(0,0,0,.78))}
+
+/* ---------- NAV ---------- */
+nav.top{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:rgba(3,17,29,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:800;font-size:1.02rem;white-space:nowrap}
+.brand svg{width:28px;height:28px}
+.steps{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.steps a{display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-size:.8rem;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap;transition:.25s}
+.steps a b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--card2);font-size:.7rem;color:var(--ink)}
+.steps a.active{color:var(--ink);border-color:var(--line);background:var(--card2)}
+.steps a.active b{background:var(--teal);color:#032}
+.prog{position:fixed;top:0;left:0;height:3px;z-index:60;background:linear-gradient(90deg,var(--teal),var(--gold));width:0}
+@media (max-width:700px){.brand span{display:none}.steps a span{display:none}}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;min-height:94vh;display:flex;align-items:flex-end;padding:120px 0 70px;overflow:hidden}
+.hero .bg{position:absolute;inset:0;background:#06202f center/cover no-repeat;animation:kb 28s ease-in-out infinite alternate;transform-origin:70% 40%}
+@keyframes kb{from{transform:scale(1.04)}to{transform:scale(1.18) translate(-2%,1%)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,17,29,.25) 0%,rgba(3,17,29,.35) 40%,rgba(3,17,29,.96) 92%),linear-gradient(90deg,rgba(3,17,29,.85),transparent 70%)}
+.hero .wrap{position:relative;z-index:2}
+.hero h1{font-size:clamp(2.3rem,6.4vw,5.3rem);font-weight:800;max-width:15ch;margin:.25em 0 .35em;text-shadow:0 4px 40px rgba(0,0,0,.5)}
+.hero h1 em{font-style:italic;font-weight:500;color:var(--gold)}
+.hero p.lede{font-size:clamp(1.05rem,1.8vw,1.3rem);max-width:56ch;color:#d2e3e8}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.hero .credit{position:absolute;right:14px;bottom:10px;z-index:3;font-size:.68rem;color:rgba(255,255,255,.55)}
+.scrollhint{display:inline-block;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+.qpath{display:flex;gap:10px;flex-wrap:wrap;margin-top:34px}
+.qpath div{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:.86rem;backdrop-filter:blur(8px)}
+.qpath b{font-family:var(--serif);color:var(--gold);font-size:1.15rem}
+
+/* ---------- CHAPTER ---------- */
+section.chapter{position:relative;padding:110px 0 40px;scroll-margin-top:40px}
+.chead{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:end;margin-bottom:46px}
+.num{font-family:var(--serif);font-weight:800;font-size:clamp(5rem,13vw,10rem);line-height:.8;color:transparent;-webkit-text-stroke:1.5px rgba(55,226,199,.55);user-select:none}
+.chead .q{font-size:clamp(1rem,1.6vw,1.2rem);color:var(--muted);max-width:60ch;margin:0}
+@media (max-width:700px){.chead{grid-template-columns:1fr;gap:6px}}
+.block{margin:0 0 70px}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:30px 0 80px}
+
+/* ---------- CH1 prediction ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 16px;font-size:.92rem;font-weight:500;transition:.2s}
+.chip:hover{background:var(--card2);transform:translateY(-1px)}
+.chip.on{background:rgba(55,226,199,.16);border-color:var(--teal);color:#fff}
+textarea,input[type=text]{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;font-size:.95rem;resize:vertical}
+textarea:focus,input:focus{outline:2px solid rgba(55,226,199,.5);outline-offset:1px}
+.mystery{position:relative}
+.mystery .photo{aspect-ratio:4/3}
+.mystery .stamp{position:absolute;top:16px;left:16px;z-index:2;background:var(--coral);color:#fff;font-weight:800;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border-radius:8px;transform:rotate(-4deg);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.revealbox{display:none;margin-top:40px}
+.revealbox.show{display:block;animation:pop .8s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
+.story{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:stretch}
+@media (max-width:860px){.story{grid-template-columns:1fr}}
+.story .photo{min-height:340px}
+.tl-mini{list-style:none;padding:0;margin:18px 0 0;border-left:2px solid rgba(55,226,199,.35)}
+.tl-mini li{position:relative;padding:0 0 14px 20px;font-size:.95rem}
+.tl-mini li::before{content:"";position:absolute;left:-7px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(55,226,199,.2)}
+.tl-mini b{color:var(--gold)}
+.yourguess{margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(242,196,109,.1);border:1px dashed rgba(242,196,109,.45);font-size:.92rem}
+.bigq{margin-top:40px;text-align:center;padding:40px 24px;border-radius:24px;background:linear-gradient(135deg,rgba(55,226,199,.12),rgba(42,163,214,.08));border:1px solid rgba(55,226,199,.3)}
+.bigq h3{font-size:clamp(1.5rem,3.4vw,2.4rem);margin:.2em 0 .2em}
+
+/* ---------- CH2 timeline ---------- */
+.timeline{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;align-items:stretch}
+@media (max-width:900px){.timeline{grid-template-columns:1fr}}
+@media (max-width:600px){.scene{min-height:300px}.reefmeter{padding:6px 10px}.reefmeter .v{font-size:1rem}.reefmeter .l{font-size:.6rem}}
+.scene{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#0a2a40;min-height:380px;width:100%;min-width:0;box-shadow:var(--shadow)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene .layer{transition:opacity 1.1s ease}
+.yearbadge{position:absolute;top:14px;left:16px;font-family:var(--serif);font-weight:800;font-size:clamp(2rem,5vw,3.4rem);color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.6);line-height:1}
+.reefmeter{position:absolute;right:14px;bottom:14px;text-align:right;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);padding:10px 14px;border-radius:12px;border:1px solid var(--line)}
+.reefmeter .v{font-family:var(--serif);font-size:1.5rem;font-weight:800;color:var(--gold)}
+.reefmeter .l{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tlpanel{display:flex;flex-direction:column}
+.tlpanel .era{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.tlpanel h3{margin-top:6px}
+.tlpanel .body{flex:1;min-height:150px}
+.tlnav{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.tlnav button{flex:1;min-width:58px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;padding:9px 4px;font-weight:700;font-size:.82rem;transition:.2s}
+.tlnav button.on{background:var(--teal);color:#032;border-color:var(--teal)}
+.causes{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.causes span{font-size:.78rem;padding:5px 10px;border-radius:999px;background:rgba(255,123,92,.14);border:1px solid rgba(255,123,92,.4);color:#ffc7b8}
+.causes span.good{background:rgba(55,226,199,.12);border-color:rgba(55,226,199,.4);color:#b9fff2}
+
+.lifecycle{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:start}
+@media (max-width:900px){.lifecycle{grid-template-columns:1fr}}
+.lcstage{position:relative;aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;background:radial-gradient(circle at 50% 30%,#0d4a6a,#041b2b 75%);border:1px solid var(--line)}
+.lcstage svg{position:absolute;inset:0;width:100%;height:100%}
+.lcstage .lc{opacity:0;transition:opacity .7s}
+.lcstage .lc.on{opacity:1}
+.lcsteps{display:flex;flex-direction:column;gap:10px}
+.lcstep{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:start;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;transition:.25s}
+.lcstep .n{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--card2);font-family:var(--serif);font-weight:800;font-size:1.2rem}
+.lcstep b{display:block;font-size:.98rem}
+.lcstep small{display:block;color:var(--muted);font-size:.85rem;line-height:1.45;max-height:0;overflow:hidden;transition:max-height .5s}
+.lcstep.on{border-color:var(--teal);background:rgba(55,226,199,.08)}
+.lcstep.on .n{background:var(--teal);color:#032}
+.lcstep.on small{max-height:120px;margin-top:4px}
+@keyframes swim{0%{transform:translate(0,0)}25%{transform:translate(12px,-10px)}50%{transform:translate(24px,0)}75%{transform:translate(12px,9px)}100%{transform:translate(0,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drift{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes pulse{50%{transform:scale(1.12);opacity:.75}}
+@keyframes wave{0%{transform:translateX(0)}100%{transform:translateX(-200px)}}
+@keyframes cilia{to{stroke-dashoffset:-20}}
+.swim{animation:swim 3.2s ease-in-out infinite;transform-box:fill-box}
+.pulse{animation:pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+
+.journey{position:relative}
+.journey svg{width:100%;height:auto;display:block}
+.jnode{cursor:pointer}
+.jnode circle.bg{transition:.3s}
+.jnode:hover circle.bg,.jnode.on circle.bg{fill:rgba(55,226,199,.25);stroke:var(--teal)}
+.jinfo{margin-top:14px;min-height:84px}
+
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.gallery .photo{aspect-ratio:1/1}
+@media (max-width:860px){.gallery{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- CH3 ---------- */
+.anat{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px;align-items:center}
+@media (max-width:900px){.anat{grid-template-columns:1fr}}
+.anatbox{background:radial-gradient(circle at 40% 40%,#0f4766,#03172a 80%);border:1px solid var(--line);border-radius:var(--r);padding:10px;overflow:hidden}
+.anatbox svg{width:100%;height:auto;display:block}
+.calc{margin-top:16px}
+.calc .out{font-family:var(--serif);font-size:clamp(1.6rem,3.4vw,2.4rem);font-weight:800;color:var(--teal);line-height:1.1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--teal) var(--p,50%),rgba(255,255,255,.12) var(--p,50%));outline:none;margin:10px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--teal);box-shadow:0 2px 12px rgba(0,0,0,.4);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--teal);cursor:pointer}
+input.red[type=range]{background:linear-gradient(90deg,var(--coral) var(--p,50%),rgba(255,255,255,.12) var(--p,50%))}
+input.red[type=range]::-webkit-slider-thumb{border-color:var(--coral)}
+
+.jars{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}
+.vidwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.vidwrap{grid-template-columns:1fr}}
+.vidframe{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:var(--shadow)}
+.vidframe iframe,.vidframe #ytPlayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vidspeed{position:absolute;top:12px;right:12px;z-index:2;pointer-events:none;font-family:var(--serif);font-weight:800;font-size:1.3rem;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.6);color:var(--gold);opacity:0;transition:opacity .4s}
+.vidspeed.show{opacity:1}
+.vidctl{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.ctlgroup{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctlgroup .btn{padding:9px 14px;font-size:.85rem}
+.speedbtns{display:flex;gap:6px;flex-wrap:wrap}
+.speedbtns button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:800;font-size:.85rem;transition:.2s}
+.speedbtns button.on{background:var(--gold);border-color:var(--gold);color:#3a2800}
+.vidprog{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;cursor:pointer}
+.vidprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .25s linear}
+.jar{position:relative;height:260px;border-radius:12px 12px 26px 26px;border:3px solid rgba(220,240,255,.45);border-top:0;overflow:hidden;background:linear-gradient(180deg,rgba(150,220,255,.12),rgba(150,220,255,.04))}
+.jar .murk{position:absolute;inset:16px 0 0;background:linear-gradient(180deg,#5e7a33,#45601f);opacity:.92;transition:opacity 18s linear}
+.jar .w{position:absolute;inset:16px 0 0;background:linear-gradient(180deg,rgba(80,170,220,.35),rgba(30,110,160,.5))}
+.jar .surface{position:absolute;left:0;right:0;top:12px;height:8px;background:rgba(255,255,255,.25);filter:blur(2px)}
+.jar .bed{position:absolute;bottom:0;left:0;right:0;height:46px;display:flex;justify-content:center;align-items:flex-end;gap:2px;padding-bottom:4px}
+.jar label{position:absolute;top:24px;left:0;right:0;text-align:center;font-weight:700;font-size:.85rem;text-shadow:0 1px 6px #000;z-index:3}
+.jar .clock{position:absolute;bottom:52px;right:10px;font-size:.75rem;color:#fff;background:rgba(0,0,0,.4);padding:2px 8px;border-radius:8px;z-index:3}
+.jar .dot{position:absolute;width:5px;height:5px;border-radius:50%;background:#9be06b;opacity:.8}
+
+/* SIM */
+.lab{border-radius:24px;border:1px solid rgba(55,226,199,.3);background:linear-gradient(180deg,rgba(6,34,57,.85),rgba(3,17,29,.9));box-shadow:var(--shadow),0 0 0 6px rgba(55,226,199,.04);overflow:hidden}
+.labhead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line)}
+.labhead h3{margin:0;font-size:1.25rem}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:700;letter-spacing:.12em;color:var(--coral);text-transform:uppercase}
+.live::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--coral);animation:pulse 1.2s infinite}
+.labbody{display:grid;grid-template-columns:1fr 310px}
+@media (max-width:980px){.labbody{grid-template-columns:1fr}}
+.tank{position:relative;height:540px}
+#sim{display:block;width:100%;height:100%}
+@media (max-width:980px){.tank{height:420px}}
+.tank .daylabel{position:absolute;left:14px;bottom:12px;font-size:.78rem;color:#cfe;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:8px}
+.side{border-left:1px solid var(--line);padding:18px;max-height:540px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;background:rgba(0,0,0,.15)}
+@media (max-width:980px){.side{border-left:0;border-top:1px solid var(--line);max-height:none}}
+.ctl label{display:flex;justify-content:space-between;font-size:.82rem;font-weight:600;color:var(--muted)}
+.ctl label span{color:var(--ink)}
+.ctlrow{display:flex;gap:8px;flex-wrap:wrap}
+.ctlrow .btn{padding:10px 14px;font-size:.85rem}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}
+@media (max-width:700px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:#04192a;padding:14px 16px}
+.metric .k{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.metric .v{font-family:var(--serif);font-size:1.7rem;font-weight:800;line-height:1.1;margin:4px 0}
+.metric .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.metric .bar i{display:block;height:100%;width:50%;border-radius:9px;transition:width .4s,background .4s}
+.metric .s{font-size:.75rem;font-weight:700;margin-top:6px}
+.chartrow{padding:14px 18px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+@media (max-width:700px){.chartrow{grid-template-columns:1fr}}
+#hist{width:100%;height:110px;display:block}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:.78rem;color:var(--muted)}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.missions{display:flex;flex-direction:column;gap:8px}
+.mission{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;font-size:.86rem;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);transition:.4s}
+.mission .ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center;font-size:.8rem;color:transparent;transition:.4s}
+.mission.done{border-color:rgba(242,196,109,.6);background:rgba(242,196,109,.08)}
+.mission.done .ck{background:var(--gold);border-color:var(--gold);color:#3a2800}
+.insight{display:none;padding:14px 16px;border-radius:14px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.45);font-size:.88rem}
+.insight.show{display:block;animation:pop .6s}
+.predict{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-bottom:18px}
+@media (max-width:760px){.predict{grid-template-columns:1fr}}
+
+.residents{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:900px){.residents{grid-template-columns:repeat(2,1fr)}}
+.flip{perspective:1200px;aspect-ratio:3/4;cursor:pointer;background:none;border:0;padding:0;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.3,.8,.3,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line)}
+.flip .f img{width:100%;height:100%;object-fit:cover}
+.flip .f .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.flip .f .cap b{font-family:var(--serif);font-size:1.15rem;display:block}
+.flip .f .cap small{color:var(--muted);font-size:.75rem}
+.flip .f .tap{position:absolute;top:10px;right:10px;font-size:.7rem;font-weight:700;background:rgba(0,0,0,.5);padding:4px 9px;border-radius:999px}
+.flip .b{transform:rotateY(180deg);background:linear-gradient(160deg,#0b3a55,#05202f);padding:18px;display:flex;flex-direction:column;gap:8px;font-size:.88rem}
+.flip .b b{font-family:var(--serif);font-size:1.1rem;color:var(--gold)}
+.flip .b .role{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.flip .b small{margin-top:auto;font-size:.66rem;color:var(--dim)}
+
+.chain{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:860px){.chain{grid-template-columns:1fr}}
+.pool,.built{display:flex;flex-direction:column;gap:10px;min-height:300px;padding:16px;border-radius:var(--r);border:1px dashed var(--line);background:rgba(0,0,0,.15)}
+.built{border-style:solid;border-color:rgba(55,226,199,.35)}
+.lnk{text-align:left;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:.92rem;transition:.25s}
+.lnk:hover{border-color:var(--teal);transform:translateX(3px)}
+.lnk.bad{animation:shake .4s;border-color:var(--coral);background:rgba(255,123,92,.15)}
+.lnk.placed{position:relative;border-color:rgba(55,226,199,.5);background:rgba(55,226,199,.1);cursor:default;transform:none}
+.lnk.placed:not(:last-child)::after{content:"↓";position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);color:var(--teal);font-weight:800;font-size:.9rem}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:9px 16px;border-radius:999px;font-weight:700;font-size:.85rem}
+.tabs button.on{background:var(--teal);color:#032}
+
+/* ---------- CH4 ---------- */
+.threats{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tcard{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px;transition:.25s;position:relative}
+.tcard .ic{font-size:1.5rem;line-height:1}
+.tcard b{display:block;margin:6px 0 4px;font-size:.95rem}
+.tcard small{color:var(--muted);font-size:.8rem;line-height:1.4;display:block}
+.tcard .sw{position:absolute;top:14px;right:14px;width:38px;height:22px;border-radius:99px;background:rgba(255,255,255,.12);transition:.25s}
+.tcard .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#cbd;transition:.25s}
+.tcard.on.threat{border-color:rgba(255,123,92,.6);background:rgba(255,123,92,.1)}
+.tcard.on.threat .sw{background:var(--coral)}
+.tcard.on.fix{border-color:rgba(55,226,199,.6);background:rgba(55,226,199,.09)}
+.tcard.on.fix .sw{background:var(--teal)}
+.tcard.on .sw::after{left:19px;background:#fff}
+.proj{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:stretch;margin-top:22px}
+@media (max-width:900px){.proj{grid-template-columns:1fr}}
+#projc{width:100%;height:320px;display:block}
+.verdict{display:flex;flex-direction:column;justify-content:center}
+.verdict .big{font-family:var(--serif);font-weight:800;font-size:clamp(2rem,4vw,3rem);line-height:1}
+#dots{width:100%;display:block;border-radius:12px;cursor:crosshair;background:#04192a}
+.scalebar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+@media (max-width:700px){.scalebar{grid-template-columns:1fr}}
+.stat .v{font-family:var(--serif);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;color:var(--gold);line-height:1.1}
+.stat .l{font-size:.82rem;color:var(--muted)}
+
+.quiz{display:flex;flex-direction:column;gap:16px}
+.qq{padding:20px}
+.qq .opts{display:grid;gap:8px;margin-top:10px}
+.qq .opt{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 14px;font-size:.93rem;transition:.2s}
+.qq .opt:hover:not(:disabled){border-color:var(--sea)}
+.qq .opt.right{border-color:var(--teal);background:rgba(55,226,199,.15)}
+.qq .opt.wrong{border-color:var(--coral);background:rgba(255,123,92,.13)}
+.qq .opt:disabled{cursor:default}
+.qq .why{display:none;margin-top:10px;font-size:.88rem;color:#cfe5ea;padding:10px 12px;border-left:3px solid var(--teal);background:rgba(55,226,199,.06);border-radius:0 10px 10px 0}
+.qq.answered .why{display:block}
+.score{position:sticky;bottom:14px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;background:rgba(6,34,57,.92);border:1px solid var(--line);backdrop-filter:blur(10px);font-weight:700;width:max-content;max-width:100%;margin:0 auto}
+.pearls{display:flex;gap:6px}
+.pearls i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.12);transition:.4s}
+.pearls i.got{background:radial-gradient(circle at 35% 30%,#fff,#f4ecdf 40%,#cbbfa8);box-shadow:0 0 12px rgba(244,236,223,.7)}
+
+.cer label.opt2{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--card);cursor:pointer;font-size:.92rem}
+.cer label.opt2:has(input:checked){border-color:var(--teal);background:rgba(55,226,199,.09)}
+.cer input[type=radio],.cer input[type=checkbox]{accent-color:var(--teal);margin-top:4px}
+.out-para{white-space:pre-wrap;padding:18px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:.95rem;display:none}
+.out-para.show{display:block;animation:pop .5s}
+
+details.teacher{border:1px solid rgba(242,196,109,.35);border-radius:var(--r);background:rgba(242,196,109,.05);padding:6px 20px}
+details.teacher summary{cursor:pointer;padding:14px 0;font-weight:700;font-family:var(--serif);font-size:1.2rem;color:var(--gold)}
+details.teacher table{width:100%;border-collapse:collapse;font-size:.88rem;margin:10px 0 20px}
+details.teacher td,details.teacher th{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+details.teacher th{color:var(--muted);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+footer{padding:50px 0 80px;color:var(--dim);font-size:.78rem;border-top:1px solid var(--line);margin-top:60px}
+footer h4{color:var(--muted);font-family:var(--serif);font-size:1rem;margin:0 0 10px}
+footer ol{padding-left:18px;margin:0 0 20px}
+footer a{color:var(--muted)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);z-index:80;padding:14px 22px;border-radius:16px;background:linear-gradient(135deg,#3a2c08,#1d1504);border:1px solid var(--gold);color:var(--pearl);font-weight:600;box-shadow:var(--shadow);transition:transform .5s cubic-bezier(.2,.9,.3,1.3);max-width:92vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:79}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="bubbles"></canvas>
+<canvas id="confetti"></canvas>
+<div class="prog" id="prog"></div>
+
+<nav class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4ecdf"/><stop offset="1" stop-color="#9fb7c2"/></linearGradient></defs><path d="M4 18c0-7 6-13 13-13 6 0 11 4 11 9 0 7-7 13-15 13-5 0-9-4-9-9z" fill="url(#og)"/><path d="M8 18c2-5 6-8 11-9M9 22c3-3 8-6 14-7M12 25c3-2 7-4 12-4" stroke="#6d8794" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="19" cy="16" r="2.6" fill="#fff"/></svg>
+    <span>The Billion Oyster Question</span>
+  </div>
+  <div class="steps" id="steps">
+    <a href="#ch1"><b>1</b><span>Curiosity</span></a>
+    <a href="#ch2"><b>2</b><span>Investigation</span></a>
+    <a href="#ch3"><b>3</b><span>Mechanism</span></a>
+    <a href="#ch4"><b>4</b><span>Evaluation</span></a>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="bg" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Oysters_skyline.jpg/1280px-Oysters_skyline.jpg')"></div>
+  <div class="wrap">
+    <div class="tag">Honors Biology · Ecosystem Restoration</div>
+    <h1>Can a <em>billion oysters</em> bring a city's harbor back to life?</h1>
+    <p class="lede">These oysters are growing in New York Harbor, in sight of One World Trade Center. You'll investigate why the future King of England waded in to see them, then run a live ecosystem simulation to see how they work.</p>
+    <div class="cta">
+      <a class="btn" href="#ch1">Begin the investigation <span class="scrollhint">↓</span></a>
+      <a class="btn ghost" href="#lab">Jump to the Harbor Lab</a>
+    </div>
+    <div class="qpath">
+      <div><b>1</b> Why is Prince William in the harbor?</div>
+      <div><b>2</b> Why restore oysters?</div>
+      <div><b>3</b> How do oysters change an ecosystem?</div>
+      <div><b>4</b> What could make it fail?</div>
+    </div>
+  </div>
+  <div class="credit">Photo: Hhetrick, CC BY-SA 4.0</div>
+</header>
+
+<main>
+<!-- ================= CH 1 ================= -->
+<section class="chapter" id="ch1">
+  <div class="wrap">
+    <div class="chead reveal">
+      <div class="num">01</div>
+      <div>
+        <div class="tag">Curiosity</div>
+        <h2>A royal mystery</h2>
+        <p class="q">In September 2023, the man who will one day be King of England pulled on rubber waders and walked waist-deep into New York Harbor.</p>
+      </div>
+    </div>
+
+    <div class="grid2 block">
+      <div class="mystery reveal">
+        <div class="stamp">Case file · Sept 2023</div>
+        <figure class="photo" style="margin:0">
+          <img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/5c5604249b8fe80245a0d052/8fa059db-5a8a-4c97-8de7-08e133763ef2/bop_princewilliam_0085.jpg?format=1500w" alt="Prince William, in a navy cap and yellow gloves, standing waist-deep in New York Harbor with young crew members in life vests, lifting a cage and bucket">
+          <figcaption>Prince William (navy cap) waist-deep in New York Harbor with young crew members, September 18, 2023. <b>Why is he here?</b> Photo: Billion Oyster Project.</figcaption>
+        </figure>
+      </div>
+      <div class="reveal">
+        <h3>What brings the future King of England wading around in New York Harbor?</h3>
+        <p class="muted">Before we reveal the answer, make a prediction. Scientists start with a hypothesis, so pick the explanation you think is most likely, or write your own.</p>
+        <div class="chips" id="guessChips">
+          <button class="chip" data-g="He was filming a nature documentary">🎥 Filming a documentary</button>
+          <button class="chip" data-g="He was searching for a shipwreck or treasure">🪙 Hunting for treasure</button>
+          <button class="chip" data-g="He was doing a charity swim challenge">🏊 Charity swim challenge</button>
+          <button class="chip" data-g="He was studying wildlife that lives in the harbor">🦀 Studying harbor wildlife</button>
+          <button class="chip" data-g="He was supporting an environmental project">🌍 An environmental project</button>
+          <button class="chip" data-g="He lost a bet">🎲 He lost a bet</button>
+        </div>
+        <label class="small muted" for="hyp">My hypothesis and the evidence behind it:</label>
+        <textarea id="hyp" rows="3" placeholder="I think he was there because…"></textarea>
+        <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button class="btn coral" id="revealBtn" disabled>🔍 Reveal the answer</button>
+          <span class="small muted" id="revealHint">Pick or write a guess to unlock.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="revealbox" id="revealBox">
+      <div class="story">
+        <figure class="photo" style="margin:0">
+          <img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/5c5604249b8fe80245a0d052/66be8614-b1d0-45fa-a6e2-55fa28a61b04/bop_princewilliam_0088.jpg?format=1500w" alt="Prince William crouching at a table on the rocky shore with middle school students examining oysters from the reef">
+          <figcaption>On the shore, Harbor Middle School students showed Prince William (blue cap, center) how to measure oysters and identify reef creatures. Photo: Billion Oyster Project.</figcaption>
+        </figure>
+        <div class="card">
+          <div class="tag">The answer</div>
+          <h3>He came to help restore oyster reefs.</h3>
+          <p>Prince William was in New York for <b>Climate Week</b> and for the summit of his <b>Earthshot Prize</b>, an award for solutions to environmental problems. Before the summit he visited the <b>Billion Oyster Project</b>, a group of scientists, students and volunteers working to return oyster reefs to the harbor.</p>
+          <ul class="tl-mini">
+            <li><b>Waders on.</b> He walked waist-deep into the water near Brooklyn Bridge Park, not far from Governors Island.</li>
+            <li><b>Heavy lifting.</b> He pulled up a cage of recycled oyster shells covered in young oysters.</li>
+            <li><b>Students led the lesson.</b> On Pier 4 Beach, students from Harbor Middle School showed him what they'd learned about the reef.</li>
+          </ul>
+          <div class="yourguess" id="yourGuess"></div>
+        </div>
+      </div>
+      <div class="bigq reveal">
+        <div class="tag" style="justify-content:center">Guiding question</div>
+        <h3>How can restoring oysters help an urban marine ecosystem recover?</h3>
+        <p class="muted" style="max-width:60ch;margin:0 auto">Why would anyone put oysters into the harbor of the biggest city in the United States? To answer that, we need the history.</p>
+        <a class="btn" href="#ch2" style="margin-top:14px">Investigate the harbor's history ↓</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CH 2 ================= -->
+<section class="chapter" id="ch2">
+  <div class="wrap">
+    <div class="chead reveal">
+      <div class="num">02</div>
+      <div>
+        <div class="tag">Investigation</div>
+        <h2>The harbor that oysters built</h2>
+        <p class="q">Why are people restoring oysters in New York Harbor? Move through 400 years of history and watch the harbor change.</p>
+      </div>
+    </div>
+
+    <div class="timeline block reveal">
+      <div class="scene" id="scene">
+        <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-label="Illustration of New York Harbor changing over time">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4e8"/><stop offset="1" stop-color="#d9eef7"/></linearGradient>
+            <linearGradient id="skyDirty" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8a7a"/><stop offset="1" stop-color="#c9bfa6"/></linearGradient>
+            <linearGradient id="wClean" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a8fbf"/><stop offset="1" stop-color="#06304a"/></linearGradient>
+            <linearGradient id="wDirty" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6a3a"/><stop offset="1" stop-color="#1d2412"/></linearGradient>
+            <linearGradient id="wMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7f8a"/><stop offset="1" stop-color="#0b2a33"/></linearGradient>
+            <radialGradient id="shellG" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#efe6d4"/><stop offset=".6" stop-color="#b9ab90"/><stop offset="1" stop-color="#6e6450"/></radialGradient>
+            <pattern id="reefP" width="26" height="16" patternUnits="userSpaceOnUse"><ellipse cx="8" cy="9" rx="8" ry="5" fill="url(#shellG)" transform="rotate(-15 8 9)"/><ellipse cx="20" cy="6" rx="7" ry="4.5" fill="url(#shellG)" transform="rotate(20 20 6)"/></pattern>
+          </defs>
+          <rect class="layer" id="L-sky" width="800" height="230" fill="url(#sky)"/>
+          <rect class="layer" id="L-skyDirty" width="800" height="230" fill="url(#skyDirty)" opacity="0"/>
+          <!-- 1609 forest -->
+          <g class="layer" id="L-forest">
+            <path d="M0 230 L0 170 Q60 140 120 165 Q190 120 260 160 Q330 130 400 165 Q470 135 540 160 Q610 125 680 160 Q740 140 800 165 L800 230Z" fill="#2f6b3a"/>
+            <path d="M0 230 L0 190 Q80 170 160 190 Q240 165 320 188 Q420 170 520 190 Q620 172 720 190 L800 185 L800 230Z" fill="#245a2f"/>
+            <g fill="#8a6a4a"><path d="M560 230 l14 -26 l14 26z"/><path d="M590 230 l11 -20 l11 20z"/></g>
+            <path d="M520 226 q20 -8 40 0" stroke="#5b3d24" stroke-width="5" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- 1800s port -->
+          <g class="layer" id="L-port" opacity="0">
+            <g fill="#7a5a44"><rect x="30" y="150" width="60" height="80"/><rect x="95" y="165" width="45" height="65"/><rect x="145" y="140" width="50" height="90"/><rect x="200" y="160" width="70" height="70"/><rect x="275" y="150" width="40" height="80"/><rect x="320" y="170" width="60" height="60"/></g>
+            <path d="M160 140 l10 -40 l10 40z" fill="#5a4030"/>
+            <g transform="translate(470 180)"><path d="M0 40 h120 l-15 18 h-90z" fill="#3b2a1e"/><line x1="40" y1="40" x2="40" y2="-30" stroke="#3b2a1e" stroke-width="4"/><line x1="80" y1="40" x2="80" y2="-20" stroke="#3b2a1e" stroke-width="4"/><path d="M42 -26 q30 20 0 60z M82 -16 q24 18 0 50z" fill="#efe6d4"/></g>
+            <g transform="translate(640 200)"><path d="M0 28 h80 l-10 12 h-60z" fill="#4a3324"/><rect x="18" y="12" width="40" height="16" fill="#7a5a44"/><text x="38" y="24" font-size="8" fill="#efe6d4" text-anchor="middle" font-family="Inter">OYSTERS</text></g>
+          </g>
+          <!-- 1927 industrial -->
+          <g class="layer" id="L-industry" opacity="0">
+            <g fill="#4a4540"><rect x="20" y="120" width="70" height="110"/><rect x="100" y="90" width="50" height="140"/><rect x="160" y="130" width="80" height="100"/><rect x="250" y="70" width="40" height="160"/><rect x="300" y="110" width="70" height="120"/><rect x="380" y="140" width="60" height="90"/></g>
+            <g fill="#2e2a27"><rect x="540" y="90" width="18" height="140"/><rect x="580" y="110" width="18" height="120"/><rect x="520" y="170" width="120" height="60"/></g>
+            <g fill="#8d877c" opacity=".75"><circle cx="550" cy="70" r="20"/><circle cx="570" cy="45" r="26"/><circle cx="600" cy="20" r="30"/><circle cx="590" cy="95" r="16"/><circle cx="615" cy="72" r="22"/></g>
+            <rect x="660" y="214" width="60" height="14" rx="3" fill="#3a3530"/>
+            <path d="M720 221 q30 10 40 60" stroke="#6b5a2e" stroke-width="14" fill="none" opacity=".8"/>
+          </g>
+          <!-- modern skyline -->
+          <g class="layer" id="L-modern" opacity="0">
+            <g fill="#2b4a63"><rect x="20" y="110" width="50" height="120"/><rect x="75" y="80" width="40" height="150"/><rect x="120" y="125" width="60" height="105"/><rect x="185" y="60" width="38" height="170"/><rect x="228" y="100" width="55" height="130"/><rect x="290" y="130" width="40" height="100"/><rect x="335" y="90" width="48" height="140"/><rect x="390" y="140" width="70" height="90"/></g>
+            <path d="M240 230 L240 40 L258 22 L276 40 L276 230Z" fill="#355b78"/><line x1="258" y1="22" x2="258" y2="-10" stroke="#355b78" stroke-width="3"/>
+            <g fill="#bfe3f5" opacity=".45"><rect x="30" y="120" width="6" height="6"/><rect x="85" y="95" width="6" height="6"/><rect x="195" y="80" width="6" height="6"/><rect x="250" y="60" width="5" height="5"/><rect x="345" y="105" width="6" height="6"/></g>
+            <g transform="translate(560 150)"><path d="M0 70 q60 -40 120 0" fill="#2f6b3a"/><rect x="40" y="48" width="40" height="22" fill="#7a5a44"/></g>
+          </g>
+          <!-- water -->
+          <rect class="layer" id="W-clean" y="230" width="800" height="270" fill="url(#wClean)"/>
+          <rect class="layer" id="W-dirty" y="230" width="800" height="270" fill="url(#wDirty)" opacity="0"/>
+          <rect class="layer" id="W-mid" y="230" width="800" height="270" fill="url(#wMid)" opacity="0"/>
+          <g opacity=".35"><path d="M0 236 q25 -6 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke="#fff" stroke-width="2" fill="none" style="animation:wave 6s linear infinite"/></g>
+          <!-- sewage plume -->
+          <g class="layer" id="L-sewage" opacity="0"><ellipse cx="740" cy="300" rx="120" ry="40" fill="#6b5a2e" opacity=".55"/><ellipse cx="660" cy="330" rx="90" ry="28" fill="#6b5a2e" opacity=".4"/></g>
+          <!-- seafloor -->
+          <path d="M0 450 Q200 430 400 448 T800 440 L800 500 L0 500Z" fill="#3b3326"/>
+          <!-- reefs -->
+          <g id="reefs"></g>
+          <!-- fish -->
+          <g id="fishes"></g>
+        </svg>
+        <div class="yearbadge" id="yearBadge">1609</div>
+        <div class="reefmeter"><div class="l">Oyster reef in the harbor</div><div class="v" id="reefVal">~220,000 acres</div></div>
+      </div>
+      <div class="card tlpanel">
+        <div class="era" id="tlEra"></div>
+        <h3 id="tlTitle"></h3>
+        <div class="body"><p id="tlText"></p><div class="causes" id="tlTags"></div></div>
+        <div class="tlnav" id="tlNav"></div>
+        <div style="display:flex;gap:10px;margin-top:14px">
+          <button class="btn ghost" id="tlPrev" style="padding:9px 16px">← Back</button>
+          <button class="btn" id="tlNext" style="padding:9px 16px;margin-left:auto">Next era →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="block reveal">
+      <div class="tag">Why can't oysters just come back on their own?</div>
+      <h3 style="margin-top:8px">An oyster's life depends on other oysters</h3>
+      <p class="muted" style="max-width:70ch">The water got cleaner after 1972, but the reefs didn't return. The answer is in the oyster life cycle. Press play or click each stage.</p>
+      <div class="lifecycle">
+        <div class="lcstage" id="lcStage">
+          <svg viewBox="0 0 400 300">
+            <defs>
+              <radialGradient id="sh2" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#f3ead8"/><stop offset=".55" stop-color="#bcae93"/><stop offset="1" stop-color="#6b604d"/></radialGradient>
+              <radialGradient id="lv" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff8e6"/><stop offset="1" stop-color="#d9c79e"/></radialGradient>
+            </defs>
+            <path d="M0 255 Q100 240 200 252 T400 248 L400 300 L0 300Z" fill="#3b3326"/>
+            <!-- stage 0 spawning -->
+            <g class="lc on" data-s="0">
+              <g transform="translate(200 230)"><ellipse rx="70" ry="26" fill="url(#sh2)"/><path d="M-55 -4 q55 -26 110 0 M-50 8 q50 -18 100 0" stroke="#6b604d" stroke-width="2" fill="none"/></g>
+              <g fill="#fff6dc">
+                <circle cx="180" cy="190" r="3" style="--dx:-60px;--dy:-120px;animation:drift 3s infinite"/><circle cx="200" cy="190" r="3" style="--dx:10px;--dy:-150px;animation:drift 3.4s .3s infinite"/><circle cx="220" cy="190" r="3" style="--dx:70px;--dy:-110px;animation:drift 2.8s .6s infinite"/><circle cx="190" cy="195" r="2.5" style="--dx:-30px;--dy:-160px;animation:drift 3.2s .9s infinite"/><circle cx="210" cy="195" r="2.5" style="--dx:40px;--dy:-140px;animation:drift 3s 1.2s infinite"/><circle cx="200" cy="195" r="2" style="--dx:-90px;--dy:-90px;animation:drift 2.6s 1.5s infinite"/><circle cx="205" cy="195" r="2" style="--dx:100px;--dy:-80px;animation:drift 3.6s 1.8s infinite"/><circle cx="195" cy="195" r="2" style="--dx:-10px;--dy:-170px;animation:drift 3.3s 2.1s infinite"/>
+              </g>
+              <text x="200" y="40" text-anchor="middle" fill="#cfe" font-family="Inter" font-size="14" font-weight="600">Eggs + sperm released into the water</text>
+            </g>
+            <!-- stage 1 larvae -->
+            <g class="lc" data-s="1">
+              <g class="swim"><g transform="translate(120 110)"><circle r="12" fill="url(#lv)"/><g stroke="#e9fff7" stroke-width="1.5"><line x1="-6" y1="-11" x2="-10" y2="-19"/><line x1="0" y1="-12" x2="0" y2="-21"/><line x1="6" y1="-11" x2="10" y2="-19"/></g></g></g>
+              <g class="swim" style="animation-delay:-1s"><g transform="translate(250 80)"><circle r="10" fill="url(#lv)"/><g stroke="#e9fff7" stroke-width="1.5"><line x1="-5" y1="-9" x2="-8" y2="-16"/><line x1="0" y1="-10" x2="0" y2="-18"/><line x1="5" y1="-9" x2="8" y2="-16"/></g></g></g>
+              <g class="swim" style="animation-delay:-2s"><g transform="translate(300 160)"><circle r="11" fill="url(#lv)"/><g stroke="#e9fff7" stroke-width="1.5"><line x1="-5" y1="-10" x2="-9" y2="-17"/><line x1="0" y1="-11" x2="0" y2="-19"/><line x1="5" y1="-10" x2="9" y2="-17"/></g></g></g>
+              <g class="swim" style="animation-delay:-.5s"><g transform="translate(180 175)"><circle r="9" fill="url(#lv)"/></g></g>
+              <text x="200" y="40" text-anchor="middle" fill="#cfe" font-family="Inter" font-size="14" font-weight="600">Swimming larvae (veligers) drift with the tides</text>
+            </g>
+            <!-- stage 2 searching -->
+            <g class="lc" data-s="2">
+              <g transform="translate(110 238)"><ellipse rx="55" ry="18" fill="url(#sh2)"/></g>
+              <g transform="translate(300 250)"><ellipse rx="45" ry="8" fill="#5a4e3a"/><text y="30" text-anchor="middle" fill="#c9b" font-size="11" font-family="Inter">soft mud ✗</text></g>
+              <g style="animation:swim 2.4s ease-in-out infinite"><g transform="translate(120 195)"><circle r="12" fill="url(#lv)"/><path d="M0 10 q6 10 0 18" stroke="#ffd7a8" stroke-width="5" fill="none" stroke-linecap="round"/></g></g>
+              <text x="110" y="275" text-anchor="middle" fill="#cfe" font-size="11" font-family="Inter">old shell ✓</text>
+              <text x="200" y="40" text-anchor="middle" fill="#cfe" font-family="Inter" font-size="14" font-weight="600">Larva grows a “foot” and searches for hard shell</text>
+            </g>
+            <!-- stage 3 spat -->
+            <g class="lc" data-s="3">
+              <g transform="translate(200 220)"><ellipse rx="110" ry="36" fill="url(#sh2)"/>
+                <g fill="#e8dcc0" stroke="#6b604d" stroke-width="1"><circle cx="-50" cy="-8" r="7" class="pulse"/><circle cx="-20" cy="-14" r="6" class="pulse" style="animation-delay:.3s"/><circle cx="12" cy="-6" r="8" class="pulse" style="animation-delay:.6s"/><circle cx="45" cy="-12" r="6" class="pulse" style="animation-delay:.9s"/><circle cx="70" cy="0" r="5" class="pulse" style="animation-delay:1.2s"/><circle cx="-5" cy="10" r="6" class="pulse" style="animation-delay:1.5s"/></g></g>
+              <text x="200" y="40" text-anchor="middle" fill="#cfe" font-family="Inter" font-size="14" font-weight="600">It glues itself down for life. Now it's “spat”</text>
+            </g>
+            <!-- stage 4 reef -->
+            <g class="lc" data-s="4">
+              <g id="lcReef"></g>
+              <text x="200" y="40" text-anchor="middle" fill="#cfe" font-family="Inter" font-size="14" font-weight="600">Generations stack up into a 3-D reef</text>
+            </g>
+          </svg>
+        </div>
+        <div class="lcsteps" id="lcSteps"></div>
+      </div>
+      <div class="card" style="margin-top:20px;border-color:rgba(242,196,109,.45);background:rgba(242,196,109,.06)">
+        <b style="color:var(--gold)">💡 The catch:</b> Larvae settle best on the hard shells of other oysters. People removed the reefs, so new larvae had almost nowhere to land. With no reef, there are no new oysters, and with no new oysters, the reef can't rebuild. Restoration breaks that cycle by giving larvae shell to settle on.
+      </div>
+    </div>
+
+    <div class="block reveal">
+      <div class="tag">How the Billion Oyster Project works</div>
+      <h3 style="margin-top:8px">The journey of a recycled shell</h3>
+      <p class="muted">Follow the shell around the loop, or click any stop.</p>
+      <div class="card journey">
+        <svg viewBox="0 0 900 330" id="jsvg">
+          <defs><radialGradient id="sh3" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#d8cbb0"/><stop offset="1" stop-color="#8a7d63"/></radialGradient></defs>
+          <path id="jpath" d="M450 40 C 760 40, 860 120, 860 165 C 860 230, 740 295, 450 295 C 160 295, 40 230, 40 165 C 40 110, 140 40, 450 40 Z" fill="none" stroke="rgba(55,226,199,.35)" stroke-width="3" stroke-dasharray="8 10"><animate attributeName="stroke-dashoffset" from="0" to="-36" dur="1.5s" repeatCount="indefinite"/></path>
+          <g id="jnodes"></g>
+          <g><ellipse rx="16" ry="11" fill="url(#sh3)" stroke="#6b604d"/><path d="M-10 -2 q10 -8 20 0 M-9 3 q9 -5 18 0" stroke="#8a7d63" fill="none"/><animateMotion dur="14s" repeatCount="indefinite" rotate="auto"><mpath href="#jpath"/></animateMotion></g>
+          <text x="450" y="160" text-anchor="middle" font-family="Fraunces" font-size="26" font-weight="800" fill="#f2c46d">Shell → Reef</text>
+          <text x="450" y="188" text-anchor="middle" font-family="Inter" font-size="13" fill="#9fb7c2">a closed loop powered by restaurants, students &amp; volunteers</text>
+        </svg>
+        <div class="jinfo" id="jinfo"><b>Click a stop</b> to learn what happens there.</div>
+      </div>
+    </div>
+
+    <div class="block reveal">
+      <div class="gallery">
+        <figure class="photo" style="margin:0"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/09292023_NYC_Brooklyn_bridge_Billion_Oyster_Project_sign.jpg/1280px-09292023_NYC_Brooklyn_bridge_Billion_Oyster_Project_sign.jpg" alt="Billion Oyster Project sign under the Brooklyn Bridge"><figcaption>A Billion Oyster Project reef sign under the Brooklyn Bridge, near where William waded in. (Wil540 art, CC BY-SA 4.0)</figcaption></figure>
+        <figure class="photo" style="margin:0"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/GI_Billion_Oysters_jeh.jpg/1280px-GI_Billion_Oysters_jeh.jpg" alt="New York Harbor School building on Governors Island"><figcaption>New York Harbor School on Governors Island, where the project began. (Jim.henderson, CC BY-SA 4.0)</figcaption></figure>
+        <figure class="photo" style="margin:0"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Oyster_spat_on_shell_01.20.12_047.jpg/1280px-Oyster_spat_on_shell_01.20.12_047.jpg" alt="Close-up of tiny oyster spat attached to an old shell"><figcaption>Real spat: dozens of baby oysters glued to one recycled shell. (Louisiana Sea Grant, CC BY 2.0)</figcaption></figure>
+        <figure class="photo" style="margin:0"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Lower_Manhattan_skyline_and_Governors_Island_from_Rockaway_Ferry%2C_New_York_Harbor_-_20200904.jpg/1280px-Lower_Manhattan_skyline_and_Governors_Island_from_Rockaway_Ferry%2C_New_York_Harbor_-_20200904.jpg" alt="Lower Manhattan skyline and Governors Island seen across New York Harbor"><figcaption>Governors Island (left) and Lower Manhattan: the restoration zone. (Andre Carrotflower, CC BY-SA 4.0)</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CH 3 ================= -->
+<section class="chapter" id="ch3">
+  <div class="wrap">
+    <div class="chead reveal">
+      <div class="num">03</div>
+      <div>
+        <div class="tag">Mechanism</div>
+        <h2>How a reef rewires the harbor</h2>
+        <p class="q">How can oysters affect <b>water quality</b>, <b>habitat availability</b>, and <b>biodiversity</b>? Start inside a single oyster, then scale up to a whole reef.</p>
+      </div>
+    </div>
+
+    <!-- anatomy -->
+    <div class="anat block reveal">
+      <div class="anatbox">
+        <svg viewBox="0 0 640 400" aria-label="Animated diagram of an oyster filtering water">
+          <defs>
+            <linearGradient id="shellOut" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9ccb2"/><stop offset="1" stop-color="#7b6f58"/></linearGradient>
+            <radialGradient id="meat" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#f0dcc0"/><stop offset="1" stop-color="#c7a98a"/></radialGradient>
+            <path id="pIn1" d="M10 120 C 120 120, 160 170, 250 190"/>
+            <path id="pIn2" d="M10 200 C 110 200, 170 205, 250 205"/>
+            <path id="pIn3" d="M10 280 C 120 280, 170 240, 250 220"/>
+            <path id="pFood" d="M260 200 C 320 180, 380 175, 430 190 C 460 198, 480 200, 500 196"/>
+            <path id="pReject" d="M300 215 C 330 240, 340 270, 345 330"/>
+            <path id="pOut" d="M480 150 C 540 120, 590 110, 640 110"/>
+          </defs>
+          <!-- shell bottom & top -->
+          <path d="M170 210 C 170 120, 380 90, 560 160 C 600 180, 600 250, 560 270 C 400 330, 170 300, 170 210Z" fill="url(#shellOut)" stroke="#5c523f" stroke-width="3"/>
+          <path d="M180 210 C 190 140, 380 115, 545 170 C 580 185, 580 245, 545 258 C 400 305, 190 285, 180 210Z" fill="#efe6d6"/>
+          <path d="M175 200 C 200 90, 420 40, 590 120" fill="none" stroke="#8a7d63" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+          <!-- body -->
+          <ellipse cx="380" cy="210" rx="160" ry="62" fill="url(#meat)"/>
+          <!-- gills -->
+          <g stroke="#a0745a" stroke-width="3" fill="none" stroke-dasharray="4 6" style="animation:cilia .5s linear infinite">
+            <path d="M250 190 Q 360 170 480 190"/><path d="M250 202 Q 360 184 480 202"/><path d="M250 214 Q 360 198 480 214"/><path d="M250 226 Q 360 212 480 226"/>
+          </g>
+          <circle cx="500" cy="196" r="9" fill="#8c5a44"/>
+          <text x="500" y="238" text-anchor="middle" font-size="12" fill="#5c3d2e" font-family="Inter" font-weight="700">mouth</text>
+          <text x="360" y="262" text-anchor="middle" font-size="12" fill="#5c3d2e" font-family="Inter" font-weight="700">gills (lined with beating cilia)</text>
+          <!-- particles in -->
+          <g id="anParticles"></g>
+          <!-- labels -->
+          <g font-family="Inter" font-size="13" font-weight="700">
+            <g transform="translate(20 70)"><rect width="150" height="28" rx="14" fill="rgba(55,226,199,.18)" stroke="#37e2c7"/><text x="75" y="19" text-anchor="middle" fill="#bffff2">① water pulled in</text></g>
+            <g transform="translate(330 30)"><rect width="160" height="28" rx="14" fill="rgba(143,212,106,.18)" stroke="#8fd46a"/><text x="80" y="19" text-anchor="middle" fill="#dfffcf">② food sorted &amp; eaten</text></g>
+            <g transform="translate(360 345)"><rect width="230" height="28" rx="14" fill="rgba(255,123,92,.18)" stroke="#ff7b5c"/><text x="115" y="19" text-anchor="middle" fill="#ffd5c9">③ rejects packed into pellets</text></g>
+            <g transform="translate(480 70)"><rect width="150" height="28" rx="14" fill="rgba(42,163,214,.2)" stroke="#2aa3d6"/><text x="75" y="19" text-anchor="middle" fill="#cdeeff">④ clean water out</text></g>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <div class="tag">Inside the living filter</div>
+        <h3 style="margin-top:8px">One oyster is a water pump</h3>
+        <p>Tiny hairs called <b>cilia</b> beat across the oyster's gills and pull a steady current of water through its shell. Mucus on the gills traps <span style="color:var(--algae)">phytoplankton</span> and <span style="color:#d9b27a">suspended sediment</span>. Food goes to the mouth. Everything else is wrapped in mucus and dropped to the bottom as pellets called <b>pseudofeces</b>, which settle out instead of clouding the water.</p>
+        <div class="card calc">
+          <div class="small muted">An adult oyster can filter <b>up to ~50 gallons</b> of water a day under ideal lab conditions. How much could a reef filter?</div>
+          <input type="range" id="calcR" min="0" max="9" step="1" value="3">
+          <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:end">
+            <div><div class="small muted" id="calcN">1,000 oysters</div><div class="out" id="calcOut">50,000 gal/day</div></div>
+            <div style="text-align:right"><div class="small muted">≈ Olympic pools per day</div><div class="out" style="color:var(--gold)" id="calcPools">0.08</div></div>
+          </div>
+          <div class="small muted" style="margin-top:8px">⚠️ Honors check: in the wild, rates are lower and depend on temperature, salinity, food and oyster size. Why might a model use the <i>maximum</i> rate, and how could that mislead people?</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- jar race -->
+    <div class="block reveal">
+      <div class="grid2">
+        <div>
+          <div class="tag">Classic experiment</div>
+          <h3 style="margin-top:8px">The tank test</h3>
+          <p>Scientists often demonstrate filtration with two identical tanks of algae-green water. One gets oysters and the other doesn't. <b>Predict:</b> how long until you see a difference?</p>
+          <div class="chips" id="jarPred">
+            <button class="chip" data-v="min">Minutes</button><button class="chip" data-v="hr">A few hours</button><button class="chip" data-v="day">Days</button><button class="chip" data-v="never">Never</button>
+          </div>
+          <button class="btn" id="jarBtn">▶ Run the tank test</button>
+          <p class="small muted" id="jarMsg" style="margin-top:12px">The animation is sped up: 20 seconds here ≈ 2 hours in a real tank.</p>
+        </div>
+        <div class="jars">
+          <div class="jar" id="jarA"><label>Control: no oysters</label><div class="w"></div><div class="murk"></div><div class="surface"></div><div class="clock">0:00 h</div></div>
+          <div class="jar" id="jarB"><label>Treatment: 3 oysters</label><div class="w"></div><div class="murk"></div><div class="surface"></div><div class="clock">0:00 h</div><div class="bed"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REAL VIDEO -->
+    <div class="block reveal" id="realvid">
+      <div class="tag">Now watch the real thing</div>
+      <h3 style="margin-top:8px">Real oysters, real tanks</h3>
+      <p class="muted" style="max-width:72ch">These are real laboratory demonstrations recorded by scientists and restoration groups. Pick a video, speed it up, and use the frame buttons to compare the water at the <b>start</b> and the <b>end</b>.</p>
+      <div class="vidwrap">
+        <div>
+          <div class="tabs" id="vidTabs"></div>
+          <div class="vidframe" id="vidFrame"><div id="ytPlayer"></div><div class="vidspeed" id="vidSpeedBadge">1×</div></div>
+          <div class="vidctl">
+            <div class="ctlgroup">
+              <span class="small muted">Speed</span>
+              <div class="speedbtns" id="speedBtns"></div>
+            </div>
+            <div class="ctlgroup">
+              <button class="btn ghost" id="vRestart">⏮ Start frame</button>
+              <button class="btn ghost" id="vBack">−10 s</button>
+              <button class="btn ghost" id="vPlay">▶ Play</button>
+              <button class="btn ghost" id="vFwd">+10 s</button>
+              <button class="btn ghost" id="vEnd">End frame ⏭</button>
+            </div>
+            <div class="vidprog"><i id="vidProg"></i></div>
+          </div>
+          <p class="small muted" id="vidCredit" style="margin-top:8px"></p>
+        </div>
+        <div class="card">
+          <b>🔬 Observation log</b>
+          <p class="small muted" style="margin:6px 0 12px">Scientists record observations <i>before</i> they explain them.</p>
+          <label class="small" for="obs1"><b>Start:</b> How does the water look at the beginning?</label>
+          <textarea id="obs1" rows="2" placeholder="Color, cloudiness, can you see through it?"></textarea>
+          <label class="small" for="obs2" style="display:block;margin-top:10px"><b>End:</b> What changed? How much time passed?</label>
+          <textarea id="obs2" rows="2" placeholder="The water became…"></textarea>
+          <label class="small" for="obs3" style="display:block;margin-top:10px"><b>Explain:</b> Where did the green particles go? (Hint: think about pseudofeces.)</label>
+          <textarea id="obs3" rows="3" placeholder="The particles were…"></textarea>
+          <div class="small muted" style="margin-top:10px">💡 Many of these videos are already time-lapses. Check the on-screen clock or caption to find the <i>real</i> time that passed.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAB -->
+    <div class="block" id="lab">
+      <div class="predict reveal">
+        <div>
+          <div class="tag">Interactive model</div>
+          <h3 style="margin-top:8px">The Harbor Lab</h3>
+          <p class="muted" style="margin:0">A live model of one patch of New York Harbor. Change the size of the oyster reef and the amount of nitrogen pollution, then set off a rainstorm. Watch <b>water quality</b>, <b>habitat</b> and <b>biodiversity</b> respond in real time. Complete the four missions.</p>
+        </div>
+      </div>
+      <div class="lab reveal">
+        <div class="labhead">
+          <h3>🧪 Harbor Lab: Upper New York Bay</h3>
+          <span class="live" id="liveTag">Live simulation</span>
+        </div>
+        <div class="labbody">
+          <div class="tank"><canvas id="sim"></canvas><div class="daylabel" id="dayLabel">Day 0</div></div>
+          <div class="side">
+            <div class="ctl">
+              <label>Oyster reef <span id="reefLbl">0 oysters</span></label>
+              <input type="range" id="reefR" min="0" max="100" value="0">
+            </div>
+            <div class="ctl">
+              <label>Nitrogen pollution <span id="polLbl">Moderate</span></label>
+              <input type="range" class="red" id="polR" min="0" max="100" value="45">
+              <div class="small muted">Comes from fertilizer runoff and treated or untreated sewage.</div>
+            </div>
+            <div class="ctlrow">
+              <button class="btn coral" id="stormBtn">⛈ Heavy rain</button>
+              <button class="btn ghost" id="pauseBtn">⏸ Pause</button>
+              <button class="btn ghost" id="resetBtn">↺ Reset</button>
+            </div>
+            <div class="ctl">
+              <label>Simulation speed <span id="spdLbl">1×</span></label>
+              <input type="range" id="spdR" min="1" max="4" value="1">
+            </div>
+            <div>
+              <div class="small" style="font-weight:700;margin-bottom:8px">🎯 Missions</div>
+              <div class="missions" id="missions"></div>
+            </div>
+            <div class="insight" id="insight"></div>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="k">Water clarity</div><div class="v" id="mClar">–</div><div class="bar"><i id="bClar"></i></div><div class="s" id="sClar"></div></div>
+          <div class="metric"><div class="k">Algae (chlorophyll)</div><div class="v" id="mAlg">–</div><div class="bar"><i id="bAlg"></i></div><div class="s" id="sAlg"></div></div>
+          <div class="metric"><div class="k">Bottom oxygen</div><div class="v" id="mDO">–</div><div class="bar"><i id="bDO"></i></div><div class="s" id="sDO"></div></div>
+          <div class="metric"><div class="k">Species on reef</div><div class="v" id="mSp">–</div><div class="bar"><i id="bSp"></i></div><div class="s" id="sSp"></div></div>
+        </div>
+        <div class="chartrow">
+          <canvas id="hist"></canvas>
+          <div class="legend"><span><i style="background:#7ad8ff"></i>Clarity</span><span><i style="background:#8fd46a"></i>Algae</span><span><i style="background:#f2c46d"></i>Oxygen</span><span><i style="background:#ff9ad5"></i>Species</span></div>
+        </div>
+      </div>
+      <p class="small muted" style="margin-top:10px">Model note: this is a simplified teaching model built on real relationships (nutrient → algae → decomposition → oxygen; filtration; habitat). The numbers show trends, not exact harbor measurements.</p>
+    </div>
+
+    <!-- residents -->
+    <div class="block reveal">
+      <div class="tag">Habitat availability → biodiversity</div>
+      <h3 style="margin-top:8px">Meet the reef's residents</h3>
+      <p class="muted" style="max-width:70ch">Oysters are a <b>foundation species</b> and <b>ecosystem engineers</b>. Their shells create a 3-D structure full of cracks, ledges and surfaces. Flat mud is like an empty lot, and a reef is like an apartment building. Tap a card to see how each species uses the reef.</p>
+      <div class="residents" id="residents"></div>
+    </div>
+
+    <!-- chain -->
+    <div class="block reveal">
+      <div class="tag">Build the mechanism</div>
+      <h3 style="margin-top:8px">Put the causes in order</h3>
+      <p class="muted">Click the statements in cause-and-effect order. Wrong picks shake.</p>
+      <div class="tabs" id="chainTabs"><button class="on" data-c="0">Chain A: Without oysters</button><button data-c="1">Chain B: With a reef</button></div>
+      <div class="chain">
+        <div><div class="small muted" style="margin-bottom:6px">Scrambled steps</div><div class="pool" id="pool"></div></div>
+        <div><div class="small muted" style="margin-bottom:6px">Your causal chain</div><div class="built" id="built"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CH 4 ================= -->
+<section class="chapter" id="ch4">
+  <div class="wrap">
+    <div class="chead reveal">
+      <div class="num">04</div>
+      <div>
+        <div class="tag">Evaluation</div>
+        <h2>Stress-test the dream</h2>
+        <p class="q">What might stop oyster restoration from restoring the ecosystem? Turn real threats and real solutions on and off, then see what happens to the reef over 20 years.</p>
+      </div>
+    </div>
+
+    <div class="block reveal">
+      <h3>⚠️ Threats</h3>
+      <div class="threats" id="threatList"></div>
+      <h3 style="margin-top:28px">🛠 Solutions</h3>
+      <div class="threats" id="fixList"></div>
+      <div class="proj">
+        <div class="card" style="padding:14px"><canvas id="projc"></canvas></div>
+        <div class="card verdict">
+          <div class="small muted">Projected oysters in 2045</div>
+          <div class="big" id="projBig">–</div>
+          <div class="small" id="projGoal" style="margin:6px 0 14px"></div>
+          <p id="projText" style="margin:0"></p>
+        </div>
+      </div>
+      <p class="small muted" style="margin-top:10px">Model note: a simplified logistic-growth model for discussion. It is not an official forecast. Which assumptions would you change?</p>
+    </div>
+
+    <div class="block reveal">
+      <div class="tag">The problem of scale</div>
+      <h3 style="margin-top:8px">Find the restored reef</h3>
+      <p class="muted">Each tiny square is <b>17 acres</b>, about the size of today's restored reef. Together the squares show the <b>~220,000 acres</b> of reef that once filled the estuary. Only <b>one</b> square is restored today. Can you find it? Click to search.</p>
+      <canvas id="dots" height="300"></canvas>
+      <div class="scalebar">
+        <div class="card stat"><div class="v">~12,900</div><div class="l">17-acre squares in the historic reef</div></div>
+        <div class="card stat"><div class="v" id="foundTxt">Not found</div><div class="l">clicks used: <span id="clicks">0</span></div></div>
+        <div class="card stat"><div class="v">≈ 0.008%</div><div class="l">of historic reef area restored so far</div></div>
+      </div>
+    </div>
+
+    <div class="block reveal">
+      <div class="tag">Check your understanding</div>
+      <h3 style="margin-top:8px">Pearl challenge</h3>
+      <p class="muted">Earn a pearl for each correct answer. Read the explanation either way.</p>
+      <div class="quiz" id="quiz"></div>
+      <div class="score" style="margin-top:16px"><span id="scoreTxt">0 / 7 pearls</span><div class="pearls" id="pearls"></div></div>
+    </div>
+
+    <div class="block reveal cer" id="cer">
+      <div class="tag">Final argument</div>
+      <h3 style="margin-top:8px">Claim · Evidence · Reasoning</h3>
+      <p class="muted">Answer the guiding question: <b>How can restoring oysters help an urban marine ecosystem recover, and what might stop it?</b></p>
+      <div class="grid2" style="align-items:start">
+        <div class="card">
+          <b>1 · Claim</b>
+          <label class="opt2"><input type="radio" name="claim" value="Oyster restoration can help New York Harbor recover, but only if pollution and other threats are reduced at the same time."> Oyster restoration can help the harbor recover, <i>but only if</i> pollution and other threats are reduced at the same time.</label>
+          <label class="opt2"><input type="radio" name="claim" value="Oyster restoration alone can fully restore New York Harbor's ecosystem."> Oyster restoration alone can fully restore the harbor's ecosystem.</label>
+          <label class="opt2"><input type="radio" name="claim" value="Oyster restoration cannot meaningfully help New York Harbor's ecosystem."> Oyster restoration cannot meaningfully help the harbor's ecosystem.</label>
+          <b style="display:block;margin-top:16px">2 · Evidence (choose at least 2)</b>
+          <div id="evList"></div>
+        </div>
+        <div class="card">
+          <b>3 · Reasoning</b>
+          <p class="small muted">Explain <i>why</i> your evidence supports your claim. Use these terms: <i>filter feeding, foundation species, dissolved oxygen, habitat, limiting factor</i>.</p>
+          <textarea id="reason" rows="8" placeholder="Oysters are a foundation species because…"></textarea>
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn" id="buildCER">✍️ Build my argument</button>
+            <button class="btn ghost" id="copyCER">📋 Copy</button>
+          </div>
+          <div class="small muted" id="cerMsg" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="out-para" id="cerOut" style="margin-top:18px"></div>
+    </div>
+
+    <details class="teacher reveal">
+      <summary>📘 Teacher notes: lesson flow, standards &amp; discussion prompts</summary>
+      <table>
+        <tr><th>Phase</th><th>Student task in this app</th><th>Suggested prompts</th></tr>
+        <tr><td><b>1. Curiosity</b><br>5–8 min</td><td>Make a hypothesis about Prince William before the reveal.</td><td>“What evidence in the photo or headline supports your guess?” Poll the room before revealing.</td></tr>
+        <tr><td><b>2. Investigation</b><br>10–15 min</td><td>Timeline of the harbor, oyster life cycle, the shell's journey.</td><td>“The water got cleaner after 1972. Why didn't oysters come back?” (Recruitment needs hard substrate: a positive-feedback loop.)</td></tr>
+        <tr><td><b>3. Mechanism</b><br>20–25 min</td><td>Filtration diagram, tank test, Harbor Lab missions, reef residents, causal chains.</td><td>“Trace one nitrogen atom from a lawn to a dead zone. Where can an oyster interrupt the path?”</td></tr>
+        <tr><td><b>4. Evaluation</b><br>15–20 min</td><td>Threat/solution model, scale activity, quiz, CER.</td><td>“Which single threat matters most, and what evidence from the model supports that?”</td></tr>
+      </table>
+      <p><b>NGSS alignment:</b> HS-LS2-2 (math representations of factors affecting biodiversity &amp; populations) · HS-LS2-6 (ecosystem stability and change) · HS-LS2-7 (design, evaluate &amp; refine a solution for reducing human impacts on biodiversity) · Crosscutting: Cause &amp; Effect, Stability &amp; Change, Systems &amp; System Models.</p>
+      <p><b>Misconceptions to surface:</b> (1) “Oysters ‘eat’ pollution, so pollution doesn't matter.” In the Harbor Lab, high pollution plus a storm can drive oxygen low enough to kill the reef. (2) “Clean water means oysters will return.” Larvae need shell to settle on. (3) “Restored oysters are safe to eat.” Harbor oysters can concentrate bacteria and contaminants from the water, so they are not for eating. (4) “More filtration is always better.” Ask about the model's assumptions.</p>
+      <p><b>Extension:</b> Students propose a sixth “solution” card and argue for its effect size using a source. Compare to Chesapeake Bay restoration.</p>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="grid2" style="align-items:start">
+      <div>
+        <h4>Photo credits</h4>
+        <ol>
+          <li>Oysters with Manhattan skyline: Hhetrick, CC BY-SA 4.0</li>
+          <li>Prince William in New York Harbor and with Harbor Middle School students, Sept. 18, 2023: Billion Oyster Project (from “A Royal Recap: Prince William Visits Billion Oyster Project”)</li>
+          <li>Billion Oyster Project sign, Brooklyn Bridge: Wil540 art, CC BY-SA 4.0</li>
+          <li>New York Harbor School, Governors Island: Jim.henderson, CC BY-SA 4.0</li>
+          <li>Oyster spat on shell: Louisiana Sea Grant, CC BY 2.0</li>
+          <li>Lower Manhattan &amp; Governors Island: Andre Carrotflower, CC BY-SA 4.0</li>
+          <li>Oyster toadfish: NOAA National Marine Sanctuaries, public domain</li>
+          <li>Blue crab: Holger Krisp, CC BY 3.0</li>
+          <li>Oyster bed close-up: U.S. EPA, public domain</li>
+          <li>Oyster cluster with mussels &amp; barnacles: Homer P. Ritter, public domain</li>
+          <li>Hands holding restoration oysters: U.S. Army Corps of Engineers, public domain</li>
+          <li>Intertidal oyster reef: Jstuby, public domain</li>
+        </ol>
+        <h4>Videos (embedded from YouTube)</h4>
+        <ol>
+          <li>“Oyster Filtration Demonstration”: University of Maryland Center for Environmental Science</li>
+          <li>“Time-lapse: Oysters Filtering Water”: Chesapeake Bay Foundation</li>
+          <li>“Oysters Clean the Bay! (Filtration Time-Lapse)”: Oyster Recovery Partnership</li>
+        </ol>
+      </div>
+      <div>
+        <h4>Sources</h4>
+        <ol>
+          <li><a href="https://www.billionoysterproject.org/" target="_blank" rel="noopener">Billion Oyster Project</a>: mission, 2030 goal, shell recycling</li>
+          <li><a href="https://en.wikipedia.org/wiki/Billion_Oyster_Project" target="_blank" rel="noopener">Billion Oyster Project, Wikipedia</a>: 150M+ oysters and ~17 acres restored (Dec 2025); ~220,000 historic acres</li>
+          <li><a href="https://www.itv.com/news/2023-09-18/william-wades-into-new-york-river-to-learn-about-oyster-reef-project" target="_blank" rel="noopener">ITV News, Sept 18 2023</a>: “William wades into New York river to learn about oyster reef project”</li>
+          <li><a href="https://www.huffingtonpost.co.uk/entry/prince-william-new-york-earthshot-prize_uk_65094887e4b0c8ce433bd0ea" target="_blank" rel="noopener">HuffPost UK</a>: Earthshot Prize visit coverage</li>
+        </ol>
+        <p>Built for Honors Biology. Simulations are simplified teaching models.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const store={get(k,d){try{const v=localStorage.getItem('oyster:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('oyster:'+k,JSON.stringify(v))}catch(e){}}};
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* image fallback */
+$$('img').forEach(im=>im.addEventListener('error',()=>{im.style.opacity=0}));
+
+/* ---------- reveal on scroll ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+$$('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- nav progress ---------- */
+const navLinks=$$('#steps a'), chapters=['ch1','ch2','ch3','ch4'].map(id=>document.getElementById(id));
+function onScroll(){
+  const h=document.documentElement; const p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+  $('#prog').style.width=(p*100)+'%';
+  let idx=-1; chapters.forEach((c,i)=>{if(c.getBoundingClientRect().top<window.innerHeight*.4)idx=i});
+  navLinks.forEach((a,i)=>a.classList.toggle('active',i===idx));
+}
+window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+/* ---------- toast + confetti ---------- */
+let toastT; function toast(msg){const t=$('#toast');t.innerHTML=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3800)}
+const cf=$('#confetti'),cx=cf.getContext('2d');let parts=[],cfOn=false;
+function sizeCf(){cf.width=innerWidth;cf.height=innerHeight}sizeCf();addEventListener('resize',sizeCf);
+function confetti(n=70){if(reduce)return;for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.7,vx:(Math.random()-.5)*12,vy:-Math.random()*14-6,r:Math.random()*5+3,c:['#f4ecdf','#f2c46d','#37e2c7','#ffffff'][i%4],life:120});if(!cfOn){cfOn=true;requestAnimationFrame(cfLoop)}}
+function cfLoop(){cx.clearRect(0,0,cf.width,cf.height);parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.life--;cx.globalAlpha=clamp(p.life/60,0,1);const g=cx.createRadialGradient(p.x-p.r/3,p.y-p.r/3,0,p.x,p.y,p.r);g.addColorStop(0,'#fff');g.addColorStop(1,p.c);cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()});parts=parts.filter(p=>p.life>0&&p.y<cf.height+20);cx.globalAlpha=1;if(parts.length)requestAnimationFrame(cfLoop);else{cfOn=false;cx.clearRect(0,0,cf.width,cf.height)}}
+
+/* ---------- background bubbles ---------- */
+(function(){const c=$('#bubbles'),x=c.getContext('2d');let W,H,bs=[];function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+for(let i=0;i<34;i++)bs.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*3+1,s:Math.random()*.5+.2,w:Math.random()*6});
+if(reduce)return;
+(function loop(t){x.clearRect(0,0,W,H);bs.forEach(b=>{b.y-=b.s;if(b.y<-10){b.y=H+10;b.x=Math.random()*W}const xx=b.x+Math.sin(t/1200+b.w)*8;x.strokeStyle='rgba(180,230,255,.18)';x.lineWidth=1;x.beginPath();x.arc(xx,b.y,b.r,0,7);x.stroke()});requestAnimationFrame(loop)})(0)})();
+
+/* ---------- range fill ---------- */
+function fill(r){const p=(r.value-r.min)/(r.max-r.min)*100;r.style.setProperty('--p',p+'%')}
+$$('input[type=range]').forEach(r=>{fill(r);r.addEventListener('input',()=>fill(r))});
+
+/* =========== CH1: prediction =========== */
+let guess=store.get('guess',''), hyp=$('#hyp'); hyp.value=store.get('hyp','');
+function updRev(){$('#revealBtn').disabled=!(guess||hyp.value.trim().length>3);$('#revealHint').style.display=$('#revealBtn').disabled?'':'none'}
+$$('#guessChips .chip').forEach(c=>{if(c.dataset.g===guess)c.classList.add('on');c.addEventListener('click',()=>{$$('#guessChips .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');guess=c.dataset.g;store.set('guess',guess);updRev()})});
+hyp.addEventListener('input',()=>{store.set('hyp',hyp.value);updRev()});updRev();
+$('#revealBtn').addEventListener('click',()=>{
+  const box=$('#revealBox');box.classList.add('show');
+  const close=/environment|wildlife/i.test(guess+hyp.value);
+  $('#yourGuess').innerHTML=`<b>Your prediction:</b> “${esc(hyp.value.trim()||guess)}”<br>${close?'🎯 Nice reasoning. You were on the right track.':'🤔 Not quite, but good scientists revise their hypotheses when new evidence arrives.'}`;
+  box.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  setTimeout(()=>box.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),80);
+  confetti(50);
+});
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* =========== CH2: timeline =========== */
+const eras=[
+ {y:'1609',era:'Before the city',title:'A harbor built by oysters',acres:'~220,000 acres',reef:1,water:'clean',sky:'clean',land:'forest',fish:9,
+  text:'When Henry Hudson sailed in, oyster reefs covered roughly 220,000 acres of the Hudson River estuary. For thousands of years the Lenape harvested them, and huge piles of discarded shells (middens) still turn up along the shoreline. The reefs filtered the water and sheltered fish, crabs and birds.',tags:[['Clear water','good'],['Huge reefs','good'],['Rich biodiversity','good']]},
+ {y:'1800s',era:'Boom years',title:'Oyster capital of the world',acres:'shrinking fast',reef:.55,water:'mid',sky:'clean',land:'port',fish:6,
+  text:'New Yorkers ate oysters everywhere, from street carts to fancy restaurants, and barges shipped millions around the world. Lower Manhattan’s Pearl Street is said to be named for the oyster shells that once covered it. People harvested oysters far faster than new ones could grow, and dredges scraped the reefs flat.',tags:[['Overharvesting'],['Dredging']]},
+ {y:'1927',era:'Collapse',title:'Closed for business',acres:'nearly gone',reef:.06,water:'dirty',sky:'dirty',land:'industry',fish:1,
+  text:'Raw sewage from millions of people poured into the harbor. Oysters concentrate bacteria from the water around them, and outbreaks of typhoid were linked to eating them. By 1927 the last of New York’s oyster beds were closed. The reefs that remained were buried under silt and pollution.',tags:[['Raw sewage'],['Disease (typhoid)'],['Silt & fill'],['Habitat loss']]},
+ {y:'1972',era:'Turning point',title:'The Clean Water Act',acres:'functionally extinct',reef:.02,water:'mid',sky:'clean',land:'modern',fish:3,
+  text:'A new federal law paid for sewage treatment plants, and the harbor slowly got cleaner. Fish and even whales began to return. But the oysters didn’t, because there was almost no shell left for baby oysters to land on. The ecosystem was missing its engineers.',tags:[['Sewage treatment','good'],['Cleaner water','good'],['No reef to settle on']]},
+ {y:'2014',era:'Restoration begins',title:'The Billion Oyster Project',acres:'first reefs',reef:.08,water:'mid',sky:'clean',land:'modern',fish:4,
+  text:'Students at the New York Harbor School on Governors Island, a public high school where students learn marine science on the water, began growing oysters. The Billion Oyster Project launched with a goal: one billion oysters back in the harbor, restored with the help of a million students.',tags:[['Student scientists','good'],['Shell recycling','good']]},
+ {y:'2025',era:'Today',title:'150 million and counting',acres:'~17 acres restored',reef:.16,water:'mid',sky:'clean',land:'modern',fish:6,
+  text:'More than 150 million oysters have been placed in the harbor, about 17 acres of reef across the five boroughs. Dozens of restaurants donate their used shells, millions of pounds so far. Thousands of students and volunteers monitor the reefs. That’s the work Prince William waded into in 2023.',tags:[['150M+ oysters','good'],['~17 acres','good'],['Restaurant shell recycling','good']]},
+ {y:'2030',era:'The goal',title:'One billion oysters?',acres:'goal: 1 billion oysters',reef:.35,water:'clean',sky:'clean',land:'modern',fish:8,
+  text:'The project aims for one billion oysters by 2030 and a reef that sustains itself, with oysters spawning and settling on their own and no longer needing help. Can it work? That’s what you’ll evaluate in Chapter 4.',tags:[['Self-sustaining reef?','good'],['Your evaluation needed']]}
+];
+let era=0;
+const svgNS='http://www.w3.org/2000/svg';
+function mk(tag,attrs,parent){const e=document.createElementNS(svgNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+// pre-build reefs
+const reefG=$('#reefs'),reefBlobs=[];
+for(let i=0;i<26;i++){const x=10+i*31+Math.random()*10,w=40+Math.random()*30,h=12+Math.random()*28;const e=mk('path',{d:`M${x} 452 q${w/2} ${-h*2} ${w} 0z`,fill:'url(#reefP)',stroke:'#6e6450','stroke-width':1},reefG);e.style.transition='opacity 1s, transform 1s';e.style.transformOrigin=`${x+w/2}px 452px`;reefBlobs.push(e)}
+const fishG=$('#fishes'),fishEls=[];
+for(let i=0;i<10;i++){const g=mk('g',{},fishG);const y=290+Math.random()*130,x=Math.random()*700+40,s=.7+Math.random()*.8;const inner=mk('g',{transform:`translate(${x} ${y}) scale(${s})`},g);mk('path',{d:'M0 0 q14 -10 28 0 q-14 10 -28 0z',fill:'#c9d8e0'},inner);mk('path',{d:'M28 0 l9 -7 v14z',fill:'#a9bcc6'},inner);mk('circle',{cx:6,cy:-1.5,r:1.6,fill:'#123'},inner);g.style.transition='opacity 1s';g.innerHTML+='';const an=mk('animateTransform',{attributeName:'transform',type:'translate',values:`0 0; ${-30-Math.random()*40} ${Math.random()*10-5}; 0 0`,dur:(4+Math.random()*4)+'s',repeatCount:'indefinite'},g);fishEls.push(g)}
+const nav=$('#tlNav');eras.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e.y;b.onclick=()=>setEra(i);nav.appendChild(b)});
+function setEra(i){era=clamp(i,0,eras.length-1);const e=eras[era];
+  $('#yearBadge').textContent=e.y;$('#reefVal').textContent=e.acres;$('#tlEra').textContent=e.era;$('#tlTitle').textContent=e.title;$('#tlText').textContent=e.text;
+  $('#tlTags').innerHTML=e.tags.map(t=>`<span class="${t[1]||''}">${t[0]}</span>`).join('');
+  $$('#tlNav button').forEach((b,j)=>b.classList.toggle('on',j===era));
+  const op=(id,v)=>{const el=document.getElementById(id);if(el)el.setAttribute('opacity',v)};
+  op('L-forest',e.land==='forest'?1:0);op('L-port',e.land==='port'?1:0);op('L-industry',e.land==='industry'?1:0);op('L-modern',e.land==='modern'?1:0);
+  op('L-skyDirty',e.sky==='dirty'?1:0);op('W-dirty',e.water==='dirty'?1:0);op('W-mid',e.water==='mid'?1:0);op('L-sewage',e.land==='industry'?1:0);
+  reefBlobs.forEach((b,k)=>{const show=(k/reefBlobs.length)<e.reef||(e.reef>0.01&&k===12);b.style.opacity=show?1:0;b.style.transform=show?'scaleY(1)':'scaleY(.1)'});
+  fishEls.forEach((f,k)=>f.style.opacity=k<e.fish?1:0);
+  $('#tlPrev').disabled=era===0;$('#tlNext').textContent=era===eras.length-1?'On to the life cycle ↓':'Next era →';
+}
+$('#tlPrev').onclick=()=>setEra(era-1);
+$('#tlNext').onclick=()=>{if(era===eras.length-1){document.querySelector('.lifecycle').scrollIntoView({behavior:'smooth',block:'center'})}else setEra(era+1)};
+setEra(0);
+
+/* life cycle */
+const lcData=[
+ ['Spawn','Adult oysters release eggs and sperm into the water. A single female can release millions of eggs in one spawning, and fertilization happens out in the open water.'],
+ ['Swim','Fertilized eggs become free-swimming larvae called veligers. For about 2–3 weeks they drift with tides and currents, feeding on phytoplankton. Most get eaten.'],
+ ['Search','A mature larva (pediveliger) grows a foot and “tastes” surfaces. Chemical cues from oyster shell attract it. Soft mud is a death sentence.'],
+ ['Settle','It cements itself to a hard surface for the rest of its life. Now it is called spat. Each spat is about the size of a grain of sand.'],
+ ['Build','Spat grow into adults (and can spawn within about a year). Each generation becomes the surface the next one settles on, so the reef grows upward.']
+];
+const lcSteps=$('#lcSteps');lcData.forEach((d,i)=>{const b=document.createElement('button');b.className='lcstep'+(i===0?' on':'');b.innerHTML=`<span class="n">${i+1}</span><span><b>${d[0]}</b><small>${d[1]}</small></span>`;b.onclick=()=>{setLC(i);stopLC()};lcSteps.appendChild(b)});
+const playB=document.createElement('button');playB.className='btn ghost';playB.style.cssText='margin-top:6px;align-self:flex-start;padding:9px 16px';playB.textContent='▶ Play the cycle';lcSteps.appendChild(playB);
+// reef drawing for stage 4
+(function(){const g=$('#lcReef');for(let r=0;r<5;r++){for(let i=0;i<9-r;i++){const x=70+i*32+r*16+Math.random()*8,y=245-r*24+Math.random()*6;mk('ellipse',{cx:x,cy:y,rx:20,ry:9,fill:'url(#sh2)',stroke:'#5c523f',transform:`rotate(${Math.random()*40-20} ${x} ${y})`},g)}}
+ const fsh=mk('g',{},g);mk('path',{d:'M0 0 q16 -12 32 0 q-16 12 -32 0z',fill:'#b8865a'},fsh);mk('path',{d:'M32 0 l10 -8 v16z',fill:'#8a6440'},fsh);mk('animateTransform',{attributeName:'transform',type:'translate',values:'320 110; 90 130; 320 110',dur:'9s',repeatCount:'indefinite'},fsh);
+ const crab=mk('g',{},g);mk('ellipse',{cx:0,cy:0,rx:12,ry:7,fill:'#4f86b5'},crab);mk('path',{d:'M-12 0 l-8 6 M12 0 l8 6 M-8 4 l-6 8 M8 4 l6 8',stroke:'#4f86b5','stroke-width':2.5},crab);mk('animateTransform',{attributeName:'transform',type:'translate',values:'330 252; 360 252; 330 252',dur:'4s',repeatCount:'indefinite'},crab);
+})();
+let lc=0,lcT=null;function setLC(i){lc=i;$$('.lcstep').forEach((b,j)=>b.classList.toggle('on',j===i));$$('#lcStage .lc').forEach(g=>g.classList.toggle('on',+g.dataset.s===i))}
+function stopLC(){clearInterval(lcT);lcT=null;playB.textContent='▶ Play the cycle'}
+playB.onclick=()=>{if(lcT){stopLC();return}playB.textContent='⏸ Pause';lcT=setInterval(()=>setLC((lc+1)%5),3200)};
+
+/* shell journey */
+const jn=[
+ {x:450,y:40,ic:'🍽',t:'Restaurant',d:'More than 75 NYC restaurants save their shucked oyster shells instead of trashing them. Shell is the scarcest ingredient in reef building.'},
+ {x:800,y:95,ic:'☀️',t:'Curing pile',d:'Shells are piled on Governors Island and left outside for about a year. Sun, rain and time kill any hitchhiking pests or pathogens.'},
+ {x:800,y:240,ic:'🧫',t:'Hatchery tanks',d:'Clean shells go into tanks with millions of oyster larvae. The larvae settle on them, so each shell becomes “spat-on-shell” carrying dozens of baby oysters.'},
+ {x:450,y:295,ic:'🌊',t:'Into the harbor',d:'Spat-on-shell is placed on reef sites and in cages around the harbor. This is the kind of cage Prince William lifted in 2023.'},
+ {x:100,y:240,ic:'🔬',t:'Student monitoring',d:'Students and community scientists measure survival, growth, water quality and the species living on the reef. Data guides the next reef.'},
+ {x:100,y:95,ic:'🔁',t:'Self-sustaining?',d:'The goal is for reef oysters to spawn on their own, so wild larvae settle on the restored reef without help from people.'}
+];
+const jg=$('#jnodes');jn.forEach((n,i)=>{const g=mk('g',{class:'jnode',transform:`translate(${n.x} ${n.y})`,tabindex:0},jg);mk('circle',{class:'bg',r:30,fill:'rgba(6,34,57,.95)',stroke:'rgba(255,255,255,.25)','stroke-width':2},g);const t=mk('text',{'text-anchor':'middle',y:9,'font-size':24},g);t.textContent=n.ic;const l=mk('text',{'text-anchor':'middle',y:n.y>200?50:-40,'font-size':13,'font-family':'Inter','font-weight':700,fill:'#eaf4f6'},g);l.textContent=n.t;
+  const go=()=>{$$('.jnode').forEach(x=>x.classList.remove('on'));g.classList.add('on');$('#jinfo').innerHTML=`<b style="color:var(--gold)">${n.ic} ${n.t}</b><br>${n.d}`};g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter')go()})});
+
+/* =========== CH3: anatomy particles =========== */
+(function(){const g=$('#anParticles');const paths=['pIn1','pIn2','pIn3'];
+ for(let i=0;i<12;i++){const food=i%3!==2;const c=mk('circle',{r:food?4:4.5,fill:food?'#8fd46a':'#c49a5c'},g);
+  const am=mk('animateMotion',{dur:'3.2s',begin:(i*.45)+'s',repeatCount:'indefinite'},c);mk('mpath',{href:'#'+paths[i%3]},am)}
+ for(let i=0;i<5;i++){const c=mk('circle',{r:4,fill:'#8fd46a'},g);const am=mk('animateMotion',{dur:'2.6s',begin:(i*.7)+'s',repeatCount:'indefinite'},c);mk('mpath',{href:'#pFood'},am)}
+ for(let i=0;i<3;i++){const c=mk('ellipse',{rx:7,ry:4,fill:'#8a6a3e'},g);const am=mk('animateMotion',{dur:'3s',begin:(i*1)+'s',repeatCount:'indefinite'},c);mk('mpath',{href:'#pReject'},am)}
+ for(let i=0;i<5;i++){const c=mk('path',{d:'M0 0 l10 0',stroke:'#8fe0ff','stroke-width':3,'stroke-linecap':'round'},g);const am=mk('animateMotion',{dur:'2s',begin:(i*.4)+'s',repeatCount:'indefinite',rotate:'auto'},c);mk('mpath',{href:'#pOut'},am)}
+})();
+const calcVals=[1,10,100,1000,1e4,1e5,1e6,1e7,1e8,1e9];
+function upCalc(){const n=calcVals[$('#calcR').value],gal=n*50;$('#calcN').textContent=n.toLocaleString()+(n===1?' oyster':' oysters')+(n===1e9?' (the goal!)':'');$('#calcOut').textContent=fmtBig(gal)+' gal/day';const pools=gal/660000;$('#calcPools').textContent=pools<1?pools.toFixed(pools<.01?4:2):Math.round(pools).toLocaleString()}
+function fmtBig(n){if(n>=1e9)return (n/1e9).toLocaleString(undefined,{maximumFractionDigits:1})+' billion';if(n>=1e6)return (n/1e6).toLocaleString(undefined,{maximumFractionDigits:1})+' million';return n.toLocaleString()}
+$('#calcR').addEventListener('input',upCalc);upCalc();
+
+/* real oyster videos (YouTube) */
+(function(){
+ const VIDS=[
+  {id:'2WIW2WBOUFU',tab:'10 Eastern oysters',start:45,end:72,note:'Two aquariums get equal algae: one has 10 Eastern oysters, one has none. Captions count the minutes for one hour. (The first 45 s explain the setup.)',credit:'“Oyster Filtration Demonstration”, University of Maryland Center for Environmental Science'},
+  {id:'VTuBbuUro4g',tab:'Close-up time-lapse',start:.5,end:26,note:'A close-up of live oysters in cloudy water. Watch the water around their shells clear. (The tank footage ends at about 0:28.)',credit:'“Time-lapse: Oysters Filtering Water”, Chesapeake Bay Foundation'},
+  {id:'EAUq0X0GMFo',tab:'Side-by-side tanks',start:.5,end:21.5,note:'Two tanks filled with real Severn River water (Annapolis, MD), with and without oysters, in time-lapse.',credit:'“Oysters Clean the Bay! (Filtration Time-Lapse)”, Oyster Recovery Partnership'}
+ ];
+ const frame=$('#vidFrame'),tabs=$('#vidTabs'),sb=$('#speedBtns'),badge=$('#vidSpeedBadge');
+ let cur=0,player=null,ready=false,rate=1,turbo=0,turboT=null,progT=null,badgeT=null;
+ const origin=/^https?:/.test(location.origin)?'&origin='+encodeURIComponent(location.origin):'';
+ const src=id=>`https://www.youtube.com/embed/${id}?enablejsapi=1&rel=0&modestbranding=1&playsinline=1${origin}`;
+ const ifr=document.createElement('iframe');ifr.id='ytIframe';ifr.title='Real oysters filtering water';ifr.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';ifr.allowFullscreen=true;ifr.loading='lazy';ifr.src=src(VIDS[0].id);
+ $('#ytPlayer').replaceWith(ifr);
+ VIDS.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v.tab;if(!i)b.className='on';b.onclick=()=>pick(i);tabs.appendChild(b)});
+ function credit(){$('#vidCredit').innerHTML='<b style="color:var(--ink)">What you\u2019ll see:</b> '+VIDS[cur].note+'<br>🎥 Video: '+VIDS[cur].credit+' (via YouTube).'}
+ credit();
+ function pick(i){cur=i;$$('#vidTabs button').forEach((b,j)=>b.classList.toggle('on',j===i));stopTurbo();credit();
+  if(ready)player.cueVideoById(VIDS[i].id);else ifr.src=src(VIDS[i].id);$('#vidProg').style.width='0';$('#vPlay').textContent='▶ Play'}
+ const SPEEDS=[{r:.5,l:'0.5×'},{r:1,l:'1×'},{r:1.5,l:'1.5×'},{r:2,l:'2×'},{r:4,l:'4× ⚡',t:1},{r:8,l:'8× ⚡',t:1}];
+ SPEEDS.forEach(s=>{const b=document.createElement('button');b.textContent=s.l;if(s.r===1)b.className='on';b.title=s.t?'Turbo: plays at 2× and skips ahead':'';b.onclick=()=>setSpeed(s,b);sb.appendChild(b)});
+ function flash(txt){badge.textContent=txt;badge.classList.add('show');clearTimeout(badgeT);badgeT=setTimeout(()=>badge.classList.remove('show'),1400)}
+ function stopTurbo(){turbo=0;clearInterval(turboT);turboT=null}
+ function setSpeed(s,b){if(!ready){toast('Video still loading. You can also use the ⚙ gear in the video to change speed.');return}
+  $$('#speedBtns button').forEach(x=>x.classList.remove('on'));b.classList.add('on');stopTurbo();
+  if(s.t){turbo=s.r;player.setPlaybackRate(2);player.playVideo();
+   turboT=setInterval(()=>{if(player.getPlayerState()!==1)return;const d=player.getDuration(),c=player.getCurrentTime();const nx=c+(turbo-2)*.5;if(nx<d-1)player.seekTo(nx,true);else{player.seekTo(d-.5,true);stopTurbo()}},500);
+   flash(s.l.replace(' ⚡','')+' turbo')}
+  else{rate=s.r;player.setPlaybackRate(s.r);flash(s.l)}}
+ function seek(t){if(ready){player.seekTo(Math.max(0,t),true)}}
+ $('#vRestart').onclick=()=>{if(!ready)return;stopTurbo();seek(VIDS[cur].start);player.pauseVideo();flash('Start frame')};
+ $('#vEnd').onclick=()=>{if(!ready)return;stopTurbo();seek(VIDS[cur].end);setTimeout(()=>player.pauseVideo(),400);flash('End frame')};
+ $('#vBack').onclick=()=>ready&&seek(player.getCurrentTime()-10);
+ $('#vFwd').onclick=()=>ready&&seek(player.getCurrentTime()+10);
+ $('#vPlay').onclick=()=>{if(!ready)return;player.getPlayerState()===1?player.pauseVideo():player.playVideo()};
+ $('.vidprog').addEventListener('click',e=>{if(!ready)return;const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width*player.getDuration())});
+ function onState(e){$('#vPlay').textContent=e.data===1?'⏸ Pause':'▶ Play';if(e.data===1&&!turbo)player.setPlaybackRate(rate);if(e.data===0)stopTurbo()}
+ function init(){if(player||!window.YT||!YT.Player)return;player=new YT.Player('ytIframe',{events:{onReady:()=>{ready=true;
+   progT=setInterval(()=>{try{const d=player.getDuration();if(d)$('#vidProg').style.width=(player.getCurrentTime()/d*100)+'%'}catch(e){}},250)},onStateChange:onState}})}
+ // load the API only when the video section is near the screen
+ new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();
+  const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){if(prev)prev();init()};
+  if(window.YT&&YT.Player)init();else{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}},{rootMargin:'400px'}).observe(frame);
+ ['obs1','obs2','obs3'].forEach(id=>{const t=document.getElementById(id);t.value=store.get(id,'');t.addEventListener('input',()=>store.set(id,t.value))});
+})();
+
+/* jar race */
+(function(){const A=$('#jarA'),B=$('#jarB');
+ [A,B].forEach(j=>{for(let i=0;i<40;i++){const d=document.createElement('i');d.className='dot';d.style.left=Math.random()*94+'%';d.style.top=(12+Math.random()*70)+'%';d.style.transition='all '+(6+Math.random()*12)+'s ease-in';j.appendChild(d)}});
+ const bed=B.querySelector('.bed');for(let i=0;i<3;i++){const s=document.createElement('div');s.style.cssText='width:44px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f3ead8,#a89a7e 60%,#5c523f);transform:rotate('+(i*14-14)+'deg)';bed.appendChild(s)}
+ let pred=null,running=false;$$('#jarPred .chip').forEach(c=>c.onclick=()=>{$$('#jarPred .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');pred=c.dataset.v});
+ $('#jarBtn').onclick=()=>{if(running)return;running=true;$('#jarBtn').disabled=true;
+  const mB=B.querySelector('.murk');mB.style.opacity=.05;A.querySelector('.murk').style.transition='opacity 18s linear';A.querySelector('.murk').style.opacity=.85;
+  B.querySelectorAll('.dot').forEach(d=>{d.style.left=(38+Math.random()*24)+'%';d.style.top='90%';d.style.opacity=0});
+  let t=0;const ck=[A.querySelector('.clock'),B.querySelector('.clock')];const iv=setInterval(()=>{t++;const m=Math.round(t*6);const s=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h';ck.forEach(c=>c.textContent=s);if(t>=20){clearInterval(iv);running=false;$('#jarBtn').disabled=false;$('#jarBtn').textContent='↺ Run again';
+   $('#jarMsg').innerHTML=(pred==='hr'||pred==='min'?'🎯 <b>Good prediction!</b> ':'')+'In real demonstrations, oysters can noticeably clear a tank within an hour or two. The control tank stays green. <b>Why do scientists need the control tank?</b>';
+   setTimeout(()=>{B.querySelectorAll('.dot').forEach(d=>{d.style.transition='none';d.style.left=Math.random()*94+'%';d.style.top=(12+Math.random()*70)+'%';d.style.opacity=.8});mB.style.transition='none';mB.style.opacity=.92;void mB.offsetWidth;mB.style.transition='opacity 18s linear';ck.forEach(c=>c.textContent='0:00 h')},6000)}},1000)};
+})();
+
+/* =========== HARBOR LAB =========== */
+const sim={N:12,A:100,S:20,O:3.4,D:58,reef:0,day:0,storm:0,paused:false,speed:1,target:0,pol:.45,hist:[],stormed:false,stormMinO:9,breakTried:false};
+const cvs=$('#sim'),ctx=cvs.getContext('2d');let W=800,H=440,DPR=1;
+function sizeSim(){const r=cvs.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=Math.max(300,r.width);H=Math.max(380,r.height);cvs.width=W*DPR;cvs.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);layoutReef()}
+let surfY=70,floorY=400,reefX0=0,reefX1=0,oysterSpots=[],grass=[];
+function layoutReef(){surfY=H*.16;floorY=H*.9;reefX0=W*.36;reefX1=W*.92;oysterSpots=[];
+  const rng=mulberry(7);for(let i=0;i<140;i++){const t=rng();const x=lerp(reefX0,reefX1,t);const mound=Math.sin(t*Math.PI);oysterSpots.push({x:x+(rng()-.5)*10,y:floorY-4-rng()*mound*H*.13,rot:(rng()-.5)*1.4,s:.7+rng()*.6,order:rng()})}
+  oysterSpots.sort((a,b)=>a.order-b.order);
+  grass=[];for(let i=0;i<26;i++)grass.push({x:W*.04+i*(W*.28/26)+rng()*6,h:20+rng()*40,ph:rng()*6})}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function step(){const s=sim,dt=.1,st=s.storm>0;
+  const health=clamp((s.O-2)/2.5,0,1);
+  if(s.O<2.5) s.reef*=(1-0.006*(2.5-s.O)); else if(s.reef<s.target) s.reef+=(s.target-s.reef)*0.006;
+  if(s.reef>s.target) s.reef=lerp(s.reef,s.target,.05);
+  const F=s.reef*0.5*health, inN=2+16*s.pol, inS=2.5+(st?20:0), inD=1+3*s.pol+(st?30:0);
+  const g=1.0*s.A*s.N/(s.N+10)*(1-s.A/150), fA=F*s.A, fS=F*s.S, d=.12*s.A;
+  s.A+=dt*(g-fA-d-.04*s.A+.5); s.N+=dt*(inN+(st?25:0)-.45*g-.08*fA-.1*s.N); s.S+=dt*(inS-.12*s.S-fS);
+  const dec=.25*s.D; s.D+=dt*(d+.3*fA+inD-dec); s.O+=dt*(.3*(8.5-s.O)+.02*g-.13*dec);
+  s.A=Math.max(0,s.A);s.N=Math.max(0,s.N);s.S=Math.max(0,s.S);s.D=Math.max(0,s.D);s.O=clamp(s.O,.3,11);
+  s.F=F; if(s.storm>0)s.storm--; s.day+=dt;
+  if(s.stormed)s.stormMinO=Math.min(s.stormMinO,s.O);
+}
+const clarity=()=>14*Math.exp(-(.022*sim.A+.02*sim.S));
+const species=()=>{const hab=clamp((sim.O-2)/3,0,1);return Math.round(2+24*Math.pow(sim.reef,.75)*hab+5*clamp(clarity()/12,0,1)*hab)};
+// particles & critters
+let parts2=[],pellets=[],critters=[],sparks=[];
+function spawnParticle(type,x,y){parts2.push({type,x:x??Math.random()*W,y:y??lerp(surfY+8,floorY-10,Math.random()),ph:Math.random()*6,vx:(Math.random()-.5)*.3,cap:null,a:0})}
+function syncParticles(){const tA=Math.min(170,Math.round(sim.A*1.35)),tS=Math.min(120,Math.round(sim.S*1.6));
+  const cA=parts2.filter(p=>p.type==='a'&&!p.cap).length,cS=parts2.filter(p=>p.type==='s'&&!p.cap).length;
+  if(cA<tA)for(let i=0;i<Math.min(3,tA-cA);i++)spawnParticle('a');
+  if(cS<tS)for(let i=0;i<Math.min(3,tS-cS);i++){if((sim.storm>0||sim.stormVis>0)&&Math.random()<.7)spawnParticle('s',14+Math.random()*20,surfY+30+Math.random()*20);else spawnParticle('s')}
+  const shown=Math.round(sim.reef*oysterSpots.length);
+  // capture by oysters
+  if(sim.F>0.02&&shown>0){for(const p of parts2){if(p.cap)continue;if(p.y>floorY-H*.36&&p.x>reefX0-30&&p.x<reefX1+30&&Math.random()<sim.F*.06){p.cap=oysterSpots[Math.floor(Math.random()*shown)]}}}
+  // fade out excess
+  let exA=parts2.filter(p=>p.type==='a'&&!p.cap).length-tA,exS=parts2.filter(p=>p.type==='s'&&!p.cap).length-tS;
+  for(const p of parts2){if(p.cap||p.dead)continue;if(p.type==='a'&&exA>0&&Math.random()<.05){p.dead=true;exA--}if(p.type==='s'&&exS>0&&Math.random()<.05){p.dead=true;exS--}}
+}
+const CR=[{t:'school',min:0},{t:'crab',min:3},{t:'school',min:5},{t:'toad',min:8},{t:'bass',min:10},{t:'crab',min:12},{t:'goby',min:14},{t:'school',min:16},{t:'seahorse',min:19},{t:'bass',min:21},{t:'toad',min:23},{t:'goby',min:25},{t:'crab',min:27},{t:'seahorse',min:29},{t:'school',min:31}];
+function syncCritters(){const sp=species();CR.forEach((c,i)=>{let cr=critters[i];if(!cr){cr=critters[i]={...c,x:Math.random()*W,y:0,dir:Math.random()<.5?-1:1,a:0,ph:Math.random()*6,spd:.3+Math.random()*.5};cr.y=homeY(cr)}cr.want=sp>c.min&&!(c.t==='seahorse'&&clarity()<5)?1:0})}
+function homeY(c){if(c.t==='crab')return floorY-6;if(c.t==='toad'||c.t==='goby')return floorY-H*.08-Math.random()*H*.05;if(c.t==='seahorse')return floorY-40-Math.random()*20;if(c.t==='bass')return lerp(surfY+40,floorY-80,Math.random());return lerp(surfY+30,floorY-100,Math.random())}
+function mix(c1,c2,t){return c1.map((v,i)=>Math.round(lerp(v,c2[i],t)))}
+const rgb=a=>`rgb(${a[0]},${a[1]},${a[2]})`;
+let tms=0;
+function draw(){const t=tms/1000,cl=clarity(),turb=clamp(1-cl/13,0,1),low=clamp((3.5-sim.O)/2.5,0,1);
+  ctx.clearRect(0,0,W,H);
+  // sky
+  const storm=sim.storm>0||sim.stormVis>0;if(sim.stormVis>0)sim.stormVis--;const sk=ctx.createLinearGradient(0,0,0,surfY);sk.addColorStop(0,storm?'#3b4652':'#4aa3d8');sk.addColorStop(1,storm?'#6b747c':'#cfeaf7');ctx.fillStyle=sk;ctx.fillRect(0,0,W,surfY);
+  // skyline
+  ctx.fillStyle=storm?'#2a333c':'#3d6a8a';const base=surfY;const bl=[[.50,.35],[.53,.55],[.56,.42],[.585,.7],[.61,.5],[.635,.62],[.66,.4],[.69,.48],[.72,.3],[.75,.38],[.78,.26]];
+  bl.forEach(([x,h],i)=>{ctx.fillRect(W*x,base-surfY*h,W*.026,surfY*h)});
+  ctx.beginPath();ctx.moveTo(W*.6,base);ctx.lineTo(W*.6,base-surfY*.82);ctx.lineTo(W*.611,base-surfY*.9);ctx.lineTo(W*.622,base-surfY*.82);ctx.lineTo(W*.622,base);ctx.fill();ctx.fillRect(W*.6105,base-surfY*1.0,1.5,surfY*.12);
+  // statue of liberty-ish small on left
+  ctx.fillStyle=storm?'#3d4a44':'#5fa596';ctx.fillRect(W*.2,base-surfY*.2,W*.02,surfY*.2);ctx.beginPath();ctx.moveTo(W*.205,base-surfY*.2);ctx.lineTo(W*.21,base-surfY*.5);ctx.lineTo(W*.215,base-surfY*.2);ctx.fill();ctx.fillRect(W*.212,base-surfY*.62,2,surfY*.14);
+  if(storm){ctx.fillStyle='rgba(40,48,58,.85)';for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(W*(.08+i*.17),surfY*.18,surfY*.28,0,7);ctx.fill()}ctx.strokeStyle='rgba(200,220,240,.55)';ctx.lineWidth=1;for(let i=0;i<70;i++){const x=(i*53+t*400)%W,y=(i*37+t*900)%surfY;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y+9);ctx.stroke()}}
+  // water
+  const top=mix([42,150,200],[92,112,52],turb),bot=mix([6,40,70],[30,38,18],turb);const wg=ctx.createLinearGradient(0,surfY,0,floorY);wg.addColorStop(0,rgb(top));wg.addColorStop(1,rgb(bot));ctx.fillStyle=wg;ctx.fillRect(0,surfY,W,H-surfY);
+  // light rays
+  const rayA=.16*(1-turb);if(rayA>.01){for(let i=0;i<6;i++){const x=W*(.1+i*.16)+Math.sin(t*.4+i)*20;const len=(floorY-surfY)*(.25+.8*(1-turb));const g=ctx.createLinearGradient(0,surfY,0,surfY+len);g.addColorStop(0,`rgba(255,255,230,${rayA})`);g.addColorStop(1,'rgba(255,255,230,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-12,surfY);ctx.lineTo(x+12,surfY);ctx.lineTo(x+60,surfY+len);ctx.lineTo(x+10,surfY+len);ctx.fill()}}
+  // surface wave
+  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<=W;x+=8)ctx.lineTo(x,surfY+Math.sin(x*.03+t*2)*2.5);ctx.stroke();
+  // seawall + pipe
+  ctx.fillStyle='#4a4f55';ctx.fillRect(0,surfY-14,12,floorY-surfY+14);ctx.fillStyle='#2e3236';ctx.fillRect(0,surfY+26,30,14);ctx.fillStyle='#1c1f22';ctx.beginPath();ctx.ellipse(30,surfY+33,4,7,0,0,7);ctx.fill();
+  if(storm){const pg=ctx.createRadialGradient(40,surfY+34,4,70,surfY+60,120);pg.addColorStop(0,'rgba(110,88,40,.85)');pg.addColorStop(1,'rgba(110,88,40,0)');ctx.fillStyle=pg;ctx.beginPath();ctx.ellipse(80,surfY+70,130,70,.3,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='700 11px Inter, sans-serif';ctx.fillText('Combined sewer overflow!',36,surfY+18)}
+  // floor
+  const fg=ctx.createLinearGradient(0,floorY-10,0,H);fg.addColorStop(0,'#4a3f2e');fg.addColorStop(1,'#241d14');ctx.fillStyle=fg;ctx.beginPath();ctx.moveTo(0,floorY);for(let x=0;x<=W;x+=20)ctx.lineTo(x,floorY+Math.sin(x*.02)*3);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+  // grass (needs light)
+  const gl=clamp((cl-4)/5,0,1);if(gl>0){grass.forEach(gr=>{ctx.strokeStyle=`rgba(90,170,80,${.85*gl})`;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(gr.x,floorY);ctx.quadraticCurveTo(gr.x+Math.sin(t+gr.ph)*8,floorY-gr.h*gl*.6,gr.x+Math.sin(t*1.2+gr.ph)*12,floorY-gr.h*gl);ctx.stroke()})}
+  // hypoxia haze
+  if(low>0){const hz=ctx.createLinearGradient(0,floorY-H*.3,0,floorY);hz.addColorStop(0,'rgba(120,60,160,0)');hz.addColorStop(1,`rgba(120,60,160,${.45*low})`);ctx.fillStyle=hz;ctx.fillRect(0,floorY-H*.3,W,H*.3);ctx.fillStyle=`rgba(230,200,255,${.9*low})`;ctx.font='700 12px Inter, sans-serif';ctx.fillText('⚠ Hypoxic zone: low oxygen',W*.03,floorY-H*.22)}
+  // reef: dead shells (if die-off) + live oysters
+  const shown=Math.round(sim.reef*oysterSpots.length),tgt=Math.round(sim.target*oysterSpots.length);
+  for(let i=0;i<tgt;i++){const o=oysterSpots[i];const live=i<shown;drawOyster(o,live,t)}
+  if(tgt>0){ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='700 11px Inter, sans-serif';ctx.fillText(shown<tgt*.8&&sim.O<2.5?'Reef dying: not enough oxygen':'Oyster reef',reefX0+6,floorY+16)}
+  // particles
+  for(const p of parts2){p.ph+=.03;if(p.cap){const dx=p.cap.x-p.x,dy=p.cap.y-6-p.y;p.x+=dx*.08;p.y+=dy*.08;if(Math.abs(dx)+Math.abs(dy)<6){p.dead=true;if(Math.random()<.35)pellets.push({x:p.cap.x,y:p.cap.y,vy:.2,life:90});sparks.push({x:p.cap.x,y:p.cap.y-6,life:20})}}
+    else{p.x+=p.vx+Math.sin(p.ph)*.25;p.y+=Math.cos(p.ph*.7)*.15+(p.type==='s'?.03:0);if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<surfY+6)p.y=surfY+6;if(p.y>floorY-4)p.y=lerp(surfY+8,floorY-40,Math.random())}
+    p.a=Math.min(1,p.a+.05);const fade=p.dead?0:p.a;ctx.globalAlpha=fade;
+    if(p.type==='a'){ctx.fillStyle='#9be36b';ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,7);ctx.fill()}else{ctx.fillStyle='#b8925a';ctx.fillRect(p.x-1.6,p.y-1.6,3.2,3.2)}}
+  ctx.globalAlpha=1;parts2=parts2.filter(p=>!p.dead);
+  // suction flow lines
+  if(sim.F>.05&&shown>0){ctx.strokeStyle=`rgba(200,255,240,${Math.min(.35,sim.F)})`;ctx.lineWidth=1;for(let i=0;i<Math.min(10,shown);i++){const o=oysterSpots[(i*7)%shown];const k=((t*.8+i*.13)%1);ctx.beginPath();ctx.arc(o.x,o.y-6,6+k*26,Math.PI*1.1,Math.PI*1.9);ctx.globalAlpha=1-k;ctx.stroke()}ctx.globalAlpha=1}
+  // pellets
+  ctx.fillStyle='#6e5530';pellets.forEach(p=>{p.y=Math.min(floorY,p.y+p.vy);p.life--;ctx.globalAlpha=clamp(p.life/40,0,1);ctx.beginPath();ctx.ellipse(p.x,p.y,2.6,1.6,0,0,7);ctx.fill()});ctx.globalAlpha=1;pellets=pellets.filter(p=>p.life>0);
+  sparks.forEach(s=>{s.life--;ctx.strokeStyle=`rgba(255,255,255,${s.life/20})`;ctx.beginPath();ctx.arc(s.x,s.y,(20-s.life)*.6,0,7);ctx.stroke()});sparks=sparks.filter(s=>s.life>0);
+  // critters
+  critters.forEach(c=>{c.a=lerp(c.a,c.want,.02);if(c.a<.02)return;c.ph+=.05;
+    const flee=sim.O<2.8&&c.t!=='crab';
+    if(c.t==='crab'){c.x+=c.dir*c.spd*.6;if(c.x<reefX0-60||c.x>W-10)c.dir*=-1;c.y=floorY-5}
+    else{c.x+=c.dir*c.spd*(c.t==='bass'?1.6:c.t==='seahorse'?.25:1);if(c.x<-40){c.x=W+30}if(c.x>W+40){c.x=-30}
+      const hy=flee?surfY+20+((c.ph*7)%30):(c.home??(c.home=homeY(c)));c.y=lerp(c.y,hy+Math.sin(c.ph)*4,.02)}
+    ctx.globalAlpha=c.a;drawCritter(c,t);ctx.globalAlpha=1});
+  $('#dayLabel').textContent='Day '+Math.floor(sim.day)+(sim.paused?' · paused':'');
+}
+function drawOyster(o,live,t){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot);const s=o.s*(W/900+.35);ctx.scale(s,s);
+  const g=ctx.createRadialGradient(-4,-4,1,0,0,16);if(live){g.addColorStop(0,'#f2e9d6');g.addColorStop(.6,'#b5a688');g.addColorStop(1,'#6a604c')}else{g.addColorStop(0,'#8d8a82');g.addColorStop(1,'#4a4740')}
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,15,8,0,0,7);ctx.fill();ctx.strokeStyle=live?'#5c523f':'#3a3833';ctx.lineWidth=1;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-10,-1);ctx.quadraticCurveTo(0,-7,10,-1);ctx.stroke();
+  if(live&&sim.F>.05){const gap=1.5+Math.sin(t*3+o.x)*1;ctx.strokeStyle='rgba(60,40,30,.8)';ctx.lineWidth=gap;ctx.beginPath();ctx.moveTo(-12,1);ctx.quadraticCurveTo(0,4,12,1);ctx.stroke()}
+  ctx.restore()}
+function drawCritter(c,t){ctx.save();ctx.translate(c.x,c.y);if(c.t!=='crab')ctx.scale(c.dir<0?1:-1,1);
+  if(c.t==='school'){for(let i=0;i<6;i++){const ox=(i%3)*14+Math.sin(t*3+i)*2,oy=Math.floor(i/3)*9-4+Math.cos(t*2+i)*2;ctx.fillStyle='#d6e4ea';ctx.beginPath();ctx.ellipse(ox,oy,6,2.4,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(ox+5,oy);ctx.lineTo(ox+9,oy-2.5);ctx.lineTo(ox+9,oy+2.5);ctx.fill()}}
+  else if(c.t==='bass'){ctx.fillStyle='#c7d3da';ctx.beginPath();ctx.ellipse(0,0,22,7,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(19,0);ctx.lineTo(30,-7);ctx.lineTo(30,7);ctx.fill();ctx.strokeStyle='#4f5d66';ctx.lineWidth=1;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(-16,i*2.6);ctx.lineTo(16,i*2.6);ctx.stroke()}ctx.fillStyle='#111';ctx.beginPath();ctx.arc(-15,-2,1.4,0,7);ctx.fill()}
+  else if(c.t==='toad'){ctx.fillStyle='#8a6a45';ctx.beginPath();ctx.ellipse(0,0,15,7,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(-10,-1,8,6,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(13,0);ctx.lineTo(21,-5);ctx.lineTo(21,5);ctx.fill();ctx.fillStyle='#5c4630';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(-4+i*5,-1,1.6,0,7);ctx.fill()}ctx.fillStyle='#ffd';ctx.beginPath();ctx.arc(-13,-4,1.6,0,7);ctx.fill()}
+  else if(c.t==='goby'){ctx.fillStyle='#b0a070';ctx.beginPath();ctx.ellipse(0,0,8,3,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(12,-3);ctx.lineTo(12,3);ctx.fill()}
+  else if(c.t==='seahorse'){ctx.strokeStyle='#f2c46d';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-3,-14);ctx.quadraticCurveTo(5,-6,0,2);ctx.quadraticCurveTo(-5,10,2,14);ctx.quadraticCurveTo(6,16,3,19);ctx.stroke();ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-3,-14);ctx.lineTo(-10,-12);ctx.stroke()}
+  else if(c.t==='crab'){const lg=Math.sin(t*10)*2;ctx.strokeStyle='#5d8fc0';ctx.lineWidth=2;for(let i=-1;i<=1;i+=2)for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(i*7,1+k*1.5);ctx.lineTo(i*(13+k*2),5+k*2+(k%2?lg:-lg));ctx.stroke()}ctx.fillStyle='#4f86b5';ctx.beginPath();ctx.ellipse(0,0,12,6,0,0,7);ctx.fill();ctx.fillStyle='#e8774f';ctx.beginPath();ctx.arc(-14,-5,3,0,7);ctx.arc(14,-5,3,0,7);ctx.fill()}
+  ctx.restore()}
+// history chart
+const hc=$('#hist'),hx=hc.getContext('2d');
+function drawHist(){const r=hc.getBoundingClientRect();const w=r.width,h=110;if(hc.width!==Math.round(w*DPR)){hc.width=w*DPR;hc.height=h*DPR}hx.setTransform(DPR,0,0,DPR,0,0);hx.clearRect(0,0,w,h);
+  hx.strokeStyle='rgba(255,255,255,.07)';for(let i=1;i<4;i++){hx.beginPath();hx.moveTo(0,h*i/4);hx.lineTo(w,h*i/4);hx.stroke()}
+  const H2=sim.hist;if(H2.length<2)return;const n=H2.length;
+  [['c',14,'#7ad8ff'],['a',130,'#8fd46a'],['o',10,'#f2c46d'],['sp',33,'#ff9ad5']].forEach(([k,mx,col])=>{hx.strokeStyle=col;hx.lineWidth=2;hx.beginPath();H2.forEach((p,i)=>{const x=i/(240-1)*w,y=h-4-(clamp(p[k]/mx,0,1))*(h-8);i?hx.lineTo(x,y):hx.moveTo(x,y)});hx.stroke()});
+  hx.fillStyle='rgba(255,255,255,.5)';hx.font='10px Inter, sans-serif';hx.fillText('last ~'+Math.round(240*0.4)+' days',w-80,12)}
+// metrics
+function setMetric(id,val,txt,pct,stat,col){$('#m'+id).textContent=txt;const b=$('#b'+id);b.style.width=clamp(pct,2,100)+'%';b.style.background=col;const s=$('#s'+id);s.textContent=stat;s.style.color=col}
+const good='#37e2c7',fair='#f2c46d',poor='#ff7b5c';
+function updMetrics(){const cl=clarity(),sp=species();
+  setMetric('Clar',cl,cl.toFixed(1)+' ft',cl/14*100,cl>=8?'Clear: light reaches the bottom':cl>=4?'Murky':'Very murky: like pea soup',cl>=8?good:cl>=4?fair:poor);
+  const chl=sim.A*.45;setMetric('Alg',chl,chl.toFixed(0)+' µg/L',sim.A/130*100,chl<10?'Healthy level':chl<25?'Elevated':'Algal bloom!',chl<10?good:chl<25?fair:poor);
+  setMetric('DO',sim.O,sim.O.toFixed(1)+' mg/L',sim.O/10*100,sim.O>=5?'Healthy for most life':sim.O>=3?'Stressful':sim.O>=2?'Hypoxic: animals flee':'Dead zone!',sim.O>=5?good:sim.O>=3?fair:poor);
+  setMetric('Sp',sp,sp+'',sp/33*100,sp>=20?'Thriving reef community':sp>=10?'Recovering':'Few species',sp>=20?good:sp>=10?fair:poor)}
+// missions
+const missions=[
+ {id:'clear',t:'Clear the water: get visibility to 8+ ft.',test:()=>clarity()>=8},
+ {id:'bio',t:'Build a thriving reef: 20+ species.',test:()=>species()>=20},
+ {id:'storm',t:'Survive a sewer overflow: trigger heavy rain, then get oxygen back above 5 mg/L.',test:()=>sim.stormed&&sim.storm===0&&sim.stormMinO<4.5&&sim.O>5},
+ {id:'break',t:'Find the breaking point: can a full reef handle maximum pollution?',test:()=>sim.target>=.9&&sim.pol>=.9&&sim.reef<sim.target*.5}
+];
+const mDone=store.get('missions',{});
+const mEl=$('#missions');missions.forEach(m=>{const d=document.createElement('div');d.className='mission'+(mDone[m.id]?' done':'');d.id='ms-'+m.id;d.innerHTML=`<span class="ck">✓</span><span>${m.t}</span>`;mEl.appendChild(d)});
+const insights={clear:'<b>Why did it clear?</b> Each oyster removes algae and sediment. Fewer particles means light can reach deeper, so bottom plants can photosynthesize again.',
+ bio:'<b>Habitat + oxygen = biodiversity.</b> The reef added living space (crevices, hard surfaces), and better oxygen let more species survive there.',
+ storm:'<b>Resilience.</b> Rain overloaded the sewers, and sewage plus runoff poured in. Decomposers used up oxygen, but a healthy reef helped the system bounce back. NYC’s combined sewers overflow during many heavy rains each year.',
+ break:'<b>Key insight:</b> Oysters can’t out-filter unlimited pollution. Extreme nitrogen drives oxygen so low that the oysters themselves die. Restoration only works alongside pollution reduction. Keep this in mind for Chapter 4!'};
+function checkMissions(){missions.forEach(m=>{if(!mDone[m.id]&&m.test()){mDone[m.id]=1;store.set('missions',mDone);$('#ms-'+m.id).classList.add('done');toast('🦪 Mission complete! '+m.t.split(':')[0]);confetti(60);const ins=$('#insight');ins.innerHTML=insights[m.id];ins.classList.remove('show');void ins.offsetWidth;ins.classList.add('show')}})}
+// controls
+function reefLabel(v){if(v===0)return '0 oysters';const n=Math.round(Math.pow(10,lerp(3,6,v/100)));return '≈ '+n.toLocaleString()+' oysters'}
+$('#reefR').addEventListener('input',e=>{sim.target=e.target.value/100;$('#reefLbl').textContent=reefLabel(+e.target.value)});
+$('#polR').addEventListener('input',e=>{sim.pol=e.target.value/100;const v=+e.target.value;$('#polLbl').textContent=v<20?'Low':v<50?'Moderate':v<80?'High':'Extreme'});
+$('#spdR').addEventListener('input',e=>{sim.speed=+e.target.value;$('#spdLbl').textContent=e.target.value+'×'});
+$('#stormBtn').onclick=()=>{sim.storm=40;sim.stormVis=300;sim.stormed=true;sim.stormMinO=sim.O;toast('⛈ Heavy rain! Sewers overflow and pour into the harbor…')};
+$('#pauseBtn').onclick=()=>{sim.paused=!sim.paused;$('#pauseBtn').textContent=sim.paused?'▶ Play':'⏸ Pause';$('#liveTag').style.opacity=sim.paused?.4:1};
+$('#resetBtn').onclick=()=>{Object.assign(sim,{N:12,A:100,S:20,O:3.4,D:58,reef:0,day:0,storm:0,target:0,pol:.45,hist:[],stormed:false,stormMinO:9});$('#reefR').value=0;$('#polR').value=45;fill($('#reefR'));fill($('#polR'));$('#reefLbl').textContent='0 oysters';$('#polLbl').textContent='Moderate';parts2=[];critters.forEach(c=>c.a=0)};
+// loop, only when visible
+let labVisible=false;new IntersectionObserver(es=>{labVisible=es[0].isIntersecting},{threshold:0}).observe($('.lab'));
+sizeSim();addEventListener('resize',sizeSim);
+for(let i=0;i<400;i++)step();
+let frame=0;
+function loop(ts){tms=ts;if(labVisible){if(!sim.paused){for(let i=0;i<2*sim.speed;i++)step();frame++;if(frame%10===0){sim.hist.push({c:clarity(),a:sim.A,o:sim.O,sp:species()});if(sim.hist.length>240)sim.hist.shift()}}
+  syncParticles();syncCritters();draw();if(frame%6===0){updMetrics();drawHist();checkMissions()}}
+  requestAnimationFrame(loop)}
+updMetrics();requestAnimationFrame(loop);
+
+/* residents */
+const RES=[
+ {img:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Oyster_Toadfish_%2855064301054%29.jpg/1280px-Oyster_Toadfish_%2855064301054%29.jpg',n:'Oyster toadfish',sci:'Opsanus tau',role:'Nester',d:'Males guard nests tucked inside shell crevices and “sing” with a foghorn-like hum to attract mates. Without the reef’s hollows they have nowhere to nest.',cr:'NOAA, public domain'},
+ {img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Blaukrabbe_Callinectes_sapidus_2.jpg/1280px-Blaukrabbe_Callinectes_sapidus_2.jpg',n:'Atlantic blue crab',sci:'Callinectes sapidus',role:'Predator · refuge seeker',d:'Hunts small fish, mud crabs and worms on the reef, and hides in the shells while molting, when its new shell is still soft.',cr:'Holger Krisp, CC BY 3.0'},
+ {img:'https://upload.wikimedia.org/wikipedia/commons/b/bf/FMIB_39166_Bunch_of_Oysters_from_Great_Point_Clear_Reef%2C_Showing_Growth_of_Mussels_and_Barnacles.jpeg',n:'Mussels & barnacles',sci:'on an oyster cluster',role:'Hitchhikers · co-filterers',d:'They need a hard surface to attach to, just like oyster spat. A single oyster cluster can host many other filter feeders, which multiplies the cleaning.',cr:'H. P. Ritter, public domain'},
+ {img:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Oyster_bed_close_up_%285984383105%29.jpg/1280px-Oyster_bed_close_up_%285984383105%29.jpg',n:'The reef itself',sci:'Crassostrea virginica',role:'Foundation species',d:'Eastern oysters build the structure. Crevices hide gobies, blennies, shrimp, worms and sponges, and fish like striped bass come to hunt them. More structure means more niches.',cr:'U.S. EPA, public domain'},
+ {img:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Oyster_reef_Hunting_Island_SC.jpg/1280px-Oyster_reef_Hunting_Island_SC.jpg',n:'Living shoreline',sci:'intertidal reef',role:'Wave breaker',d:'Reefs slow waves and trap sediment, protecting shorelines from erosion and storm surge. New York’s “Living Breakwaters” off Staten Island uses this idea.',cr:'Jstuby, public domain'},
+ {img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Oyster_spat_on_shell_01.20.12_047.jpg/1280px-Oyster_spat_on_shell_01.20.12_047.jpg',n:'Oyster spat',sci:'baby oysters',role:'The next generation',d:'Each shell can carry dozens of spat. A reef that recruits its own larvae is self-sustaining, and that’s the project’s real goal.',cr:'Louisiana Sea Grant, CC BY 2.0'},
+ {img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Oyster_Restoration_%28080216-A-5177B-057%29_%282757224932%29.jpg/1280px-Oyster_Restoration_%28080216-A-5177B-057%29_%282757224932%29.jpg',n:'Humans',sci:'Homo sapiens',role:'Restorers (and threat)',d:'People destroyed the reefs and are now rebuilding them. Restored harbor oysters are not for eating: they can concentrate bacteria and pollutants from the water.',cr:'USACE, public domain'},
+ {img:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Oysters_skyline.jpg/1280px-Oysters_skyline.jpg',n:'Phytoplankton',sci:'microscopic algae',role:'Food · and problem',d:'The base of the food web, and the oysters’ main food. Too much nitrogen leads to blooms that end in low oxygen when they die and decompose.',cr:'photo: Hhetrick, CC BY-SA 4.0'}
+];
+const resEl=$('#residents');RES.forEach(r=>{const b=document.createElement('button');b.className='flip';b.setAttribute('aria-label',r.n+': tap to flip');b.innerHTML=`<div class="in"><div class="f"><img loading="lazy" src="${r.img}" alt="${r.n}"><span class="tap">tap ↻</span><div class="cap"><b>${r.n}</b><small><i>${r.sci}</i></small></div></div><div class="b"><span class="role">${r.role}</span><b>${r.n}</b><span>${r.d}</span><small>Photo: ${r.cr}</small></div></div>`;b.onclick=()=>b.classList.toggle('on');resEl.appendChild(b)});
+
+/* chains */
+const CHAINS=[
+ ['Rain washes fertilizer and sewage nitrogen into the harbor','Phytoplankton use the extra nitrogen and multiply into an algal bloom','The algae die and sink to the bottom','Bacteria decompose the dead algae, using up dissolved oxygen','A low-oxygen dead zone forms, and fish and crabs flee or die'],
+ ['Oysters pump harbor water across their mucus-covered gills','Algae and sediment are trapped, then eaten or packed into pellets that sink','Water clears and less dead algae piles up to decompose','Sunlight reaches the bottom and oxygen stays higher; reef bacteria convert some nitrogen to N₂ gas','The reef’s 3-D habitat plus better water lets more species move in']
+];
+let chainI=0,chainPos=0;const chainDone=[false,false];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function setChain(i){chainI=i;chainPos=0;$$('#chainTabs button').forEach((b,j)=>b.classList.toggle('on',j===i));const pool=$('#pool'),built=$('#built');pool.innerHTML='';built.innerHTML='';
+  shuffle(CHAINS[i].map((t,k)=>({t,k}))).forEach(o=>{const b=document.createElement('button');b.className='lnk';b.textContent=o.t;b.onclick=()=>{if(o.k===chainPos){chainPos++;b.classList.add('placed');b.onclick=null;built.appendChild(b);if(chainPos===CHAINS[i].length){chainDone[i]=true;toast(i===0?'✅ Chain A complete: that’s eutrophication. Now see how oysters interrupt it →':'✅ Chain B complete: that’s the oyster mechanism!');confetti(50);if(i===0)setTimeout(()=>setChain(1),1800)}}else{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')}};pool.appendChild(b)})}
+$$('#chainTabs button').forEach(b=>b.onclick=()=>setChain(+b.dataset.c));setChain(0);
+
+/* =========== CH4: projection =========== */
+const THREATS=[
+ {id:'cso',ic:'🚽',t:'Sewer overflows',d:'During heavy rain, NYC’s combined sewers dump sewage and stormwater into the harbor, bringing nutrients, pathogens and low-oxygen events.',r:-.08,k:.7},
+ {id:'sed',ic:'🟤',t:'Sediment smothering',d:'Silt from runoff and dredging can bury spat and clog gills before reefs grow tall.',r:-.05,k:.85},
+ {id:'dis',ic:'🦠',t:'Disease (MSX & Dermo)',d:'Parasites that thrive in warm, salty water can kill large numbers of adult oysters.',r:-.08,k:.8},
+ {id:'clim',ic:'🌡',t:'Warming & acidification',d:'More CO₂ makes water more acidic, which makes shell-building harder, especially for larvae. Heat adds stress.',r:-.06,k:.8,grow:true},
+ {id:'rec',ic:'🐣',t:'Too few wild larvae',d:'With so few adults left, natural spawning is low. Reefs may stay dependent on hatcheries.',r:-.07,k:1},
+ {id:'hab',ic:'🏗',t:'Lost habitat & shipping',d:'Bulkheaded shorelines, ship channels and dredging limit where reefs can be built.',r:0,k:.5}
+];
+const FIXES=[
+ {id:'sewer',ic:'🌧',t:'Upgrade sewers & green roofs',d:'Storage tunnels, rain gardens and green infrastructure catch stormwater before it overflows.',cancel:{cso:.8}},
+ {id:'shell',ic:'♻️',t:'Recycle more shell',d:'More restaurants plus more cured shell gives more surface for spat to settle on.',r:.04,k:1.15,cancel:{rec:.5}},
+ {id:'breed',ic:'🧬',t:'Breed disease-resistant oysters',d:'Hatcheries can select parents that survived MSX and Dermo outbreaks.',cancel:{dis:.7}},
+ {id:'sci',ic:'🧑‍🔬',t:'Student & community monitoring',d:'Tracking data helps scientists put reefs where survival is highest.',r:.02,cancel:{sed:.6}},
+ {id:'emit',ic:'🌍',t:'Cut carbon emissions',d:'Slows warming and acidification. This is a global fix, so its effects are slow and partial.',cancel:{clim:.5}}
+];
+const on={};
+function tcard(list,el,cls){list.forEach(x=>{const b=document.createElement('button');b.className='tcard '+cls;b.innerHTML=`<span class="sw"></span><span class="ic">${x.ic}</span><b>${x.t}</b><small>${x.d}</small>`;b.onclick=()=>{on[x.id]=!on[x.id];b.classList.toggle('on',on[x.id]);project()};el.appendChild(b)})}
+tcard(THREATS,$('#threatList'),'threat');tcard(FIXES,$('#fixList'),'fix');
+const pc=$('#projc'),px=pc.getContext('2d');let projAnim=0,projData=[];
+function model(){let r=.26,K=2000,cancel={};FIXES.forEach(f=>{if(on[f.id]){if(f.r)r+=f.r;if(f.k)K*=f.k;if(f.cancel)for(const k in f.cancel)cancel[k]=(cancel[k]||0)+f.cancel[k]}});
+  const out=[];let P=150;for(let y=2025;y<=2045;y++){out.push({y,P});let rr=r,KK=K;THREATS.forEach(t=>{if(on[t.id]){const c=1-clamp(cancel[t.id]||0,0,1);const ramp=t.grow?clamp((y-2025)/15,0,1)*1.6:1;rr+=t.r*c*ramp;KK*=1-(1-t.k)*c}});P=Math.max(1,P+rr*P*(1-P/KK));
+    if(on.dis&&!(cancel.dis>.5)&&(y===2031||y===2038))P*=.7}return out}
+function project(){projData=model();projAnim=0;const last=projData[projData.length-1].P;
+  $('#projBig').textContent=fmtM(last);const goal=last>=1000;$('#projGoal').innerHTML=goal?'<span style="color:var(--teal)">✓ Reaches the 1-billion goal</span>':`<span style="color:var(--coral)">✗ ${(last/1000*100).toFixed(0)}% of the 1-billion goal</span>`;
+  const nT=THREATS.filter(t=>on[t.id]).length,nF=FIXES.filter(f=>on[f.id]).length;
+  let txt;if(nT===0&&nF===0)txt='With <b>no threats</b>, the reef grows steadily. But this is a best-case world. <b>Turn on some real threats</b> to stress-test it.';
+  else if(last<150)txt='<b>The reef is shrinking.</b> Adding oysters can’t keep up when the conditions that kill them aren’t fixed. Which solution targets your biggest threat?';
+  else if(!goal)txt='<b>Partial recovery.</b> The reef grows, but threats keep it below its potential. Restoration is working, just not fast enough on its own.';
+  else txt=nT===0?'<b>Recovery!</b> With strong solutions and no threats, the reef thrives. But real harbors always have threats. Turn some on.':'<b>Recovery!</b> Your solutions are strong enough that the reef reaches the goal despite the threats. Notice that you had to fix <i>causes</i>, not just add oysters.';
+  const fixFor={cso:'sewer',dis:'breed',sed:'sci',clim:'emit',rec:'shell'};
+  const open=THREATS.filter(t=>on[t.id]&&fixFor[t.id]&&!on[fixFor[t.id]]).map(t=>t.t.toLowerCase());
+  if(open.length)txt+=` <br><span style="color:var(--coral)">Unaddressed: ${open.join(', ')}.</span>`;
+  if(on.hab)txt+=' Lost habitat still caps how big the reef can ever get.';
+  $('#projText').innerHTML=txt;animProj()}
+function fmtM(p){return p>=1000?(p/1000).toFixed(2)+' billion':Math.round(p)+' million'}
+function animProj(){const r=pc.getBoundingClientRect(),w=r.width,h=320,d=Math.min(2,devicePixelRatio||1);pc.width=w*d;pc.height=h*d;px.setTransform(d,0,0,d,0,0);
+  const L=50,R=w-16,T=16,B=h-34,maxY=2500;const X=y=>L+(y-2025)/20*(R-L),Y=v=>B-v/maxY*(B-T);
+  function frame(){px.clearRect(0,0,w,h);px.font='11px Inter, sans-serif';px.fillStyle='#6d8794';px.strokeStyle='rgba(255,255,255,.07)';
+    [0,500,1000,1500,2000,2500].forEach(v=>{px.beginPath();px.moveTo(L,Y(v));px.lineTo(R,Y(v));px.stroke();px.fillText(v>=1000?(v/1000)+'B':v+'M',8,Y(v)+4)});
+    [2025,2030,2035,2040,2045].forEach(y=>px.fillText(y,X(y)-14,h-12));
+    px.setLineDash([6,6]);px.strokeStyle='rgba(242,196,109,.7)';px.beginPath();px.moveTo(L,Y(1000));px.lineTo(R,Y(1000));px.stroke();px.setLineDash([]);px.fillStyle='#f2c46d';px.fillText('Goal: 1 billion',R-90,Y(1000)-6);
+    const n=Math.min(projData.length,Math.floor(projAnim)+1);const grd=px.createLinearGradient(0,T,0,B);grd.addColorStop(0,'rgba(55,226,199,.35)');grd.addColorStop(1,'rgba(55,226,199,0)');
+    px.beginPath();for(let i=0;i<n;i++){const p=projData[i];i?px.lineTo(X(p.y),Y(Math.min(p.P,maxY))):px.moveTo(X(p.y),Y(Math.min(p.P,maxY)))}
+    px.strokeStyle='#37e2c7';px.lineWidth=3;px.stroke();px.lineTo(X(projData[n-1].y),B);px.lineTo(L,B);px.closePath();px.fillStyle=grd;px.fill();
+    const lp=projData[n-1];px.fillStyle='#fff';px.beginPath();px.arc(X(lp.y),Y(Math.min(lp.P,maxY)),5,0,7);px.fill();
+    if(projAnim<projData.length-1){projAnim+=reduce?99:.5;requestAnimationFrame(frame)}}
+  frame()}
+project();addEventListener('resize',()=>{projAnim=projData.length;animProj()});
+
+/* dots */
+(function(){const c=$('#dots'),x=c.getContext('2d');const total=12941;let target=0,found=false,clicks=0,cols,size,rows,w,hl=-1;
+ function lay(){w=c.getBoundingClientRect().width;size=Math.max(3,Math.floor(Math.sqrt(w*300/total)));cols=Math.floor(w/size);rows=Math.ceil(total/cols);const h=rows*size;const d=Math.min(2,devicePixelRatio||1);c.width=w*d;c.height=h*d;c.style.height=h+'px';x.setTransform(d,0,0,d,0,0);if(!target)target=Math.floor(total*.3+Math.random()*total*.6);paint()}
+ function paint(t=0){x.clearRect(0,0,w,rows*size);for(let i=0;i<total;i++){const cx2=(i%cols)*size,cy2=Math.floor(i/cols)*size;x.fillStyle=i===target&&found?'#f2c46d':(i===hl?'#ff7b5c':(i%7===0?'#123a52':'#0e2f45'));x.fillRect(cx2,cy2,size-1,size-1)}
+  if(found){const cx2=(target%cols)*size+size/2,cy2=Math.floor(target/cols)*size+size/2;x.strokeStyle='#f2c46d';x.lineWidth=2;x.beginPath();x.arc(cx2,cy2,14+Math.sin(t/200)*4,0,7);x.stroke()}}
+ c.addEventListener('click',e=>{if(found)return;const r=c.getBoundingClientRect();const col=Math.floor((e.clientX-r.left)/size),row=Math.floor((e.clientY-r.top)/size);const i=row*cols+col;clicks++;$('#clicks').textContent=clicks;
+  const tc=target%cols,tr=Math.floor(target/cols);const dist=Math.hypot(tc-col,tr-row);
+  if(dist<=2.5){found=true;$('#foundTxt').textContent='Found it!';toast('🔎 Found it, after '+clicks+' click'+(clicks>1?'s':'')+'. That one square is everything restored so far.');confetti(40);(function pulse(t){paint(t);if(found)requestAnimationFrame(pulse)})(0)}
+  else{hl=i;paint();$('#foundTxt').textContent=dist<12?'Very warm 🔥':dist<30?'Warm':'Cold ❄️'}
+  if(clicks===12&&!found){found=true;$('#foundTxt').textContent='Revealed';paint();toast('Here it is (gold). Hard to find, right? That’s the problem of scale.');(function pulse(t){paint(t);requestAnimationFrame(pulse)})(0)}});
+ lay();addEventListener('resize',lay)})();
+
+/* quiz */
+const Q=[
+ {q:'Why does the Billion Oyster Project put recycled shells into the harbor?',o:['Shells release calcium that feeds phytoplankton','Larvae need a hard surface, ideally shell, to settle on','Shells absorb sewage chemically','Shells scare away predators'],a:1,w:'Oyster larvae (pediveligers) settle best on hard shell. With the reefs gone, larvae had almost nowhere to land, so recruitment collapsed.'},
+ {q:'An oyster reef most DIRECTLY improves water clarity by…',o:['Producing oxygen through photosynthesis','Filtering out phytoplankton and suspended particles','Eating fish that stir up mud','Releasing chemicals that kill algae'],a:1,w:'Oysters are suspension (filter) feeders. They trap particles on mucus-covered gills. Oysters do not photosynthesize.'},
+ {q:'Excess nitrogen leads to LOW oxygen mainly because…',o:['Nitrogen gas pushes oxygen out of the water','Algae consume oxygen during photosynthesis','Bacteria use up oxygen while decomposing the dead algae from a bloom','Fish breathe faster in nitrogen-rich water'],a:2,w:'Eutrophication: nutrients → bloom → die-off → decomposers respire and use up dissolved oxygen → hypoxia.'},
+ {q:'Oysters are called a “foundation species” because…',o:['They were the first species in the harbor','They build physical habitat that many other species depend on','They are at the bottom of the food chain','They are the most numerous animal'],a:1,w:'Foundation species (ecosystem engineers) create structure. Reef crevices shelter toadfish, crabs, gobies and much more.'},
+ {q:'In the Harbor Lab, why can a large reef still collapse under extreme pollution?',o:['Oysters get too full to eat','Low dissolved oxygen kills the oysters themselves','Algae eat the oysters','Clear water attracts predators'],a:1,w:'Oysters need oxygen too. When decomposition drives oxygen too low, the filter dies, so restoration requires reducing pollution at the source.'},
+ {q:'About 17 acres are restored, compared with ~220,000 historic acres. Roughly what percent is that?',o:['8%','0.8%','0.08%','0.008%'],a:3,w:'17 ÷ 220,000 ≈ 0.0000773, or about 0.008%. Scale is one of the biggest challenges for restoration.'},
+ {q:'Why is it NOT safe to eat oysters restored in New York Harbor?',o:['They are a protected endangered species','Filter feeders can concentrate bacteria and pollutants from the water','They are too small to eat','They taste salty'],a:1,w:'The same filtering that cleans water can concentrate pathogens and contaminants in oyster tissue. Harvesting there is not allowed.'}
+];
+let score=0;const qEl=$('#quiz'),pe=$('#pearls');
+Q.forEach((q,i)=>{const d=document.createElement('div');d.className='card qq';d.innerHTML=`<b>${i+1}. ${q.q}</b><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><div class="why">${q.w}</div>`;
+  d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;d.classList.add('answered');d.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.j===q.a)x.classList.add('right')});if(j===q.a){score++;pe.children[i].classList.add('got');confetti(25)}else b.classList.add('wrong');
+    $('#scoreTxt').textContent=score+' / '+Q.length+' pearls';if($$('.qq.answered').length===Q.length)toast(score>=6?'🏆 Pearl master! '+score+'/'+Q.length:'You earned '+score+'/'+Q.length+' pearls. Review the explanations!')});qEl.appendChild(d);
+  const p=document.createElement('i');pe.appendChild(p)});
+
+/* CER */
+const EV=['In the tank test, the oyster tank cleared while the control stayed green.','In the Harbor Lab, adding a reef raised water clarity and bottom oxygen.','Reef structure increased the number of species (habitat for toadfish, crabs, mussels).','Oyster larvae need hard shell to settle, so without reefs, oysters can’t recover alone.','At extreme pollution, low oxygen killed the reef in the Harbor Lab.','Sewer overflows, disease and acidification reduced the projected reef in the 20-year model.','Only ~17 of ~220,000 historic acres (≈0.008%) have been restored.','Over 150 million oysters have been restored by students and volunteers since 2014.'];
+const evEl=$('#evList');EV.forEach((e,i)=>{const l=document.createElement('label');l.className='opt2';l.innerHTML=`<input type="checkbox" value="${i}"> ${e}`;evEl.appendChild(l)});
+const rs=$('#reason');rs.value=store.get('reason','');rs.addEventListener('input',()=>store.set('reason',rs.value));
+function buildCER(){const c=document.querySelector('input[name=claim]:checked');const ev=$$('#evList input:checked').map(i=>EV[+i.value]);const msg=$('#cerMsg');
+  if(!c){msg.textContent='Choose a claim first.';return null}if(ev.length<2){msg.textContent='Select at least two pieces of evidence.';return null}if(rs.value.trim().length<40){msg.textContent='Write at least a few sentences of reasoning.';return null}
+  const terms=['filter','foundation','oxygen','habitat','limiting'].filter(t=>rs.value.toLowerCase().includes(t));msg.innerHTML=`Vocabulary used: <b>${terms.length}/5</b> ${terms.length>=4?'🌟':''}`;
+  const txt=`GUIDING QUESTION: How can restoring oysters help an urban marine ecosystem recover?\n\nCLAIM: ${c.value}\n\nEVIDENCE:\n${ev.map(e=>'• '+e).join('\n')}\n\nREASONING: ${rs.value.trim()}`;
+  const o=$('#cerOut');o.textContent=txt;o.classList.add('show');if(terms.length>=4)confetti(60);return txt}
+$('#buildCER').onclick=buildCER;
+$('#copyCER').onclick=()=>{const t=buildCER();if(!t)return;const done=()=>toast('📋 Copied! Paste it into your assignment.');
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fallback)}else fallback();
+  function fallback(){const r=document.createRange();r.selectNodeContents($('#cerOut'));const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');done()}catch(e){toast('Text selected. Press Ctrl/Cmd + C to copy.')}}};
+})();
+</script>
+</body>
+</html>

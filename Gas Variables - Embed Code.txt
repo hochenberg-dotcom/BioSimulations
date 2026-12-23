@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gas Variables Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 30'%3E%3Cpath d='M7 9H13Q16 9 17.3 12.6Q19 15.2 20.7 12.6Q22 9 25 9H31A6 6 0 0 1 31 21H7A6 6 0 0 1 7 9Z' fill='%2364748b' stroke='%23f1f5f9'/%3E%3Cpath d='M19 1V7' stroke='%2360a5fa' stroke-width='2'/%3E%3Ccircle cx='9' cy='24.5' r='2.5' fill='%23fb923c'/%3E%3Ccircle cx='29' cy='24.5' r='2.5' fill='%23fb923c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050914;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.075);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
+  --tx:#e9eefb;--mu:#9aa8c7;--P:#a78bfa;--V:#2dd4bf;--T:#fb923c;--n:#4ade80;--X:#60a5fa;
+  --good:#34d399;--bad:#fb7185;--gold:#fbbf24;--r:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(1100px 700px at 88% -10%,rgba(167,139,250,.17),transparent 60%),
+  radial-gradient(900px 600px at -10% 35%,rgba(45,212,191,.10),transparent 60%),
+  radial-gradient(900px 700px at 60% 115%,rgba(251,146,60,.10),transparent 60%),#050914}
+h1,h2,h3,h4{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.15}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+a{color:#93c5fd}
+button{font:inherit;color:inherit}
+.wrap{max-width:1220px;margin:0 auto;padding:0 20px}
+.cP{color:var(--P)}.cV{color:var(--V)}.cT{color:var(--T)}.cN{color:var(--n)}.cX{color:var(--X)}
+sub{font-size:.7em}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:60;backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);background:rgba(5,9,20,.74);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.brand{display:flex;gap:10px;align-items:center;font-family:'Space Grotesk';font-weight:700;font-size:18px;white-space:nowrap;text-decoration:none;color:var(--tx)}
+.links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{color:var(--mu);text-decoration:none;font-size:13.5px;font-weight:600;padding:7px 12px;border-radius:999px;white-space:nowrap;transition:.2s}
+.links a:hover,.links a.on{color:#fff;background:rgba(255,255,255,.09)}
+.navr{display:flex;align-items:center;gap:10px;margin-left:8px}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(255,255,255,.1) 0);display:grid;place-items:center;transition:--p .6s}
+.ring span{width:32px;height:32px;border-radius:50%;background:#0a1022;display:grid;place-items:center;font-size:10.5px;font-weight:800}
+.xp{font-weight:800;color:var(--gold);font-size:13.5px;white-space:nowrap}
+.iconbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;font-size:17px;transition:.2s}
+.iconbtn:hover{background:var(--card2)}
+.iconbtn.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(251,191,36,.15)}
+@media(max-width:980px){.links{display:none}.navr{margin-left:auto}}
+
+/* GENERIC */
+section{padding:84px 0 40px;position:relative}
+.sh{max-width:820px;margin-bottom:34px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#c7d2fe}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.sh h2{font-size:clamp(30px,4vw,46px);margin:14px 0 12px}
+.lead{font-size:18px;color:#c3cde3;max-width:64ch;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;padding:12px 20px;border-radius:14px;font-weight:700;font-size:15px;background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;box-shadow:0 8px 24px -8px rgba(139,92,246,.7);transition:transform .15s,box-shadow .2s,filter .2s;text-decoration:none}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:rgba(255,255,255,.06);box-shadow:none;border:1px solid var(--line2)}
+.btn.sm{padding:8px 14px;font-size:13.5px;border-radius:11px}
+.btn.warm{background:linear-gradient(135deg,#f97316,#ef4444);box-shadow:0 8px 24px -8px rgba(249,115,22,.7)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.seg{display:inline-flex;padding:4px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line);gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:8px 13px;border-radius:10px;cursor:pointer;font-weight:700;font-size:13.5px;color:var(--mu);transition:.2s}
+.seg button.on{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+
+/* PHOTOS */
+.ph{position:relative;margin:0;overflow:hidden;background:linear-gradient(135deg,#1e1b4b,#0f766e)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.ph .cred{position:absolute;right:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.75);text-decoration:none;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:6px;z-index:2}
+.ph.noimg img{display:none}
+.ph.noimg::after{content:attr(data-emoji);position:absolute;inset:0;display:grid;place-items:center;font-size:64px}
+
+/* HERO */
+.hero{position:relative;padding:56px 0 30px;overflow:hidden;min-height:640px}
+#heroBg{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.12fr .88fr;gap:46px;align-items:center}
+.hero h1{font-size:clamp(38px,5.4vw,68px);line-height:1.02;margin:18px 0 18px}
+.grad{background:linear-gradient(90deg,#a78bfa,#2dd4bf 30%,#fb923c 60%,#4ade80 80%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:sh 7s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.vpills{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 28px}
+.vp{display:flex;align-items:center;gap:9px;padding:6px 15px 6px 6px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-weight:600;font-size:14px;transition:.25s;cursor:default}
+.vp b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#0b1020;font-family:'Space Grotesk';font-size:15px}
+.vp:hover{transform:translateY(-3px);background:rgba(255,255,255,.09)}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero-photo{position:relative;border-radius:30px;aspect-ratio:4/5;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),0 0 0 1px var(--line);transform:rotate(1.5deg)}
+.hero-photo .ph{position:absolute;inset:0;border-radius:30px}
+.lens{position:absolute;width:48%;aspect-ratio:1;left:27%;top:17%;border-radius:50%;border:4px solid rgba(255,255,255,.85);box-shadow:0 0 0 8px rgba(15,23,42,.55),0 20px 50px rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.6);overflow:hidden;background:radial-gradient(circle at 35% 30%,rgba(124,58,237,.75),rgba(30,27,75,.92));z-index:3;animation:bob 6s ease-in-out infinite}
+.lens canvas{width:100%;height:100%;display:block}
+.lens-handle{position:absolute;width:13%;height:30%;left:66%;top:52%;background:linear-gradient(90deg,#334155,#64748b,#334155);border-radius:10px;transform:rotate(-40deg);transform-origin:top center;z-index:2;box-shadow:0 10px 20px rgba(0,0,0,.5);animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -10px}}
+.tag{position:absolute;z-index:4;padding:8px 13px;border-radius:14px;background:rgba(10,16,34,.82);backdrop-filter:blur(8px);border:1px solid var(--line2);font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.tag small{display:block;color:var(--mu);font-weight:600;font-size:11px}
+.t1{left:-28px;top:58%;animation:bob 5s ease-in-out infinite .5s}
+.t2{right:-20px;top:8%;animation:bob 5.5s ease-in-out infinite 1s}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero-photo{max-width:420px;margin:10px auto 0;transform:none}.t1{left:6px}.t2{right:6px}}
+
+/* SCENARIOS */
+.scen{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+@media(max-width:1100px){.scen{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){.scen{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.scen{grid-template-columns:1fr}}
+.sc{display:flex;flex-direction:column;overflow:hidden;transition:transform .3s,box-shadow .3s}
+.sc:hover{transform:translateY(-4px);box-shadow:0 24px 50px -20px rgba(0,0,0,.7)}
+.sc .ph{aspect-ratio:4/3}
+.sc.done{border-color:rgba(52,211,153,.5);box-shadow:0 0 0 1px rgba(52,211,153,.2)}
+section{scroll-margin-top:50px}
+.sc:hover .ph img{transform:scale(1.07)}
+.sc .bd{padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.sc h4{font-size:16px}
+.sc p{margin:0;font-size:13.5px;color:var(--mu)}
+.pbtns{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.pbtn{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer;text-align:left;transition:.2s}
+.pbtn:hover{background:rgba(255,255,255,.09)}
+.pbtn.ok{background:rgba(52,211,153,.18);border-color:var(--good)}
+.pbtn.no{background:rgba(251,113,133,.14);border-color:var(--bad);animation:shake .4s}
+.reveal{display:none;gap:10px;align-items:center;font-size:13px;color:#d6def0;background:rgba(0,0,0,.25);border-radius:12px;padding:10px}
+.reveal.on{display:flex;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.reveal svg{flex:none}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+/* VARIABLES */
+.vars{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:900px){.vars{grid-template-columns:1fr 1fr}}
+.vc{padding:20px;position:relative;overflow:hidden;transition:.3s}
+.vc::before{content:"";position:absolute;inset:auto -40px -60px auto;width:160px;height:160px;border-radius:50%;background:var(--c);opacity:.12;filter:blur(10px);transition:.4s}
+.vc:hover::before{opacity:.3;transform:scale(1.3)}
+.vc .big{font-family:'Space Grotesk';font-size:54px;font-weight:700;color:var(--c);line-height:1}
+.vc h4{font-size:18px;margin:6px 0 6px}
+.vc p{margin:0;font-size:14px;color:var(--mu)}
+.vc .u{margin-top:12px;display:inline-block}
+.molwrap{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;margin-top:22px}
+@media(max-width:860px){.molwrap{grid-template-columns:1fr}}
+.molstage{position:relative;height:360px;overflow:hidden;cursor:grab;background:radial-gradient(circle at 50% 40%,rgba(99,102,241,.18),transparent 65%),rgba(255,255,255,.03)}
+.molstage:active{cursor:grabbing}
+.molstage canvas{width:100%;height:100%;display:block}
+.molstage .hint{position:absolute;left:16px;bottom:12px;font-size:12px;color:var(--mu)}
+.molstage .mname{position:absolute;left:18px;top:14px}
+.molstage .mname h3{font-size:28px}
+.molinfo{padding:22px;display:flex;flex-direction:column;gap:14px}
+.gchips{display:flex;flex-wrap:wrap;gap:8px}
+.gchip{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;font-weight:700;font-size:14px;transition:.2s}
+.gchip:hover{background:rgba(255,255,255,.08)}
+.gchip.on{border-color:#fff;background:rgba(255,255,255,.12)}
+.gchip i{width:14px;height:14px;border-radius:50%;box-shadow:inset -3px -3px 5px rgba(0,0,0,.4),inset 2px 2px 4px rgba(255,255,255,.5)}
+.fact{padding:14px;border-radius:14px;background:rgba(0,0,0,.25);font-size:14px;color:#cdd6ea}
+.scale{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(45,212,191,.12),rgba(99,102,241,.12));border:1px solid rgba(45,212,191,.25);font-size:13.5px}
+
+/* MODEL HEADERS */
+.mhead{display:grid;grid-template-columns:1.25fr .75fr;gap:22px;align-items:stretch;margin-bottom:26px}
+@media(max-width:860px){.mhead{grid-template-columns:1fr}}
+.mphotos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mphotos .ph{border-radius:18px;min-height:190px}
+.mphotos .cap{position:absolute;left:10px;top:10px;z-index:2}
+.readthis{display:flex;gap:16px;padding:20px 22px;border-radius:var(--r);background:linear-gradient(135deg,rgba(251,191,36,.10),rgba(251,146,60,.06));border:1px solid rgba(251,191,36,.3);margin:8px 0 22px}
+.readthis .ico{font-size:28px;flex:none}
+.readthis h4{color:var(--gold);font-size:15px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.readthis p{margin:0;color:#e6e2d3;font-size:15px}
+
+/* TRIPTYCH */
+.trip{padding:20px;margin-bottom:22px}
+.trip-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.trip-head h3{font-size:22px;display:flex;gap:10px;align-items:center}
+.xbadge{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;font-weight:800;font-family:'Space Grotesk';font-size:19px;color:#0b1020}
+.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-top:4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.tgrid{grid-template-columns:1fr}}
+.tcell{border-radius:16px;background:rgba(0,0,0,.28);border:1px solid var(--line);overflow:hidden;position:relative}
+.tlabel{position:absolute;left:10px;top:9px;font-family:'Space Grotesk';font-weight:700;font-size:15px;padding:2px 10px;border-radius:9px;background:rgba(255,255,255,.1);z-index:2}
+.tcv{width:100%;height:230px;display:block}
+.tdata{margin:0;padding:10px 12px 12px;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px;border-top:1px solid var(--line)}
+.tdata dt{color:var(--mu)}
+.tdata dd{margin:0;text-align:right;font-family:'JetBrains Mono';font-weight:700}
+.tdata .iv,.tdata .dv{border-radius:6px}
+.tdata dd.hl{color:var(--c);text-shadow:0 0 12px var(--c)}
+.tdata dt.hl{color:var(--c)}
+.predict{grid-column:1/-1;margin-top:6px;padding:9px;border-radius:12px;background:rgba(251,191,36,.08);border:1px dashed rgba(251,191,36,.45);font-size:12.5px}
+.predict .pc{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.predict button{flex:1;border:1px solid var(--line2);background:rgba(255,255,255,.05);border-radius:9px;padding:5px 6px;font-weight:700;font-family:'JetBrains Mono';font-size:12.5px;cursor:pointer}
+.predict button.no{border-color:var(--bad);background:rgba(251,113,133,.15);animation:shake .4s}
+.predict button.ok{border-color:var(--good);background:rgba(52,211,153,.2)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--mu);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px}
+
+/* QUESTIONS */
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:960px){.qgrid{grid-template-columns:1fr}}
+.qgrid .full{grid-column:1/-1}
+.q{padding:20px 20px 18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);position:relative;transition:border-color .3s,box-shadow .3s}
+.q::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:3px;background:linear-gradient(var(--P),var(--V))}
+.q.done{border-color:rgba(52,211,153,.45);box-shadow:0 0 0 1px rgba(52,211,153,.15),0 20px 40px -25px rgba(52,211,153,.4)}
+.q.done::before{background:var(--good)}
+.q header{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.qn{flex:none;font-family:'Space Grotesk';font-weight:700;font-size:13px;padding:4px 9px;border-radius:9px;background:rgba(167,139,250,.18);color:#d8ccff}
+.q h4{font-size:16.5px;font-family:Inter;font-weight:700;letter-spacing:0;line-height:1.4;flex:1}
+.qstat{flex:none;font-size:12px;font-weight:800;color:var(--good);opacity:0;transition:.3s}
+.q.done .qstat{opacity:1}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:11px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.03);padding:10px 12px;border-radius:12px;cursor:pointer;font-size:14.5px;transition:.18s}
+.opt:hover{background:rgba(255,255,255,.07);border-color:var(--line2)}
+.opt .ol{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:800;background:rgba(255,255,255,.08)}
+.opt.sel{border-color:#a78bfa;background:rgba(167,139,250,.14)}
+.opt.sel .ol{background:#a78bfa;color:#0b1020}
+.opt.ok{border-color:var(--good);background:rgba(52,211,153,.14)}
+.opt.ok .ol{background:var(--good);color:#04241a}
+.opt.no{border-color:var(--bad);background:rgba(251,113,133,.12);animation:shake .4s}
+.qa{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.fb{margin-top:12px;font-size:14px;border-radius:12px;display:none}
+.fb.on{display:block;padding:11px 14px;animation:pop .35s ease}
+.fb.good{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);color:#c9f7e3}
+.fb.bad{background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.35);color:#ffd5dc}
+.fb.info{background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.35);color:#d5e6ff}
+.sent{font-size:15.5px;line-height:2.3}
+select{font:inherit;font-weight:700;font-size:14px;color:#fff;background:#141c36;border:1px solid var(--line2);border-radius:9px;padding:4px 8px;cursor:pointer;max-width:100%}
+select.ok{border-color:var(--good);background:#0f3a2f}
+select.no{border-color:var(--bad);background:#3d1522}
+.vt{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:14px}
+.vt th{text-align:left;color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;padding:0 8px}
+.vt td{padding:8px;background:rgba(255,255,255,.03);vertical-align:middle}
+.vt td:first-child{border-radius:12px 0 0 12px;font-weight:800;white-space:nowrap}
+.vt td:last-child{border-radius:0 12px 12px 0}
+.vt tr.ok td{background:rgba(52,211,153,.10)}
+.vt tr.no td{background:rgba(251,113,133,.08)}
+.tg{display:inline-flex;gap:5px;flex-wrap:wrap}
+.tg button{border:1px solid var(--line2);background:transparent;border-radius:8px;padding:4px 8px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--mu)}
+.tg button.on{background:rgba(45,212,191,.2);border-color:var(--V);color:#fff}
+@media(max-width:620px){.vt,.vt tbody,.vt tr,.vt td{display:block}.vt thead{display:none}.vt td{border-radius:0!important}.vt td:first-child{border-radius:12px 12px 0 0!important}.vt td:last-child{border-radius:0 0 12px 12px!important;margin-bottom:8px}}
+.mywords{margin-top:12px;font-size:13.5px}
+.mywords summary{cursor:pointer;color:var(--mu);font-weight:600}
+.mywords textarea{width:100%;min-height:70px;margin-top:8px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.3);color:var(--tx);padding:10px;font:inherit;font-size:14px;resize:vertical}
+.testit{margin-top:10px}
+
+/* SORT */
+.sortpool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border-radius:14px;border:1px dashed var(--line2);margin-bottom:12px}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bin{min-height:120px;border-radius:16px;padding:12px;border:2px dashed var(--line2);transition:.2s;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;position:relative;cursor:pointer}
+.bin h5{width:100%;margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.07em;font-family:Inter}
+.bin.rigid{background:rgba(96,165,250,.06)}.bin.rigid h5{color:#93c5fd}
+.bin.flex{background:rgba(244,114,182,.06)}.bin.flex h5{color:#f9a8d4}
+.bin.over{border-color:#fff;background:rgba(255,255,255,.08)}
+.chipm{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:11px;background:#1a2342;border:1px solid var(--line2);font-weight:700;font-size:13.5px;cursor:grab;user-select:none;touch-action:none;transition:transform .15s,box-shadow .15s}
+.chipm.pick{outline:2px solid var(--gold);transform:translateY(-2px)}
+.chipm.ok{border-color:var(--good);background:#103a2e}
+.chipm.no{border-color:var(--bad);background:#3a1220;animation:shake .4s}
+.chipm.drag{position:fixed;z-index:999;pointer-events:none;box-shadow:0 20px 40px rgba(0,0,0,.6);transform:rotate(-4deg) scale(1.06)}
+
+/* LAB */
+.lab{display:grid;grid-template-columns:1fr 360px;gap:18px}
+@media(max-width:1020px){.lab{grid-template-columns:1fr}}
+.stage{position:relative;overflow:hidden;min-height:520px;background:radial-gradient(ellipse at 50% 30%,rgba(30,41,82,.6),rgba(5,9,20,.4))}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:14px;top:14px;display:flex;gap:8px;flex-wrap:wrap;z-index:3;pointer-events:none}
+.hudr{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:3}
+.hud .pill{background:rgba(5,9,20,.75);backdrop-filter:blur(6px)}
+.boom{position:absolute;inset:0;display:none;place-items:center;z-index:4;background:rgba(5,9,20,.35)}
+.boom.on{display:grid;animation:pop .5s}
+.boom .bx{text-align:center;padding:24px 28px;border-radius:22px;background:rgba(10,16,34,.92);border:1px solid var(--line2);max-width:360px}
+.boom h3{font-size:30px;margin-bottom:6px}
+.boom p{color:var(--mu);font-size:14px;margin:0 0 14px}
+.ctrl{padding:18px;display:flex;flex-direction:column;gap:16px}
+.cgroup h5{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);display:flex;justify-content:space-between;align-items:center;font-family:Inter}
+.cgroup h5 b{font-family:'JetBrains Mono';font-size:14px;letter-spacing:0;text-transform:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--a,#60a5fa),var(--b,#ef4444));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid #0b1020;box-shadow:0 0 0 2px rgba(255,255,255,.6),0 4px 12px rgba(0,0,0,.5);cursor:grab}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #0b1020;cursor:grab}
+input[type=range]:disabled{opacity:.4}
+.rangeends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mu);margin-top:4px}
+.ncount{display:flex;align-items:center;gap:8px}
+.ncount .num{flex:1;text-align:center;font-family:'JetBrains Mono';font-size:22px;font-weight:700;color:var(--n)}
+.rbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.05);font-size:20px;font-weight:800;cursor:pointer;transition:.15s}
+.rbtn:hover{background:rgba(255,255,255,.12)}
+.tgls{display:flex;flex-wrap:wrap;gap:6px}
+.tgl{border:1px solid var(--line);background:rgba(255,255,255,.03);padding:6px 10px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--mu)}
+.tgl.on{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.1)}
+.gauges{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:14px;margin-top:18px}
+@media(max-width:900px){.gauges{grid-template-columns:1fr 1fr}}
+.gauge{padding:16px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.gauge h6{margin:0;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+.gauge .val{font-family:'JetBrains Mono';font-size:26px;font-weight:700}
+.gauge .sub{font-size:12px;color:var(--mu)}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .4s}
+.dial{width:100%;max-width:220px;margin:0 auto;display:block}
+.needle{transition:transform .5s cubic-bezier(.3,1.4,.5,1);transform-origin:110px 110px}
+.therm{display:flex;gap:14px;align-items:flex-end}
+.therm .tube{width:18px;height:110px;border-radius:12px;background:rgba(255,255,255,.08);position:relative;overflow:hidden;border:1px solid var(--line2)}
+.therm .tube i{position:absolute;left:0;right:0;bottom:0;border-radius:12px;transition:height .4s,background .4s}
+.meters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:760px){.meters{grid-template-columns:1fr}}
+.meter{padding:14px 16px}
+.meter .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.meter .row b{font-family:'JetBrains Mono'}
+.const{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.const .eq{font-family:'JetBrains Mono';font-weight:700;font-size:16px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.3)}
+.runner{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+@media(max-width:900px){.runner{grid-template-columns:1fr}}
+.xchips{display:flex;gap:8px;flex-wrap:wrap}
+.xchip{display:flex;align-items:center;gap:8px;padding:8px 12px 8px 8px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;font-weight:700;font-size:13px;transition:.2s}
+.xchip .xbadge{width:28px;height:28px;font-size:14px;border-radius:9px}
+.xchip.on{border-color:#fff;background:rgba(255,255,255,.1)}
+.steps{display:flex;gap:6px;margin:14px 0}
+.steps i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.1);transition:.3s}
+.steps i.on{background:linear-gradient(90deg,var(--P),var(--V))}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;font-family:'JetBrains Mono'}
+.tbl th{font-family:Inter;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td{text-align:right;padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.05)}
+.tbl tr.new td{animation:rowin .8s}
+@keyframes rowin{from{background:rgba(251,191,36,.25)}}
+.tbl .hc{color:var(--c);font-weight:700}
+.tblwrap{max-height:250px;overflow:auto}
+.graphc{position:relative;height:300px}
+.graphc canvas{width:100%;height:100%;display:block}
+.fitlbl{font-family:'JetBrains Mono';font-size:13.5px;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.3);display:inline-block;margin-top:8px}
+
+/* PHENOMENON */
+.phhead{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;margin-bottom:24px}
+@media(max-width:860px){.phhead{grid-template-columns:1fr}}
+.phphoto{border-radius:22px;aspect-ratio:16/9;box-shadow:0 30px 60px -25px rgba(0,0,0,.8),0 0 0 1px var(--line)}
+.phphoto .stamp{position:absolute;left:14px;top:14px;z-index:2;padding:6px 12px;border-radius:10px;background:rgba(239,68,68,.9);color:#fff;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-4deg);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.story{font-size:17px;color:#d3dbec;line-height:1.7}
+.story b{color:#fff}
+.ph-lab{display:grid;grid-template-columns:1fr 340px;gap:18px}
+@media(max-width:1020px){.ph-lab{grid-template-columns:1fr}}
+.phstage{position:relative;overflow:hidden;height:460px}
+.phstage canvas{position:absolute;inset:0;width:100%;height:100%}
+.phstage .cut{position:absolute;left:14px;top:12px;z-index:2;font-size:11px;font-weight:800;letter-spacing:.1em;color:rgba(255,255,255,.65);text-transform:uppercase}
+.phstage .clock{position:absolute;right:14px;top:12px;z-index:2;font-family:'JetBrains Mono';font-weight:700;font-size:15px;padding:6px 12px;border-radius:12px;background:rgba(5,9,20,.7);border:1px solid var(--line2)}
+.phcap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;width:calc(100% - 28px);max-width:620px;text-align:center;font-size:14.5px;font-weight:600;padding:10px 16px;border-radius:14px;background:rgba(5,9,20,.78);backdrop-filter:blur(8px);border:1px solid var(--line2)}
+.phctrl{padding:18px;display:flex;flex-direction:column;gap:14px}
+.phstep{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);transition:.3s}
+.phstep .num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:rgba(255,255,255,.1)}
+.phstep.cur{border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.08)}
+.phstep.cur .num{background:var(--gold);color:#1a1300}
+.phstep.done .num{background:var(--good);color:#04241a}
+.phstep .btn{margin-left:auto}
+.phread{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.phread div{padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.phread small{display:block;font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.phread b{font-family:'JetBrains Mono';font-size:18px}
+.net{padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:600;text-align:center;transition:.3s;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3)}
+.net.warn{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.45)}
+.nw{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:18px}
+@media(max-width:960px){.nw{grid-template-columns:1fr}}
+.nw .card{padding:18px}
+.nw h4{font-size:17px;margin-bottom:10px}
+.nchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.nchips button{border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.2s}
+.nchips button:hover{background:rgba(255,255,255,.1)}
+.nchips button.on{background:rgba(167,139,250,.22);border-color:var(--P)}
+.nw textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.3);color:var(--tx);padding:10px;font:inherit;font-size:14px;resize:vertical}
+.firstidea{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:rgba(251,191,36,.08);border:1px dashed rgba(251,191,36,.45);font-size:14px}
+
+/* LAWS */
+.rank{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:640px){.rank{grid-template-columns:1fr}}
+.rcell{border-radius:16px;border:2px solid var(--line);background:rgba(0,0,0,.25);overflow:hidden;cursor:pointer;position:relative;transition:.2s}
+.rcell:hover{border-color:var(--line2)}
+.rcell canvas{width:100%;height:190px;display:block}
+.rcell .rb{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--gold);color:#1a1300;transform:scale(0);transition:transform .3s cubic-bezier(.2,1.5,.4,1)}
+.rcell.picked .rb{transform:scale(1)}
+.rcell .rl{position:absolute;left:10px;top:10px;font-weight:800;font-size:13px;padding:2px 9px;border-radius:8px;background:rgba(255,255,255,.1)}
+.rcell .rfoot{padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid var(--line);font-size:12px}
+.rcell .rt{font-family:'JetBrains Mono';font-weight:700;color:var(--T)}
+.rcell .seg button{padding:4px 9px;font-size:12px}
+.sci{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:860px){.sci{grid-template-columns:1fr 1fr}}
+.scard{overflow:hidden;display:flex;flex-direction:column}
+.scard .ph{aspect-ratio:1;background:#1f2937}
+.scard .ph img{object-position:top;filter:sepia(.25) contrast(1.05)}
+.scard .bd{padding:12px;display:flex;flex-direction:column;gap:8px}
+.scard h5{margin:0;font-size:15px;font-family:'Space Grotesk'}
+.scard small{color:var(--mu);font-size:12px}
+.scard .xp2{font-size:12px;color:var(--good);display:none}
+.scard.okk .xp2{display:block}
+.eqopts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:700px){.eqopts{grid-template-columns:1fr 1fr}}
+.eqopts .opt{justify-content:center;font-family:'JetBrains Mono';font-size:18px;font-weight:700;padding:18px 10px}
+.idl{display:none;text-align:center;padding:30px 20px;margin-top:16px;border-radius:20px;background:radial-gradient(circle at 50% 0%,rgba(167,139,250,.25),transparent 70%),rgba(0,0,0,.25);border:1px solid var(--line2)}
+.idl.on{display:block;animation:pop .6s}
+.idl .big{font-family:'Space Grotesk';font-size:clamp(46px,8vw,92px);font-weight:700;letter-spacing:-.03em}
+.idl .big span{display:inline-block;animation:drop .8s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes drop{from{opacity:0;transform:translateY(-40px) scale(.6)}}
+.wild{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:960px){.wild{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.wild{grid-template-columns:1fr}}
+.wcard{overflow:hidden;display:flex;flex-direction:column}
+.wcard .ph{aspect-ratio:4/3}
+.wcard .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.wcard p{margin:0;font-size:13.5px}
+.wcard .abc{display:flex;gap:5px;margin-top:auto}
+.wcard .abc button{flex:1;height:34px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font-weight:800;cursor:pointer}
+.wcard .abc button.ok{background:var(--good);color:#04241a;border-color:var(--good)}
+.wcard .abc button.no{background:rgba(251,113,133,.2);border-color:var(--bad);animation:shake .4s}
+.wcard .why{font-size:12.5px;color:#c9f7e3;display:none}
+.wcard.okk .why{display:block}
+
+/* FINISH */
+.finish{text-align:center;padding:40px 24px;position:relative;overflow:hidden}
+.finish .trophy{font-size:72px;filter:drop-shadow(0 10px 30px rgba(251,191,36,.5));animation:bob 4s ease-in-out infinite}
+.stats{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:20px 0}
+.stat{padding:14px 22px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);min-width:140px}
+.stat b{display:block;font-family:'Space Grotesk';font-size:32px}
+.stat span{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
+.secprog{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;max-width:900px;margin:0 auto 22px;text-align:left}
+.secprog div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:13px}
+.secprog .bar{margin-top:6px}
+#ansOut{width:100%;max-width:900px;min-height:160px;margin-top:16px;border-radius:14px;background:rgba(0,0,0,.35);color:var(--tx);border:1px solid var(--line2);padding:12px;font:13px/1.5 'JetBrains Mono';display:none}
+footer{padding:40px 0 60px;color:var(--mu);font-size:12.5px;border-top:1px solid var(--line);margin-top:60px}
+footer a{color:var(--mu)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:200;width:100%;height:100%}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);z-index:210;padding:12px 18px;border-radius:14px;background:rgba(12,18,38,.95);border:1px solid var(--line2);box-shadow:0 20px 40px rgba(0,0,0,.5);font-weight:600;font-size:14.5px;transition:transform .45s cubic-bezier(.2,1.3,.4,1);max-width:calc(100% - 32px);text-align:center}
+.toast.on{transform:translate(-50%,0)}
+.reveal-up{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal-up.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.reveal-up{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg width="38" height="30" viewBox="0 0 38 30" aria-hidden="true"><defs><linearGradient id="tkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset=".45" stop-color="#64748b"/><stop offset="1" stop-color="#1e293b"/></linearGradient></defs><path d="M7 9H13Q16 9 17.3 12.6Q19 15.2 20.7 12.6Q22 9 25 9H31A6 6 0 0 1 31 21H7A6 6 0 0 1 7 9Z" fill="url(#tkg)" stroke="#f1f5f9" stroke-width=".8"/><path d="M19 1V7.2" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/><path d="M16.3 5.6L19 9.2L21.7 5.6Z" fill="#60a5fa"/><rect x="5" y="20.5" width="10" height="2.4" rx="1" fill="#334155"/><rect x="23" y="20.5" width="10" height="2.4" rx="1" fill="#334155"/><circle cx="7.5" cy="24.5" r="2.3" fill="#fb923c"/><circle cx="12.5" cy="24.5" r="2.3" fill="#fb923c"/><circle cx="25.5" cy="24.5" r="2.3" fill="#fb923c"/><circle cx="30.5" cy="24.5" r="2.3" fill="#fb923c"/><path d="M1 27.6H37" stroke="#94a3b8" stroke-width="1.3"/></svg>
+      Gas Variables
+    </a>
+    <div class="links" id="navlinks">
+      <a href="#phenomenon">Phenomenon</a><a href="#why">Why?</a><a href="#vars">Variables</a><a href="#model1">Model 1</a><a href="#model2">Model 2</a><a href="#lab">Gas Lab</a><a href="#laws">Gas Laws</a><a href="#finish">My Progress</a>
+    </div>
+    <div class="navr">
+      <button class="iconbtn" id="sndBtn" title="Sound: hear every collision">🔇</button>
+      <span class="xp" id="xp">0 XP</span>
+      <div class="ring" id="ring" title="Checkpoints completed"><span id="ringTxt">0%</span></div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <canvas id="heroBg"></canvas>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><i></i>POGIL Interactive · Chemistry</span>
+      <h1>How are the variables that describe a <span class="grad">gas</span> related?</h1>
+      <p class="lead">Every gas can be described with just four numbers. Shrink down to molecule size, poke at flasks and balloons, and discover the rules that connect them — then prove it with real data.</p>
+      <div class="vpills">
+        <span class="vp"><b style="background:var(--P)">P</b>Pressure</span>
+        <span class="vp"><b style="background:var(--V)">V</b>Volume</span>
+        <span class="vp"><b style="background:var(--T)">T</b>Temperature</span>
+        <span class="vp"><b style="background:var(--n)">n</b>Moles of gas</span>
+      </div>
+      <div class="ctas">
+        <a class="btn" href="#phenomenon">Start with the mystery ↓</a>
+        <a class="btn ghost" href="#lab">Jump to the Gas Lab 🧪</a>
+      </div>
+    </div>
+    <div class="hero-photo">
+      <figure class="ph" data-emoji="🎈"><img src="https://upload.wikimedia.org/wikipedia/commons/5/50/Congrats_bqt.jpg" alt="A bouquet of colorful latex balloons with a foil Congrats balloon on top" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg')"><a class="cred" href="https://commons.wikimedia.org/wiki/File:Congrats_bqt.jpg" target="_blank" rel="noopener">Photo: Wikimedia Commons</a></figure>
+      <div class="lens-handle"></div>
+      <div class="lens"><canvas id="lensCv"></canvas></div>
+      <div class="tag t1">🔬 Zoomed in ×10<sup>9</sup><small>Helium atoms racing inside one balloon</small></div>
+      <div class="tag t2">🎈 Latex stretches<small>Mylar® foil does not</small></div>
+    </div>
+  </div>
+</header>
+
+<!-- PHENOMENON -->
+<section id="phenomenon">
+  <div class="wrap">
+    <div class="phhead">
+      <div class="sh reveal-up" style="margin:0">
+        <span class="eyebrow"><i></i>Step 1 · Phenomenon</span>
+        <h2>The tank car that <span class="grad">crushed itself</span></h2>
+        <p class="story">Workers cleaned the inside of a <b>steel railroad tank car</b> by filling it with hot <b>steam</b>. When they finished, they <b>closed the valve</b>, sealing the tank shut, and went home for the night.</p>
+        <p class="story">The next morning the tank — made of steel thick enough to haul 20,000 gallons of chemicals — was <b>crumpled like a stepped-on soda can</b>. Nothing hit it. Nobody touched it. Nothing exploded.</p>
+        <p class="story" style="margin-bottom:0"><b>What crushed the tank?</b> Replay the night below, then record what you notice and wonder.</p>
+      </div>
+      <figure class="ph phphoto reveal-up" data-emoji="🚃"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Tank_Car_UTLX666687.jpg/960px-Tank_Car_UTLX666687.jpg" alt="A black steel railroad tank car on the tracks" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg')"><span class="stamp">Before: 1 sturdy steel tank</span><a class="cred" href="https://commons.wikimedia.org/wiki/File:Tank_Car_UTLX666687.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figure>
+    </div>
+
+    <div class="ph-lab reveal-up">
+      <div class="card phstage">
+        <canvas id="phCv"></canvas>
+        <span class="cut">✂ Cutaway view · molecules enlarged</span>
+        <span class="clock" id="phClock">🕕 6:00 PM</span>
+        <div class="phcap" id="phCap">The tank is full of steam at 100 °C. The valve is <b>open</b>, so the inside and outside pressures match.</div>
+      </div>
+      <div class="card phctrl">
+        <div class="cgroup"><h5>Fill the tank with…</h5>
+          <div class="seg" id="phFill" style="width:100%"><button data-f="steam" class="on" style="flex:1">♨️ Steam (H₂O)</button><button data-f="air" style="flex:1">🌬️ Air — what if?</button></div>
+        </div>
+        <div class="phstep done" id="phS1"><span class="num">1</span><span>Steam-clean the tank<br><small style="color:var(--mu)">done · 100 °C inside</small></span></div>
+        <div class="phstep cur" id="phS2"><span class="num">2</span><span>Close the valve</span><button class="btn sm" id="phSeal">🔒 Seal</button></div>
+        <div class="phstep" id="phS3"><span class="num">3</span><span>Overnight cooling</span><button class="btn sm" id="phPlay" disabled>🌙 Play</button></div>
+        <div class="cgroup"><h5>Scrub through the night <b id="phTlbl" class="cT">100 °C</b></h5><input type="range" id="phTime" min="0" max="100" value="0" disabled style="--a:#fb923c;--b:#1e3a8a"><div class="rangeends"><span>6 PM</span><span>midnight</span><span>6 AM</span></div></div>
+        <div class="phread">
+          <div><small>Gas molecules (n)</small><b class="cN" id="phN">36</b></div>
+          <div><small>Temperature</small><b class="cT" id="phT">100 °C</b></div>
+          <div><small>P inside</small><b class="cP" id="phPi">1.00</b> <span style="font-size:12px">atm</span></div>
+          <div><small>P outside</small><b class="cX">1.00</b> <span style="font-size:12px">atm</span></div>
+        </div>
+        <div class="net" id="phNet">⚖️ Balanced: the push from inside matches the push from outside.</div>
+        <button class="btn ghost sm" id="phReset">↺ Reset the night</button>
+      </div>
+    </div>
+
+    <div class="nw">
+      <div class="card reveal-up"><h4>👀 I notice…</h4>
+        <div class="nchips" data-for="notice"><button>The tank was sealed while it was hot</button><button>It crushed with nobody touching it</button><button>Water collected at the bottom</button><button>The number of gas molecules dropped</button><button>The inside pressure dropped</button><button>With air inside, it didn't crush</button></div>
+        <textarea data-pn="notice" placeholder="Tap a chip or write your own observations…"></textarea></div>
+      <div class="card reveal-up"><h4>🤔 I wonder…</h4>
+        <div class="nchips" data-for="wonder"><button>Where did the steam go?</button><button>Why does cooling matter?</button><button>What pushed the walls in?</button><button>Why didn't air do the same thing?</button><button>Could this happen to a soda can?</button></div>
+        <textarea data-pn="wonder" placeholder="Tap a chip or write your own questions…"></textarea></div>
+      <div class="card reveal-up" data-q="ph1" id="q-ph1"><h4>💡 My first explanation</h4>
+        <p style="margin:0 0 10px;font-size:13.5px;color:var(--mu)">No right or wrong yet — commit to your best idea. You'll come back to it at the end.</p>
+        <div class="opts" id="phIdeas"><button class="opt" data-i="0"><span class="ol">A</span><span>The cold made the steel shrink and crumple</span></button><button class="opt" data-i="1"><span class="ol">B</span><span>Something inside sucked the walls inward</span></button><button class="opt" data-i="2"><span class="ol">C</span><span>The air outside pushed the walls in</span></button><button class="opt" data-i="3"><span class="ol">D</span><span>The tank was weak and fell apart on its own</span></button></div>
+        <div class="fb"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section id="why">
+  <div class="wrap">
+    <div class="sh reveal-up">
+      <span class="eyebrow"><i></i>Step 2 · Why?</span>
+      <h2>The balloon bouquet challenge</h2>
+      <p class="lead">You just bought a balloon bouquet. What happens to it in each situation below? <b>Make a prediction</b> on every card — no penalty for being wrong. You'll test each one later in the models and the Gas Lab.</p>
+    </div>
+    <div class="scen" id="scen"></div>
+  </div>
+</section>
+
+<!-- VARIABLES + MOLECULES -->
+<section id="vars">
+  <div class="wrap">
+    <div class="sh reveal-up">
+      <span class="eyebrow"><i></i>Step 3 · Meet the variables</span>
+      <h2>Four numbers describe any gas</h2>
+      <p class="lead">Every particle-level picture in this activity is really about these four variables. Hover each card, then meet the actual molecules that make up a gas.</p>
+    </div>
+    <div class="vars reveal-up">
+      <div class="card vc" style="--c:var(--P)"><div class="big">P</div><h4>Pressure</h4><p>Caused by molecules <b>hitting the walls</b>. More frequent or harder hits → more pressure.</p><span class="pill u">unit: atm</span></div>
+      <div class="card vc" style="--c:var(--V)"><div class="big">V</div><h4>Volume</h4><p>How much <b>space</b> the gas fills. A gas always fills its whole container.</p><span class="pill u">unit: L (here: "units")</span></div>
+      <div class="card vc" style="--c:var(--T)"><div class="big">T</div><h4>Temperature</h4><p>A measure of the molecules' <b>average kinetic energy</b> — shown by the length of the arrows.</p><span class="pill u">unit: K (kelvin)</span></div>
+      <div class="card vc" style="--c:var(--n)"><div class="big">n</div><h4>Moles of gas</h4><p>The <b>amount</b> of gas — how many molecules are in the sample. Each dot = one molecule.</p><span class="pill u">unit: mol</span></div>
+    </div>
+    <div class="molwrap reveal-up">
+      <div class="card molstage" id="molStage">
+        <canvas id="molCv"></canvas>
+        <div class="mname"><span class="pill" id="molFormula">He</span><h3 id="molName">Helium</h3></div>
+        <div class="hint">🖐 Drag to rotate the molecule · space-filling model, CPK-style colors</div>
+      </div>
+      <div class="card molinfo">
+        <h4 style="font-size:20px">The particles in a gas</h4>
+        <div class="gchips" id="gchips"></div>
+        <div class="fact" id="molFact"></div>
+        <div class="scale"><span style="font-size:24px">📏</span><div><b>Scale check:</b> 4 real gas molecules at these conditions would fill only about <span class="mono">1×10<sup>−22</sup> μL</span>! That's why the models measure volume in "units" and draw the molecules huge compared with the space between them.</div></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn sm" id="useGas">Use this gas in every simulation</button><span class="pill" id="gasNow">Now using: He</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODEL 1 -->
+<section id="model1">
+  <div class="wrap">
+    <div class="mhead">
+      <div class="sh reveal-up" style="margin:0">
+        <span class="eyebrow"><i></i>Step 4 · Model 1</span>
+        <h2>Gases in a <span class="cX">nonflexible</span> container</h2>
+        <p class="lead">These flasks are rigid — their walls can't move, so the volume is locked at 1 unit. Watch the live models: <b>each dot is a molecule</b> and the <b>arrow length shows its average kinetic energy</b>. Then predict trial 3 before you look!</p>
+        <div class="legend"><span><i style="background:#c4b5fd"></i>Internal pressure push</span><span><i style="background:#60a5fa"></i>External (air) pressure push</span><span><i style="background:#fde68a"></i>Wall collision flash</span></div>
+      </div>
+      <div class="mphotos reveal-up">
+        <figure class="ph" data-emoji="⚗️"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Erlenmeyer_flask_hg.jpg/960px-Erlenmeyer_flask_hg.jpg" alt="A glass laboratory flask" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg')"><span class="pill cap">Glass</span><a class="cred" href="https://commons.wikimedia.org/wiki/File:Erlenmeyer_flask_hg.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figure>
+        <figure class="ph" data-emoji="🤿"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Perhentian_Islands%2C_Scuba_diving_tank%2C_Diving_cylinder%2C_Malaysia.jpg/960px-Perhentian_Islands%2C_Scuba_diving_tank%2C_Diving_cylinder%2C_Malaysia.jpg" alt="A steel scuba diving tank" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg')"><span class="pill cap">Steel</span><a class="cred" href="https://commons.wikimedia.org/wiki/File:Perhentian_Islands,_Scuba_diving_tank,_Diving_cylinder,_Malaysia.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figure>
+      </div>
+    </div>
+    <div class="card trip reveal-up" id="trip-A"></div>
+    <div class="card trip reveal-up" id="trip-B"></div>
+    <div class="qgrid" id="q-m1"></div>
+  </div>
+</section>
+
+<!-- MODEL 2 -->
+<section id="model2">
+  <div class="wrap">
+    <div class="mhead">
+      <div class="sh reveal-up" style="margin:0">
+        <span class="eyebrow"><i></i>Step 5 · Model 2</span>
+        <h2>Gases in a <span style="color:#f472b6">flexible</span> container</h2>
+        <p class="lead">Now the gas is inside stretchy balloons. Watch closely: the walls <b>move</b> until the push from inside matches the push from outside. Notice which numbers change — and which never do.</p>
+        <div class="legend"><span><i style="background:#c4b5fd"></i>Internal pressure push</span><span><i style="background:#60a5fa"></i>External pressure push</span><span>Thinner latex = more stretched</span></div>
+      </div>
+      <div class="mphotos reveal-up">
+        <figure class="ph" data-emoji="🎈"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Cappadocia_Balloon_Inflating_Wikimedia_Commons.JPG/960px-Cappadocia_Balloon_Inflating_Wikimedia_Commons.JPG" alt="Looking inside a hot-air balloon as it inflates" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg')"><span class="pill cap">Nylon envelope</span><a class="cred" href="https://commons.wikimedia.org/wiki/File:Cappadocia_Balloon_Inflating_Wikimedia_Commons.JPG" target="_blank" rel="noopener">Wikimedia Commons</a></figure>
+        <figure class="ph" data-emoji="🌤️"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/2024-07-02_Weather_Balloon_Launch_019.jpg/960px-2024-07-02_Weather_Balloon_Launch_019.jpg" alt="Students launching a large latex weather balloon" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg')"><span class="pill cap">Latex</span><a class="cred" href="https://commons.wikimedia.org/wiki/File:2024-07-02_Weather_Balloon_Launch_019.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figure>
+      </div>
+    </div>
+    <div class="card trip reveal-up" id="trip-C"></div>
+    <div class="card trip reveal-up" id="trip-D"></div>
+    <div class="card trip reveal-up" id="trip-E"></div>
+    <div class="qgrid" id="q-m2"></div>
+  </div>
+</section>
+
+<!-- LAB -->
+<section id="lab">
+  <div class="wrap">
+    <div class="sh reveal-up">
+      <span class="eyebrow"><i></i>Step 6 · Gas Lab</span>
+      <h2>Your own gas laboratory</h2>
+      <p class="lead">Full control. Add gas, crank the heat, change the outside pressure, and swap between a rigid flask and a stretchy balloon. Run any experiment from the models to collect data and graph it automatically. <b>Warning:</b> push things too far and something might break…</p>
+    </div>
+    <div class="lab">
+      <div class="card stage" id="stage">
+        <canvas id="labCv"></canvas>
+        <div class="hud"><span class="pill" id="hudMode">🧪 Rigid flask</span><span class="pill" id="hudGas">He</span></div>
+        <div class="hudr">
+          <button class="iconbtn" id="lPause" title="Pause / play">⏸</button>
+          <button class="iconbtn" id="lSlow" title="Slow motion">🐢</button>
+          <button class="iconbtn" id="lReset" title="Reset">↺</button>
+        </div>
+        <div class="boom" id="boom"><div class="bx"><h3 id="boomT">POP!</h3><p id="boomP"></p><button class="btn" id="boomBtn">Try again</button></div></div>
+      </div>
+      <div class="card ctrl">
+        <div class="cgroup"><h5>Container</h5>
+          <div class="seg" id="lMode" style="width:100%"><button data-m="rigid" class="on" style="flex:1">🧪 Rigid flask</button><button data-m="flex" style="flex:1">🎈 Flexible balloon</button></div>
+        </div>
+        <div class="cgroup" id="vGroup"><h5>Flask volume <b class="cV" id="vLbl">1 unit</b></h5>
+          <div class="seg" id="lV"><button data-v="1" class="on">1 unit</button><button data-v="2">2 units</button><button data-v="3">3 units</button></div>
+        </div>
+        <div class="cgroup"><h5>Amount of gas (n) <b class="cN" id="nLbl">4 molecules</b></h5>
+          <div class="ncount"><button class="rbtn" id="nMinus" title="Let one molecule out">−</button><div class="num" id="nNum">4</div><button class="rbtn" id="nPlus" title="Add one molecule">+</button><button class="btn sm" id="nPump" style="height:42px">Pump +4</button></div>
+        </div>
+        <div class="cgroup"><h5>Temperature (T) <b class="cT" id="tLbl">200 K</b></h5>
+          <input type="range" id="tS" min="50" max="800" step="10" value="200" style="--a:#60a5fa;--b:#ef4444">
+          <div class="rangeends"><span>❄️ 50 K</span><span id="tC">−73 °C</span><span>🔥 800 K</span></div>
+        </div>
+        <div class="cgroup"><h5>Outside air pressure <b class="cX" id="pLbl">1.00 atm</b></h5>
+          <input type="range" id="pS" min="0.25" max="2" step="0.01" value="1" style="--a:#1e3a8a;--b:#60a5fa">
+          <div class="rangeends"><span>🛰️ 0.25</span><span>🌊 sea level = 1</span><span>2.00 🤿</span></div>
+        </div>
+        <div class="cgroup"><h5>Show</h5>
+          <div class="tgls"><button class="tgl on" id="tgA">➶ KE arrows</button><button class="tgl on" id="tgP">⇄ Pressure arrows</button><button class="tgl on" id="tgH">✦ Wall hits</button></div>
+        </div>
+        <div class="cgroup"><h5>Gas</h5><div class="gchips" id="lGas"></div></div>
+      </div>
+    </div>
+
+    <div class="gauges">
+      <div class="card gauge">
+        <h6>Pressure gauge</h6>
+        <svg class="dial" viewBox="0 0 220 165" id="dial"></svg>
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span>P<sub>int</sub> <b class="mono cP" id="gPi">1.00</b> atm</span><span>P<sub>ext</sub> <b class="mono cX" id="gPe">1.00</b> atm</span></div>
+      </div>
+      <div class="card gauge"><h6>Temperature</h6>
+        <div class="therm"><div class="tube"><i id="gTbar"></i></div><div><div class="val cT" id="gT">200 K</div><div class="sub" id="gTc">−73 °C</div><div class="sub" style="margin-top:6px">Arrow length ∝ T</div></div></div>
+      </div>
+      <div class="card gauge"><h6>Volume</h6><div class="val cV" id="gV">1.00</div><div class="sub">units</div><div class="bar" style="margin-top:auto"><i id="gVbar" style="background:var(--V);width:12%"></i></div><div class="sub" id="gVnote">Rigid walls: volume locked</div></div>
+      <div class="card gauge"><h6>Moles of gas</h6><div class="val cN" id="gN">4</div><div class="sub">molecules (dots)</div><div class="bar" style="margin-top:auto"><i id="gNbar" style="background:var(--n);width:16%"></i></div><div class="sub" id="gNnote">&nbsp;</div></div>
+    </div>
+    <div class="meters">
+      <div class="card meter"><div class="row"><span>💥 How <b style="font-family:Inter">often</b> molecules hit (per bit of wall)</span><b id="mF">×1.00</b></div><div class="bar"><i id="mFb" style="background:linear-gradient(90deg,#a78bfa,#f0abfc)"></i></div></div>
+      <div class="card meter"><div class="row"><span>🔨 How <b style="font-family:Inter">hard</b> each hit is</span><b id="mH">×1.00</b></div><div class="bar"><i id="mHb" style="background:linear-gradient(90deg,#fb923c,#fde68a)"></i></div></div>
+      <div class="card meter"><div class="const"><span>Often × Hard =</span><span class="eq cP" id="mP">P = 1.00 atm</span></div><div class="const" style="margin-top:8px"><span class="eq" id="mK">PV ÷ nT = 0.00125</span><span style="font-size:12px;color:var(--mu)">← never changes!</span></div></div>
+    </div>
+
+    <div class="runner">
+      <div class="card" style="padding:18px">
+        <h4 style="font-size:18px;margin-bottom:10px">🧫 Experiment runner</h4>
+        <div class="xchips" id="xchips"></div>
+        <div class="steps" id="steps"><i></i><i></i><i></i></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="runBtn">▶ Run Experiment A</button><button class="btn ghost sm" id="recBtn">＋ Record current trial</button><button class="btn ghost sm" id="clrBtn">Clear data</button></div>
+        <p id="runMsg" style="font-size:13.5px;color:var(--mu);margin:12px 0 8px">Pick an experiment and press Run — the lab will collect all three trials for you.</p>
+        <div class="tblwrap"><table class="tbl" id="tbl"><thead><tr><th>Trial</th><th>n</th><th>T (K)</th><th>P<sub>ext</sub></th><th>P<sub>int</sub></th><th>V</th><th>k</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="card" style="padding:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h4 style="font-size:18px">📈 Live graph</h4>
+          <div style="display:flex;gap:6px;align-items:center;font-size:13px">y <select id="gy"></select> vs x <select id="gx"></select></div></div>
+        <div class="graphc"><canvas id="graph"></canvas></div>
+        <div class="fitlbl" id="fit">Record at least two trials to see the relationship.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LAWS -->
+<section id="laws">
+  <div class="wrap">
+    <div class="sh reveal-up">
+      <span class="eyebrow"><i></i>Step 7 · Extension</span>
+      <h2>From patterns to <span class="grad">gas laws</span></h2>
+      <p class="lead">Use everything you've discovered to read temperatures from pictures, build your own sample, meet the scientists behind each relationship, and combine them into one powerful equation.</p>
+    </div>
+    <div class="qgrid" id="q-ext"></div>
+    <div class="sh reveal-up" style="margin-top:54px">
+      <h2 style="font-size:32px">📸 Gas laws in the wild</h2>
+      <p class="lead">Which experiment from Models 1 &amp; 2 does each real photo match?</p>
+    </div>
+    <div class="wild" id="wild"></div>
+  </div>
+</section>
+
+<!-- FINISH -->
+<section id="finish">
+  <div class="wrap">
+    <div class="card finish">
+      <div class="trophy" id="trophy">🏆</div>
+      <h2 style="font-size:36px;margin:10px 0 6px" id="finTitle">Your progress</h2>
+      <p class="lead" style="margin:0 auto" id="finLead">Complete every checkpoint to earn the Gas Master badge.</p>
+      <div class="stats"><div class="stat"><b id="sDone">0/0</b><span>Checkpoints</span></div><div class="stat"><b id="sXP" style="color:var(--gold)">0</b><span>XP earned</span></div><div class="stat"><b id="sFirst">0</b><span>First-try wins</span></div></div>
+      <div class="secprog" id="secprog"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="copyBtn">📋 Copy my answers</button><button class="btn ghost" id="resetBtn">Start over</button></div>
+      <textarea id="ansOut" readonly></textarea>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Interactive companion to the POGIL™ activity <i>“Gas Variables”</i> (POGIL Activities for High School Chemistry, © Flinn Scientific). Model data are reproduced from the activity; questions are paraphrased for interactive practice — record your full answers on your worksheet.</p>
+    <p>Photos: Wikimedia Commons contributors (click any “Wikimedia Commons” label for the photo's author and license). Molecules are rendered live as space-filling models; sizes and speeds are exaggerated so you can see them.</p>
+  </div>
+</footer>
+
+<script>
+(()=>{
+'use strict';
+/* ============ UTIL ============ */
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const hex=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const rgb=(a,al=1)=>`rgba(${a[0]},${a[1]},${a[2]},${al})`;
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const VC={P:'#a78bfa',V:'#2dd4bf',T:'#fb923c',n:'#4ade80',X:'#60a5fa'};
+function heat(T){const s=[[50,[96,165,250]],[200,[226,232,240]],[400,[251,146,60]],[800,[239,68,68]]];if(T<=s[0][0])return s[0][1];for(let i=1;i<s.length;i++)if(T<=s[i][0]){const t=(T-s[i-1][0])/(s[i][0]-s[i-1][0]);return mix(s[i-1][1],s[i][1],t)}return s[s.length-1][1]}
+function toast(msg,ms=3200){const t=$('#toast');t.innerHTML=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms)}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ============ SOUND ============ */
+const SND={on:false,ac:null,last:0,
+  init(){if(!this.ac){try{this.ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(this.ac&&this.ac.state==='suspended')this.ac.resume()},
+  tone(f,d,type='sine',g=.08,when=0){if(!this.on||!this.ac)return;const t=this.ac.currentTime+when,o=this.ac.createOscillator(),gn=this.ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(this.ac.destination);o.start(t);o.stop(t+d+.02)},
+  tick(T){if(!this.on||!this.ac)return;const n=this.ac.currentTime;if(n-this.last<.02)return;this.last=n;this.tone(300+T*.9,.045,'triangle',Math.min(.09,.02+T/9000))},
+  ding(){this.tone(880,.18,'sine',.09);this.tone(1320,.3,'sine',.07,.09)},
+  buzz(){this.tone(160,.18,'sawtooth',.04)},
+  pop(){if(!this.on||!this.ac)return;const len=.25,b=this.ac.createBuffer(1,this.ac.sampleRate*len,this.ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=this.ac.createBufferSource(),g=this.ac.createGain();g.gain.value=.5;s.buffer=b;s.connect(g).connect(this.ac.destination);s.start()}
+};
+$('#sndBtn').onclick=e=>{SND.on=!SND.on;SND.init();e.currentTarget.textContent=SND.on?'🔊':'🔇';e.currentTarget.classList.toggle('on',SND.on);toast(SND.on?'🔊 Sound on — every tick is a molecule hitting the wall in the Gas Lab!':'🔇 Sound off')};
+
+/* ============ MOLECULES ============ */
+const GASES={
+  He:{name:'Helium',f:'He',M:4.00,scale:1,atoms:[[0,0,0,1,'#5eead4']],fact:'The gas in party balloons. Helium is a single atom and so light that at room temperature its atoms zip around at about <b>1,300 m/s</b> — faster than a rifle bullet!'},
+  Ar:{name:'Argon',f:'Ar',M:39.95,scale:1.08,atoms:[[0,0,0,1,'#a5b4fc']],fact:'Almost 1% of the air you breathe is argon. It is used in light bulbs and welding because it doesn’t react with anything.'},
+  N2:{name:'Nitrogen',f:'N₂',M:28.02,scale:.78,atoms:[[-.58,0,0,1,'#3b82f6'],[.58,0,0,1,'#3b82f6']],fact:'78% of the air is N₂ — two nitrogen atoms locked together by a triple bond.'},
+  O2:{name:'Oxygen',f:'O₂',M:32.00,scale:.76,atoms:[[-.6,0,0,1,'#ef4444'],[.6,0,0,1,'#ef4444']],fact:'21% of the air is O₂, the gas your cells use to release energy from food.'},
+  H2O:{name:'Water vapor (steam)',f:'H₂O',M:18.02,scale:.82,atoms:[[0,-.12,0,1,'#ef4444'],[-.78,.5,0,.62,'#f1f5f9'],[.78,.5,0,.62,'#f1f5f9']],fact:'Above 100 °C, water is a gas. Cool it down and the bent H₂O molecules stick together into liquid droplets — <b>condensation</b>. That’s the key to the tank car mystery!'},
+  CO2:{name:'Carbon dioxide',f:'CO₂',M:44.01,scale:.62,atoms:[[0,0,0,.95,'#6b7280'],[-1.18,0,0,.88,'#ef4444'],[1.18,0,0,.88,'#ef4444']],fact:'A straight (linear) molecule: O=C=O. You breathe it out; plants take it in.'}
+};
+const STATE={gas:'He'};
+const SPR=new Map();
+function sprite(col,r){const pr=Math.max(2,Math.round(r*DPR));const k=col+pr;let c=SPR.get(k);if(c)return c;
+  c=document.createElement('canvas');const S=pr*2+4;c.width=c.height=S;const x=c.getContext('2d'),m=S/2,b=hex(col);
+  const g=x.createRadialGradient(m-pr*.38,m-pr*.42,pr*.05,m,m,pr);
+  g.addColorStop(0,rgb(mix(b,[255,255,255],.75)));g.addColorStop(.3,rgb(mix(b,[255,255,255],.18)));g.addColorStop(.78,rgb(b));g.addColorStop(1,rgb(mix(b,[0,0,0],.6)));
+  x.fillStyle=g;x.beginPath();x.arc(m,m,pr,0,7);x.fill();
+  const s=x.createRadialGradient(m-pr*.42,m-pr*.46,0,m-pr*.42,m-pr*.46,pr*.45);s.addColorStop(0,'rgba(255,255,255,.95)');s.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=s;x.beginPath();x.arc(m,m,pr,0,7);x.fill();
+  x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=Math.max(1,pr*.07);x.beginPath();x.arc(m,m,pr*.9,.25,1.5);x.stroke();
+  SPR.set(k,c);return c}
+function drawMol(c,gas,x,y,R,yaw,pitch,roll,sc=1){
+  const at=GASES[gas].atoms,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll);
+  const L=at.map(a=>{const x1=a[0]*cy-a[2]*sy,z1=a[0]*sy+a[2]*cy,y2=a[1]*cp-z1*sp,z2=a[1]*sp+z1*cp;return{px:x1*cr-y2*sr,py:x1*sr+y2*cr,z:z2,r:a[3],c:a[4]}});
+  if(L.length>1)L.sort((a,b)=>a.z-b.z);
+  for(const a of L){const f=1+a.z*.08,rr=a.r*R*sc*f;if(rr<.5)continue;const s=sprite(a.c,rr),w=s.width/DPR;c.drawImage(s,x+a.px*R*sc-w/2,y+a.py*R*sc-w/2,w,w)}
+}
+function arrow(c,x,y,a,off,len,col,lw,al=.95){if(len<1)return;const ca=Math.cos(a),sa=Math.sin(a),x0=x+ca*off,y0=y+sa*off,x1=x+ca*(off+len),y1=y+sa*(off+len),hs=Math.min(len*.6,lw*3.2);
+  c.strokeStyle=c.fillStyle=rgb(col,al);c.lineWidth=lw;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1-ca*hs*.6,y1-sa*hs*.6);c.stroke();
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-ca*hs-sa*hs*.55,y1-sa*hs+ca*hs*.55);c.lineTo(x1-ca*hs+sa*hs*.55,y1-sa*hs-ca*hs*.55);c.closePath();c.fill()}
+
+/* ============ GAS SIMULATION ============ */
+const SIMS=[];
+const IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.target._sim)e.target._sim.vis=e.isIntersecting}),{rootMargin:'80px'});
+class GasSim{
+  constructor(cv,o={}){
+    Object.assign(this,{mode:'rigid',n:4,T:200,Pext:1,Vr:1,gas:null,arrows:true,parrows:true,hits:true,main:false,baseK:null,color:'#ff4f8b',paused:false,slow:1,arrowScale:null,onState:null},o);
+    this.cv=cv;this.ctx=cv.getContext('2d');this.P_=[];this.fl=[];this.deb=[];this.Td=this.T;this.state='ok';this.t=0;this.vis=false;this.w=0;
+    cv._sim=this;this.resize();this.r=this.rT();for(let i=0;i<this.n;i++)this.spawn(true);
+    SIMS.push(this);IO.observe(cv);
+    if(window.ResizeObserver)new ResizeObserver(()=>{this.resize();this.draw()}).observe(cv);
+  }
+  get g(){return this.gas||STATE.gas}
+  get V(){return this.mode==='rigid'?this.Vr:this.mode==='lens'?1:(this.n/4)*(this.T/200)/this.Pext}
+  get P(){return this.mode==='rigid'?(this.n/4)*(this.T/200)/this.Vr:this.Pext}
+  resize(){const w=this.cv.clientWidth,h=this.cv.clientHeight;if(!w||!h)return;this.w=w;this.h=h;this.cv.width=Math.round(w*DPR);this.cv.height=Math.round(h*DPR);
+    const m=Math.min(w,h);this.base=m*(this.baseK||(this.main?.15:this.mode==="rigid"?.29:.235));this.pr=this.main?Math.max(7,this.base*.11):Math.max(4.2,this.base*.12);this.layout();if(this.r)this.r=this.rT()}
+  layout(){if(!this.w)return;this.cx=this.w/2;this.cy=this.mode==='rigid'?this.h*(this.main?.58:.59):this.mode==='lens'?this.h/2:this.h*(this.main?.46:.47)}
+  rT(){if(!this.w)return 50;if(this.mode==='lens')return Math.min(this.w,this.h)/2-2;return this.base*Math.sqrt(Math.min(this.V,this.main?8.6:4))}
+  setMode(m){this.mode=m;this.layout();this.r=this.rT()}
+  sync(){const alive=this.P_.filter(p=>!p.die);let d=this.n-alive.length;while(d>0){this.spawn(false);d--}while(d<0){alive.pop().die=true;d++}}
+  spawn(init){const r=(this.r||this.rT())-this.pr*1.2;let x,y,a;
+    if(init||this.mode==='lens'){const rr=Math.sqrt(Math.random())*r*.9,th=Math.random()*6.283;x=Math.cos(th)*rr;y=Math.sin(th)*rr;a=Math.random()*6.283}
+    else{const top=this.mode==='rigid',d=Math.random()*r*.6;x=(Math.random()-.5)*this.pr*2;y=top?-r+d:r-d;a=(top?1:-1)*Math.PI/2+(Math.random()-.5)*2.6}
+    this.P_.push({x,y,a,yaw:Math.random()*6.3,pitch:Math.random()*6.3,roll:Math.random()*6.3,wy:(Math.random()-.5)*5,wp:(Math.random()-.5)*4,s:init?1:0,die:false})}
+  reset(){this.state='ok';this.deb=[];this.cr=null;this.P_=[];this.fl=[];this.r=this.rT();for(let i=0;i<this.n;i++)this.spawn(true)}
+  hit(a){if(this.hits&&this.fl.length<70)this.fl.push({a,age:0});if(this.main)SND.tick(this.Td)}
+  pop(){this.state='popped';SND.pop();const col=this.color;for(let i=0;i<14;i++){const a=i/14*6.283+Math.random()*.3;this.deb.push({x:Math.cos(a)*this.r,y:Math.sin(a)*this.r,vx:Math.cos(a)*(150+Math.random()*200),vy:Math.sin(a)*(150+Math.random()*200),rot:a,w:(Math.random()-.5)*12,len:8+Math.random()*16,col,age:0})}this.onState&&this.onState('popped')}
+  burst(){this.state='burst';SND.pop();this.cr=[];for(let k=0;k<7;k++){let a=Math.random()*6.283,rr=this.r;const pts=[[Math.cos(a)*rr,Math.sin(a)*rr]];for(let j=0;j<5;j++){rr*=.78;a+=(Math.random()-.5)*.7;pts.push([Math.cos(a)*rr,Math.sin(a)*rr])}this.cr.push(pts)}
+    for(let i=0;i<18;i++){const a=Math.random()*6.283;this.deb.push({x:Math.cos(a)*this.r,y:Math.sin(a)*this.r,vx:Math.cos(a)*(120+Math.random()*260),vy:Math.sin(a)*(120+Math.random()*260)-60,rot:a,w:(Math.random()-.5)*10,len:6+Math.random()*12,col:'#bfdbfe',glass:true,age:0})}this.onState&&this.onState('burst')}
+  update(dt){if(this.paused||!this.w)return;dt*=this.slow;this.t+=dt;
+    this.Td+=(this.T-this.Td)*Math.min(1,dt*5);const k=Math.sqrt(this.Td/200);
+    if(this.state==='ok'){const rt=this.rT();this.r+=(rt-this.r)*Math.min(1,dt*(this.mode==='flex'?2.4:8));
+      if(this.main){if(this.mode==='flex'&&this.V>8.5)this.pop();else if(this.mode==='rigid'&&this.P>6.01)this.burst()}}
+    const mf=Math.sqrt(4/GASES[this.g].M)*.62+.38; /* heavier gases move slower (compressed so they stay visible) */
+    const v=this.base*1.25*k*mf*(this.mode==='lens'?.55:1),lim=this.r-this.pr;
+    for(let i=this.P_.length-1;i>=0;i--){const p=this.P_[i];
+      p.x+=Math.cos(p.a)*v*dt;p.y+=Math.sin(p.a)*v*dt;p.yaw+=p.wy*dt*k;p.pitch+=p.wp*dt*k;
+      p.s+=((p.die?0:1)-p.s)*Math.min(1,dt*7);if(p.die&&p.s<.04){this.P_.splice(i,1);continue}
+      if(this.state==='ok'){const d=Math.hypot(p.x,p.y);if(d>lim){const nx=p.x/d,ny=p.y/d;let vx=Math.cos(p.a),vy=Math.sin(p.a);const dot=vx*nx+vy*ny;
+        if(dot>0){vx-=2*dot*nx;vy-=2*dot*ny;p.a=Math.atan2(vy,vx)+(Math.random()-.5)*.3;this.hit(Math.atan2(ny,nx))}p.x=nx*lim;p.y=ny*lim}}}
+    for(const f of this.fl)f.age+=dt;this.fl=this.fl.filter(f=>f.age<.4);
+    for(const d of this.deb){d.age+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=260*dt;d.rot+=d.w*dt}
+  }
+  draw(){const c=this.ctx,w=this.w,h=this.h;if(!w)return;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,w,h);
+    const cx=this.cx,cy=this.cy,r=this.r,hc=heat(this.Td);
+    if(this.main){const g=c.createRadialGradient(cx,cy,r*.3,cx,cy,Math.max(w,h)*.75);g.addColorStop(0,rgb(hc,.16));g.addColorStop(1,rgb(hc,0));c.fillStyle=g;c.fillRect(0,0,w,h)}
+    if(this.mode!=='lens'&&this.parrows&&this.state==='ok')this.drawPA(c,cx,cy,r);
+    if(this.mode==='rigid')this.drawFlask(c,cx,cy,r);else if(this.mode==='flex'&&this.state==='ok')this.drawBalloon(c,cx,cy,r);
+    c.save();c.translate(cx,cy);
+    const R=this.pr*GASES[this.g].scale,aL=(this.arrowScale!=null?this.arrowScale:this.Td/200)*this.pr*(this.main?1.7:1.55),ac=mix(hc,[255,255,255],.25);
+    if(this.arrows)for(const p of this.P_)if(p.s>.5)arrow(c,p.x,p.y,p.a,this.pr*.85,aL,ac,this.main?2.4:1.7);
+    for(const p of this.P_)drawMol(c,this.g,p.x,p.y,R,p.yaw,p.pitch,p.roll,p.s);
+    if(this.state==='ok')for(const f of this.fl){const al=1-f.age/.4;c.strokeStyle=rgb([253,230,138],al*.95);c.lineWidth=(this.main?4:2.6)*(.55+.45*Math.sqrt(this.Td/200));c.lineCap='round';c.beginPath();c.arc(0,0,r+(this.mode==='rigid'?1:0),f.a-.15,f.a+.15);c.stroke()}
+    for(const d of this.deb){const al=Math.max(0,1-d.age/1.6);if(!al)continue;c.save();c.translate(d.x,d.y);c.rotate(d.rot);c.strokeStyle=d.glass?`rgba(191,219,254,${al})`:rgb(hex(d.col),al);c.lineWidth=d.glass?2:5;c.beginPath();if(d.glass){c.moveTo(-d.len/2,0);c.lineTo(0,-d.len/3);c.lineTo(d.len/2,0)}else{c.moveTo(-d.len/2,0);c.quadraticCurveTo(0,-d.len/2,d.len/2,0)}c.stroke();c.restore()}
+    c.restore();
+  }
+  drawPA(c,cx,cy,r){const N=this.main?18:12,k=this.main?15:8,Le=k*Math.min(this.Pext,3),Li=Math.min(k*Math.min(this.P,5),r*.55);
+    c.save();c.translate(cx,cy);for(let i=0;i<N;i++){const a=i/N*6.283+.17;if(this.mode==='rigid'){const d=Math.abs(Math.atan2(Math.sin(a+Math.PI/2),Math.cos(a+Math.PI/2)));if(d<.42)continue}
+      const ca=Math.cos(a),sa=Math.sin(a),ro=r+5;arrow(c,ca*(ro+Le),sa*(ro+Le),a+Math.PI,0,Le,[96,165,250],this.main?2.6:1.8,.85);
+      const ri=r-5-Li;arrow(c,ca*ri,sa*ri,a,0,Li,[196,181,253],this.main?2.6:1.8,.42)}c.restore()}
+  drawFlask(c,cx,cy,r){const nw=Math.max(14,r*.42),th=Math.asin(Math.min(.9,nw/2/r)),yj=-Math.cos(th)*r,nh=r*.7;c.save();c.translate(cx,cy);
+    if(this.state==='burst'){c.globalAlpha=.55}
+    const g=c.createRadialGradient(-r*.3,-r*.35,r*.1,0,0,r*1.05);g.addColorStop(0,'rgba(190,225,255,.13)');g.addColorStop(1,'rgba(120,170,255,.04)');
+    c.beginPath();c.moveTo(-nw/2,-r-nh);c.lineTo(-nw/2,yj);c.arc(0,0,r,-Math.PI/2-th,-Math.PI/2+th,true);c.lineTo(nw/2,-r-nh);c.fillStyle=g;c.fill();
+    c.lineJoin='round';c.lineWidth=this.main?4:2.6;c.strokeStyle='rgba(205,230,255,.9)';c.shadowColor='rgba(147,197,253,.6)';c.shadowBlur=this.main?14:8;c.stroke();c.shadowBlur=0;
+    c.beginPath();c.moveTo(-nw/2-4,-r-nh);c.lineTo(nw/2+4,-r-nh);c.stroke();
+    const st=-r-nh-(this.main?12:7),sb=yj+1,sg=c.createLinearGradient(-nw/2,0,nw/2,0);sg.addColorStop(0,'#3f2a22');sg.addColorStop(.45,'#7c4a36');sg.addColorStop(1,'#2e1d17');
+    c.fillStyle=sg;c.beginPath();c.moveTo(-nw/2-3,st);c.lineTo(nw/2+3,st);c.lineTo(nw/2-2,sb);c.lineTo(-nw/2+2,sb);c.closePath();c.fill();
+    c.strokeStyle='rgba(255,255,255,.25)';c.lineCap='round';c.lineWidth=Math.max(2,r*.05);c.beginPath();c.arc(0,0,r*.84,-2.65,-1.95);c.stroke();c.beginPath();c.arc(0,0,r*.84,2.35,2.55);c.stroke();
+    if(this.cr){c.globalAlpha=1;c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.6;for(const p of this.cr){c.beginPath();c.moveTo(p[0][0],p[0][1]);for(const q of p)c.lineTo(q[0],q[1]);c.stroke()}}
+    c.restore()}
+  drawBalloon(c,cx,cy,r){const col=hex(this.color),V=Math.max(.3,this.V),st=clamp((V-1)/5,0,1);c.save();c.translate(cx,cy);
+    c.strokeStyle='rgba(226,232,240,.5)';c.lineWidth=1.2;c.beginPath();const y0=r+r*.12;c.moveTo(0,y0);for(let y=0;y<this.h;y+=8)c.lineTo(Math.sin(y*.05+this.t*2)*4*(y/this.h+.2),y0+y);c.stroke();
+    c.fillStyle=rgb(mix(col,[0,0,0],.25));c.beginPath();c.moveTo(-r*.07-3,r+r*.13);c.lineTo(r*.07+3,r+r*.13);c.lineTo(0,r-2);c.closePath();c.fill();
+    const g=c.createRadialGradient(-r*.35,-r*.4,r*.05,0,0,r);g.addColorStop(0,rgb(mix(col,[255,255,255],.55),.42-st*.16));g.addColorStop(.55,rgb(col,.2-st*.08));g.addColorStop(1,rgb(mix(col,[0,0,0],.2),.42-st*.14));
+    c.beginPath();c.arc(0,0,r,0,7);c.fillStyle=g;c.fill();c.lineWidth=Math.max(1,(this.main?4.6:2.9)/Math.sqrt(V));c.strokeStyle=rgb(mix(col,[255,255,255],st*.35),.95);c.shadowColor=rgb(col,.6);c.shadowBlur=this.main?16:8;c.stroke();c.shadowBlur=0;
+    c.strokeStyle='rgba(255,255,255,.33)';c.lineWidth=Math.max(2,r*.07);c.lineCap='round';c.beginPath();c.arc(0,0,r*.78,-2.55,-1.95);c.stroke();
+    c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(Math.cos(-2.78)*r*.78,Math.sin(-2.78)*r*.78,Math.max(1.5,r*.035),0,7);c.fill();c.restore()}
+}
+
+/* ============ HERO BACKGROUND ============ */
+const HERO={vis:true,ps:[],m:{x:-999,y:-999},
+  init(){this.cv=$('#heroBg');this.c=this.cv.getContext('2d');const ks=Object.keys(GASES);for(let i=0;i<26;i++)this.ps.push({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*30,vy:(Math.random()-.5)*30,g:ks[i%ks.length],R:6+Math.random()*13,yaw:Math.random()*6,pitch:Math.random()*6,roll:Math.random()*6,wy:Math.random()-.5,wp:Math.random()-.5,a:.15+Math.random()*.4});
+    this.resize();addEventListener('resize',()=>this.resize());const hero=$('.hero');hero.addEventListener('pointermove',e=>{const b=this.cv.getBoundingClientRect();this.m={x:e.clientX-b.left,y:e.clientY-b.top}});hero.addEventListener('pointerleave',()=>this.m={x:-999,y:-999});
+    new IntersectionObserver(es=>this.vis=es[0].isIntersecting).observe(hero);
+    this.ps.forEach(p=>{p.x*=this.w;p.y*=this.h})},
+  resize(){this.w=this.cv.clientWidth;this.h=this.cv.clientHeight;this.cv.width=this.w*DPR;this.cv.height=this.h*DPR},
+  step(dt){if(!this.vis||!this.w)return;const c=this.c;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,this.w,this.h);
+    for(const p of this.ps){const dx=p.x-this.m.x,dy=p.y-this.m.y,d=Math.hypot(dx,dy);if(d<140&&d>0){p.vx+=dx/d*600*dt*(1-d/140);p.vy+=dy/d*600*dt*(1-d/140)}
+      const sp=Math.hypot(p.vx,p.vy);if(sp>40){p.vx*=.97;p.vy*=.97}
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.yaw+=p.wy*dt;p.pitch+=p.wp*dt;
+      if(p.x<-30)p.x=this.w+30;if(p.x>this.w+30)p.x=-30;if(p.y<-30)p.y=this.h+30;if(p.y>this.h+30)p.y=-30;
+      c.globalAlpha=p.a;drawMol(c,p.g,p.x,p.y,p.R,p.yaw,p.pitch,p.roll)}c.globalAlpha=1}
+};
+
+/* ============ PHENOMENON: TANK CAR ============ */
+const vap=T=>Math.min(1,Math.exp(4890*(1/373-1/T))); /* water vapor pressure (atm), Clausius–Clapeyron, 1 atm at 100 °C */
+const PHENO={n0:36,fill:'steam',stage:'open',t:0,T:373,crush:0,crushed:false,shake:0,playing:false,puddle:0,valveA:0,vis:false,
+  init(){this.cv=$('#phCv');this.c=this.cv.getContext('2d');this.stars=[...Array(60)].map(()=>[Math.random(),Math.random()*.55,Math.random()]);
+    new IntersectionObserver(es=>this.vis=es[0].isIntersecting).observe(this.cv);
+    if(window.ResizeObserver)new ResizeObserver(()=>this.resize()).observe(this.cv);this.resize();this.reset();
+    $('#phSeal').onclick=()=>this.seal();$('#phPlay').onclick=()=>this.play();$('#phReset').onclick=()=>this.reset();
+    $('#phTime').oninput=e=>{this.playing=false;this.setT(+e.target.value/100)};
+    $$('#phFill button').forEach(b=>b.onclick=()=>{$$('#phFill button').forEach(x=>x.classList.toggle('on',x===b));this.fill=b.dataset.f;this.reset();toast(this.fill==='air'?'🌬️ What if the tank were sealed full of hot <b>air</b> instead of steam?':'♨️ Back to the real story: a tank full of steam.')});
+    $$('.nchips').forEach(g=>$$('button',g).forEach(b=>b.onclick=()=>{const ta=$(`textarea[data-pn="${g.dataset.for}"]`);b.classList.add('on');ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+'• '+b.textContent;ta.dispatchEvent(new Event('input'))}));
+    $$('textarea[data-pn]').forEach(ta=>{const k='ph_'+ta.dataset.pn;ta.value=PROG.notes[k]||'';ta.oninput=()=>{PROG.notes[k]=ta.value;save()}});
+    const q=$('#q-ph1');$$('#phIdeas .opt').forEach(b=>b.onclick=()=>{$$('#phIdeas .opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');const txt=$('span:last-child',b).textContent;PROG.notes.phIdea=txt;tryCount('ph1');
+      fb(q,'info','🔒 Locked in! Keep this idea in mind as you work through the models. You’ll test it at the end in <b>⭐ Back to the phenomenon</b>.');award('ph1',q,'My first idea: '+txt);showIdea()});
+    if(PROG.notes.phIdea)$$('#phIdeas .opt').forEach(b=>{if($('span:last-child',b).textContent===PROG.notes.phIdea)b.classList.add('sel')})},
+  resize(){const w=this.cv.clientWidth,h=this.cv.clientHeight;if(!w)return;this.w=w;this.h=h;this.cv.width=w*DPR;this.cv.height=h*DPR;
+    this.L=Math.min(w*.4,360);this.R=Math.min(h*.19,80);this.cx=w/2;this.cy=h*.44;this.pr=Math.max(6,this.R*.11)},
+  reset(){this.stage='open';this.t=0;this.T=373;this.crush=0;this.crushed=false;this.shake=0;this.playing=false;this.puddle=0;this.drops=[];this.wisps=[];this.valveA=0;this.mol=[];this.boomShown=false;
+    for(let i=0;i<this.n0;i++)this.add(false);$('#phTime').value=0;$('#phTime').disabled=true;$('#phPlay').disabled=true;$('#phSeal').disabled=false;
+    $('#phS2').className='phstep cur';$('#phS3').className='phstep';this.cap(this.fill==='steam'?'The tank is full of steam at 100 °C. The valve is <b>open</b>, so the inside and outside pressures match.':'What if: the tank is full of <b>hot air</b> at 100 °C. The valve is open, so the pressures match.');this.ui()},
+  add(fromPuddle){const s=this.L-this.R,re=this.R-this.pr*1.4;const g=this.fill==='steam'?'H2O':(Math.random()<.78?'N2':'O2');
+    const x=(Math.random()*2-1)*(s+re*.5),y=fromPuddle?re-this.puddleH()-2:(Math.random()*2-1)*re*.7;
+    this.mol.push({x,y,a:fromPuddle?-Math.PI/2+(Math.random()-.5)*1.6:Math.random()*6.283,g,yaw:Math.random()*6,pitch:Math.random()*6,roll:Math.random()*6,wy:(Math.random()-.5)*5,wp:(Math.random()-.5)*4})},
+  puddleH(){return Math.min(this.R*.2,this.puddle/this.n0*this.R*.2)},
+  get Pint(){if(this.stage==='open')return 1;return this.fill==='air'?this.T/373:vap(this.T)},
+  nT(){if(this.stage==='open'||this.fill==='air')return this.n0;return Math.max(1,Math.round(this.n0*vap(this.T)*373/this.T))},
+  seal(){if(this.stage!=='open')return;this.stage='sealed';$('#phSeal').disabled=true;$('#phPlay').disabled=false;$('#phTime').disabled=false;$('#phS2').className='phstep done';$('#phS3').className='phstep cur';
+    this.cap('🔒 Valve sealed. Nothing can get in or out now — <b>n</b> can only change if the gas itself changes. Now let the night pass…');this.ui()},
+  play(){if(this.stage==='open')return;if(this.t>=1)this.setT(0);this.playing=true;this.cap(this.fill==='steam'?'🌙 The tank cools in the night air… watch the molecules and the pressure.':'🌙 The air inside cools… watch the pressure.')},
+  setT(t){this.t=clamp(t,0,1);const e=this.t<.5?2*this.t*this.t:1-Math.pow(-2*this.t+2,2)/2;this.T=Math.round(373-80*e);$('#phTime').value=Math.round(this.t*100);
+    if(this.t>=1&&!this.crushed&&this.fill==='air')this.cap('☀️ Morning: the air cooled to 20 °C, but P<sub>int</sub> only fell to <b>0.79 atm</b> — air doesn’t condense, so most molecules are still there. The tank survives!');
+    this.ui()},
+  doCrush(){this.crushed=true;this.shake=1;SND.pop();$('#phS3').className='phstep done';
+    this.cap('💥 <b>CRUNCH!</b> The steam condensed into a little puddle of water. With almost no gas left inside, nothing pushed back against the 1 atm of air outside.');toast('💥 The tank car collapsed! What pushed it?',4200)},
+  ui(){const P=this.Pint,n=this.mol.length;$('#phN').textContent=n;$('#phT').textContent=Math.round(this.T-273)+' °C';$('#phTlbl').textContent=Math.round(this.T-273)+' °C';$('#phPi').textContent=f2(P);
+    const hr=18+this.t*12,hh=Math.floor(hr)%24,mm=Math.floor((hr%1)*60);$('#phClock').textContent=(hh>=18||hh<6?'🌙 ':'🌅 ')+((hh%12)||12)+':'+String(mm).padStart(2,'0')+(hh>=12&&hh<24?' PM':' AM');
+    const d=1-P,net=$('#phNet');net.classList.toggle('warn',d>.15);
+    net.innerHTML=d<.02?'⚖️ Balanced: the push from inside matches the push from outside.':`⬇️ Outside air pushes harder by <b>${f2(d)} atm</b>${d>.5?' — that’s over <b>'+Math.round(d*1900).toLocaleString()+' tons</b> of force on the whole tank!':''}`},
+  cap(h){$('#phCap').innerHTML=h},
+  outline(){const L=this.L,R=this.R,s=L-R,k=this.crush,g=(x,m,w)=>Math.exp(-(((x-m)/w)**2)),pts=[];
+    const top=x=>-R+k*R*(.42*g(x,-.48*L,.2*L)+.55*g(x,.06*L,.17*L)+.36*g(x,.55*L,.14*L)+.08*Math.sin(x*.09));
+    const bot=x=>R-k*R*(.16*g(x,-.25*L,.2*L)+.2*g(x,.4*L,.18*L));
+    for(let i=0;i<=40;i++){const x=-s+2*s*i/40;pts.push([x,top(x)])}
+    for(let i=1;i<16;i++){const a=-Math.PI/2+Math.PI*i/16,rr=R*(1-k*.12*Math.abs(Math.sin(a*3)));pts.push([s+Math.cos(a)*rr,Math.sin(a)*rr])}
+    for(let i=0;i<=40;i++){const x=s-2*s*i/40;pts.push([x,bot(x)])}
+    for(let i=1;i<16;i++){const a=Math.PI/2+Math.PI*i/16,rr=R*(1-k*.12*Math.abs(Math.sin(a*3)));pts.push([-s+Math.cos(a)*rr,Math.sin(a)*rr])}
+    this.topY=top;return pts},
+  update(dt){if(!this.vis||!this.w)return;
+    if(this.playing){this.setT(this.t+dt/10);if(this.t>=1)this.playing=false}
+    if(!this.crushed&&this.stage!=='open'&&this.Pint<.4)this.doCrush();
+    if(this.crushed&&this.crush<1)this.crush=Math.min(1,this.crush+dt*2.2);this.shake=Math.max(0,this.shake-dt*1.6);
+    this.valveA+=((this.stage==='open'?0:Math.PI*1.5)-this.valveA)*Math.min(1,dt*5);
+    // condensation / evaporation
+    const tgt=this.nT();if(this.mol.length>tgt&&Math.random()<dt*14){const m=this.mol.splice(Math.floor(Math.random()*this.mol.length),1)[0];this.drops.push({x:m.x,y:m.y,vy:0})}
+    else if(this.mol.length+this.drops.length<tgt&&this.puddle>0&&Math.random()<dt*14){this.puddle--;this.add(true)}
+    const s=this.L-this.R,re=this.R*(1-.3*this.crush)-this.pr,v=this.R*1.7*Math.sqrt(this.T/373)*(this.fill==='steam'?1.15:.95);
+    for(const m of this.mol){m.x+=Math.cos(m.a)*v*dt;m.y+=Math.sin(m.a)*v*dt;m.yaw+=m.wy*dt;m.pitch+=m.wp*dt;
+      const qx=clamp(m.x,-s,s),dx=m.x-qx,dy=m.y,d=Math.hypot(dx,dy);if(d>re){const nx=dx/d,ny=dy/d;let vx=Math.cos(m.a),vy=Math.sin(m.a);const dot=vx*nx+vy*ny;if(dot>0){vx-=2*dot*nx;vy-=2*dot*ny;m.a=Math.atan2(vy,vx)+(Math.random()-.5)*.3}m.x=qx+nx*re;m.y=ny*re}
+      const pb=re-this.puddleH();if(m.y>pb){m.y=pb;if(Math.sin(m.a)>0)m.a=-m.a}}
+    for(let i=this.drops.length-1;i>=0;i--){const d=this.drops[i];d.vy+=420*dt;d.y+=d.vy*dt;const qx=clamp(d.x,-s,s);if(Math.hypot(d.x-qx,0)>0)d.x=qx*.98+d.x*.02;if(d.y>re-this.puddleH()){this.drops.splice(i,1);this.puddle++}}
+    if(this.stage==='open'&&Math.random()<dt*9)this.wisps.push({x:(Math.random()-.5)*6,y:0,r:4,age:0,vx:(Math.random()-.5)*14});
+    for(const w of this.wisps){w.age+=dt;w.y-=40*dt;w.x+=w.vx*dt;w.r+=14*dt}this.wisps=this.wisps.filter(w=>w.age<1.6);
+    this.ui()},
+  draw(){if(!this.vis||!this.w)return;const c=this.c,w=this.w,h=this.h,t=this.t;c.setTransform(DPR,0,0,DPR,0,0);
+    // sky: dusk -> night -> dawn
+    const S=[[[49,46,129],[251,146,60]],[[3,6,20],[17,24,50]],[[30,64,175],[253,186,116]]],sk=t<.5?[mix(S[0][0],S[1][0],t*2),mix(S[0][1],S[1][1],t*2)]:[mix(S[1][0],S[2][0],(t-.5)*2),mix(S[1][1],S[2][1],(t-.5)*2)];
+    const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,rgb(sk[0]));g.addColorStop(.75,rgb(sk[1]));c.fillStyle=g;c.fillRect(0,0,w,h);
+    const night=Math.max(0,Math.sin(Math.PI*t));for(const s of this.stars){c.fillStyle=`rgba(255,255,255,${night*(.3+.7*s[2])*(.6+.4*Math.sin(performance.now()/500+s[2]*9))})`;c.fillRect(s[0]*w,s[1]*h,1.6,1.6)}
+    if(night>.05){c.fillStyle=`rgba(254,249,195,${night})`;c.beginPath();c.arc(w*.82,h*.14,16,0,7);c.fill();c.fillStyle=rgb(sk[0]);c.beginPath();c.arc(w*.82+7,h*.14-4,14,0,7);c.fill()}
+    const gy=this.cy+this.R+34;c.fillStyle='#0b0f1c';c.fillRect(0,gy,w,h-gy);c.fillStyle='#3f2d22';for(let x=-10;x<w;x+=26)c.fillRect(x,gy+2,16,6);c.strokeStyle='#94a3b8';c.lineWidth=3;c.beginPath();c.moveTo(0,gy);c.lineTo(w,gy);c.stroke();
+    c.save();c.translate(this.cx+(Math.random()-.5)*this.shake*10,this.cy+(Math.random()-.5)*this.shake*8);
+    const L=this.L,R=this.R,s=L-R,pts=this.outline();
+    // trucks + wheels
+    for(const bx of[-s+R*.2,s-R*.2]){c.fillStyle='#1f2937';c.fillRect(bx-R*.75,R-4,R*1.5,14);for(const wx of[-R*.45,R*.45]){c.fillStyle='#111827';c.beginPath();c.arc(bx+wx,R+20,13,0,7);c.fill();c.strokeStyle='#64748b';c.lineWidth=3;c.stroke()}}
+    // pressure arrows (outside always 1 atm)
+    const path=()=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()};
+    for(let i=0;i<pts.length;i+=7){const p=pts[i],q=pts[(i+1)%pts.length],tx=q[0]-p[0],ty=q[1]-p[1],tl=Math.hypot(tx,ty)||1,nx=ty/tl,ny=-tx/tl;
+      if(Math.abs(p[0])<26&&p[1]<0)continue;const Le=18;arrow(c,p[0]+nx*(Le+6),p[1]+ny*(Le+6),Math.atan2(-ny,-nx),0,Le,[96,165,250],2.4,.9);
+      const Li=18*this.Pint;if(Li>1)arrow(c,p[0]-nx*(Li+6),p[1]-ny*(Li+6),Math.atan2(ny,nx),0,Li,[196,181,253],2.2,.55)}
+    // body (cutaway)
+    path();const bg=c.createLinearGradient(0,-R,0,R);bg.addColorStop(0,'rgba(71,85,105,.55)');bg.addColorStop(.5,'rgba(30,41,59,.6)');bg.addColorStop(1,'rgba(15,23,42,.75)');c.fillStyle=bg;c.fill();
+    c.save();path();c.clip();
+    const ph=this.puddleH();if(ph>0){const re=R*(1-.3*this.crush);const wg=c.createLinearGradient(0,re-ph,0,re);wg.addColorStop(0,'rgba(96,165,250,.85)');wg.addColorStop(1,'rgba(30,64,175,.9)');c.fillStyle=wg;c.fillRect(-L,re-ph,2*L,ph+R);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-L,re-ph,2*L,1.5)}
+    const hc=mix(heat(this.T*1.07),[255,255,255],.2);
+    for(const m of this.mol)arrow(c,m.x,m.y,m.a,this.pr*.9,this.pr*1.5*(this.T/373)*1.4,hc,1.8);
+    for(const m of this.mol)drawMol(c,m.g,m.x,m.y,this.pr*GASES[m.g].scale,m.yaw,m.pitch,m.roll);
+    for(const d of this.drops){c.fillStyle='rgba(147,197,253,.95)';c.beginPath();c.arc(d.x,d.y,3.2,0,7);c.fill()}
+    c.restore();
+    path();c.lineWidth=5;c.strokeStyle='#cbd5e1';c.lineJoin='round';c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=10;c.stroke();c.shadowBlur=0;
+    c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;c.beginPath();for(let i=4;i<37;i++){const p=pts[i];i===4?c.moveTo(p[0],p[1]+7):c.lineTo(p[0],p[1]+7)}c.stroke();
+    // dome + valve
+    const ty=this.topY(0);c.fillStyle='#475569';c.fillRect(-16,ty-14,32,14);c.fillStyle='#64748b';c.fillRect(-20,ty-18,40,6);c.fillStyle='#334155';c.fillRect(-3,ty-32,6,16);
+    c.save();c.translate(0,ty-34);c.rotate(this.valveA);c.strokeStyle=this.stage==='open'?'#4ade80':'#ef4444';c.lineWidth=3;c.beginPath();c.arc(0,0,10,0,7);c.moveTo(-10,0);c.lineTo(10,0);c.moveTo(0,-10);c.lineTo(0,10);c.stroke();c.restore();
+    for(const wp of this.wisps){c.fillStyle=`rgba(255,255,255,${.35*(1-wp.age/1.6)})`;c.beginPath();c.arc(wp.x,ty-46+wp.y,wp.r,0,7);c.fill()}
+    c.restore();}
+};
+function showIdea(){const el=$('#firstIdea');if(el)el.innerHTML=PROG.notes.phIdea?`💡 Your first idea was: <b>“${PROG.notes.phIdea}”</b> — were you right? Use what you learned to explain it now.`:'💡 You haven’t recorded a first idea yet — scroll up to the Phenomenon and commit one!'}
+
+/* ============ CONFETTI ============ */
+const FX={ps:[],cv:$('#fx'),
+  resize(){this.cv.width=innerWidth*DPR;this.cv.height=innerHeight*DPR},
+  burst(x,y,n=60){const cols=['#a78bfa','#2dd4bf','#fb923c','#4ade80','#fbbf24','#f472b6','#60a5fa'];for(let i=0;i<n;i++){const a=Math.random()*6.283,s=200+Math.random()*450;this.ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-250,c:cols[i%cols.length],r:Math.random()*6.28,w:(Math.random()-.5)*14,s:4+Math.random()*6,age:0})}},
+  at(el,n){const b=el.getBoundingClientRect();this.burst(b.left+b.width/2,b.top+Math.min(b.height/2,60),n)},
+  step(dt){const c=this.cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,innerWidth,innerHeight);if(!this.ps.length)return;
+    for(const p of this.ps){p.age+=dt;p.vy+=900*dt;p.vx*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.w*dt;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.globalAlpha=Math.max(0,1-p.age/2.2);c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()}
+    this.ps=this.ps.filter(p=>p.age<2.2&&p.y<innerHeight+40)}
+};
+FX.resize();addEventListener('resize',()=>FX.resize());
+
+/* ============ PROGRESS ============ */
+const PROG=store.get('gasvars.v1',{done:{},tries:{},ans:{},notes:{},xp:0});
+const SECTIONS={phenomenon:'Phenomenon',why:'Why? predictions',model1:'Model 1',model2:'Model 2',laws:'Extension & gas laws'};
+function allQ(){return $$('[data-q]').map(e=>e.dataset.q)}
+function save(){store.set('gasvars.v1',PROG)}
+function tryCount(id){PROG.tries[id]=(PROG.tries[id]||0)+1;save()}
+function award(id,el,ans){if(ans)PROG.ans[id]=ans;const first=!PROG.done[id];if(first){const t=PROG.tries[id]||1;PROG.done[id]={t};PROG.xp+=t<=1?150:100;}
+  save();if(el){el.classList.add('done');if(first)FX.at(el,t1(id)?70:45)}SND.ding();updateProg()}
+const t1=id=>(PROG.tries[id]||1)<=1;
+function updateProg(){const ids=allQ(),d=ids.filter(i=>PROG.done[i]).length,p=ids.length?Math.round(d/ids.length*100):0;
+  $('#ring').style.setProperty('--p',p);$('#ringTxt').textContent=p+'%';$('#xp').textContent=PROG.xp+' XP';
+  $('#sDone').textContent=d+'/'+ids.length;$('#sXP').textContent=PROG.xp;$('#sFirst').textContent=ids.filter(i=>PROG.done[i]&&PROG.done[i].t<=1).length;
+  $('#secprog').innerHTML=Object.entries(SECTIONS).map(([s,l])=>{const q=$$('#'+s+' [data-q]').map(e=>e.dataset.q),dd=q.filter(i=>PROG.done[i]).length;return`<div><b>${l}</b> <span style="float:right" class="mono">${dd}/${q.length}</span><div class="bar"><i style="width:${q.length?dd/q.length*100:0}%;background:linear-gradient(90deg,var(--P),var(--V))"></i></div></div>`}).join('');
+  ids.forEach(i=>{const e=$(`[data-q="${i}"]`);if(e&&PROG.done[i])e.classList.add('done')});
+  if(d===ids.length&&ids.length){$('#finTitle').textContent='Gas Master unlocked!';$('#finLead').textContent='You completed every checkpoint. Copy your answers and paste them into your class assignment.';if(!updateProg.cel){updateProg.cel=1;setTimeout(()=>{for(let i=0;i<5;i++)setTimeout(()=>FX.burst(Math.random()*innerWidth,innerHeight*.3,90),i*250);toast('🏆 Gas Master! Every checkpoint complete.',5000)},600)}}
+}
+
+/* ============ PHOTO HELPER ============ */
+const PH={
+  beach:['https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Texel_-_De_Hors_-_One_of_the_heat_wave_days_of_the_Summer_of_2008_-_At_the_South_Beach_Corner_of_Marsdiep_%26_North_Sea_04.jpg/960px-Texel_-_De_Hors_-_One_of_the_heat_wave_days_of_the_Summer_of_2008_-_At_the_South_Beach_Corner_of_Marsdiep_%26_North_Sea_04.jpg','File:Texel_-_De_Hors_-_One_of_the_heat_wave_days_of_the_Summer_of_2008_-_At_the_South_Beach_Corner_of_Marsdiep_%26_North_Sea_04.jpg','☀️'],
+  snow:['https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Winter_Storm_Jonas_2016_NYC_Pershing_Square.jpg/960px-Winter_Storm_Jonas_2016_NYC_Pershing_Square.jpg','File:Winter_Storm_Jonas_2016_NYC_Pershing_Square.jpg','❄️'],
+  mylar:['https://upload.wikimedia.org/wikipedia/commons/8/83/Mylar_balloons.jpg','File:Mylar_balloons.jpg','🎈'],
+  deflated:['https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Half-deflated_toy_balloon_2017_Aug_02_%281390%29.jpg/960px-Half-deflated_toy_balloon_2017_Aug_02_%281390%29.jpg','File:Half-deflated_toy_balloon_2017_Aug_02_(1390).jpg','🎈'],
+  weather:['https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/2024-07-02_Weather_Balloon_Launch_019.jpg/960px-2024-07-02_Weather_Balloon_Launch_019.jpg','File:2024-07-02_Weather_Balloon_Launch_019.jpg','🌤️'],
+  scuba:['https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Perhentian_Islands%2C_Scuba_diving_tank%2C_Diving_cylinder%2C_Malaysia.jpg/960px-Perhentian_Islands%2C_Scuba_diving_tank%2C_Diving_cylinder%2C_Malaysia.jpg','File:Perhentian_Islands,_Scuba_diving_tank,_Diving_cylinder,_Malaysia.jpg','🤿'],
+  hotair:['https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Cappadocia_Balloon_Inflating_Wikimedia_Commons.JPG/960px-Cappadocia_Balloon_Inflating_Wikimedia_Commons.JPG','File:Cappadocia_Balloon_Inflating_Wikimedia_Commons.JPG','🔥'],
+  ln2:['https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/US_Navy_090519-N-7676W-106_Dr._William_D._Phillips%2C_from_the_National_Institute_of_Standards_and_Technology_and_recipient_of_the_1997_Nobel_Prize_in_physics%2C_demonstrates_the_effects_of_liquid_nitrogen_on_balloons.jpg/960px-thumbnail.jpg','File:US_Navy_090519-N-7676W-106_Dr._William_D._Phillips,_from_the_National_Institute_of_Standards_and_Technology_and_recipient_of_the_1997_Nobel_Prize_in_physics,_demonstrates_the_effects_of_liquid_nitrogen_on_balloons.jpg','🧊'],
+  boyle:['https://upload.wikimedia.org/wikipedia/commons/c/cd/Robert_Boyle_Portrait.jpg','File:Robert_Boyle_Portrait.jpg','👤'],
+  charles:['https://upload.wikimedia.org/wikipedia/commons/0/01/Jacques_Charles_-_Julien_L%C3%A9opold_Boilly.jpg','File:Jacques_Charles_-_Julien_Léopold_Boilly.jpg','👤'],
+  amontons:['https://upload.wikimedia.org/wikipedia/commons/4/41/Guillaume_Amontons%2C_wood_cutting.png','File:Guillaume_Amontons,_wood_cutting.png','👤'],
+  avogadro:['https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Avogadro_Amedeo.jpg/500px-Avogadro_Amedeo.jpg','File:Avogadro_Amedeo.jpg','👤']
+};
+const ph=(k,alt,extra='')=>{const p=PH[k];return`<figure class="ph" data-emoji="${p[2]}"><img loading="lazy" src="${p[0]}" alt="${alt}" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg')">${extra}<a class="cred" href="https://commons.wikimedia.org/wiki/${p[1]}" target="_blank" rel="noopener">Wikimedia Commons</a></figure>`};
+
+/* ============ SCENARIOS ============ */
+const balloonSVG=(s,c='#f472b6')=>`<svg width="46" height="60" viewBox="0 0 46 60"><g style="transform-origin:23px 26px;transform:scale(${s});transition:transform 1s cubic-bezier(.2,1.5,.4,1)"><ellipse cx="23" cy="24" rx="17" ry="20" fill="${c}" opacity=".9"/><ellipse cx="16" cy="16" rx="4" ry="6" fill="#fff" opacity=".45"/><path d="M20 44h6l-3-4z" fill="${c}"/></g><path d="M23 44q-4 8 0 16" stroke="#cbd5e1" fill="none"/></svg>`;
+const SCEN=[
+  {id:'s1',ph:'beach',t:'A hot summer day',d:'You carry the latex balloons outside on a scorching day.',o:['They get bigger','They get smaller','No change'],a:0,s:1.25,x:'D',why:'Hotter helium atoms move faster and hit the stretchy latex harder, so the balloon expands.'},
+  {id:'s2',ph:'snow',t:'A snowstorm',d:'Now you carry the same latex balloons into a blizzard.',o:['They get bigger','They get smaller','No change'],a:1,s:.72,x:'D',why:'Cold atoms move slower and hit more softly, so the outside air squeezes the balloon smaller.'},
+  {id:'s3',ph:'mylar',t:'Mylar® on a hot day',d:'Mylar® foil can’t stretch. What changes when it heats up?',o:['It gets much bigger','Size about the same — pressure inside rises','It gets smaller'],a:1,s:1,x:'B',why:'With the walls (nearly) locked, the faster atoms can’t push them out, so they push harder — the pressure rises instead.'},
+  {id:'s4',ph:'deflated',t:'A little gas vs. a lot',d:'One balloon gets a small puff of helium, another gets a lot.',o:['More gas → bigger balloon','Amount doesn’t matter','More gas → smaller balloon'],a:0,s:1.3,x:'C',why:'More atoms mean more hits on the wall, so a flexible balloon stretches to a bigger volume.'},
+  {id:'s5',ph:'weather',t:'Up, up and away',d:'A balloon floats high into the sky, where outside air pressure is much lower.',o:['It expands','It shrinks','No change'],a:0,s:1.4,x:'E',why:'Less air pushes on the outside, so the gas inside pushes the latex outward. Weather balloons grow huge — and eventually pop!'}
+];
+$('#scen').innerHTML=SCEN.map(s=>`<div class="card sc reveal-up" data-q="${s.id}" id="q-${s.id}">${ph(s.ph,s.t)}<div class="bd"><h4>${s.t}</h4><p>${s.d}</p><div class="pbtns">${s.o.map((o,i)=>`<button class="pbtn" data-i="${i}">${o}</button>`).join('')}</div><div class="reveal">${balloonSVG(1,s.id==='s3'?'#cbd5e1':'#f472b6')}<div><b>${s.why}</b><br><span class="pill" style="margin-top:6px">Explored in Experiment ${s.x}</span></div></div></div></div>`).join('');
+SCEN.forEach(s=>{const el=$('#q-'+s.id);$$('.pbtn',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;tryCount(s.id);$$('.pbtn',el).forEach(x=>x.classList.remove('no'));
+  if(i===s.a){b.classList.add('ok');const rv=$('.reveal',el);rv.classList.add('on');setTimeout(()=>{const g=$('svg g',rv);g.style.transform=`scale(${s.s})`;if(s.id==='s3')g.style.animation='shake .5s 2'},80);award(s.id,el,s.o[i])}
+  else{b.classList.add('no');SND.buzz();toast('🤔 Not quite — think about how fast the atoms move and whether the wall can stretch.')}})});
+
+SCEN.forEach(s=>{if(!PROG.done[s.id])return;const el=$('#q-'+s.id);$$('.pbtn',el)[s.a].classList.add('ok');$('.reveal',el).classList.add('on');$('.reveal svg g',el).style.transform=`scale(${s.s})`});
+
+/* ============ MOLECULE GALLERY ============ */
+const MG={g:'He',yaw:.6,pitch:.35,drag:null,vy:.5,
+  init(){this.cv=$('#molCv');this.c=this.cv.getContext('2d');const st=$('#molStage');
+    st.addEventListener('pointerdown',e=>{this.drag={x:e.clientX,y:e.clientY};st.setPointerCapture(e.pointerId)});
+    st.addEventListener('pointermove',e=>{if(!this.drag)return;const dx=e.clientX-this.drag.x,dy=e.clientY-this.drag.y;this.yaw+=dx*.01;this.pitch+=dy*.01;this.vy=dx*.6;this.drag={x:e.clientX,y:e.clientY}});
+    st.addEventListener('pointerup',()=>this.drag=null);
+    new IntersectionObserver(es=>this.vis=es[0].isIntersecting).observe(st);
+    const chips=k=>`<button class="gchip" data-g="${k}"><i style="background:${GASES[k].atoms[GASES[k].atoms.length-1][4]}"></i>${GASES[k].f}</button>`;
+    $('#gchips').innerHTML=Object.keys(GASES).map(chips).join('');$('#lGas').innerHTML=Object.keys(GASES).map(chips).join('');
+    $$('#gchips .gchip').forEach(b=>b.onclick=()=>this.sel(b.dataset.g));
+    $$('#lGas .gchip').forEach(b=>b.onclick=()=>setGas(b.dataset.g));
+    $('#useGas').onclick=()=>{setGas(this.g);toast(`Every simulation now uses ${GASES[this.g].name}. Notice: the gas laws don’t care which gas it is!`)};
+    this.sel('He')},
+  sel(g){this.g=g;$$('#gchips .gchip').forEach(b=>b.classList.toggle('on',b.dataset.g===g));const G=GASES[g];$('#molName').textContent=G.name;$('#molFormula').textContent=G.f+' · '+G.M.toFixed(2)+' g/mol';
+    $('#molFact').innerHTML=G.fact+'<br><span style="color:var(--mu);font-size:13px">Heavier molecules move slower at the same temperature, but they hit harder — so P, V, T and n follow the same rules for every gas.</span>'},
+  step(dt){if(!this.vis)return;const w=this.cv.clientWidth,h=this.cv.clientHeight;if(this.cv.width!==Math.round(w*DPR)){this.cv.width=w*DPR;this.cv.height=h*DPR}
+    if(!this.drag){this.yaw+=dt*(.5+this.vy*.02);this.vy*=.95}
+    const c=this.c;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,w,h);const R=Math.min(w,h)*.2*GASES[this.g].scale;
+    const sh=c.createRadialGradient(w/2,h*.83,0,w/2,h*.83,R*2);sh.addColorStop(0,'rgba(0,0,0,.45)');sh.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sh;c.beginPath();c.ellipse(w/2,h*.83,R*2.2,R*.4,0,0,7);c.fill();
+    drawMol(c,this.g,w/2,h*.5+Math.sin(performance.now()/900)*6,R,this.yaw,this.pitch,0)}
+};
+function setGas(g){STATE.gas=g;$('#gasNow').textContent='Now using: '+GASES[g].f;$('#hudGas').textContent=GASES[g].name;$$('#lGas .gchip').forEach(b=>b.classList.toggle('on',b.dataset.g===g))}
+
+/* ============ EXPERIMENTS (Model data) ============ */
+const EXPS={
+  A:{m:1,t:'Adding more gas',mode:'rigid',iv:'n',dv:'P',col:'#60a5fa',tr:[{n:4,T:200,Pext:1},{n:8,T:200,Pext:1},{n:12,T:200,Pext:1}],pred:['2.5 atm','3 atm','4 atm','6 atm'],pa:1,kname:'P ÷ n'},
+  B:{m:1,t:'Heating the gas',mode:'rigid',iv:'T',dv:'P',col:'#f97316',tr:[{n:4,T:200,Pext:1},{n:4,T:400,Pext:1},{n:4,T:600,Pext:1}],pred:['1 atm','2.5 atm','3 atm','6 atm'],pa:2,kname:'P ÷ T'},
+  C:{m:2,t:'Adding more gas',mode:'flex',iv:'n',dv:'V',col:'#ff4f8b',tr:[{n:4,T:200,Pext:1},{n:8,T:200,Pext:1},{n:12,T:200,Pext:1}],pred:['2.5 units','3 units','4 units','9 units'],pa:1,kname:'V ÷ n'},
+  D:{m:2,t:'Heating the gas',mode:'flex',iv:'T',dv:'V',col:'#f59e0b',tr:[{n:4,T:200,Pext:1},{n:4,T:400,Pext:1},{n:4,T:600,Pext:1}],pred:['1 unit','2.5 units','3 units','6 units'],pa:2,kname:'V ÷ T'},
+  E:{m:2,t:'Reducing the external pressure',mode:'flex',iv:'Pe',dv:'V',col:'#22d3ee',tr:[{n:4,T:200,Pext:1},{n:4,T:200,Pext:.5},{n:4,T:200,Pext:1/3}],pred:['1.5 units','2.5 units','3 units','0.33 units'],pa:2,kname:'P × V'}
+};
+const VN={n:['n','Moles (molecules)','var(--n)'],T:['T','Temperature','var(--T)'],P:['P<sub>int</sub>','Internal pressure','var(--P)'],V:['V','Volume','var(--V)'],Pe:['P<sub>ext</sub>','External pressure','var(--X)']};
+const fmtV=v=>{const r=Math.round(v*100)/100;return(r===1?'1 unit':(Number.isInteger(r)?r:r.toFixed(2))+' units')};
+const fmtP=p=>(Math.abs(p-1/3)<.01?'0.33':Number.isInteger(Math.round(p*100)/100)?String(Math.round(p)):p.toFixed(2))+' atm';
+function buildTrip(key){const E=EXPS[key],el=$('#trip-'+key),dvs=key==='E'?['V','P']:[E.dv];
+  el.innerHTML=`<div class="trip-head"><div><h3><span class="xbadge" style="background:${E.col}">${key}</span>Experiment ${key} <span style="color:var(--mu);font-weight:500">· ${E.t}</span></h3>
+    <div class="flow">Change <span class="pill" style="color:${VN[E.iv][2]}">${VN[E.iv][0]} ↑</span> → watch <span class="pill" style="color:${VN[E.dv][2]}">${VN[E.dv][0]}</span>${key==='E'?' <span class="pill" style="color:var(--P)">P<sub>int</sub></span>':''}</div></div>
+    <div class="tools"><button class="btn ghost sm" data-a="play">⏸ Pause</button><button class="btn ghost sm" data-a="arr">➶ Arrows on</button><button class="btn sm" data-a="lab">Open in Gas Lab ↗</button></div></div>
+    <div class="tgrid">${E.tr.map((t,i)=>{const sim={n:t.n,T:t.T,Pe:t.Pext,P:E.mode==='rigid'?t.n/4*t.T/200:t.Pext,V:E.mode==='rigid'?1:t.n/4*t.T/200/t.Pext};
+      const row=(k,lab,val)=>{const hl=k===E.iv||dvs.includes(k);const c=hl?VN[k][2]:'';const hide=i===2&&k===E.dv&&!PROG.done['p'+key];return`<dt class="${hl?'hl':''}" style="--c:${c}">${lab}</dt><dd class="${hl?'hl':''}" style="--c:${c}" ${hide?'data-hide':''}>${hide?'?':val}</dd>`};
+      return`<div class="tcell"><span class="tlabel">${key}${i+1}</span><canvas class="tcv"></canvas><dl class="tdata">
+      ${row('V','Volume',fmtV(sim.V))}${row('Pe','External pressure',fmtP(sim.Pe))}${row('P','Internal pressure',fmtP(sim.P))}${row('T','Temperature',sim.T+' K')}${row('n','Molecules',sim.n)}
+      ${i===2?`<div class="predict" data-q="p${key}" id="q-p${key}" ${PROG.done['p'+key]?'style="display:none"':''}>🔮 <b>Predict ${key}3:</b> what will ${VN[E.dv][1].toLowerCase()} be?<div class="pc">${E.pred.map((p,j)=>`<button data-j="${j}">${p}</button>`).join('')}</div></div>`:''}</dl></div>`}).join('')}</div>`;
+  const sims=$$('.tcv',el).map((cv,i)=>new GasSim(cv,{mode:E.mode,...E.tr[i],color:E.col}));
+  $('[data-a=play]',el).onclick=e=>{const p=!sims[0].paused;sims.forEach(s=>s.paused=p);e.target.textContent=p?'▶ Play':'⏸ Pause'};
+  $('[data-a=arr]',el).onclick=e=>{const a=!sims[0].arrows;sims.forEach(s=>{s.arrows=a});e.target.textContent=a?'➶ Arrows on':'➶ Arrows off'};
+  $('[data-a=lab]',el).onclick=()=>{LAB.load(key);$('#lab').scrollIntoView({behavior:'smooth'})};
+  $$('.predict button',el).forEach(b=>b.onclick=()=>{const id='p'+key,pr=$('.predict',el);tryCount(id);if(+b.dataset.j===E.pa){b.classList.add('ok');const dd=$('dd[data-hide]',el);dd.textContent=E.pred[E.pa];dd.removeAttribute('data-hide');dd.animate([{transform:'scale(1.8)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.2,1.5,.4,1)'});
+      award(id,pr,`${key}3 = ${E.pred[E.pa]}`);setTimeout(()=>pr.style.display='none',900);toast(key==='E'?'✅ Nice prediction! P<sub>ext</sub> dropped to ⅓, so the volume tripled — an <b>inverse</b> relationship.':`✅ Nice prediction! ${VN[E.iv][1]} tripled, so ${VN[E.dv][1].toLowerCase()} tripled too — a <b>direct</b> relationship.`,4000)}
+    else{b.classList.add('no');SND.buzz();setTimeout(()=>b.classList.remove('no'),500);toast('🔍 Look at the pattern from trial 1 → trial 2. What happened when the variable doubled?')}});
+}
+
+/* ============ QUESTION ENGINE ============ */
+const shell=(id,num,title,body,o={})=>`<article class="q reveal-up ${o.full?'full':''}" data-q="${id}" id="q-${id}"><header><span class="qn">${num}</span><h4>${title}</h4><span class="qstat">✓ Done</span></header><div class="qb">${body}</div>
+  <div class="qa">${o.check!==false?'<button class="btn sm chk">Check answer</button>':''}${o.hint?'<button class="btn ghost sm hnt">💡 Hint</button>':''}${o.test?`<button class="btn ghost sm tst">🧪 ${o.testLbl||'Test it in the Gas Lab'}</button>`:''}</div><div class="fb"></div>
+  ${o.notes?`<details class="mywords"><summary>✍️ Write it in your own words (saved for your worksheet)</summary><textarea data-note="${id}" placeholder="Explain it like you're teaching a friend…"></textarea></details>`:''}</article>`;
+function fb(el,type,html){const f=$('.fb',el);f.className='fb on '+type;f.innerHTML=html}
+const QDEF={};
+function mc(id,num,title,opts,ans,expl,o={}){QDEF[id]={type:'mc',opts,ans,expl,...o};return shell(id,num,title,`<div class="opts">${opts.map((t,i)=>`<button class="opt" data-i="${i}"><span class="ol">${'ABCDE'[i]}</span><span>${Array.isArray(t)?t[0]:t}</span></button>`).join('')}</div>`,{...o,check:false})}
+function multi(id,num,title,opts,ans,expl,o={}){QDEF[id]={type:'multi',opts,ans,expl,...o};return shell(id,num,title+' <span style="color:var(--mu);font-weight:500">(select all that apply)</span>',`<div class="opts">${opts.map((t,i)=>`<button class="opt" data-i="${i}"><span class="ol">${'ABCDE'[i]}</span><span>${t}</span></button>`).join('')}</div>`,o)}
+function sentence(id,num,title,tpl,blanks,expl,o={}){QDEF[id]={type:'sent',blanks,expl,...o};let i=0;const body=`<div class="sent">${tpl.replace(/\{\}/g,()=>{const b=blanks[i++];return`<select data-b="${i-1}"><option value="">— choose —</option>${b.o.map((x,j)=>`<option value="${j}">${x}</option>`).join('')}</select>`})}</div>`;return shell(id,num,title,body,o)}
+const VOPT={n:'n (moles)',T:'T',V:'V','Pe':'P ext','Pi':'P int'};
+function vtable(id,num,title,rows,expl,o={}){QDEF[id]={type:'vt',rows,expl,...o};
+  const sel=k=>`<select data-k="${k}"><option value="">—</option>${Object.entries(VOPT).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`;
+  return shell(id,num,title,`<table class="vt"><thead><tr><th>Exp.</th><th>Independent</th><th>Dependent</th><th>Controlled (tap all)</th></tr></thead><tbody>${rows.map(r=>`<tr data-x="${r.x}"><td><span class="xbadge" style="width:30px;height:30px;font-size:15px;background:${EXPS[r.x].col}">${r.x}</span></td><td>${sel('iv')}</td><td>${sel('dv')}</td><td><span class="tg">${Object.entries(VOPT).map(([v,l])=>`<button data-c="${v}">${l}</button>`).join('')}</span></td></tr>`).join('')}</tbody></table>`,o)}
+const EQS=['P = k·n','P = k/n','P = k·T','P = k/T','V = k·n','V = k/n','V = k·T','V = k/P','V = k·P'];
+function ptable(id,num,title,rows,expl,o={}){QDEF[id]={type:'pt',rows,expl,...o};
+  return shell(id,num,title,`<table class="vt"><thead><tr><th>Exp.</th><th>Direct or inverse?</th><th>Algebraic expression</th></tr></thead><tbody>${rows.map(r=>`<tr data-x="${r.x}"><td><span class="xbadge" style="width:30px;height:30px;font-size:15px;background:${EXPS[r.x].col}">${r.x}</span></td><td><div class="seg"><button data-d="direct">Direct</button><button data-d="inverse">Inverse</button></div></td><td><select class="mono"><option value="">— choose —</option>${EQS.map(e=>`<option>${e}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`,o)}
+
+function wireQ(root){
+  $$('.q',root).forEach(el=>{const id=el.dataset.q,D=QDEF[id];
+    const ta=$('textarea',el);if(ta){ta.value=PROG.notes[id]||'';ta.oninput=()=>{PROG.notes[id]=ta.value;save()}}
+    if(!D)return;
+    const hb=$('.hnt',el);if(hb)hb.onclick=()=>fb(el,'info','💡 '+D.hint);
+    const tb=$('.tst',el);if(tb)tb.onclick=D.test;
+    if(D.type==='mc'){$$('.opt',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;tryCount(id);$$('.opt',el).forEach(x=>x.classList.remove('no','ok'));
+      if(i===D.ans){b.classList.add('ok');fb(el,'good','✅ '+D.expl);award(id,el,D.opts[i][0]||D.opts[i])}else{b.classList.add('no');SND.buzz();fb(el,'bad','❌ '+(Array.isArray(D.opts[i])?D.opts[i][1]:'Not quite. ')+(D.hint?' <i>Hint: '+D.hint+'</i>':''))}})}
+    if(D.type==='multi'){$$('.opt',el).forEach(b=>b.onclick=()=>{b.classList.toggle('sel');b.classList.remove('ok','no')});
+      $('.chk',el).onclick=()=>{tryCount(id);const s=$$('.opt',el).filter(b=>b.classList.contains('sel')).map(b=>+b.dataset.i);const wrong=s.filter(i=>!D.ans.includes(i)),miss=D.ans.filter(i=>!s.includes(i));
+        $$('.opt',el).forEach(b=>{const i=+b.dataset.i;b.classList.remove('ok','no');if(s.includes(i))b.classList.add(D.ans.includes(i)?'ok':'no')});
+        if(!wrong.length&&!miss.length){fb(el,'good','✅ '+D.expl);award(id,el,D.ans.map(i=>D.opts[i]).join(' | '))}else{SND.buzz();fb(el,'bad',`❌ ${wrong.length?wrong.length+' of your choices '+(wrong.length>1?'are':'is')+' not true. ':''}${miss.length?'You’re missing '+miss.length+' true statement'+(miss.length>1?'s':'')+'.':''}`)}}}
+    if(D.type==='sent'){$$('select',el).forEach(s=>s.onchange=()=>s.classList.remove('ok','no'));
+      $('.chk',el).onclick=()=>{tryCount(id);let ok=0;$$('select',el).forEach(s=>{const b=D.blanks[+s.dataset.b],g=s.value!==''&&+s.value===b.a;s.classList.remove('ok','no');s.classList.add(g?'ok':'no');ok+=g});
+        if(ok===D.blanks.length){fb(el,'good','✅ '+D.expl);award(id,el,$('.sent',el).innerText.replace(/\s*— choose —\s*/g,' ').replace(/\n/g,' ').trim()||'')}else{SND.buzz();fb(el,'bad',`❌ ${D.blanks.length-ok} blank${D.blanks.length-ok>1?'s':''} still need work (marked in red).`)}};
+      // nicer answer text: selected values
+      const orig=$('.chk',el).onclick;$('.chk',el).onclick=()=>{orig();if(el.classList.contains('done')){PROG.ans[id]=[...$('.sent',el).childNodes].map(n=>n.nodeType===3?n.textContent:n.tagName==='SELECT'?'['+n.options[n.selectedIndex].text+']':n.textContent).join('').replace(/\s+/g,' ').trim();save()}}}
+    if(D.type==='vt'){$$('.tg button',el).forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+      $('.chk',el).onclick=()=>{tryCount(id);let all=true;const txt=[];$$('tbody tr',el).forEach(tr=>{const R=D.rows.find(r=>r.x===tr.dataset.x),iv=$('[data-k=iv]',tr).value,dv=$('[data-k=dv]',tr).value,S=$$('.tg button.on',tr).map(b=>b.dataset.c);
+        let ok=iv===R.iv&&R.dv.includes(dv)&&R.req.every(r=>S.includes(r))&&(!R.one||R.one.some(r=>S.includes(r)))&&S.every(s=>R.req.includes(s)||(R.ok||[]).includes(s));
+        tr.classList.remove('ok','no');tr.classList.add(ok?'ok':'no');all=all&&ok;txt.push(`${tr.dataset.x}: IV=${VOPT[iv]||'?'}, DV=${VOPT[dv]||'?'}, controlled=${S.map(s=>VOPT[s]).join(', ')}`)});
+        if(all){fb(el,'good','✅ '+D.expl);award(id,el,txt.join(' ; '))}else{SND.buzz();fb(el,'bad','❌ Rows in red need another look. Ask: what did the experimenter <b>change</b>? What <b>responded</b>? What was <b>kept the same</b>?')}}}
+    if(D.type==='pt'){$$('.seg',el).forEach(sg=>$$('button',sg).forEach(b=>b.onclick=()=>{$$('button',sg).forEach(x=>x.classList.remove('on'));b.classList.add('on')}));
+      $('.chk',el).onclick=()=>{tryCount(id);let all=true;const txt=[];$$('tbody tr',el).forEach(tr=>{const R=D.rows.find(r=>r.x===tr.dataset.x),d=$('.seg .on',tr),e=$('select',tr);const ok=d&&d.dataset.d===R.d&&R.e.includes(e.value);
+        tr.classList.remove('ok','no');tr.classList.add(ok?'ok':'no');all=all&&ok;txt.push(`${tr.dataset.x}: ${d?d.dataset.d:'?'}, ${e.value||'?'}`)});
+        if(all){fb(el,'good','✅ '+D.expl);award(id,el,txt.join(' ; '))}else{SND.buzz();fb(el,'bad','❌ Check the red rows. If one variable doubles and the other doubles → <b>direct</b>. If one doubles and the other halves → <b>inverse</b>.')}}}
+  });
+}
+
+/* ---------- Model 1 questions ---------- */
+const SORT_ITEMS=[['Glass','r'],['Stainless steel','r'],['Cast iron','r'],['Thick ceramic','r'],['Latex rubber','f'],['Plastic bag','f'],['Soap bubble film','f'],['Rubber glove','f']];
+$('#q-m1').innerHTML=
+  mc('q1','Q1','In Model 1, what does each dot represent?',[['One molecule (particle) of gas'],['One atom of the glass wall','The walls are drawn as the container outline — the dots move around inside.'],['One unit of pressure','Pressure is measured with a gauge; it isn’t drawn as dots.'],['One mole of gas','A mole is 6.02×10²³ particles — far too many to draw!']],0,'Each dot is a single gas molecule. In A1 there are 4 molecules; adding gas adds more dots.',{hint:'Look at Experiment A: the number of dots grows when gas is added.'})+
+  shell('q2','Q2 & Q12a','Sort the materials: which would make a <span class="cX">nonflexible</span> container (Model 1) and which a <span style="color:#f472b6">flexible</span> one (Model 2)?',`<p style="margin:0 0 10px;font-size:13.5px;color:var(--mu)">Drag each chip into a bin — or tap a chip, then tap a bin.</p><div class="sortpool">${SORT_ITEMS.map(([t,k],i)=>`<span class="chipm" data-k="${k}" data-i="${i}">${t}</span>`).join('')}</div><div class="bins"><div class="bin rigid" data-bin="r"><h5>🧱 Nonflexible (rigid)</h5></div><div class="bin flex" data-bin="f"><h5>🎈 Flexible (stretchy)</h5></div></div>`,{hint:'Could the wall move outward if the gas inside pushed harder?'})+
+  mc('q3','Q3','The length of the arrows shows the average kinetic energy of the molecules. Which gas variable is most closely related to arrow length?',[['Temperature (T)'],['Internal pressure (P<sub>int</sub>)','Pressure did rise in Experiment A — but the arrows stayed the same length there.'],['Volume (V)','The volume never changed in Model 1, but the arrows did in Experiment B.'],['Moles (n)','Adding molecules in Experiment A didn’t change the arrow length.']],0,'Temperature is a measure of the average kinetic energy of the particles. Double the kelvin temperature → double the arrow length (B1 → B2).',{hint:'In which experiment did the arrows get longer? What was being changed there?'})+
+  vtable('q4','Q4','Complete the variables table for Model 1.',[{x:'A',iv:'n',dv:['Pi'],req:['V','T'],ok:['Pe']},{x:'B',iv:'T',dv:['Pi'],req:['V','n'],ok:['Pe']}],'In A you <b>add gas (n)</b> and <b>internal pressure</b> responds, keeping V and T constant. In B you <b>heat (T)</b> and <b>internal pressure</b> responds, keeping V and n constant. (P<sub>ext</sub> also stays 1 atm in both.)',{full:true,hint:'Independent = what the experimenter changes on purpose. Dependent = what changes as a result. Controlled = everything kept the same.'})+
+  mc('q5','Q5','One controlled variable in both Model 1 experiments <i>requires</i> a nonflexible container. Which one, and why?',[['Volume — rigid walls keep V at 1 unit even though P<sub>int</sub> (2–3 atm) is bigger than P<sub>ext</sub> (1 atm)'],['Temperature — glass keeps the heat in','Heat flows through glass easily — in Experiment B the gas was heated!'],['Moles — rigid walls stop molecules escaping','A closed balloon also keeps molecules in. Rigid walls do something more specific.'],['External pressure — rigid walls block the air','The outside air pushed with 1 atm in every trial, flexible or not.']],0,'Only a rigid container can hold the volume constant while the inside pressure becomes different from the outside pressure. A balloon would simply stretch.',{hint:'Compare the internal and external pressures in A3. What would a balloon do?'})+
+  `<div class="readthis full reveal-up"><div class="ico">📖</div><div><h4>Read this!</h4><p>Pressure comes from molecules <b>hitting the walls</b> of their container. If they hit <b>more often</b> or <b>harder</b>, pressure goes up. A <b>rigid</b> container lets the pressure inside be different from the pressure outside. In a <b>flexible</b> container the walls move in or out until the inside and outside pressures are equal again.</p></div></div>`+
+  multi('q6','Q6','Which two factors about molecular motion affect the pressure of a gas?',['How <b>often</b> molecules hit the walls','How <b>hard</b> molecules hit the walls','The color of the molecules','Whether the molecules touch each other','The shape of the container'],[0,1],'Pressure = (how often) × (how hard). Check the 💥 and 🔨 meters in the Gas Lab to see both at work.',{hint:'Re-read the box above.'})+
+  sentence('q7','Q7','Explain the pressure increase in Experiment A at the molecular level.','Adding molecules means the walls get hit {}, while each hit is {} because the temperature didn’t change. So the internal pressure {}.',[{o:['more often','less often','just as often'],a:0},{o:['harder','softer','just as hard'],a:2},{o:['rises','falls','stays the same'],a:0}],'More molecules → more collisions per second on the same wall area, each with the same force → higher pressure. Doubling n doubled P (A1 → A2).',{notes:true,hint:'In Experiment A the arrows stay the same length. What does that tell you about each hit?'})+
+  sentence('q8','Q8','Explain the pressure increase in Experiment B at the molecular level.','Heating makes the molecules move {}. They hit the walls {} AND {}, so the internal pressure {}.',[{o:['faster','slower','at the same speed'],a:0},{o:['more often','less often','just as often'],a:0},{o:['harder','more softly','just as hard'],a:0},{o:['rises','falls','stays the same'],a:0}],'Faster molecules reach the walls more often <i>and</i> strike with more force — a double effect that raises the pressure.',{notes:true,hint:'Turn on 🔊 sound and slide the temperature up in the Gas Lab. Listen!'})+
+  mc('q9','Q9','Predict: what would happen in Experiment A if a <b>flexible</b> container were used?',[['Volume would grow (1 → 2 → 3 units) and P<sub>int</sub> would stay at 1 atm'],['Volume stays 1 unit and P<sub>int</sub> rises to 3 atm','That’s what the rigid flask did. A flexible wall can move…'],['Both volume and pressure would triple','If the balloon stretches, the pressure can’t keep building up.'],['Volume would shrink','More gas pushes outward, not inward.']],0,'A flexible wall moves outward until P<sub>int</sub> = P<sub>ext</sub>. That’s exactly Experiment C!',{test:()=>{LAB.run('C');$('#lab').scrollIntoView({behavior:'smooth'})},testLbl:'Test it (runs Exp. C)'})+
+  mc('q10','Q10','Predict: what would happen in Experiment B if a <b>flexible</b> container were used?',[['Volume would grow (1 → 2 → 3 units) and P<sub>int</sub> would stay at 1 atm'],['Volume stays the same and P<sub>int</sub> triples','The balloon walls are free to move when pushed harder.'],['Volume would shrink as the gas is heated','Hotter molecules push harder, not softer.'],['Nothing would change','Something must respond when the molecules speed up.']],0,'The balloon expands until the pressures balance — Experiment D shows this.',{test:()=>{LAB.run('D');$('#lab').scrollIntoView({behavior:'smooth'})},testLbl:'Test it (runs Exp. D)'})+
+  ptable('q11','Q11','For each Model 1 experiment, decide whether the relationship is direct or inverse and choose its algebraic expression.',[{x:'A',d:'direct',e:['P = k·n']},{x:'B',d:'direct',e:['P = k·T']}],'Both are <b>direct</b> proportions: P = k·n (A) and P = k·T (B). Double one → double the other. Try the graph in the Gas Lab — both are straight lines through the origin.',{full:true,hint:'n went 4 → 8 → 12 while P went 1 → 2 → 3. They rise together at the same rate.'});
+
+/* ---------- Model 2 questions ---------- */
+$('#q-m2').innerHTML=
+  mc('q12','Q12b','What is always true about the external and internal pressures of a gas in a flexible container?',[['P<sub>int</sub> always equals P<sub>ext</sub>'],['P<sub>int</sub> is always greater than P<sub>ext</sub>','If that were true, the balloon would keep expanding forever.'],['P<sub>int</sub> is always 1 atm','Look at Experiment E: P<sub>int</sub> drops to 0.50 and 0.33 atm.'],['P<sub>ext</sub> is always greater than P<sub>int</sub>','Then the balloon would keep shrinking.']],0,'The flexible wall moves until the pushes balance: P<sub>int</sub> = P<sub>ext</sub>, in every trial C1–E3.')+
+  vtable('q13','Q13','Complete the variables table for Model 2.',[{x:'C',iv:'n',dv:['V'],req:['T'],one:['Pe','Pi'],ok:['Pe','Pi']},{x:'D',iv:'T',dv:['V'],req:['n'],one:['Pe','Pi'],ok:['Pe','Pi']},{x:'E',iv:'Pe',dv:['V','Pi'],req:['n','T']}],'C: add gas (n) → volume responds; T and P constant. D: heat (T) → volume responds; n and P constant. E: lower P<sub>ext</sub> → volume (and P<sub>int</sub>) respond; n and T constant.',{full:true,hint:'In Model 2, volume is never controlled — the balloon can always stretch.'})+
+  sentence('q14','Q14','Explain the volume increase in Experiment C at the molecular level.','Extra molecules hit the balloon wall {} than before, so for a moment the inside pressure is {} the outside pressure. The stretchy wall {} until hits per area drop back to normal and P<sub>int</sub> = P<sub>ext</sub>.',[{o:['more often','less often','more softly'],a:0},{o:['greater than','less than','equal to'],a:0},{o:['moves outward','moves inward','stays put'],a:0}],'More molecules → more frequent hits → the wall is pushed out. In the bigger balloon the molecules are spread out, so the hit rate per bit of wall returns to normal.',{notes:true})+
+  sentence('q15','Q15','Explain the volume increase in Experiment D at the molecular level.','Hotter molecules move faster and hit the wall {}. The balloon {} until the molecules hit each bit of wall {} — just enough to balance their harder hits — so P<sub>int</sub> stays 1 atm.',[{o:['harder','more softly','with the same force'],a:0},{o:['expands','shrinks','stays the same size'],a:0},{o:['less often','more often','with the same frequency'],a:0}],'Harder hits push the wall out. In the larger volume each bit of wall is hit less often, which balances the harder hits. Watch the 💥 and 🔨 meters in the Gas Lab during Experiment D!',{notes:true,hint:'Run Experiment D in the Gas Lab and watch the two meters: one goes up, one goes down.'})+
+  sentence('q16','Q16','Explain the volume increase in Experiment E at the molecular level.','When the outside pressure drops, the molecules inside are pushing {} the outside air. The balloon {}. As the volume grows, molecules hit each bit of wall {}, so P<sub>int</sub> drops until it equals P<sub>ext</sub>.',[{o:['harder than','more softly than','exactly as hard as'],a:0},{o:['expands','shrinks','stays the same'],a:0},{o:['less often','more often','harder'],a:0}],'Nothing about the molecules changed (same n, same T). Only the outside push got weaker, so the inside push wins until the spreading-out molecules hit less often.',{notes:true})+
+  multi('q17','Q17','Compare Experiment A (Model 1) with Experiment C (Model 2). Which statements are true?',['Both change the amount of gas (n) as the independent variable','Both keep the temperature constant','In A the pressure responds; in C the volume responds','Both keep the volume constant','In C the internal pressure rises from 1 to 3 atm'],[0,1,2],'Same independent variable (n), same controlled T — but a different container means a different dependent variable: P in A, V in C.')+
+  multi('q18','Q18','Compare Experiment B (Model 1) with Experiment D (Model 2). Which statements are true?',['Both change temperature (T) as the independent variable','Both keep the moles of gas (n) constant','In B the pressure increases; in D the volume increases','In D the internal pressure doubles when T doubles','Experiment B uses a flexible container'],[0,1,2],'Both heat a fixed amount of gas. The rigid flask responds with higher pressure; the balloon responds with bigger volume.')+
+  mc('q19','Q19','If Experiment E were done in a <b>nonflexible</b> flask, would the internal pressure change when the external pressure was lowered?',[['No — n, T and V don’t change, so the molecules hit the walls just as often and just as hard; P<sub>int</sub> stays 1 atm'],['Yes — P<sub>int</sub> would drop to match P<sub>ext</sub>','That only happens when walls can move. Rigid walls hold V constant.'],['Yes — P<sub>int</sub> would increase','Nothing inside the flask changed — why would the hits get harder?']],0,'Internal pressure depends only on what the molecules inside are doing. The rigid walls simply hold the difference between inside and outside.',{test:()=>LAB.demoRigidE(),testLbl:'Test it in the Gas Lab'})+
+  ptable('q20','Q20','For each Model 2 experiment (constant-pressure C &amp; D, plus E), choose direct or inverse and the algebraic expression.',[{x:'C',d:'direct',e:['V = k·n']},{x:'D',d:'direct',e:['V = k·T']},{x:'E',d:'inverse',e:['V = k/P']}],'C: V = k·n (direct). D: V = k·T (direct). E: V = k/P (inverse — also written PV = k). When P<sub>ext</sub> halves, V doubles.',{full:true,hint:'In E, P went 1 → 0.50 → 0.33 while V went 1 → 2 → 3. One goes down as the other goes up.'});
+
+/* ---------- Extension questions ---------- */
+const RANK=[{n:8,T:200,lab:'Sample 1'},{n:16,T:100,lab:'Sample 2'},{n:4,T:400,lab:'Sample 3'}];
+$('#q-ext').innerHTML=
+  shell('q21','Q21','These three samples of the same gas all have the <b>same internal pressure (1 atm)</b> and the same volume. Rank them from <b>lowest to highest temperature</b>, then give each the right arrow size.',`<p style="margin:0 0 12px;font-size:13.5px;color:var(--mu)">1️⃣ Tap the samples in order, coldest first. 2️⃣ Choose an arrow length (short / medium / long) under each sample. The molecules are frozen until you check!</p><div class="rank">${RANK.map((s,i)=>`<div class="rcell" data-i="${i}"><span class="rl">${s.lab}</span><span class="rb"></span><canvas></canvas><div class="rfoot"><span class="rt">T = ?</span><div class="seg"><button data-s=".5">S</button><button data-s="1">M</button><button data-s="2">L</button></div></div></div>`).join('')}</div><div style="margin-top:10px"><button class="btn ghost sm" id="rankReset">↺ Reset order</button></div>`,{full:true,hint:'At the same pressure and volume, if there are MORE molecules hitting the walls, each one must be hitting more softly…'})+
+  shell('q22','Q22','Build a sample that is <b>colder than all three</b> samples above — while keeping the pressure at <b>1.00 atm</b> in the same flask.',`<div class="grid2" style="gap:16px;align-items:center"><div class="rcell" style="cursor:default"><span class="rl">Your sample</span><canvas id="bCv"></canvas></div><div style="display:flex;flex-direction:column;gap:14px"><div class="cgroup"><h5>Molecules (n) <b class="cN" id="bN">8</b></h5><input type="range" id="bnS" min="1" max="24" value="8" style="--a:#14532d;--b:#4ade80"></div><div class="cgroup"><h5>Temperature (T) <b class="cT" id="bT">200 K</b></h5><input type="range" id="btS" min="50" max="600" step="5" value="200" style="--a:#60a5fa;--b:#ef4444"></div><div class="const"><span>Internal pressure:</span><span class="eq" id="bP">1.00 atm</span></div><p style="margin:0;font-size:13px;color:var(--mu)">Target: P = 1.00 atm (±0.05) and T lower than the coldest sample in Q21.</p></div></div>`,{full:true,notes:true,hint:'Coldest sample in Q21 was 100 K with 16 molecules. To keep the same pressure while making each hit softer, you need even more molecules.'})+
+  shell('q23','Q23','Four of the relationships you discovered are named after the scientists who found them. Match each scientist to their law.',`<div class="sci">${[['boyle','Robert Boyle','1627–1691 · Ireland'],['charles','Jacques Charles','1746–1823 · France'],['amontons','Guillaume Amontons','1663–1705 · France'],['avogadro','Amedeo Avogadro','1776–1856 · Italy']].map(([k,n,d])=>`<div class="card scard" data-k="${k}">${ph(k,'Portrait of '+n)}<div class="bd"><h5>${n}</h5><small>${d}</small><select><option value="">— law —</option><option value="E">P·V = k (P and V inverse)</option><option value="D">V = k·T</option><option value="B">P = k·T</option><option value="C">V = k·n</option></select><span class="xp2"></span></div></div>`).join('')}</div>`,{full:true,hint:'Boyle studied squeezing trapped air. Charles flew hydrogen balloons and studied heating gases at constant pressure. Avogadro was all about the number of particles.'})+
+  mc('q24','Q24','Chemists combine ALL of these relationships into one equation — the Ideal Gas Law — using the constant <b>R</b>. Which equation works?',[['P = RTnV','Check Boyle: P and V must be on opposite sides (inverse). Here they’re multiplied together on one side.'],['PT = RnV','Amontons says P and T are direct — they belong on opposite sides of the equals sign.'],['PV = nRT'],['PTV = Rn','This would make P and T inverse — but heating a rigid flask raised the pressure.']],2,'PV = nRT. Hold any two variables constant and you get back one of your experiments: P = (nR/V)·T is Amontons’, V = (nR/P)·T is Charles’, V = (RT/P)·n is Avogadro’s, and PV = nRT (constant) is Boyle’s.',{full:true,hint:'Directly related variables sit on opposite sides of the equals sign; inversely related ones sit on the same side.'});
+$('#q-ext').insertAdjacentHTML('beforeend',sentence('q25','⭐ Phenomenon','Back to the tank car! Use the gas variables to explain why the sealed tank crushed itself overnight.','<p class="firstidea" id="firstIdea"></p>The steel tank is rigid, so its {} stayed the same. Overnight the temperature {}, and most of the steam {}, so the amount of gas (n) {}. The few remaining molecules hit the walls {}, so the internal pressure {} the 1 atm outside. The outside air then {}.',[{o:['temperature','volume','pressure'],a:1},{o:['rose','stayed the same','dropped'],a:2},{o:['condensed into liquid water','escaped through the valve','turned into air'],a:0},{o:['increased','decreased','stayed the same'],a:1},{o:['more often and harder','just as often and just as hard','less often and more softly'],a:2},{o:['fell far below','rose above','stayed equal to'],a:0},{o:['pulled the walls inward','pushed the walls inward','stopped pushing'],a:1}],'Nothing “sucked” the tank in — gases can only <b>push</b>. The outside air was pushing on the tank all along (about 1,900 tons of force!), balanced by the steam pushing out. Cooling (Experiment B in reverse: T↓ → P↓) and condensing (Experiment A in reverse: n↓ → P↓) in a rigid container (V constant) removed the push from inside — so the outside air won. Try “Air — what if?” in the Phenomenon: without condensation, P only falls to 0.79 atm and the tank survives.',{full:true,notes:true,hint:'Two variables changed inside the tank overnight. Which experiments in Model 1 changed those same variables?',test:()=>$('#phenomenon').scrollIntoView({behavior:'smooth'}),testLbl:'Replay the tank car'}));
+// equation option styling for q24
+$$('#q-q24 .opts').forEach(o=>{o.classList.add('eqopts');o.classList.remove('opts');$$('.ol',o).forEach(x=>x.remove())});
+$('#q-q24').insertAdjacentHTML('beforeend',`<div class="idl" id="idl"><div class="big"><span class="cP" style="animation-delay:.0s">P</span><span class="cV" style="animation-delay:.12s">V</span> <span style="animation-delay:.24s">=</span> <span class="cN" style="animation-delay:.36s">n</span><span style="animation-delay:.48s;color:var(--gold)">R</span><span class="cT" style="animation-delay:.6s">T</span></div><p class="lead" style="margin:10px auto 0">The Ideal Gas Law — four experiments, one equation. In the Gas Lab, P·V ÷ (n·T) never changes: that constant is R.</p></div>`);
+
+/* ---------- wire everything ---------- */
+['A','B','C','D','E'].forEach(buildTrip);
+wireQ(document);
+// re-wire mc for q24 (opts class changed)
+(function(){const el=$('#q-q24'),D=QDEF.q24;$$('.opt',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;tryCount('q24');$$('.opt',el).forEach(x=>x.classList.remove('no','ok'));if(i===D.ans){b.classList.add('ok');fb(el,'good','✅ '+D.expl);$('#idl').classList.add('on');award('q24',el,'PV = nRT')}else{b.classList.add('no');SND.buzz();fb(el,'bad','❌ '+D.opts[i][1])}})})();
+if(PROG.done.q24)$('#idl').classList.add('on');
+
+/* sort (Q2) */
+(function(){const el=$('#q-q2'),pool=$('.sortpool',el);let picked=null,drag=null;
+  const place=(chip,bin)=>{chip.classList.remove('ok','no','pick');(bin||pool).appendChild(chip);picked=null};
+  $$('.chipm',el).forEach(ch=>{
+    ch.addEventListener('pointerdown',e=>{e.preventDefault();const b=ch.getBoundingClientRect();drag={ch,ox:e.clientX-b.left,oy:e.clientY-b.top,sx:e.clientX,sy:e.clientY,moved:false};ch.setPointerCapture(e.pointerId)});
+    ch.addEventListener('pointermove',e=>{if(!drag||drag.ch!==ch)return;if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6)return;
+      if(!drag.moved){drag.moved=true;drag.ghost=ch.cloneNode(true);drag.ghost.classList.add('drag');document.body.appendChild(drag.ghost);ch.style.opacity=.3}
+      drag.ghost.style.left=e.clientX-drag.ox+'px';drag.ghost.style.top=e.clientY-drag.oy+'px';$$('.bin',el).forEach(b=>{const r=b.getBoundingClientRect();b.classList.toggle('over',e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)})});
+    ch.addEventListener('pointerup',e=>{if(!drag)return;if(drag.moved){drag.ghost.remove();ch.style.opacity='';const over=$('.bin.over',el);$$('.bin',el).forEach(b=>b.classList.remove('over'));if(over)place(ch,over);else{const r=pool.getBoundingClientRect();if(e.clientY>r.top&&e.clientY<r.bottom)place(ch,null)}}
+      else{if(picked===ch){ch.classList.remove('pick');picked=null}else{picked&&picked.classList.remove('pick');picked=ch;ch.classList.add('pick')}}drag=null});
+  });
+  $$('.bin',el).forEach(b=>b.addEventListener('click',e=>{if(picked&&!e.target.closest('.chipm'))place(picked,b)}));
+  pool.addEventListener('click',e=>{if(picked&&!e.target.closest('.chipm'))place(picked,null)});
+  $('.chk',el).onclick=()=>{tryCount('q2');const left=$$('.chipm',pool).length;let bad=0;$$('.bin .chipm',el).forEach(c=>{const ok=c.dataset.k===c.parentNode.dataset.bin;c.classList.remove('ok','no');c.classList.add(ok?'ok':'no');bad+=!ok});
+    if(left){SND.buzz();fb(el,'bad',`📦 ${left} material${left>1?'s are':' is'} still unsorted.`)}else if(bad){SND.buzz();fb(el,'bad',`❌ ${bad} material${bad>1?'s are':' is'} in the wrong bin (red).`)}
+    else{fb(el,'good','✅ Glass, steel, cast iron and ceramic hold their shape — great for Model 1 flasks. Latex, plastic bags, soap film and rubber gloves stretch or move — like the Model 2 balloons.');award('q2',el,'Nonflexible: glass, steel, cast iron, ceramic | Flexible: latex, plastic bag, soap film, rubber glove')}};
+  $('.hnt',el).onclick=()=>fb(el,'info','💡 '+'Could the wall move outward if the gas inside pushed harder? If yes → flexible.');
+})();
+
+/* rank (Q21) */
+const rankSims=[];let rankOrder=[];
+(function(){const el=$('#q-q21');$$('.rcell',el).forEach((cell,i)=>{const s=RANK[i];const sim=new GasSim($('canvas',cell),{mode:'rigid',Vr:2,n:s.n,T:s.T,baseK:.2,paused:true,arrowScale:0,parrows:false,hits:false});rankSims.push(sim);
+    cell.addEventListener('click',e=>{if(e.target.closest('.seg'))return;if(rankOrder.includes(i))return;rankOrder.push(i);cell.classList.add('picked');$('.rb',cell).textContent=rankOrder.length});
+    $$('.seg button',cell).forEach(b=>b.onclick=()=>{$$('.seg button',cell).forEach(x=>x.classList.remove('on'));b.classList.add('on');sim.arrowScale=+b.dataset.s;sim.draw()})});
+  $('#rankReset').onclick=()=>{rankOrder=[];$$('.rcell',el).forEach(c=>c.classList.remove('picked'))};
+  $('.chk',el).onclick=()=>{tryCount('q21');const want=[1,0,2];const sizes=$$('.rcell',el).map(c=>{const o=$('.seg .on',c);return o?+o.dataset.s:null});
+    if(rankOrder.length<3){fb(el,'info','👆 Tap all three samples in order (coldest first).');return}
+    const ordOK=rankOrder.every((v,k)=>v===want[k]),sizOK=sizes[1]===.5&&sizes[0]===1&&sizes[2]===2;
+    if(ordOK&&sizOK){fb(el,'good','✅ Sample 2 (100 K) → Sample 1 (200 K) → Sample 3 (400 K). Same pressure, same volume: with more molecules hitting the walls, each must hit more softly — so it’s colder.');
+      rankSims.forEach((s,k)=>{s.paused=false;s.arrowScale=null;s.hits=true;$$('.rcell .rt',el)[k].textContent='T = '+RANK[k].T+' K'});award('q21',el,'Lowest→highest T: Sample 2, Sample 1, Sample 3; arrows short, medium, long')}
+    else{SND.buzz();fb(el,'bad',ordOK?'❌ Order is right! Now fix the arrow sizes: colder → shorter arrows.':'❌ Not the right order. Same P and same V… which sample needs the softest hits to make 1 atm?')}};
+  $('.hnt',el).onclick=()=>fb(el,'info','💡 At the same pressure and volume, if there are MORE molecules hitting the walls, each one must be hitting more softly.');
+})();
+
+/* build (Q22) */
+(function(){const el=$('#q-q22'),sim=new GasSim($('#bCv'),{mode:'rigid',Vr:2,n:8,T:200,baseK:.2,parrows:true});
+  const upd=()=>{sim.n=+$('#bnS').value;sim.T=+$('#btS').value;sim.sync();$('#bN').textContent=sim.n;$('#bT').textContent=sim.T+' K';const P=sim.P;const e=$('#bP');e.textContent=f2(P)+' atm';e.style.color=Math.abs(P-1)<=.05?'var(--good)':'var(--bad)'};
+  $('#bnS').oninput=upd;$('#btS').oninput=upd;upd();
+  $('.chk',el).onclick=()=>{tryCount('q22');const P=sim.P;if(Math.abs(P-1)>.05){SND.buzz();fb(el,'bad',`❌ Pressure is ${f2(P)} atm. To compare temperatures fairly the pressure must be 1.00 atm.`)}else if(sim.T>=100){SND.buzz();fb(el,'bad',`❌ ${sim.T} K isn’t colder than Sample 2 (100 K). Try more molecules with an even lower temperature.`)}
+    else{fb(el,'good',`✅ ${sim.n} molecules at ${sim.T} K gives 1.00 atm — colder than every sample! More molecules at the same P and V means each one must hit more softly: shorter arrows, lower temperature.`);award('q22',el,`${sim.n} molecules at ${sim.T} K, P = ${f2(P)} atm`)}};
+  $('.hnt',el).onclick=()=>fb(el,'info','💡 '+QDEF.q22hint);
+})();
+QDEF.q22hint='The coldest sample in Q21 had 16 molecules at 100 K. Keep n × T the same (1600) but use more molecules.';
+
+/* match (Q23) */
+(function(){const el=$('#q-q23'),ans={boyle:'E',charles:'D',amontons:'B',avogadro:'C'},nm={E:'Experiment E · constant n, T',D:'Experiment D · constant n, P',B:'Experiment B · constant n, V',C:'Experiment C · constant T, P'};
+  $('.chk',el).onclick=()=>{tryCount('q23');let ok=0;$$('.scard',el).forEach(c=>{const s=$('select',c),g=s.value===ans[c.dataset.k];s.classList.remove('ok','no');s.classList.add(g?'ok':'no');c.classList.toggle('okk',g);$('.xp2',c).textContent=g?'✓ '+nm[ans[c.dataset.k]]:'';ok+=g});
+    if(ok===4){fb(el,'good','✅ Boyle: PV = k · Charles: V = kT · Amontons: P = kT (sometimes credited to Gay-Lussac) · Avogadro: V = kn.');award('q23',el,'Boyle PV=k; Charles V=kT; Amontons P=kT; Avogadro V=kn')}else{SND.buzz();fb(el,'bad',`❌ ${4-ok} match${4-ok>1?'es':''} to fix.`)}};
+  $('.hnt',el).onclick=()=>fb(el,'info','💡 Boyle studied squeezing trapped air. Charles flew hydrogen balloons and studied heating at constant pressure. Amontons heated air in a sealed container. Avogadro was all about the number of particles.');
+})();
+
+/* wild photo quiz */
+const WILD=[{id:'w1',ph:'scuba',t:'A steel scuba tank is left sitting in the hot sun.',a:'B',why:'Rigid steel + heating → pressure rises (Experiment B). That’s why tanks say “keep out of direct sun”!'},
+  {id:'w2',ph:'hotair',t:'Burners heat the air inside a hot-air balloon’s fabric envelope.',a:'D',why:'Heating gas in a flexible container → volume grows (Experiment D).'},
+  {id:'w3',ph:'ln2',t:'A physicist pours liquid nitrogen (−196 °C) on balloons — they shrivel, then re-inflate as they warm.',a:'D',why:'Cooling a flexible container → volume shrinks; warming → expands (Experiment D, in reverse!).'},
+  {id:'w4',ph:'weather',t:'A latex weather balloon rises to 30 km, where air pressure is about 1% of sea level.',a:'E',why:'Lower external pressure → a flexible balloon expands (Experiment E). It grows wider than a house, then pops!'}];
+$('#wild').innerHTML=WILD.map(w=>`<div class="card wcard reveal-up" data-q="${w.id}" id="q-${w.id}">${ph(w.ph,w.t)}<div class="bd"><p>${w.t}</p><p class="why">✅ ${w.why}</p><div class="abc">${'ABCDE'.split('').map(x=>`<button data-x="${x}" style="color:${EXPS[x].col}">${x}</button>`).join('')}</div></div></div>`).join('');
+WILD.forEach(w=>{const el=$('#q-'+w.id);$$('.abc button',el).forEach(b=>b.onclick=()=>{tryCount(w.id);if(b.dataset.x===w.a){b.classList.add('ok');el.classList.add('okk');award(w.id,el,'Experiment '+w.a)}else{b.classList.add('no');SND.buzz();setTimeout(()=>b.classList.remove('no'),500);toast('Hint: Is the container rigid or flexible? What is changing — n, T, or P<sub>ext</sub>?')}})});
+WILD.forEach(w=>{if(PROG.done[w.id])$('#q-'+w.id).classList.add('okk')});
+
+/* ============ GAS LAB ============ */
+const LAB={running:false,rows:[],exp:'A',
+  init(){this.sim=new GasSim($('#labCv'),{main:true,mode:'rigid',n:4,T:200,Pext:1,color:'#ff4f8b',onState:s=>this.boom(s)});
+    $$('#lMode button').forEach(b=>b.onclick=()=>{if(this.running)return;this.setMode(b.dataset.m)});
+    $$('#lV button').forEach(b=>b.onclick=()=>{if(this.running)return;$$('#lV button').forEach(x=>x.classList.toggle('on',x===b));this.sim.Vr=+b.dataset.v;this.ui()});
+    $('#nPlus').onclick=()=>this.setN(this.sim.n+1);$('#nMinus').onclick=()=>this.setN(this.sim.n-1);$('#nPump').onclick=()=>this.setN(this.sim.n+4);
+    $('#tS').oninput=e=>{this.sim.T=+e.target.value;this.ui()};$('#pS').oninput=e=>{this.sim.Pext=+e.target.value;this.ui()};
+    const tg=(id,k)=>$(id).onclick=e=>{this.sim[k]=!this.sim[k];e.currentTarget.classList.toggle('on',this.sim[k])};tg('#tgA','arrows');tg('#tgP','parrows');tg('#tgH','hits');
+    $('#lPause').onclick=e=>{this.sim.paused=!this.sim.paused;e.currentTarget.textContent=this.sim.paused?'▶':'⏸'};
+    $('#lSlow').onclick=e=>{this.sim.slow=this.sim.slow===1?.25:1;e.currentTarget.classList.toggle('on',this.sim.slow<1);toast(this.sim.slow<1?'🐢 Slow motion: ¼ speed':'Normal speed')};
+    $('#lReset').onclick=()=>{if(this.running)return;this.apply({n:4,T:200,Pext:1});this.sim.Vr=1;$$('#lV button').forEach(x=>x.classList.toggle('on',x.dataset.v==='1'));this.sim.reset();$('#boom').classList.remove('on');this.ui()};
+    $('#boomBtn').onclick=()=>{$('#boom').classList.remove('on');const m=this.sim.mode;if(m==='flex'){this.apply({n:4,T:200,Pext:1})}else{this.apply({n:4,T:200})}this.sim.reset();this.ui()};
+    $('#xchips').innerHTML=Object.entries(EXPS).map(([k,E])=>`<button class="xchip" data-x="${k}"><span class="xbadge" style="background:${E.col}">${k}</span>${E.mode==='rigid'?'🧪':'🎈'} ${E.t.replace('Reducing the external pressure','Lower outside P')}</button>`).join('');
+    $$('#xchips .xchip').forEach(b=>b.onclick=()=>{if(this.running)return;this.pick(b.dataset.x)});
+    $('#runBtn').onclick=()=>this.run(this.exp);$('#recBtn').onclick=()=>this.record('Free');$('#clrBtn').onclick=()=>{this.rows=[];this.table();GR.draw()};
+    this.dial();this.pick('A',true);this.ui()},
+  setMode(m){this.sim.setMode(m);if(this.sim.state!=='ok')this.sim.reset();$$('#lMode button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));$('#vGroup').style.display=m==='rigid'?'':'none';$('#hudMode').textContent=m==='rigid'?'🧪 Rigid flask':'🎈 Flexible balloon';this.ui()},
+  setN(k){k=clamp(k,1,24);this.sim.n=k;this.sim.sync();this.ui()},
+  apply(o){if(o.n!=null){this.sim.n=o.n;this.sim.sync()}if(o.T!=null){this.sim.T=o.T;$('#tS').value=o.T}if(o.Pext!=null){this.sim.Pext=o.Pext;$('#pS').value=o.Pext}this.ui()},
+  pick(k,quiet){this.exp=k;$$('#xchips .xchip').forEach(b=>b.classList.toggle('on',b.dataset.x===k));$('#runBtn').textContent='▶ Run Experiment '+k;const E=EXPS[k];GR.setAxes(E.iv==='Pe'?'Pe':E.iv,E.dv);if(!quiet)$('#runMsg').innerHTML=`Experiment ${k}: ${E.t.toLowerCase()} in a ${E.mode==='rigid'?'rigid flask':'flexible balloon'}. Press Run!`},
+  load(k){if(this.running)return;const E=EXPS[k];this.pick(k);this.setMode(E.mode);this.sim.Vr=1;$$('#lV button').forEach(x=>x.classList.toggle('on',x.dataset.v==='1'));this.apply(E.tr[0]);this.sim.reset();toast(`Experiment ${k} loaded. Press ▶ Run, or change ${VN[E.iv][1].toLowerCase()} yourself!`)},
+  async tween(to,ms=1300){const s=this.sim;if(to.n!=null&&to.n!==s.n){const step=to.n>s.n?1:-1;while(s.n!==to.n){this.setN(s.n+step);await wait(110)}}
+    const T0=s.T,P0=s.Pext,t0=performance.now();await new Promise(res=>{const f=now=>{const u=Math.min(1,(now-t0)/ms),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;if(to.T!=null)this.apply({T:Math.round(T0+(to.T-T0)*e)});if(to.Pext!=null)this.apply({Pext:P0+(to.Pext-P0)*e});u<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})},
+  async run(k){if(this.running)return;this.running=true;this.pick(k,true);const E=EXPS[k];$('#boom').classList.remove('on');this.lock(true);
+    this.setMode(E.mode);this.sim.Vr=1;$$('#lV button').forEach(x=>x.classList.toggle('on',x.dataset.v==='1'));this.apply(E.tr[0]);this.sim.reset();this.rows=this.rows.filter(r=>!r.label.startsWith(k));this.table();
+    const st=$$('#steps i');st.forEach(x=>x.classList.remove('on'));
+    for(let i=0;i<3;i++){if(i){$('#runMsg').innerHTML=`⚙️ Changing <b style="color:${VN[E.iv][2]}">${VN[E.iv][1].toLowerCase()}</b> for trial ${k}${i+1}…`;await this.tween(E.tr[i])}
+      $('#runMsg').innerHTML=`👀 Trial ${k}${i+1}: let the gas settle…`;await wait(1700);this.record(k+(i+1));st[i].classList.add('on')}
+    const kk=this.rows.filter(r=>r.label.startsWith(k)).map(r=>r.k);
+    $('#runMsg').innerHTML=`✅ Done! Look at the <b>k</b> column: <b class="mono">${E.kname}</b> stayed at <b class="mono">${kk[0]}</b> every time — that means a <b>${k==='E'?'inverse':'direct'}</b> relationship.`;
+    this.lock(false);this.running=false},
+  lock(b){['#runBtn','#recBtn','#nPlus','#nMinus','#nPump','#tS','#pS'].forEach(s=>$(s).disabled=b)},
+  record(label){const s=this.sim;if(s.state!=='ok'){toast('Reset the lab first!');return}const E=EXPS[label[0]];
+    let kv;const P=s.P,V=s.V;if(E&&label!=='Free'){kv={A:P/s.n,B:P/s.T,C:V/s.n,D:V/s.T,E:P*V}[label[0]]}else kv=P*V/(s.n*s.T);
+    const dec=label==='Free'||label[0]==='B'||label[0]==='D'?(label==='Free'?5:4):2;
+    this.rows.push({label,n:s.n,T:s.T,Pe:s.Pext,P,V,k:kv.toFixed(dec)});this.table(true);GR.draw()},
+  table(nw){const E=EXPS[this.exp],hi={n:'n',T:'T',Pe:'Pe',P:'P',V:'V'};
+    $('#tbl tbody').innerHTML=this.rows.map((r,i)=>`<tr class="${nw&&i===this.rows.length-1?'new':''}"><td><b>${r.label}</b></td><td class="${E.iv==='n'||E.dv==='n'?'hc':''}" style="--c:var(--n)">${r.n}</td><td class="${E.iv==='T'?'hc':''}" style="--c:var(--T)">${r.T}</td><td class="${E.iv==='Pe'?'hc':''}" style="--c:var(--X)">${f2(r.Pe)}</td><td class="${E.dv==='P'?'hc':''}" style="--c:var(--P)">${f2(r.P)}</td><td class="${E.dv==='V'?'hc':''}" style="--c:var(--V)">${f2(r.V)}</td><td style="color:var(--gold)">${r.k}</td></tr>`).join('')||`<tr><td colspan="7" style="text-align:center;color:var(--mu);font-family:Inter;padding:20px">No data yet</td></tr>`;
+    const tw=$('.tblwrap');tw.scrollTop=tw.scrollHeight},
+  boom(s){setTimeout(()=>{$('#boomT').textContent=s==='popped'?'💥 POP!':'💥 CRACK!';$('#boomP').innerHTML=s==='popped'?`The balloon stretched past <b>8 units</b> and burst. The gas pushed the latex outward until the rubber couldn’t stretch any more.`:`Internal pressure passed <b>6 atm</b>. The rigid walls couldn’t hold the difference between inside and outside pressure any longer!`;$('#boom').classList.add('on')},350);toast(s==='popped'?'💥 The balloon popped!':'💥 The flask cracked!')},
+  demoRigidE(){$('#lab').scrollIntoView({behavior:'smooth'});if(this.running)return;this.running=true;this.lock(true);this.pick('E',true);this.setMode('rigid');this.sim.Vr=1;$$('#lV button').forEach(x=>x.classList.toggle('on',x.dataset.v==='1'));this.apply({n:4,T:200,Pext:1});this.sim.reset();
+    $('#runMsg').innerHTML='🧪 Experiment E… but in a rigid flask. Watch the purple P<sub>int</sub> needle!';
+    (async()=>{await wait(1200);await this.tween({Pext:.5},1500);await wait(900);await this.tween({Pext:1/3},1500);$('#runMsg').innerHTML='✅ P<sub>ext</sub> dropped to 0.33 atm, but P<sub>int</sub> stayed at <b>1.00 atm</b>. The rigid walls hold V constant, so nothing changes for the molecules inside.';toast('P<sub>int</sub> never moved! 🎯',4000);this.lock(false);this.running=false})()},
+  dial(){const svg=$('#dial');let h='<defs><linearGradient id="dg" x1="0" x2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset=".6" stop-color="#a78bfa"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs>';
+    const A=a=>(a-90)*Math.PI/180,pt=(deg,r)=>[110+Math.cos(A(deg))*r,110+Math.sin(A(deg))*r];
+    const arc=(a0,a1,r)=>{const p0=pt(a0,r),p1=pt(a1,r);return`M${p0[0]} ${p0[1]} A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${p1[0]} ${p1[1]}`};
+    h+=`<path d="${arc(-120,120,92)}" stroke="rgba(255,255,255,.08)" stroke-width="14" fill="none" stroke-linecap="round"/><path d="${arc(-120,120,92)}" stroke="url(#dg)" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/><path d="${arc(40,120,92)}" stroke="rgba(239,68,68,.35)" stroke-width="14" fill="none"/>`;
+    for(let i=0;i<=12;i++){const d=-120+i*20,p0=pt(d,i%2?82:78),p1=pt(d,86);h+=`<line x1="${p0[0]}" y1="${p0[1]}" x2="${p1[0]}" y2="${p1[1]}" stroke="rgba(255,255,255,${i%2?.3:.7})" stroke-width="${i%2?1:2}"/>`;if(i%2===0){const p=pt(d,66);h+=`<text x="${p[0]}" y="${p[1]+4}" fill="#9aa8c7" font-size="11" text-anchor="middle" font-family="JetBrains Mono">${i/2}</text>`}}
+    h+=`<text x="110" y="140" fill="#9aa8c7" font-size="10" text-anchor="middle" font-family="Inter">atm</text><g class="needle" id="ndE"><line x1="110" y1="110" x2="110" y2="34" stroke="#60a5fa" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 4"/></g><g class="needle" id="ndI"><line x1="110" y1="118" x2="110" y2="26" stroke="#a78bfa" stroke-width="5" stroke-linecap="round"/></g><circle cx="110" cy="110" r="8" fill="#e9eefb"/>`;svg.innerHTML=h},
+  ui(){const s=this.sim,P=s.P,V=s.V,T=s.T,mf=Math.sqrt(4/GASES[s.g].M);
+    $('#nNum').textContent=s.n;$('#nLbl').textContent=s.n+' molecule'+(s.n>1?'s':'');$('#tLbl').textContent=T+' K';$('#tC').textContent=Math.round(T-273)+' °C';$('#pLbl').textContent=f2(s.Pext)+' atm';$('#vLbl').textContent=fmtV(s.Vr);
+    $('#gPi').textContent=f2(P);$('#gPe').textContent=f2(s.Pext);$('#ndI').style.transform=`rotate(${-120+clamp(P,0,6.3)*40}deg)`;$('#ndE').style.transform=`rotate(${-120+clamp(s.Pext,0,6.3)*40}deg)`;
+    $('#gT').textContent=T+' K';$('#gTc').textContent=Math.round(T-273)+' °C';const tb=$('#gTbar');tb.style.height=(T/800*100)+'%';tb.style.background=rgb(heat(T));
+    $('#gV').textContent=f2(V);$('#gVbar').style.width=clamp(V/8*100,2,100)+'%';$('#gVnote').textContent=s.mode==='rigid'?'Rigid walls: volume locked':V>6.5?'⚠️ Latex stretched to the limit!':'Walls move until Pint = Pext';
+    $('#gN').textContent=s.n;$('#gNbar').style.width=(s.n/24*100)+'%';$('#gNnote').textContent=(s.n/4).toFixed(2).replace(/\.?0+$/,'')+' × the amount in A1';
+    const fq=(s.n/4)/V*Math.sqrt(T/200)*mf,hd=Math.sqrt(T/200)/mf;
+    $('#mF').textContent='×'+fq.toFixed(2);$('#mFb').style.width=clamp(fq/4*100,2,100)+'%';$('#mH').textContent='×'+hd.toFixed(2);$('#mHb').style.width=clamp(hd/4*100,2,100)+'%';
+    $('#mP').textContent='P = '+f2(P)+' atm';$('#mK').textContent='PV ÷ nT = '+(P*V/(s.n*T)).toFixed(5);
+    if(s.mode==='rigid'&&P>4.5&&s.state==='ok'&&!this.warned){this.warned=1;toast('⚠️ Pressure is getting dangerously high for this flask…')}if(P<4)this.warned=0;
+    if(s.mode==='flex'&&V>7&&s.state==='ok'&&!this.warnedV){this.warnedV=1;toast('⚠️ The latex is stretched super thin…')}if(V<6)this.warnedV=0}
+};
+
+/* ============ GRAPH ============ */
+const AX={n:['n (molecules)','var(--n)','#4ade80'],T:['T (K)','var(--T)','#fb923c'],Pe:['P ext (atm)','var(--X)','#60a5fa'],P:['P int (atm)','var(--P)','#a78bfa'],V:['V (units)','var(--V)','#2dd4bf']};
+const GR={x:'n',y:'P',
+  init(){this.cv=$('#graph');this.c=this.cv.getContext('2d');$('#gx').innerHTML=$('#gy').innerHTML=Object.entries(AX).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('#gx').onchange=e=>{this.x=e.target.value;this.draw()};$('#gy').onchange=e=>{this.y=e.target.value;this.draw()};
+    if(window.ResizeObserver)new ResizeObserver(()=>this.draw()).observe(this.cv)},
+  setAxes(x,y){this.x=x;this.y=y;$('#gx').value=x;$('#gy').value=y;this.draw()},
+  nice(v){if(v<=0)return 1;const e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e},
+  draw(){const cv=this.cv,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;cv.width=w*DPR;cv.height=h*DPR;const c=this.c;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,w,h);
+    const pts=LAB.rows.map(r=>({x:r[this.x],y:r[this.y]})),L=48,B=36,T=14,Rm=14,W=w-L-Rm,H=h-B-T;
+    const xm=this.nice(Math.max(...pts.map(p=>p.x),this.x==='T'?600:this.x==='n'?12:3)*1.1),ym=this.nice(Math.max(...pts.map(p=>p.y),3)*1.1);
+    const X=v=>L+v/xm*W,Y=v=>T+H-v/ym*H;
+    c.font='11px JetBrains Mono';c.fillStyle='#9aa8c7';c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=1;
+    for(let i=0;i<=5;i++){const yv=ym*i/5,xv=xm*i/5;c.beginPath();c.moveTo(L,Y(yv));c.lineTo(L+W,Y(yv));c.stroke();c.beginPath();c.moveTo(X(xv),T);c.lineTo(X(xv),T+H);c.stroke();c.textAlign='right';c.fillText(+yv.toFixed(2),L-6,Y(yv)+4);c.textAlign='center';c.fillText(+xv.toFixed(2),X(xv),T+H+16)}
+    c.strokeStyle='rgba(255,255,255,.35)';c.beginPath();c.moveTo(L,T);c.lineTo(L,T+H);c.lineTo(L+W,T+H);c.stroke();
+    c.font='600 12px Inter';c.fillStyle=AX[this.x][2];c.textAlign='right';c.fillText(AX[this.x][0]+' →',L+W,T+H+31);c.save();c.translate(13,T+H/2);c.rotate(-Math.PI/2);c.textAlign='center';c.fillStyle=AX[this.y][2];c.fillText(AX[this.y][0]+' →',0,0);c.restore();
+    let lbl='Record at least two trials to see the relationship.';
+    if(pts.length>=2){const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),xr=Math.max(...xs)-Math.min(...xs),yr=Math.max(...ys)-Math.min(...ys);
+      if(xr<1e-6){lbl='All trials have the same x value — change the x variable between trials!'}
+      else if(yr<1e-3*Math.max(...ys)){lbl=`${AX[this.y][0].split(' (')[0]} stays constant → no relationship with ${AX[this.x][0].split(' (')[0]} here.`;c.strokeStyle='rgba(251,191,36,.8)';c.setLineDash([6,5]);c.lineWidth=2;c.beginPath();c.moveTo(L,Y(ys[0]));c.lineTo(L+W,Y(ys[0]));c.stroke();c.setLineDash([])}
+      else{const kd=pts.reduce((a,p)=>a+p.x*p.y,0)/pts.reduce((a,p)=>a+p.x*p.x,0),ki=pts.reduce((a,p)=>a+p.y/p.x,0)/pts.reduce((a,p)=>a+1/(p.x*p.x),0);
+        const ed=pts.reduce((a,p)=>a+(p.y-kd*p.x)**2,0),ei=pts.reduce((a,p)=>a+(p.y-ki/p.x)**2,0),dir=ed<=ei,k=dir?kd:ki;
+        c.strokeStyle='rgba(251,191,36,.9)';c.lineWidth=2.5;c.shadowColor='rgba(251,191,36,.6)';c.shadowBlur=10;c.beginPath();let st=false;for(let i=0;i<=200;i++){const xv=xm*i/200;if(!dir&&xv<=0)continue;const yv=dir?k*xv:k/xv;if(yv>ym*1.05){st=false;continue}st?c.lineTo(X(xv),Y(yv)):c.moveTo(X(xv),Y(yv));st=true}c.stroke();c.shadowBlur=0;
+        const ny=this.y==='P'?'P':this.y==='Pe'?'Pₑₓₜ':this.y,nx=this.x==='P'?'P':this.x==='Pe'?'P':this.x,kk=k<.01?k.toFixed(5):k<1?k.toFixed(4):k.toFixed(3);
+        lbl=dir?`${ny} = ${kk} × ${nx}   →  DIRECT (straight line through origin)`:`${ny} = ${kk} ÷ ${nx}   →  INVERSE (curve)`}}
+    for(const p of pts){c.fillStyle='#fde68a';c.shadowColor='#fbbf24';c.shadowBlur=12;c.beginPath();c.arc(X(p.x),Y(p.y),6,0,7);c.fill();c.shadowBlur=0;c.strokeStyle='#0b1020';c.lineWidth=2;c.stroke()}
+    $('#fit').textContent=lbl}
+};
+
+/* ============ INIT / LOOP ============ */
+const lens=new GasSim($('#lensCv'),{mode:'lens',n:11,T:300,arrows:false,parrows:false,hits:false,gas:'He',baseK:.5});
+lens.pr=Math.max(9,lens.pr);
+HERO.init();MG.init();PHENO.init();showIdea();GR.init();LAB.init();setGas('He');LAB.table();updateProg();
+let LT=performance.now();
+function frame(now){const dt=Math.min(.05,(now-LT)/1000);LT=now;for(const s of SIMS){if(!s.vis)continue;s.update(dt);s.draw()}PHENO.update(dt);PHENO.draw();HERO.step(dt);MG.step(dt);FX.step(dt);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+// reveal on scroll
+const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}}),{threshold:.08});$$('.reveal-up').forEach(e=>ro.observe(e));
+// active nav link
+const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('#navlinks a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});$$('section[id]').forEach(s=>so.observe(s));
+// finish buttons
+$('#copyBtn').onclick=()=>{const ids=allQ();const lines=['GAS VARIABLES — my answers','Checkpoints: '+ids.filter(i=>PROG.done[i]).length+'/'+ids.length+' · XP: '+PROG.xp,''];
+  ids.forEach(i=>{const e=$(`[data-q="${i}"]`);const num=e&&$('.qn',e)?$('.qn',e).textContent:i[0]==='p'?'Predict '+i[1]+'3':e&&$('h4',e)?$('h4',e).textContent:i;lines.push(`${num}: ${PROG.done[i]?PROG.ans[i]||'✓ complete':'— not yet complete —'}${PROG.notes[i]?'\n   In my own words: '+PROG.notes[i]:''}`)});
+  if(PROG.notes.ph_notice||PROG.notes.ph_wonder)lines.splice(3,0,'PHENOMENON (tank car)','  I noticed: '+(PROG.notes.ph_notice||'—').replace(/\n/g,' '),'  I wondered: '+(PROG.notes.ph_wonder||'—').replace(/\n/g,' '),'');
+  const txt=lines.join('\n'),out=$('#ansOut');out.value=txt;out.style.display='block';
+  const done=()=>toast('📋 Copied! Paste your answers into your assignment.');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>{out.select();toast('Select the text below and copy it (Ctrl/⌘ + C).')});else{out.select();try{document.execCommand('copy');done()}catch(e){toast('Select the text below and copy it.')}}};
+$('#resetBtn').onclick=()=>{if(!confirm('Erase all your progress and start over?'))return;Object.assign(PROG,{done:{},tries:{},ans:{},notes:{},xp:0});save();location.reload()};
+})();
+</script>
+</body>
+</html>

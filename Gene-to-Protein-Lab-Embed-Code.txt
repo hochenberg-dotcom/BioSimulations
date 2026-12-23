@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gene to Protein Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b18; --card:rgba(18,26,56,.74); --card2:rgba(28,38,78,.6); --line:rgba(148,163,255,.14); --line2:rgba(148,163,255,.28);
+  --text:#e9edff; --muted:#9ba7d4; --dim:#6b77a6;
+  --cyan:#22d3ee; --violet:#a78bfa; --pink:#f472b6; --lime:#a3e635; --amber:#fbbf24;
+  --A:#34d399; --T:#f87171; --U:#fb923c; --G:#facc15; --C:#60a5fa;
+  --good:#34d399; --bad:#fb7185;
+  --np:#fbbf24; --pol:#34d399; --acid:#fb7185; --bas:#60a5fa; --stop:#94a3b8;
+  --r:20px; --bs:34px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{overflow-x:clip}
+body{
+  font-family:Inter,system-ui,-apple-system,sans-serif; color:var(--text); line-height:1.55; min-height:100vh;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(1100px 600px at 5% -10%, rgba(124,58,237,.28), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(34,211,238,.16), transparent 60%),
+    radial-gradient(900px 700px at 50% 120%, rgba(244,114,182,.12), transparent 60%);
+  background-attachment:fixed;
+}
+h1,h2,h3,h4{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.015em;margin:0;line-height:1.2}
+p{margin:.5em 0}
+em{font-style:normal;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 90px}
+.mono{font-family:'JetBrains Mono',monospace}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+
+/* ---------- header ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(34,211,238,.25),rgba(167,139,250,.25));border:1px solid var(--line2);box-shadow:0 0 30px -8px var(--violet)}
+.eyebrow{font:600 .7rem 'JetBrains Mono';letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+.brand h1{font-size:clamp(1.4rem,3.4vw,2rem)}
+.brand h1 span{color:var(--violet)}
+.hud{display:flex;gap:10px;align-items:center}
+.pill{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line2);font-weight:600;font-size:.9rem}
+.pill.xp b{font-family:'JetBrains Mono';color:var(--amber);font-size:1.05rem}
+.pill.xp span{font:700 .7rem 'JetBrains Mono';letter-spacing:.1em;color:var(--muted)}
+.pill.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.15);box-shadow:0 0 30px -4px var(--amber)}}
+
+/* ---------- tabs ---------- */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px;position:sticky;top:0;z-index:30;padding:8px 0;background:linear-gradient(var(--bg) 70%,transparent)}
+.tab{position:relative;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);transition:.25s;overflow:hidden}
+.tab:hover{border-color:var(--line2);transform:translateY(-1px)}
+.tab .num{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font:700 .95rem 'JetBrains Mono';background:rgba(255,255,255,.06);border:1px solid var(--line2)}
+.tab .tl b{display:block;font-family:'Space Grotesk';font-size:1rem}
+.tab .tl small{color:var(--muted);font-size:.78rem}
+.tab .prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.05)}
+.tab .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .6s}
+.tab.active{background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(167,139,250,.18));border-color:rgba(167,139,250,.55);box-shadow:0 10px 30px -14px var(--violet)}
+.tab.active .num{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#0a0f22;border:none}
+.tab .check{margin-left:auto;color:var(--good);font-weight:700;opacity:0}
+.tab.complete .check{opacity:1}
+
+/* ---------- panels & cards ---------- */
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp .45s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin-bottom:20px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 18px 50px -30px rgba(0,0,0,.8)}
+.card.glow{position:relative;overflow:hidden}
+.card.glow::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(34,211,238,.6),transparent 40%,transparent 60%,rgba(244,114,182,.5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.kicker{font:700 .7rem 'JetBrains Mono';letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.kicker .dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.sec-head h3{font-size:1.35rem}
+.sec-head p{margin:0;color:var(--muted);font-size:.92rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mission{display:inline-flex;align-items:center;gap:8px;font:700 .72rem 'JetBrains Mono';letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(244,114,182,.14);color:var(--pink);border:1px solid rgba(244,114,182,.35);margin-bottom:10px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;border:none;font-weight:700;font-size:.95rem;color:#0a0f22;background:linear-gradient(135deg,var(--cyan),var(--violet));box-shadow:0 8px 24px -10px var(--violet);transition:.2s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:none}
+.btn.ghost{background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--line2);box-shadow:none}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.btn.pink{background:linear-gradient(135deg,var(--pink),var(--violet))}
+.btn.sm{padding:7px 12px;font-size:.85rem;border-radius:10px}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.next-tab{display:flex;justify-content:flex-end;margin-top:10px}
+
+/* ---------- bases ---------- */
+.base{--c:#888;flex:none;width:var(--bs);height:calc(var(--bs)*1.12);border-radius:9px;display:inline-grid;place-items:center;font:700 15px 'JetBrains Mono';color:#071022;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),0 0 16px -6px var(--c);transition:transform .2s, box-shadow .2s, opacity .3s;user-select:none}
+.base.sm{--bs:24px;font-size:12px;border-radius:6px}
+.bA{--c:var(--A)}.bT{--c:var(--T)}.bU{--c:var(--U)}.bG{--c:var(--G)}.bC{--c:var(--C)}
+.base.empty{background:rgba(255,255,255,.02);border:2px dashed rgba(255,255,255,.18);box-shadow:none;color:transparent}
+.base.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.2) translateY(20px);opacity:0}100%{transform:none;opacity:1}}
+.base.reading{box-shadow:0 0 0 3px #fff,0 0 22px 2px var(--c);transform:translateY(-2px)}
+.codon{display:flex;gap:3px;padding:3px;border-radius:12px;flex:none}
+.strand{display:flex;gap:10px;align-items:center}
+.cap{font:700 .8rem 'JetBrains Mono';color:var(--muted);flex:none;width:22px;text-align:center}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* ---------- concept tab ---------- */
+.intro-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}
+.intro-grid h2{font-size:clamp(1.6rem,3.6vw,2.4rem);margin-bottom:10px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chip{padding:10px 16px;border-radius:14px;font:700 1rem 'Space Grotesk';border:1px solid var(--line2);background:rgba(255,255,255,.04)}
+.chip.dna{color:#c4b5fd;border-color:rgba(196,181,253,.5)}
+.chip.rna{color:var(--U);border-color:rgba(251,146,60,.5)}
+.chip.pro{color:var(--pink);border-color:rgba(244,114,182,.5)}
+.arrow{display:flex;flex-direction:column;align-items:center;font:600 .68rem 'JetBrains Mono';color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.arrow svg{width:56px;height:14px}
+.analogy li{margin:8px 0;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.analogy ul{padding:0;margin:10px 0 0}
+.analogy .ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.06);font-size:1rem}
+.journey{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:stretch}
+#cellSvg{width:100%;height:auto;display:block;border-radius:16px;background:rgba(0,0,0,.2)}
+.svg-label{font:700 13px 'JetBrains Mono';letter-spacing:.14em;fill:rgba(233,237,255,.55)}
+.step-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.sbtn{padding:10px 6px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font-weight:600;font-size:.82rem;transition:.2s}
+.sbtn.on{background:linear-gradient(135deg,rgba(34,211,238,.25),rgba(167,139,250,.25));border-color:var(--violet)}
+.step-info{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:18px;min-height:250px}
+.step-info h4{font-size:1.2rem;margin-bottom:8px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.88rem;margin:10px 0}
+.facts dt{color:var(--muted);font-family:'JetBrains Mono';font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;padding-top:2px}
+.facts dd{margin:0;font-weight:600}
+#mrnaG,#trnaG{transition:transform 1.6s cubic-bezier(.6,0,.3,1),opacity .6s}
+#geneHL,#polyG{transition:opacity .5s}
+#polyG.moving{animation:polyMove 2.2s ease-in-out forwards}
+@keyframes polyMove{from{transform:translateX(0)}to{transform:translateX(95px)}}
+.bead-svg{transition:opacity .4s, transform .4s}
+
+.compare .vs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cmp{border-radius:16px;padding:18px;border:1px solid var(--line);background:var(--card2)}
+.cmp h4{display:flex;align-items:center;gap:10px;font-size:1.15rem;margin-bottom:10px}
+.cmp .tag{font:700 .65rem 'JetBrains Mono';padding:3px 8px;border-radius:999px;letter-spacing:.1em}
+.cmp.tx{border-top:3px solid var(--U)}.cmp.tx .tag{background:rgba(251,146,60,.18);color:var(--U)}
+.cmp.tl{border-top:3px solid var(--pink)}.cmp.tl .tag{background:rgba(244,114,182,.18);color:var(--pink)}
+.cmp .facts{font-size:.92rem}
+.mol-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+.mol{border-radius:14px;padding:14px;background:var(--card2);border:1px solid var(--line);font-size:.88rem}
+.mol b{display:block;font-family:'Space Grotesk';font-size:.95rem;margin-bottom:6px;color:var(--cyan)}
+.mol .two{display:flex;justify-content:space-between;gap:8px}
+.mol .two div span{display:block;font:700 .66rem 'JetBrains Mono';letter-spacing:.1em;color:var(--muted)}
+
+/* blitz */
+.blitz{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;align-items:center}
+.blitz-stage{position:relative;border-radius:18px;padding:22px;background:radial-gradient(circle at 50% 30%,rgba(167,139,250,.18),rgba(0,0,0,.2));border:1px solid var(--line2);text-align:center;min-height:250px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}
+.blitz-pair{display:flex;align-items:center;gap:18px}
+.blitz-pair .base{--bs:70px;font-size:34px;border-radius:18px}
+.blitz-lab{font:700 .7rem 'JetBrains Mono';letter-spacing:.12em;color:var(--muted);margin-bottom:6px}
+.keypad{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.key{width:62px;height:62px;border-radius:16px;border:none;font:700 1.5rem 'JetBrains Mono';color:#071022;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 8px 20px -10px var(--c);transition:.12s}
+.key:active{transform:translateY(2px)}
+.key.kA{--c:var(--A)}.key.kU{--c:var(--U)}.key.kG{--c:var(--G)}.key.kC{--c:var(--C)}.key.kT{--c:var(--T)}
+.key:disabled{opacity:.35}
+.timebar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;width:100%}
+.timebar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--lime),var(--amber),var(--bad));transform-origin:left}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{flex:1;min-width:90px;padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);text-align:center}
+.stat b{display:block;font:700 1.5rem 'JetBrains Mono'}
+.stat span{font:600 .68rem 'JetBrains Mono';letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.flash-good{animation:fg .35s}.flash-bad{animation:fb .35s}
+@keyframes fg{50%{box-shadow:0 0 0 4px var(--good),0 0 40px var(--good)}}
+@keyframes fb{50%{box-shadow:0 0 0 4px var(--bad),0 0 40px var(--bad)}}
+
+/* codon table */
+.ctab-wrap{overflow-x:auto}
+.ctab{border-collapse:separate;border-spacing:4px;width:100%;min-width:620px}
+.ctab th{font:700 .7rem 'JetBrains Mono';color:var(--muted);padding:4px}
+.ctab td{background:rgba(255,255,255,.03);border-radius:10px;padding:4px;vertical-align:top}
+.ctab td.third{background:none;font:700 .8rem 'JetBrains Mono';color:var(--muted)}
+.ctab td.third div{height:26px;display:flex;align-items:center;justify-content:center;margin:2px 0}
+.cc{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 8px;margin:2px 0;border-radius:7px;font-size:.78rem;height:26px;border-left:3px solid var(--pc);background:rgba(255,255,255,.02);transition:.2s}
+.cc b{font-family:'JetBrains Mono';font-weight:700;letter-spacing:.04em}
+.cc span{color:var(--pc);font-weight:700}
+.cc.p-np{--pc:var(--np)}.cc.p-pol{--pc:var(--pol)}.cc.p-acid{--pc:var(--acid)}.cc.p-bas{--pc:var(--bas)}.cc.p-stop{--pc:var(--stop)}
+.cc.p-stop{background:rgba(148,163,184,.12)}
+.cc.start{box-shadow:inset 0 0 0 1px rgba(52,211,153,.6)}
+.cc.hl{background:var(--pc);color:#071022;transform:scale(1.06);box-shadow:0 0 20px -2px var(--pc)}
+.cc.hl span{color:#071022}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lookup{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lookup input{width:130px;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.3);color:var(--text);font:700 1.1rem 'JetBrains Mono';letter-spacing:.2em;text-transform:uppercase}
+.lookup-out{font-weight:600}
+
+/* flip cards */
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.flip{perspective:900px;height:150px;border:none;background:none;padding:0}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;border-radius:16px;padding:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line2)}
+.flip .f{background:linear-gradient(145deg,rgba(34,211,238,.14),rgba(167,139,250,.14))}
+.flip .f b{font:700 1.1rem 'Space Grotesk'}
+.flip .f small{color:var(--muted);font-size:.72rem;margin-top:6px}
+.flip .b{background:rgba(20,28,60,.95);transform:rotateY(180deg);font-size:.84rem;line-height:1.45}
+
+details.deep{border:1px solid var(--line2);border-radius:16px;padding:0;background:var(--card2);margin-top:6px}
+details.deep summary{cursor:pointer;padding:16px 18px;font-weight:700;list-style:none;display:flex;align-items:center;gap:10px}
+details.deep summary::-webkit-details-marker{display:none}
+details.deep summary::after{content:"+";margin-left:auto;font-size:1.3rem;color:var(--cyan)}
+details.deep[open] summary::after{content:"–"}
+details.deep .dbody{padding:0 18px 18px}
+
+/* quiz */
+.q{padding:16px;border-radius:16px;background:var(--card2);border:1px solid var(--line);margin-bottom:12px}
+.q-h{display:flex;gap:12px;font-weight:600;margin-bottom:10px}
+.qn{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font:700 .85rem 'JetBrains Mono';background:rgba(167,139,250,.2);color:var(--violet)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{text-align:left;padding:11px 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font-size:.92rem;transition:.2s}
+.opt:hover:not(:disabled){background:rgba(255,255,255,.08);border-color:var(--violet)}
+.opt.right{background:rgba(52,211,153,.18);border-color:var(--good)}
+.opt.wrong{background:rgba(251,113,133,.16);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.why{font-size:.88rem;color:var(--muted);margin-top:8px;display:none}
+.why.show{display:block;animation:fadeUp .3s}
+.q-score{font-weight:700;margin-top:6px}
+
+/* ---------- phenomenon ---------- */
+.case-hero{position:relative;overflow:hidden;padding:0}
+.mtn{display:block;width:100%;height:auto}
+.case-overlay{padding:22px 24px 24px}
+.case-tag{font:700 .72rem 'JetBrains Mono';letter-spacing:.14em;color:var(--pink)}
+.story-text{font-size:1.12rem;min-height:84px;margin:8px 0 14px}
+.story-text b{color:#fff}
+.story-dots{display:flex;gap:6px}
+.story-dots i{width:24px;height:5px;border-radius:9px;background:rgba(255,255,255,.12);transition:.3s}
+.story-dots i.on{background:linear-gradient(90deg,var(--pink),var(--violet))}
+.readout{position:absolute;top:16px;right:16px;display:flex;gap:8px}
+.readout div{background:rgba(7,11,24,.7);border:1px solid var(--line2);padding:8px 12px;border-radius:12px;text-align:center;backdrop-filter:blur(8px)}
+.readout b{display:block;font:700 1.05rem 'JetBrains Mono'}
+.readout span{font:600 .6rem 'JetBrains Mono';letter-spacing:.12em;color:var(--muted)}
+#runner{transition:transform 1.2s ease}
+.dq{text-align:center;padding:34px 24px}
+.dq .kicker{justify-content:center}
+.dq h2{font-size:clamp(1.4rem,3.4vw,2.1rem);max-width:820px;margin:0 auto}
+.sim-wrap{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+.scope{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line2);background:#12081a}
+#vessel{display:block;width:100%;height:330px}
+.scope-badge{position:absolute;left:12px;top:12px;font:700 .68rem 'JetBrains Mono';letter-spacing:.12em;padding:6px 10px;border-radius:999px;background:rgba(7,11,24,.7);border:1px solid var(--line2)}
+.seg{display:flex;background:rgba(0,0,0,.3);border:1px solid var(--line2);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{flex:1;padding:9px 10px;border-radius:10px;border:none;background:none;font-weight:600;font-size:.84rem;color:var(--muted);transition:.2s;min-width:90px}
+.seg button.on{background:linear-gradient(135deg,rgba(244,114,182,.3),rgba(167,139,250,.3));color:#fff}
+.ctrl{margin-bottom:16px}
+.ctrl label{display:flex;justify-content:space-between;font-weight:600;font-size:.9rem;margin-bottom:8px}
+.ctrl label span{color:var(--cyan);font-family:'JetBrains Mono';font-size:.82rem}
+input[type=range]{width:100%;accent-color:var(--pink);height:6px}
+.meter{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:0;border-radius:999px;transition:width .4s}
+.mrow{margin-bottom:12px;font-size:.88rem}
+.mrow div:first-child{display:flex;justify-content:space-between}
+.mrow b{font-family:'JetBrains Mono'}
+.clues{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.clue{perspective:1000px;height:230px;border:none;padding:0;background:none;text-align:left}
+.clue .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+.clue.on .in{transform:rotateY(180deg)}
+.clue .f,.clue .b{position:absolute;inset:0;border-radius:18px;padding:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line2);display:flex;flex-direction:column}
+.clue .f{background:repeating-linear-gradient(135deg,rgba(244,114,182,.08) 0 12px,rgba(167,139,250,.06) 12px 24px),rgba(20,26,56,.9);align-items:center;justify-content:center;text-align:center}
+.clue .f .lock{font-size:2rem;margin-bottom:8px}
+.clue .f b{font:700 1.1rem 'Space Grotesk'}
+.clue .f small{color:var(--muted)}
+.clue .b{background:rgba(20,28,60,.97);transform:rotateY(180deg);font-size:.86rem;line-height:1.5;overflow:auto}
+.clue .b h4{font-size:1rem;margin-bottom:6px;color:var(--pink)}
+textarea,input.txt{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:rgba(0,0,0,.28);color:var(--text);font:inherit;font-size:.94rem;resize:vertical}
+textarea:focus,input.txt:focus,.lookup input:focus{outline:2px solid var(--violet);outline-offset:1px}
+.nw h4{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.hyps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hyp{text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.03);display:flex;gap:12px;align-items:flex-start;transition:.2s;font-size:.93rem}
+.hyp .l{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font:700 .85rem 'JetBrains Mono';background:rgba(255,255,255,.07)}
+.hyp.on{border-color:var(--pink);background:rgba(244,114,182,.12)}
+.hyp.on .l{background:var(--pink);color:#071022}
+.locked-msg{padding:14px 16px;border-radius:14px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);margin-top:12px;display:none}
+
+/* ---------- basic example ---------- */
+.stepper{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.stp{flex:1;min-width:110px;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:.84rem;font-weight:600;color:var(--dim);transition:.3s}
+.stp i{font-style:normal;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font:700 .75rem 'JetBrains Mono';background:rgba(255,255,255,.06)}
+.stp.now{color:var(--text);border-color:var(--violet);background:rgba(167,139,250,.14)}
+.stp.now i{background:var(--violet);color:#071022}
+.stp.did{color:var(--good)}
+.stp.did i{background:var(--good);color:#071022}
+.stage{position:relative;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,rgba(167,139,250,.14),rgba(0,0,0,.25) 70%);border:1px solid var(--line2);padding:18px 0;overflow-x:auto;overflow-y:hidden}
+.strands{position:relative;display:inline-flex;flex-direction:column;gap:10px;padding:10px 24px;min-width:100%}
+.srow{display:flex;align-items:center;gap:12px;transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .6s}
+.rlab{flex:none;width:118px;font:700 .68rem 'JetBrains Mono';letter-spacing:.06em;color:var(--muted);text-transform:uppercase;line-height:1.3}
+.rlab b{display:block;font-size:.78rem;color:var(--text)}
+.bonds .codon{gap:3px}
+.bond{flex:none;width:var(--bs);height:12px;display:flex;justify-content:center}
+.bond::before{content:"";width:2px;height:100%;background:repeating-linear-gradient(var(--muted) 0 3px,transparent 3px 5px);opacity:.8}
+.unzipped .coding-row{transform:translateY(-14px)}
+.unzipped .bonds{opacity:0}
+.mrna-row{opacity:.35}
+.started .mrna-row{opacity:1}
+.exported .mrna-row{transform:translateY(60px);opacity:0}
+.rnap{position:absolute;pointer-events:none;border-radius:22px;background:radial-gradient(ellipse,rgba(34,211,238,.28),rgba(34,211,238,.08));border:2px solid rgba(34,211,238,.65);box-shadow:0 0 30px -6px var(--cyan);transition:left .45s cubic-bezier(.5,0,.2,1),opacity .4s;opacity:0}
+.rnap span{position:absolute;top:-24px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 .66rem 'JetBrains Mono';color:var(--cyan);letter-spacing:.08em;background:rgba(7,11,24,.85);padding:2px 8px;border-radius:999px}
+.b-controls{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-top:16px}
+.instr{padding:14px 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line);min-height:62px}
+.instr b{color:var(--cyan)}
+.fb{font-size:.9rem;margin-top:4px;min-height:1.3em}
+.fb.bad{color:var(--bad)}.fb.good{color:var(--good)}
+.tl-area{padding:10px 24px;min-width:100%;display:inline-block}
+.chain{display:flex;align-items:center;gap:0;min-height:64px;margin:0 0 6px 0;padding-left:4px;flex-wrap:nowrap}
+.aa{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;text-align:center;font:700 .78rem 'JetBrains Mono';color:#071022;background:var(--pc);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2),0 0 22px -6px var(--pc);position:relative;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.aa+.aa{margin-left:10px}
+.aa+.aa::before{content:"";position:absolute;right:100%;top:50%;width:10px;height:4px;background:rgba(255,255,255,.5);transform:translateY(-50%)}
+.aa.p-np{--pc:var(--np)}.aa.p-pol{--pc:var(--pol)}.aa.p-acid{--pc:var(--acid)}.aa.p-bas{--pc:var(--bas)}
+.aa .let{display:none;font:700 1.5rem 'Space Grotesk'}
+.chain.reveal .aa .let{display:block}
+.chain.reveal .aa .ab{display:none}
+.chain.reveal .aa{animation:flipIn .6s backwards}
+@keyframes flipIn{from{transform:rotateY(90deg)}to{transform:none}}
+.track{position:relative;display:flex;gap:10px;padding:146px 24px 44px 140px}
+.ribo{position:absolute;pointer-events:none;transition:left .6s cubic-bezier(.5,0,.2,1)}
+.ribo .lg{position:absolute;left:0;right:0;top:0;height:140px;border-radius:70px 70px 26px 26px;background:radial-gradient(ellipse at 50% 30%,rgba(167,139,250,.38),rgba(124,58,237,.18));border:2px solid rgba(167,139,250,.55)}
+.ribo .smu{position:absolute;left:14px;right:14px;top:184px;height:34px;border-radius:14px 14px 40px 40px;background:radial-gradient(ellipse at 50% 0%,rgba(167,139,250,.45),rgba(124,58,237,.2));border:2px solid rgba(167,139,250,.55)}
+.ribo .site{position:absolute;top:10px;font:700 .62rem 'JetBrains Mono';letter-spacing:.1em;color:var(--violet)}
+.ribo .lab{position:absolute;top:192px;left:0;right:0;text-align:center;font:700 .62rem 'JetBrains Mono';letter-spacing:.12em;color:#ede9fe}
+.track .codon{position:relative;z-index:2;background:rgba(7,11,24,.4)}
+.track .codon.cur{box-shadow:0 0 0 2px var(--cyan);background:rgba(34,211,238,.12)}
+.track .codon.read{opacity:.45}
+.trna{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;transition:opacity .4s}
+.trna.drop{animation:dropIn .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes dropIn{from{transform:translateY(-90px);opacity:0}to{transform:none;opacity:1}}
+.trna .stem{width:12px;height:30px;background:linear-gradient(#f0abfc,#c084fc);border-radius:4px}
+.trna .body{display:flex;gap:3px;padding:4px;border-radius:10px;background:linear-gradient(#c084fc,#a855f7);box-shadow:0 0 20px -6px #c084fc}
+.trna .body .base{--bs:30px}
+.trna .aa{width:48px;height:48px;margin-bottom:-2px;animation:none}
+.rf{position:absolute;z-index:3;width:110px;height:96px;border-radius:22px 22px 12px 12px;background:linear-gradient(#94a3b8,#64748b);display:grid;place-items:center;text-align:center;font:700 .72rem 'JetBrains Mono';color:#0b1020;animation:dropIn .6s cubic-bezier(.3,1.4,.5,1)}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.tcard{padding:14px 10px 12px;border-radius:16px;border:1px solid var(--line2);background:rgba(192,132,252,.07);display:flex;flex-direction:column;align-items:center;gap:8px;transition:.2s}
+.tcard:hover:not(:disabled){border-color:#c084fc;background:rgba(192,132,252,.16);transform:translateY(-2px)}
+.tcard .ac{display:flex;gap:3px}
+.tcard .ac .base{--bs:28px;font-size:13px}
+.tcard small{font:700 .62rem 'JetBrains Mono';letter-spacing:.1em;color:var(--muted)}
+.tcard .carry{font-weight:700;font-size:.9rem}
+.tcard.rfc{background:rgba(148,163,184,.12)}
+.tcard .rficon{width:60px;height:34px;border-radius:12px 12px 6px 6px;background:linear-gradient(#94a3b8,#64748b)}
+.reveal-box{display:none;text-align:center;padding:24px;border-radius:18px;margin-top:14px;background:linear-gradient(135deg,rgba(34,211,238,.12),rgba(244,114,182,.12));border:1px solid var(--line2)}
+.reveal-box.show{display:block;animation:fadeUp .5s}
+.secret{font:700 clamp(2rem,7vw,3.6rem) 'Space Grotesk';letter-spacing:.2em;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.aa-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);padding:0 24px}
+.aa-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* ---------- apply ---------- */
+.gene-rows{display:flex;flex-direction:column;gap:14px;overflow-x:auto;padding:6px 2px 10px}
+.grow{display:flex;align-items:center;gap:12px}
+.grow .rlab{width:140px}
+.grow .base{cursor:pointer;--bs:30px;font-size:13px}
+.grow .base:hover{transform:translateY(-3px)}
+.grow .base.found{box-shadow:0 0 0 3px #fff,0 0 26px 4px var(--c);transform:translateY(-3px) scale(1.1)}
+.grow .codon.hlc{background:rgba(244,114,182,.18);box-shadow:0 0 0 2px var(--pink)}
+.cidx{font:700 .58rem 'JetBrains Mono';color:var(--dim);text-align:center;margin-top:2px}
+.task{padding:16px;border-radius:16px;background:var(--card2);border:1px solid var(--line);margin-top:14px;transition:.3s}
+.task.lock{opacity:.4;pointer-events:none;filter:saturate(.3)}
+.task.ok{border-color:rgba(52,211,153,.55)}
+.task h4{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:1rem}
+.task h4 .n{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font:700 .75rem 'JetBrains Mono';background:rgba(255,255,255,.08)}
+.task.ok h4 .n{background:var(--good);color:#071022}
+.cin{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.cin label{font-size:.82rem;color:var(--muted);display:block;margin-bottom:4px}
+.cin input{width:120px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.3);color:var(--text);font:700 1.15rem 'JetBrains Mono';letter-spacing:.25em;text-transform:uppercase}
+.cin input.ok{border-color:var(--good);background:rgba(52,211,153,.12)}
+.cin input.no{border-color:var(--bad)}
+.aapick{display:flex;gap:6px;flex-wrap:wrap}
+.aapick button{padding:8px 12px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font:700 .85rem 'JetBrains Mono'}
+.aapick button.ok{background:rgba(52,211,153,.2);border-color:var(--good)}
+.aapick button.no{background:rgba(251,113,133,.16);border-color:var(--bad)}
+.prot-compare{display:none}
+.prot-compare.show{display:block;animation:fadeUp .5s}
+.pline{display:flex;align-items:center;gap:10px;margin:10px 0;overflow-x:auto;padding:4px 2px}
+.pline .rlab{width:120px}
+.pline .aa{width:48px;height:48px;font-size:.72rem;animation:none}
+.pline .aa+.aa{margin-left:6px}
+.pline .aa+.aa::before{width:6px}
+.pline .aa.diff{outline:3px solid #fff;outline-offset:3px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{outline-color:var(--pink)}}
+.insight{padding:14px 16px;border-radius:14px;background:rgba(167,139,250,.1);border-left:3px solid var(--violet);font-size:.93rem;margin-top:12px}
+.lab-wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center}
+.hb-stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line2);background:radial-gradient(circle at 50% 45%,#2a1030,#12081a)}
+#hbCanvas{display:block;width:100%;height:340px}
+.hb-key{position:absolute;left:12px;bottom:12px;display:flex;gap:12px;flex-wrap:wrap;font-size:.74rem;background:rgba(7,11,24,.7);padding:6px 10px;border-radius:10px;border:1px solid var(--line)}
+.hb-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.hb-status{padding:14px 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line);min-height:110px;font-size:.92rem;margin-top:12px}
+.hb-status b{color:var(--pink)}
+
+.mutlab{position:relative}
+.mut-gene{display:flex;gap:8px;overflow-x:auto;padding:14px 4px 10px}
+.mcol{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid transparent;transition:.3s}
+.mcol.after{opacity:.3}
+.mcol.changed{border-color:rgba(244,114,182,.6);background:rgba(244,114,182,.07)}
+.mcol .codon{padding:0}
+.mcol .tpl .base{cursor:pointer;--bs:28px;font-size:13px}
+.mcol .tpl .base:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #fff}
+.mcol .tpl .base.mut{box-shadow:0 0 0 2px var(--pink),0 0 14px var(--pink)}
+.mcol .mr .base{--bs:28px;font-size:13px;opacity:.92}
+.mcol .aa{width:44px;height:44px;font-size:.7rem;animation:none}
+.mcol .aa.stopaa{--pc:var(--stop)}
+.mcol .aa.none{background:transparent;border:2px dashed rgba(255,255,255,.15);box-shadow:none;color:var(--dim)}
+.mlabels{display:flex;flex-direction:column;gap:6px;padding:8px 0;flex:none}
+.mlabels div{font:700 .62rem 'JetBrains Mono';color:var(--muted);letter-spacing:.06em;display:flex;align-items:center}
+.pop-menu{position:absolute;z-index:20;background:#141c3d;border:1px solid var(--line2);border-radius:14px;padding:10px;box-shadow:0 20px 40px -10px #000;display:none;width:220px}
+.pop-menu.show{display:block;animation:fadeUp .2s}
+.pop-menu .pm-l{font:700 .64rem 'JetBrains Mono';letter-spacing:.1em;color:var(--muted);margin:6px 0 4px}
+.pop-menu .pm-r{display:flex;gap:5px}
+.pop-menu .pm-r .base{cursor:pointer;--bs:30px}
+.pop-menu .pm-r .base:hover{transform:scale(1.1)}
+.mut-result{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:16px;border-radius:16px;background:var(--card2);border:1px solid var(--line);margin-top:10px}
+.mtype{padding:10px 16px;border-radius:12px;font:700 1rem 'Space Grotesk';text-align:center;min-width:150px;background:rgba(255,255,255,.06)}
+.mtype.silent{background:rgba(52,211,153,.2);color:var(--good)}
+.mtype.missense{background:rgba(251,191,36,.2);color:var(--amber)}
+.mtype.nonsense{background:rgba(251,113,133,.2);color:var(--bad)}
+.mtype.frameshift{background:rgba(244,114,182,.22);color:var(--pink)}
+.mtype.other{background:rgba(96,165,250,.2);color:var(--C)}
+.challenges{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.chal{padding:12px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font-size:.82rem;transition:.3s}
+.chal b{display:block;font-family:'Space Grotesk';font-size:.95rem;margin-bottom:2px}
+.chal .ck{float:right;width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:.75rem}
+.chal.ok{border-color:var(--good);background:rgba(52,211,153,.1)}
+.chal.ok .ck{background:var(--good);border-color:var(--good);color:#071022}
+.order{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.order li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.04);cursor:grab;transition:background .2s,border-color .2s;font-size:.93rem;user-select:none}
+.order li.drag{opacity:.4}
+.order li .h{color:var(--dim);font-size:1.1rem;letter-spacing:-2px}
+.order li .mv{margin-left:auto;display:flex;gap:4px}
+.order li .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line2);background:rgba(255,255,255,.04)}
+.order li.right{border-color:var(--good);background:rgba(52,211,153,.12)}
+.order li.wrongp{border-color:var(--bad);background:rgba(251,113,133,.1)}
+.order li .ix{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 .78rem 'JetBrains Mono';background:rgba(255,255,255,.08)}
+.cer label{display:block;font-weight:700;margin:14px 0 6px}
+.cer label span{font:700 .66rem 'JetBrains Mono';padding:3px 8px;border-radius:999px;margin-right:8px;letter-spacing:.08em}
+.hyp-revisit{padding:14px 16px;border-radius:14px;background:rgba(244,114,182,.09);border:1px solid rgba(244,114,182,.35);font-size:.93rem}
+.ext{background:linear-gradient(135deg,rgba(163,230,53,.08),rgba(34,211,238,.08))}
+
+/* ---------- drawer, toast, modal ---------- */
+.fab{position:fixed;right:18px;bottom:18px;z-index:50;display:flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;border:none;font-weight:700;color:#071022;background:linear-gradient(135deg,var(--amber),var(--pink));box-shadow:0 10px 30px -8px var(--pink)}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(720px,100%);z-index:60;background:#0c1330;border-left:1px solid var(--line2);box-shadow:-30px 0 60px -20px #000;transform:translateX(105%);visibility:hidden;transition:transform .45s cubic-bezier(.5,0,.2,1),visibility 0s .45s;padding:20px;overflow-y:auto}
+.drawer.open{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.5,0,.2,1),visibility 0s}
+.drawer .x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font-size:1.1rem}
+.scrim{position:fixed;inset:0;background:rgba(3,6,16,.6);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{padding:11px 18px;border-radius:999px;background:#1a2350;border:1px solid var(--line2);font-weight:600;font-size:.9rem;box-shadow:0 12px 30px -10px #000;animation:toastIn .35s cubic-bezier(.3,1.5,.5,1);white-space:nowrap}
+.toast.badge{background:linear-gradient(135deg,#3b1d5c,#1d3b5c);border-color:var(--amber)}
+.toast b{color:var(--amber)}
+@keyframes toastIn{from{transform:translateY(20px) scale(.9);opacity:0}}
+.modal{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.modal .box{position:relative;width:min(720px,100%);max-height:90vh;overflow:auto;background:#0f1738;border:1px solid var(--line2);border-radius:22px;padding:24px;animation:fadeUp .3s}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.bdg{padding:14px;border-radius:16px;text-align:center;border:1px solid var(--line2);background:rgba(255,255,255,.03)}
+.bdg .e{font-size:2rem;filter:grayscale(1) opacity(.35)}
+.bdg b{display:block;font-family:'Space Grotesk';margin-top:4px}
+.bdg small{color:var(--muted);font-size:.75rem}
+.bdg.got{background:linear-gradient(145deg,rgba(251,191,36,.14),rgba(244,114,182,.12));border-color:rgba(251,191,36,.6)}
+.bdg.got .e{filter:none}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+footer{text-align:center;color:var(--dim);font-size:.8rem;margin-top:30px}
+
+@media (max-width:900px){
+  .intro-grid,.journey,.grid2,.blitz,.sim-wrap,.lab-wrap,.compare .vs{grid-template-columns:1fr}
+  .clues{grid-template-columns:1fr 1fr}
+  .mol-grid{grid-template-columns:1fr 1fr}
+  .challenges{grid-template-columns:1fr 1fr}
+  .grid3{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  :root{--bs:28px}
+  .tabs{grid-template-columns:1fr 1fr;gap:6px}
+  .tab{padding:9px 10px;gap:8px}
+  .tab .tl small{display:none}
+  .tab .num{width:28px;height:28px}
+  .card{padding:18px}
+  .opts,.hyps,.choices{grid-template-columns:1fr 1fr}
+  .clues{grid-template-columns:1fr}
+  .b-controls{grid-template-columns:1fr}
+  .key{width:54px;height:54px}
+  .readout{position:static;padding:12px 16px 0}
+  .rlab{width:86px}
+  .fab span{display:none}
+  .mut-result{grid-template-columns:1fr}
+  .challenges{grid-template-columns:1fr}
+}
+@media (max-width:420px){.opts,.hyps{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">
+      <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><path d="M8 2c0 8 14 8 14 13S8 20 8 28" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/><path d="M22 2c0 8-14 8-14 13s14 5 14 13" stroke="#f472b6" stroke-width="2.6" stroke-linecap="round"/><path d="M10 6h10M11.5 24h7M12 10.5h6M12 19.5h6" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <div class="eyebrow">Honors Biology · Molecular Genetics</div>
+      <h1>Gene <span>→</span> Protein Lab</h1>
+    </div>
+  </div>
+  <div class="hud">
+    <button class="pill" id="badgeBtn" aria-label="View badges">🏅 <span id="badgeCount">0</span>/10</button>
+    <div class="pill xp" id="xpPill"><span>XP</span><b id="xpVal">0</b></div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="concept" role="tab"><span class="num">1</span><span class="tl"><b>The Concept</b><small>Central dogma</small></span><span class="check">✓</span><i class="prog"><i></i></i></button>
+  <button class="tab" data-tab="phenom" role="tab"><span class="num">2</span><span class="tl"><b>Phenomenon</b><small>Mystery at altitude</small></span><span class="check">✓</span><i class="prog"><i></i></i></button>
+  <button class="tab" data-tab="basic" role="tab"><span class="num">3</span><span class="tl"><b>Basic Example</b><small>Build a protein</small></span><span class="check">✓</span><i class="prog"><i></i></i></button>
+  <button class="tab" data-tab="apply" role="tab"><span class="num">4</span><span class="tl"><b>Apply It</b><small>Solve the case</small></span><span class="check">✓</span><i class="prog"><i></i></i></button>
+</nav>
+
+<!-- =========================== TAB 1: CONCEPT =========================== -->
+<section class="panel active" id="p-concept">
+  <div class="intro-grid">
+    <div class="card glow">
+      <div class="kicker"><span class="dot"></span>The big idea</div>
+      <h2>Every trait you have starts as a <em>coded message</em>.</h2>
+      <p>Your DNA holds the instructions for building <b>proteins</b>, the molecules that make up muscle, carry oxygen, fight infections, and run nearly every job in your body. DNA never leaves the nucleus, though. So how do its instructions reach the protein-building machinery out in the cytoplasm?</p>
+      <p>Cells solve this in two steps. Together, the flow of information is called the <b>central dogma</b> of biology.</p>
+      <div class="flow">
+        <span class="chip dna">DNA</span>
+        <span class="arrow">transcription<svg viewBox="0 0 56 14"><path d="M2 7h48m-6-5 6 5-6 5" stroke="#fb923c" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        <span class="chip rna">mRNA</span>
+        <span class="arrow">translation<svg viewBox="0 0 56 14"><path d="M2 7h48m-6-5 6 5-6 5" stroke="#f472b6" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        <span class="chip pro">Protein</span>
+      </div>
+    </div>
+    <div class="card analogy">
+      <div class="kicker" style="color:var(--amber)"><span class="dot"></span>Think of it like…</div>
+      <h3>A recipe that can't leave the library</h3>
+      <ul>
+        <li><span class="ic">📚</span><span><b>DNA</b> is the master cookbook, locked in the library (the <b>nucleus</b>).</span></li>
+        <li><span class="ic">📝</span><span><b>mRNA</b> is a photocopy of one recipe (one <b>gene</b>) that you can carry out.</span></li>
+        <li><span class="ic">👩‍🍳</span><span>The <b>ribosome</b> is the chef, reading the recipe three letters at a time.</span></li>
+        <li><span class="ic">🚚</span><span><b>tRNA</b> molecules are delivery trucks, each bringing one <b>amino acid</b> ingredient.</span></li>
+        <li><span class="ic">🍲</span><span>The <b>protein</b> is the finished dish, folded into its working shape.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head">
+      <div><div class="kicker"><span class="dot"></span>Interactive model</div><h3>Journey of a Gene</h3></div>
+      <p>Click each step, or play the whole journey.</p>
+    </div>
+    <div class="journey">
+      <svg id="cellSvg" viewBox="0 0 800 440" role="img" aria-label="Animated cell showing transcription in the nucleus and translation at a ribosome">
+        <defs>
+          <radialGradient id="cyto" cx="62%" cy="45%" r="70%"><stop offset="0" stop-color="#1e2d66"/><stop offset="1" stop-color="#0e1636"/></radialGradient>
+          <radialGradient id="nuc" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#3f2c78"/><stop offset="1" stop-color="#221850"/></radialGradient>
+          <filter id="glow"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect x="14" y="14" width="772" height="412" rx="190" fill="url(#cyto)" stroke="#6b7bff" stroke-opacity=".55" stroke-width="3"/>
+        <text class="svg-label" x="620" y="392" text-anchor="middle">CYTOPLASM</text>
+        <g opacity=".5"><circle cx="470" cy="110" r="5" fill="#a78bfa"/><circle cx="700" cy="330" r="5" fill="#a78bfa"/><circle cx="520" cy="370" r="5" fill="#a78bfa"/><circle cx="720" cy="140" r="5" fill="#a78bfa"/><circle cx="460" cy="330" r="5" fill="#a78bfa"/></g>
+        <ellipse cx="240" cy="220" rx="172" ry="152" fill="url(#nuc)" stroke="#a78bfa" stroke-width="6" stroke-dasharray="58 12"/>
+        <text class="svg-label" x="240" y="104" text-anchor="middle">NUCLEUS</text>
+        <text x="410" y="236" fill="#c4b5fd" font-size="11" font-family="JetBrains Mono" opacity=".8">pore</text>
+        <g id="dnaG"></g>
+        <g id="riboG" filter="url(#glow)">
+          <ellipse cx="600" cy="205" rx="66" ry="42" fill="#7c3aed" opacity=".85"/>
+          <ellipse cx="600" cy="268" rx="56" ry="18" fill="#a78bfa" opacity=".85"/>
+          <text x="600" y="210" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#ede9fe">RIBOSOME</text>
+        </g>
+        <g id="mrnaG" style="transform:translate(150px,292px);opacity:0"></g>
+        <g id="trnaG" style="transform:translate(760px,60px);opacity:0">
+          <path d="M0 0h34M17 0v26" stroke="#f0abfc" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="17" cy="-12" r="9" fill="#fbbf24"/>
+          <text x="17" y="44" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#f0abfc">tRNA</text>
+        </g>
+        <g id="chainG"></g>
+      </svg>
+      <div>
+        <div class="step-btns">
+          <button class="sbtn" data-step="1">① Transcribe</button>
+          <button class="sbtn" data-step="2">② Export</button>
+          <button class="sbtn" data-step="3">③ Translate</button>
+        </div>
+        <div class="step-info" id="stepInfo"></div>
+        <div class="row-btns" style="margin-top:12px">
+          <button class="btn" id="playJourney">▶ Play full journey</button>
+          <button class="btn ghost sm" id="resetJourney">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card compare">
+    <div class="sec-head"><div><div class="kicker"><span class="dot"></span>Side by side</div><h3>Transcription vs. Translation</h3></div></div>
+    <div class="vs">
+      <div class="cmp tx">
+        <h4>Transcription <span class="tag">STEP 1</span></h4>
+        <dl class="facts">
+          <dt>Where</dt><dd>Nucleus</dd>
+          <dt>Reads</dt><dd>DNA template strand (3′→5′)</dd>
+          <dt>Builds</dt><dd>mRNA (5′→3′)</dd>
+          <dt>Machine</dt><dd>RNA polymerase</dd>
+          <dt>Rules</dt><dd>A→U, T→A, G→C, C→G</dd>
+          <dt>Language</dt><dd>Nucleic acid → nucleic acid (same "alphabet")</dd>
+        </dl>
+      </div>
+      <div class="cmp tl">
+        <h4>Translation <span class="tag">STEP 2</span></h4>
+        <dl class="facts">
+          <dt>Where</dt><dd>Ribosome in the cytoplasm (or on rough ER)</dd>
+          <dt>Reads</dt><dd>mRNA, 3 bases (1 codon) at a time</dd>
+          <dt>Builds</dt><dd>Polypeptide (chain of amino acids)</dd>
+          <dt>Machines</dt><dd>Ribosome + tRNA</dd>
+          <dt>Rules</dt><dd>Codon ↔ anticodon; codon chart decides the amino acid</dd>
+          <dt>Language</dt><dd>Nucleotides → amino acids (new "language")</dd>
+        </dl>
+      </div>
+    </div>
+    <h4 style="margin:22px 0 10px">DNA vs. RNA at a glance</h4>
+    <div class="mol-grid">
+      <div class="mol"><b>Sugar</b><div class="two"><div><span>DNA</span>Deoxyribose</div><div><span>RNA</span>Ribose</div></div></div>
+      <div class="mol"><b>Bases</b><div class="two"><div><span>DNA</span>A T G C</div><div><span>RNA</span>A <span style="display:inline;color:var(--U);font-weight:700;font-size:inherit;letter-spacing:0">U</span> G C</div></div></div>
+      <div class="mol"><b>Strands</b><div class="two"><div><span>DNA</span>Double helix</div><div><span>RNA</span>Single strand</div></div></div>
+      <div class="mol"><b>Job</b><div class="two"><div><span>DNA</span>Long-term storage</div><div><span>RNA</span>Short-term messenger</div></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div><div class="kicker" style="color:var(--lime)"><span class="dot"></span>Mini-game</div><h3>Base-Pair Blitz</h3></div><p>You are RNA polymerase. Match as many DNA bases as you can in 20 seconds.</p></div>
+    <div class="blitz">
+      <div class="blitz-stage" id="blitzStage">
+        <div class="blitz-pair">
+          <div><div class="blitz-lab">DNA TEMPLATE</div><span class="base bT" id="blitzDna">T</span></div>
+          <svg width="40" height="20" viewBox="0 0 40 20"><path d="M2 10h30m-6-6 6 6-6 6" stroke="#9ba7d4" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+          <div><div class="blitz-lab">mRNA</div><span class="base empty" id="blitzRna">?</span></div>
+        </div>
+        <div class="timebar" style="max-width:300px"><i id="blitzTime"></i></div>
+        <div class="keypad" id="blitzKeys">
+          <button class="key kA" data-b="A" disabled>A</button><button class="key kU" data-b="U" disabled>U</button><button class="key kG" data-b="G" disabled>G</button><button class="key kC" data-b="C" disabled>C</button><button class="key kT" data-b="T" disabled>T</button>
+        </div>
+        <div class="small muted">Tip: use your keyboard (A, U, G, C, T)</div>
+      </div>
+      <div>
+        <div class="stats">
+          <div class="stat"><b id="blitzScore">0</b><span>Score</span></div>
+          <div class="stat"><b id="blitzStreak">0</b><span>Streak</span></div>
+          <div class="stat"><b id="blitzBest">0</b><span>Best</span></div>
+        </div>
+        <p class="muted small" style="margin:14px 0">Watch out: the <b style="color:var(--T)">T</b> key is a trap. RNA never contains thymine. Score 12 or more to earn the <b>Pair Pro</b> badge.</p>
+        <button class="btn" id="blitzStart">⚡ Start Blitz</button>
+        <div class="fb" id="blitzFb"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head">
+      <div><div class="kicker"><span class="dot"></span>The decoder</div><h3>The Genetic Code (mRNA Codon Chart)</h3></div>
+      <div class="lookup"><input id="lookupIn" maxlength="3" placeholder="AUG" aria-label="Look up a codon"><span class="lookup-out" id="lookupOut">Type any codon</span></div>
+    </div>
+    <p class="muted small" style="margin-top:-6px">Find the 1st base on the left, the 2nd base across the top, then the 3rd base inside the box. There are 64 codons and only 20 amino acids, so most amino acids have several codons. <b style="color:var(--A)">AUG</b> (Met) is the start signal, and three codons mean <b>Stop</b>.</p>
+    <div class="ctab-wrap" id="conceptTable"></div>
+    <div class="legend"><span><i style="background:var(--np)"></i>Nonpolar (hydrophobic)</span><span><i style="background:var(--pol)"></i>Polar (hydrophilic)</span><span><i style="background:var(--acid)"></i>Acidic (− charge)</span><span><i style="background:var(--bas)"></i>Basic (+ charge)</span><span><i style="background:var(--stop)"></i>Stop</span></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div><div class="kicker"><span class="dot"></span>Vocabulary</div><h3>Flip the Cards</h3></div><p>Tap a card to reveal its meaning. Flip all 10.</p></div>
+    <div class="flips" id="flips"></div>
+    <details class="deep" style="margin-top:18px">
+      <summary>🔬 Honors Deep Dive: details that real cells add</summary>
+      <div class="dbody">
+        <p><b>Why three bases per codon?</b> With 4 bases, 1-letter "words" give 4 options, and 2-letter words give 4² = 16, which is not enough for 20 amino acids. 3-letter words give 4³ = 64, which is more than enough. That's why the code is <b>redundant</b>: several codons can mean the same amino acid.</p>
+        <p><b>Direction matters.</b> RNA polymerase reads the template strand 3′→5′ and builds mRNA 5′→3′. The mRNA matches the DNA <i>coding strand</i>, except it has U where the coding strand has T.</p>
+        <p><b>mRNA processing (eukaryotes).</b> Before it leaves the nucleus, the first copy (pre-mRNA) gets a protective <b>5′ cap</b> and a <b>poly-A tail</b>. Non-coding <b>introns</b> are cut out and the <b>exons</b> are spliced together.</p>
+        <p><b>Reading frame.</b> The ribosome starts at AUG and reads non-overlapping triplets. Adding or removing one base shifts every codon after it. This is called a <b>frameshift</b>.</p>
+        <p><b>Universal code.</b> Nearly all organisms use the same codon chart. That's why bacteria can be engineered to make human insulin.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div><div class="kicker" style="color:var(--pink)"><span class="dot"></span>Check yourself</div><h3>Concept Check</h3></div><p>Get all 5 right to earn the Concept Captain badge.</p></div>
+    <div id="conceptQuiz"></div>
+  </div>
+  <div class="next-tab"><button class="btn pink" data-goto="phenom">Next: The Phenomenon →</button></div>
+</section>
+
+<!-- =========================== TAB 2: PHENOMENON =========================== -->
+<section class="panel" id="p-phenom">
+  <div class="card case-hero glow">
+    <svg class="mtn" viewBox="0 0 1100 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1446"/><stop offset=".7" stop-color="#5b2a6e"/><stop offset="1" stop-color="#c2507a"/></linearGradient>
+        <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2f78"/><stop offset="1" stop-color="#1a1540"/></linearGradient>
+        <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241c55"/><stop offset="1" stop-color="#0d0b26"/></linearGradient>
+      </defs>
+      <rect width="1100" height="300" fill="url(#sky)"/>
+      <g fill="#fff" opacity=".7"><circle cx="80" cy="40" r="1.4"/><circle cx="200" cy="80" r="1"/><circle cx="330" cy="30" r="1.6"/><circle cx="520" cy="60" r="1"/><circle cx="640" cy="25" r="1.3"/><circle cx="820" cy="50" r="1"/><circle cx="980" cy="35" r="1.5"/><circle cx="1050" cy="90" r="1"/></g>
+      <circle cx="880" cy="120" r="34" fill="#fde68a" opacity=".9"/>
+      <path d="M0 230 L140 120 L230 190 L380 70 L470 150 L560 100 L700 200 L820 110 L960 190 L1100 130 L1100 300 L0 300Z" fill="url(#m1)"/>
+      <path d="M380 70 L410 95 L395 92 L380 105 L365 90 L352 94Z M820 110 L845 132 L832 130 L820 140 L808 128 L798 131Z" fill="#e0e7ff" opacity=".8"/>
+      <path d="M0 260 L170 190 L300 240 L450 175 L620 250 L780 185 L940 245 L1100 200 L1100 300 L0 300Z" fill="url(#m2)"/>
+      <path id="trail" d="M60 290 C200 270 260 250 340 232 S520 200 600 214 S760 205 820 188" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 7" fill="none" opacity=".7"/>
+      <g id="runner"><circle r="9" fill="#f472b6"/><circle r="17" fill="none" stroke="#f472b6" stroke-opacity=".5"><animate attributeName="r" values="10;22;10" dur="1.6s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values=".7;0;.7" dur="1.6s" repeatCount="indefinite"/></circle></g>
+    </svg>
+    <div class="readout">
+      <div><b id="roAlt">0 m</b><span>ALTITUDE</span></div>
+      <div><b id="roO2">100%</b><span>O₂ PER BREATH</span></div>
+    </div>
+    <div class="case-overlay">
+      <div class="case-tag">CASE FILE #HBB-11 · THE MYSTERY AT 3,000 METERS</div>
+      <div class="story-text" id="storyText"></div>
+      <div class="row-btns" style="justify-content:space-between">
+        <div class="story-dots" id="storyDots"></div>
+        <div class="row-btns"><button class="btn ghost sm" id="storyBack">← Back</button><button class="btn pink" id="storyNext">Next →</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card dq">
+    <div class="kicker" style="color:var(--pink)"><span class="dot"></span>Driving question</div>
+    <h2>How can a change in just <em>one letter</em> of DNA change the shape of a cell and make a healthy athlete collapse?</h2>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div><div class="kicker"><span class="dot"></span>Virtual microscope</div><h3>Look Inside the Capillaries</h3></div><p>Compare blood samples and change the oxygen level. What do you notice?</p></div>
+    <div class="sim-wrap">
+      <div class="scope"><canvas id="vessel"></canvas><div class="scope-badge" id="scopeBadge">SAMPLE: TYPICAL BLOOD</div></div>
+      <div>
+        <div class="ctrl">
+          <label>Blood sample</label>
+          <div class="seg" id="sampleSeg">
+            <button data-m="typical" class="on">Typical</button>
+            <button data-m="trait">Jordan</button>
+            <button data-m="disease">Patient X</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <label>Oxygen available <span id="o2Lab">100% · sea level, resting</span></label>
+          <input type="range" id="o2" min="55" max="100" value="100" aria-label="Oxygen level">
+        </div>
+        <div class="mrow"><div><span>Sickled cells</span><b id="mSick">0%</b></div><div class="meter"><i id="mSickBar" style="background:linear-gradient(90deg,var(--amber),var(--bad))"></i></div></div>
+        <div class="mrow"><div><span>Blood flow through the capillary</span><b id="mFlow">100%</b></div><div class="meter"><i id="mFlowBar" style="background:linear-gradient(90deg,var(--cyan),var(--good))"></i></div></div>
+        <p class="small muted" style="margin-top:12px"><b>Patient X</b> is another patient with a related condition. Compare them to Jordan. You'll find out why they differ in the evidence below.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div><div class="kicker" style="color:var(--amber)"><span class="dot"></span>Evidence board</div><h3>Open the Clue Files</h3></div><p><span id="clueCount">0</span>/4 clues opened</p></div>
+    <div class="clues" id="clues"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card nw">
+      <h4>👀 I notice…</h4>
+      <textarea id="notice" rows="4" placeholder="What patterns did you see in the microscope and clue files?"></textarea>
+    </div>
+    <div class="card nw">
+      <h4>🤔 I wonder…</h4>
+      <textarea id="wonder" rows="4" placeholder="What questions do you have? What would you want to test?"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div><div class="kicker" style="color:var(--pink)"><span class="dot"></span>Make a prediction</div><h3>What's your initial explanation?</h3></div><p>You'll test this in Tab 4.</p></div>
+    <div class="hyps" id="hyps"></div>
+    <div class="ctrl" style="margin-top:16px">
+      <label>How confident are you? <span id="confLab">50%</span></label>
+      <input type="range" id="conf" min="0" max="100" value="50" aria-label="Confidence">
+    </div>
+    <button class="btn pink" id="lockHyp" disabled>🔒 Lock in my prediction</button>
+    <div class="locked-msg" id="lockedMsg">Prediction locked! To test it, you need to understand how DNA becomes protein. Practice with a basic example in Tab 3, then crack Jordan's case in Tab 4.</div>
+  </div>
+  <div class="next-tab"><button class="btn pink" data-goto="basic">Next: Build a Protein →</button></div>
+</section>
+
+<!-- =========================== TAB 3: BASIC EXAMPLE =========================== -->
+<section class="panel" id="p-basic">
+  <div class="card glow">
+    <div class="sec-head">
+      <div><div class="kicker"><span class="dot"></span>Basic example · Secret gene <span id="geneNum">#1</span></div><h3>Decode the Secret Gene</h3></div>
+      <p>This gene hides a secret word. Each amino acid has a one-letter code. Transcribe and translate to reveal it.</p>
+    </div>
+    <div class="stepper" id="bStepper">
+      <div class="stp" data-s="0"><i>1</i>Unzip</div>
+      <div class="stp" data-s="1"><i>2</i>Transcribe</div>
+      <div class="stp" data-s="2"><i>3</i>Export</div>
+      <div class="stp" data-s="3"><i>4</i>Translate</div>
+      <div class="stp" data-s="4"><i>5</i>Decode</div>
+    </div>
+
+    <div class="stage" id="bStage">
+      <div id="bTxView">
+        <div class="strands" id="bStrands">
+          <div class="srow coding-row"><div class="rlab"><b>DNA coding</b>strand</div><span class="cap">5′</span><div class="strand" id="bCoding"></div><span class="cap">3′</span></div>
+          <div class="srow bonds"><div class="rlab"></div><span class="cap"></span><div class="strand" id="bBonds"></div><span class="cap"></span></div>
+          <div class="srow"><div class="rlab"><b>DNA template</b>strand</div><span class="cap">3′</span><div class="strand" id="bTemplate"></div><span class="cap">5′</span></div>
+          <div class="srow mrna-row"><div class="rlab"><b style="color:var(--U)">mRNA</b>being built</div><span class="cap">5′</span><div class="strand" id="bMrna"></div><span class="cap">3′</span></div>
+          <div class="rnap" id="rnap"><span>RNA POLYMERASE</span></div>
+        </div>
+      </div>
+      <div id="bTlView" hidden>
+        <div class="tl-area">
+          <div class="rlab" style="width:auto;margin-bottom:6px"><b>Growing polypeptide</b></div>
+          <div class="chain" id="bChain"></div>
+          <div class="track" id="bTrack"></div>
+        </div>
+        <div class="aa-legend"><span><i style="background:var(--np)"></i>Nonpolar</span><span><i style="background:var(--pol)"></i>Polar</span><span><i style="background:var(--acid)"></i>Acidic</span><span><i style="background:var(--bas)"></i>Basic</span></div>
+      </div>
+    </div>
+
+    <div class="b-controls">
+      <div class="instr"><div id="bInstr"></div><div class="fb" id="bFb"></div></div>
+      <div class="row-btns" id="bActions"></div>
+    </div>
+    <div id="bKeypadWrap" style="margin-top:14px;display:none">
+      <div class="keypad" id="bKeys">
+        <button class="key kA" data-b="A">A</button><button class="key kU" data-b="U">U</button><button class="key kG" data-b="G">G</button><button class="key kC" data-b="C">C</button><button class="key kT" data-b="T">T</button>
+      </div>
+    </div>
+    <div class="choices" id="bChoices"></div>
+    <div class="reveal-box" id="bReveal">
+      <div class="kicker" style="justify-content:center"><span class="dot"></span>Secret message decoded</div>
+      <div class="secret" id="bSecret">MAGIC</div>
+      <p class="muted" id="bRevealTxt"></p>
+      <div class="row-btns" style="justify-content:center;margin-top:10px">
+        <button class="btn" id="bNewGene">🧬 Decode another secret gene</button>
+        <button class="btn ghost" data-goto="apply">Go solve Jordan's case →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="card"><div class="kicker" style="color:var(--U)"><span class="dot"></span>Remember</div><h4 style="margin-bottom:6px">Template → mRNA</h4><p class="small muted">The mRNA is <b>complementary</b> to the template strand, so it looks like the coding strand with <b>U</b> in place of T. Check it yourself in the diagram above.</p></div>
+    <div class="card"><div class="kicker" style="color:var(--violet)"><span class="dot"></span>Remember</div><h4 style="margin-bottom:6px">Codon ↔ Anticodon</h4><p class="small muted">Each tRNA has an <b>anticodon</b> that base-pairs with an mRNA codon. That's how the right amino acid gets delivered.</p></div>
+    <div class="card"><div class="kicker" style="color:var(--pink)"><span class="dot"></span>Remember</div><h4 style="margin-bottom:6px">Start &amp; Stop</h4><p class="small muted">Translation begins at <b>AUG</b> (Met). At a <b>stop codon</b> (UAA, UAG, UGA), no tRNA fits. A <b>release factor</b> frees the finished chain.</p></div>
+  </div>
+</section>
+
+<!-- =========================== TAB 4: APPLY =========================== -->
+<section class="panel" id="p-apply">
+  <div class="card glow">
+    <div class="kicker" style="color:var(--pink)"><span class="dot"></span>Back to the case</div>
+    <h2 style="font-size:clamp(1.4rem,3.2vw,2rem);margin-bottom:8px">Solve Jordan's Mystery</h2>
+    <p class="muted">You have the tools now. Follow the trail from Jordan's DNA to their red blood cells and explain the phenomenon with evidence.</p>
+  </div>
+
+  <!-- Mission 1 -->
+  <div class="card">
+    <div class="mission">Mission 1 · Gene Detective</div>
+    <div class="sec-head"><div><h3>Find the Difference in the HBB Gene</h3></div><p>HBB is the gene for beta-globin, a part of hemoglobin. These are the first 9 codons.</p></div>
+    <div class="gene-rows" id="geneRows"></div>
+    <div class="task" id="t1"><h4><span class="n">1</span>Click the ONE base in Jordan's variant gene that differs from the typical gene.</h4><div class="fb" id="t1fb"></div></div>
+    <div class="task lock" id="t2"><h4><span class="n">2</span>Transcribe codon #7 for both genes (write the mRNA codon, 5′→3′).</h4>
+      <div class="cin">
+        <div><label>Typical mRNA codon #7</label><input id="c7a" maxlength="3" autocomplete="off"></div>
+        <div><label>Jordan's variant mRNA codon #7</label><input id="c7b" maxlength="3" autocomplete="off"></div>
+        <button class="btn sm" id="c7check">Check</button>
+      </div>
+      <div class="fb" id="t2fb"></div>
+    </div>
+    <div class="task lock" id="t3"><h4><span class="n">3</span>Translate both codons. Use the codon chart (🧬 button, bottom right).</h4>
+      <div class="cin" style="gap:24px">
+        <div><label>Typical codon <b class="mono" id="t3a">GAG</b> codes for…</label><div class="aapick" id="pickA"></div></div>
+        <div><label>Variant codon <b class="mono" id="t3b">GUG</b> codes for…</label><div class="aapick" id="pickB"></div></div>
+      </div>
+      <div class="fb" id="t3fb"></div>
+    </div>
+    <div class="prot-compare" id="protCompare">
+      <div class="task ok" style="margin-top:14px">
+        <h4><span class="n">✓</span>The translated proteins, side by side</h4>
+        <div class="pline" id="plA"></div>
+        <div class="pline" id="plB"></div>
+        <div class="insight">🔍 <b>One base → one codon → one amino acid.</b> Glutamic acid (Glu) is <b style="color:var(--acid)">negatively charged and hydrophilic</b>, so it is comfortable in water. Valine (Val) is <b style="color:var(--np)">nonpolar and hydrophobic</b>, so it avoids water. That swap sits on the <i>outside</i> surface of the hemoglobin molecule.<br><span class="small muted">Note: scientists call this mutation "Glu6Val" because the starting Met is trimmed off after translation, so this becomes amino acid #6.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mission 2 -->
+  <div class="card">
+    <div class="mission">Mission 2 · Protein Lab</div>
+    <div class="sec-head"><div><h3>Zoom Into a Red Blood Cell</h3></div><p>Each red blood cell holds about 270 million hemoglobin molecules. Here's a simplified view.</p></div>
+    <div class="lab-wrap">
+      <div class="hb-stage"><canvas id="hbCanvas"></canvas>
+        <div class="hb-key"><span><i style="background:#fda4af"></i>hemoglobin</span><span><i style="background:#60a5fa"></i>Glu (charged)</span><span><i style="background:#facc15"></i>Val (sticky)</span><span><i style="background:#fff"></i>O₂</span></div>
+      </div>
+      <div>
+        <div class="ctrl"><label>Hemoglobin type</label><div class="seg" id="hbType"><button data-v="A" class="on">Typical (Glu)</button><button data-v="S">Variant (Val)</button></div></div>
+        <div class="ctrl"><label>Oxygen level</label><div class="seg" id="hbO2"><button data-v="high" class="on">High O₂</button><button data-v="low">Low O₂</button></div></div>
+        <div class="hb-status" id="hbStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mission 3 -->
+  <div class="card">
+    <div class="mission">Mission 3 · Mutation Lab</div>
+    <div class="sec-head"><div><h3>Be the Mutation</h3></div><p>Click any base on the template strand to substitute, insert, or delete. Watch the mRNA and the protein update live.</p></div>
+    <div class="mutlab" id="mutLab">
+      <div style="display:flex;gap:6px">
+        <div class="mlabels" id="mLabels"></div>
+        <div class="mut-gene" id="mutGene"></div>
+      </div>
+      <div class="pop-menu" id="popMenu"></div>
+      <div class="mut-result">
+        <div class="mtype" id="mType">No mutation</div>
+        <div id="mExplain" class="small">This is a mini-version of the typical HBB gene (with a stop codon added). Make a change and see what happens.</div>
+      </div>
+      <div class="row-btns" style="margin-top:12px"><button class="btn ghost sm" id="mReset">↺ Reset gene</button><button class="btn ghost sm" id="mRandom">🎲 Random mutation</button></div>
+      <h4 style="margin-top:18px">Challenges <span class="muted small">(complete all 5 for Mutation Master)</span></h4>
+      <div class="challenges" id="chals"></div>
+    </div>
+  </div>
+
+  <!-- Mission 4 -->
+  <div class="card">
+    <div class="mission">Mission 4 · Explain It</div>
+    <div class="sec-head"><div><h3>Build the Cause-and-Effect Chain</h3></div><p>Drag the steps (or use the arrows) into the correct order, from DNA to symptoms.</p></div>
+    <ul class="order" id="order"></ul>
+    <div class="row-btns" style="margin-top:12px"><button class="btn" id="orderCheck">Check my chain</button><button class="btn ghost sm" id="orderShuffle">Shuffle</button><span class="fb" id="orderFb"></span></div>
+
+    <div class="hyp-revisit" id="hypRevisit" style="margin-top:22px"></div>
+
+    <div class="cer">
+      <h4 style="margin-top:22px">Write your scientific explanation (CER)</h4>
+      <label><span style="background:rgba(34,211,238,.18);color:var(--cyan)">CLAIM</span>What caused Jordan's symptoms?</label>
+      <textarea id="cerC" rows="2" placeholder="Jordan's red blood cells sickled at high altitude because…"></textarea>
+      <label><span style="background:rgba(251,191,36,.18);color:var(--amber)">EVIDENCE</span>What data from this lab supports your claim?</label>
+      <textarea id="cerE" rows="3" placeholder="In the HBB gene, the template base… The mRNA codon changed from… The amino acid changed from… In the microscope…"></textarea>
+      <label><span style="background:rgba(244,114,182,.18);color:var(--pink)">REASONING</span>Connect the evidence to the claim using transcription and translation.</label>
+      <textarea id="cerR" rows="4" placeholder="Because DNA is transcribed into mRNA and mRNA is translated into protein, a change in DNA…"></textarea>
+    </div>
+  </div>
+
+  <!-- Mission 5 -->
+  <div class="card">
+    <div class="mission">Mission 5 · Challenge Round</div>
+    <div class="sec-head"><div><h3>Prove It: Apply Your Understanding</h3></div><p>Get all 6 right to earn the Honors Scholar badge.</p></div>
+    <div id="applyQuiz"></div>
+  </div>
+
+  <div class="card ext">
+    <div class="kicker" style="color:var(--lime)"><span class="dot"></span>Extension · Evolution connection</div>
+    <h3 style="margin-bottom:8px">If it can be harmful, why is the sickle cell allele so common?</h3>
+    <p>Sickle cell trait is most common in people whose ancestors lived where <b>malaria</b> was widespread: parts of Africa, the Mediterranean, the Middle East, and India. The malaria parasite spends part of its life cycle inside red blood cells. In people with sickle cell trait, infected cells are more likely to sickle and be removed by the spleen. This gives them partial protection against severe malaria.</p>
+    <p class="muted small">Most people with sickle cell trait live completely normal, healthy lives. Athletes with the trait can train safely by staying hydrated, building up intensity gradually, and resting when they feel unwell.</p>
+    <textarea id="extA" rows="3" placeholder="Use natural selection to explain why a 'harmful' allele can stay common in a population…"></textarea>
+    <div class="row-btns" style="margin-top:10px"><button class="btn ghost sm" id="extShow">Show a model answer</button></div>
+    <div class="insight" id="extModel" style="display:none">In regions with malaria, people with <b>one</b> copy of the allele (sickle cell trait) were more likely to survive malaria and have children than people with zero copies. So the allele was passed on more often, even though having <b>two</b> copies causes sickle cell disease. The environment determines whether an allele is helpful or harmful. This is called a <b>heterozygote advantage</b>.</div>
+  </div>
+
+  <div class="card">
+    <div class="kicker"><span class="dot"></span>Turn it in</div>
+    <h3 style="margin-bottom:10px">Copy My Work</h3>
+    <div class="cin" style="align-items:center"><div style="flex:1;min-width:200px"><input class="txt" id="stuName" placeholder="Your name"></div><button class="btn" id="copyWork">📋 Copy my work</button></div>
+    <p class="small muted">This copies your notices, wonders, prediction, CER, quiz scores, and badges. Paste it into Google Classroom or a doc.</p>
+    <textarea id="workOut" rows="6" style="display:none;margin-top:10px" readonly></textarea>
+  </div>
+</section>
+
+<footer>Gene → Protein Lab · Transcription &amp; Translation · Your progress is saved in this browser when possible.</footer>
+</div>
+
+<!-- codon drawer -->
+<button class="fab" id="fab">🧬 <span>Codon Chart</span></button>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Codon chart">
+  <button class="x" id="drawerX" aria-label="Close">✕</button>
+  <div class="kicker"><span class="dot"></span>Quick reference</div>
+  <h3 style="margin-bottom:12px">mRNA Codon Chart</h3>
+  <div class="lookup" style="margin-bottom:12px"><input id="lookupIn2" maxlength="3" placeholder="GAG" aria-label="Look up a codon"><span class="lookup-out" id="lookupOut2">Type a codon to find it</span></div>
+  <div class="ctab-wrap" id="drawerTable"></div>
+  <div class="legend"><span><i style="background:var(--np)"></i>Nonpolar</span><span><i style="background:var(--pol)"></i>Polar</span><span><i style="background:var(--acid)"></i>Acidic</span><span><i style="background:var(--bas)"></i>Basic</span><span><i style="background:var(--stop)"></i>Stop</span></div>
+</aside>
+
+<div class="modal" id="badgeModal"><div class="scrim on" data-close></div><div class="box"><button class="x" data-close style="position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.04)">✕</button><div class="kicker" style="color:var(--amber)"><span class="dot"></span>Achievements</div><h3>Your Badges</h3><div class="badges" id="badgeGrid"></div></div></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+(()=>{
+"use strict";
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const CODE="FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG", RB="UCAG";
+const AA={A:['Ala','Alanine','np'],R:['Arg','Arginine','bas'],N:['Asn','Asparagine','pol'],D:['Asp','Aspartic acid','acid'],C:['Cys','Cysteine','pol'],E:['Glu','Glutamic acid','acid'],Q:['Gln','Glutamine','pol'],G:['Gly','Glycine','np'],H:['His','Histidine','bas'],I:['Ile','Isoleucine','np'],L:['Leu','Leucine','np'],K:['Lys','Lysine','bas'],M:['Met','Methionine','np'],F:['Phe','Phenylalanine','np'],P:['Pro','Proline','np'],S:['Ser','Serine','pol'],T:['Thr','Threonine','pol'],W:['Trp','Tryptophan','np'],Y:['Tyr','Tyrosine','pol'],V:['Val','Valine','np'],'*':['Stop','Stop codon','stop']};
+const PROP={np:'nonpolar (hydrophobic)',pol:'polar (hydrophilic)',acid:'acidic (− charged)',bas:'basic (+ charged)',stop:'stop signal'};
+const tr=c=>{if(!c||c.length<3)return null;const i=RB.indexOf(c[0]),j=RB.indexOf(c[1]),k=RB.indexOf(c[2]);return(i<0||j<0||k<0)?null:CODE[16*i+4*j+k]};
+const D2R={A:'U',T:'A',G:'C',C:'G'}, R2D={U:'A',A:'T',C:'G',G:'C'}, RC={A:'U',U:'A',G:'C',C:'G'};
+const ALLC=[];for(const a of RB)for(const b of RB)for(const c of RB)ALLC.push(a+b+c);
+const codonsFor=aa=>ALLC.filter(c=>tr(c)===aa);
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const tile=(b,cls='')=>`<span class="base b${b} ${cls}">${b}</span>`;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const chunk=(s,n=3)=>{const o=[];for(let i=0;i<s.length;i+=n)o.push(s.slice(i,i+n));return o};
+const aaBead=(a,extra='')=>`<span class="aa p-${AA[a][2]} ${extra}" title="${AA[a][1]}: ${PROP[AA[a][2]]}"><span class="ab">${AA[a][0]}</span><span class="let">${a}</span></span>`;
+
+/* ---------------- state ---------------- */
+const KEY='gene2protein_lab_v1';
+let S={xp:0,badges:{},done:{},notes:{},decoded:0,blitzBest:0,mut:{},hyp:null,conf:50,locked:false,clues:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const BADGES={
+  pair:['⚡','Pair Pro','Score 12+ in Base-Pair Blitz'],
+  concept:['🧠','Concept Captain','Ace the Concept Check'],
+  case:['🕵️','Case Opener','Open all clues and lock a prediction'],
+  tx:['📝','Transcriber','Transcribe a gene'],
+  tl:['🧩','Translator','Translate an mRNA'],
+  code:['🔐','Codebreaker','Decode 3 secret genes'],
+  detect:['🔎','Gene Detective','Find and translate the HBB mutation'],
+  mutant:['🧪','Mutation Master','Complete all mutation challenges'],
+  explain:['🔗','Chain Builder','Order the cause-and-effect chain'],
+  scholar:['🎓','Honors Scholar','Ace the Challenge Round']
+};
+const TASKS={concept:['journey','blitz','cquiz','vocab'],phenom:['story','sim','clues','hyp'],basic:['tx','tl','decode'],apply:['detect','protein','mut','chain','aquiz']};
+
+function toast(html,cls=''){const t=document.createElement('div');t.className='toast '+cls;t.innerHTML=html;$('#toasts').appendChild(t);setTimeout(()=>{t.style.transition='.4s';t.style.opacity='0';t.style.transform='translateY(10px)'},2600);setTimeout(()=>t.remove(),3100)}
+function hud(){$('#xpVal').textContent=S.xp;$('#badgeCount').textContent=Object.keys(S.badges).length}
+function addXP(n,label){S.xp+=n;save();hud();const p=$('#xpPill');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');toast(`<b>+${n} XP</b> · ${label}`)}
+function award(id){if(S.badges[id])return;S.badges[id]=Date.now();save();hud();const b=BADGES[id];setTimeout(()=>toast(`${b[0]} Badge unlocked: <b>${b[1]}</b>`,'badge'),400);confetti()}
+function markDone(id,xp,label){if(S.done[id])return false;S.done[id]=1;save();if(xp)addXP(xp,label);progress();return true}
+function progress(){for(const [tab,ids] of Object.entries(TASKS)){const n=ids.filter(i=>S.done[i]).length;const b=$(`.tab[data-tab="${tab}"]`);$('.prog i',b).style.width=(100*n/ids.length)+'%';b.classList.toggle('complete',n===ids.length)}}
+
+/* confetti */
+const cv=$('#confetti'),cctx=cv.getContext('2d');let parts=[],craf=null;
+function confetti(n=150){cv.width=innerWidth;cv.height=innerHeight;const cols=['#22d3ee','#a78bfa','#f472b6','#fbbf24','#34d399','#fb923c'];for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*220,y:innerHeight*.4,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,s:5+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:rand(cols),l:0});if(!craf)cloop()}
+function cloop(){cctx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l++;cctx.save();cctx.translate(p.x,p.y);cctx.rotate(p.r);cctx.fillStyle=p.c;cctx.globalAlpha=Math.max(0,1-p.l/140);cctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cctx.restore()});parts=parts.filter(p=>p.l<140&&p.y<cv.height+20);if(parts.length)craf=requestAnimationFrame(cloop);else{craf=null;cctx.clearRect(0,0,cv.width,cv.height)}}
+
+/* ---------------- tabs ---------------- */
+let curTab='concept';
+function showTab(t){curTab=t;$$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));$$('.panel').forEach(p=>p.classList.toggle('active',p.id==='p-'+t));try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}
+  if(t==='phenom')sim.start();else sim.stop();
+  if(t==='apply'){hb.start();renderHypRevisit();}else hb.stop();
+  if(t==='basic')requestAnimationFrame(()=>basic.relayout());
+}
+$$('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g)showTab(g.dataset.goto)});
+
+/* ---------------- codon tables ---------------- */
+function codonTable(el){let h='<table class="ctab"><thead><tr><th>1st ↓ · 2nd →</th>'+[...RB].map(b=>`<th>${tile(b,'sm')}</th>`).join('')+'<th>3rd</th></tr></thead><tbody>';
+  for(const a of RB){h+=`<tr><th>${tile(a,'sm')}</th>`;for(const b of RB){h+='<td>';for(const c of RB){const cd=a+b+c,x=tr(cd);h+=`<div class="cc p-${AA[x][2]}${cd==='AUG'?' start':''}" data-codon="${cd}" title="${AA[x][1]}"><b>${cd}</b><span>${AA[x][0]}</span></div>`}h+='</td>'}h+=`<td class="third">${[...RB].map(c=>`<div>${c}</div>`).join('')}</td></tr>`}
+  el.innerHTML=h+'</tbody></table>'}
+function hookLookup(inp,out,table){inp.addEventListener('input',()=>{let v=inp.value.toUpperCase().replace(/T/g,'U').replace(/[^UCAG]/g,'');inp.value=v;$$('.cc',table).forEach(c=>c.classList.toggle('hl',c.dataset.codon===v));if(v.length===3){const a=tr(v);out.innerHTML=`<b class="mono">${v}</b> → <b style="color:var(--${AA[a][2]})">${AA[a][1]} (${AA[a][0]})</b> · ${PROP[AA[a][2]]}`;const el=$(`.cc[data-codon="${v}"]`,table);if(el)el.scrollIntoView({block:'nearest',inline:'nearest'})}else out.textContent=v.length?'Keep typing…':'Type any codon'})}
+codonTable($('#conceptTable'));codonTable($('#drawerTable'));
+hookLookup($('#lookupIn'),$('#lookupOut'),$('#conceptTable'));hookLookup($('#lookupIn2'),$('#lookupOut2'),$('#drawerTable'));
+const openDrawer=o=>{$('#drawer').classList.toggle('open',o);$('#scrim').classList.toggle('on',o)};
+$('#fab').onclick=()=>openDrawer(true);$('#drawerX').onclick=()=>openDrawer(false);$('#scrim').onclick=()=>openDrawer(false);
+$('#badgeBtn').onclick=()=>{$('#badgeGrid').innerHTML=Object.entries(BADGES).map(([k,b])=>`<div class="bdg ${S.badges[k]?'got':''}"><div class="e">${b[0]}</div><b>${b[1]}</b><small>${b[2]}</small></div>`).join('');$('#badgeModal').classList.add('on')};
+$$('#badgeModal [data-close]').forEach(x=>x.onclick=()=>$('#badgeModal').classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){openDrawer(false);$('#badgeModal').classList.remove('on')}});
+
+/* ---------------- quiz component ---------------- */
+function quiz(el,qs,onDone){
+  function render(){let answered=0,right=0;
+    el.innerHTML=qs.map((q,i)=>{const opts=shuffle(q.o.map((t,j)=>({t,j})));return `<div class="q" data-i="${i}"><div class="q-h"><span class="qn">${i+1}</span><span>${q.q}</span></div><div class="opts">${opts.map(o=>`<button class="opt" data-j="${o.j}">${o.t}</button>`).join('')}</div><div class="why">${q.w}</div></div>`}).join('')+'<div class="row-btns"><div class="q-score"></div></div>';
+    $$('.q',el).forEach(qe=>{$$('.opt',qe).forEach(b=>b.onclick=()=>{if(qe.dataset.done)return;qe.dataset.done=1;answered++;const ok=b.dataset.j==='0';if(ok){right++;b.classList.add('right')}else{b.classList.add('wrong');$('.opt[data-j="0"]',qe).classList.add('right')}$$('.opt',qe).forEach(x=>x.disabled=true);$('.why',qe).classList.add('show');$('.why',qe).insertAdjacentHTML('afterbegin',ok?'<b style="color:var(--good)">Correct! </b>':'<b style="color:var(--bad)">Not quite. </b>');
+      if(answered===qs.length){const sc=$('.q-score',el);sc.innerHTML=`Score: <span style="color:${right===qs.length?'var(--good)':'var(--amber)'}">${right}/${qs.length}</span> `;const r=document.createElement('button');r.className='btn ghost sm';r.textContent='↺ Try again';r.onclick=render;sc.parentNode.appendChild(r);onDone(right,qs.length)}})})}
+  render()}
+
+/* =====================================================================
+   TAB 1: CONCEPT
+   ===================================================================== */
+(function journey(){
+  const g=$('#dnaG');let s1='',s2='',rungs='';const x0=100,x1=380,y=205,A=22,seq='ATGCGTACCGATTGCAGTCAGGCTAGCTTACG';
+  const cols={A:'#34d399',T:'#f87171',G:'#facc15',C:'#60a5fa'};
+  for(let x=x0;x<=x1;x+=3){const t=(x-x0)/22;s1+=(x===x0?'M':'L')+x+','+(y+Math.sin(t)*A).toFixed(1);s2+=(x===x0?'M':'L')+x+','+(y-Math.sin(t)*A).toFixed(1)}
+  let k=0;for(let x=x0+5;x<x1;x+=10,k++){const t=(x-x0)/22;rungs+=`<line x1="${x}" y1="${(y+Math.sin(t)*A).toFixed(1)}" x2="${x}" y2="${(y-Math.sin(t)*A).toFixed(1)}" stroke="${cols[seq[k%seq.length]]}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`}
+  g.innerHTML=rungs+`<path d="${s1}" stroke="#c4b5fd" stroke-width="4" fill="none"/><path d="${s2}" stroke="#f0abfc" stroke-width="4" fill="none"/><rect id="geneHL" x="180" y="168" width="130" height="74" rx="16" fill="rgba(34,211,238,.06)" stroke="#22d3ee" stroke-width="2.5" stroke-dasharray="6 5" opacity="0"/><text id="geneLbl" x="245" y="160" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#22d3ee" opacity="0">ONE GENE</text><g id="polyG" opacity="0"><ellipse cx="196" cy="205" rx="22" ry="32" fill="#22d3ee" opacity=".35" stroke="#22d3ee" stroke-width="2"/><text x="196" y="252" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#67e8f9">RNA pol</text></g>`;
+  let w='M0,0';for(let i=0;i<8;i++)w+=(i%2?' q10.6,9 21.25,0':' q10.6,-9 21.25,0');
+  let ticks='';const mcols=['#34d399','#fb923c','#facc15','#60a5fa'];for(let i=0;i<16;i++){ticks+=`<line x1="${6+i*10.6}" y1="4" x2="${6+i*10.6}" y2="14" stroke="${mcols[(i*7)%4]}" stroke-width="3" stroke-linecap="round"/>`}
+  $('#mrnaG').innerHTML=`<path id="mrnaPath" d="${w}" stroke="#fb923c" stroke-width="4" fill="none" stroke-linecap="round"/>${ticks}<text x="85" y="32" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="700" fill="#fdba74">mRNA</text>`;
+  const ch=$('#chainG');let beads='';const bc=['#fbbf24','#34d399','#fb7185','#60a5fa','#fbbf24','#34d399','#fbbf24','#60a5fa','#fb7185'];
+  for(let i=0;i<9;i++){const a=-Math.PI/2-i*.32;const cx=600+Math.cos(a)*(30+i*9)-i*6,cy=160+Math.sin(a)*(20+i*6)-i*8;beads+=`<circle class="bead-svg" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="9" fill="${bc[i]}" opacity="0"/>`}
+  ch.innerHTML=beads+`<text id="protLbl" x="470" y="64" font-family="JetBrains Mono" font-size="11" font-weight="700" fill="#f9a8d4" opacity="0">POLYPEPTIDE → PROTEIN</text>`;
+
+  const INFO={
+    0:`<h4>Press play to follow a gene</h4><p class="muted">Watch how information flows from a gene in the nucleus to a finished protein in the cytoplasm. You can also click the numbered steps to explore each one.</p><dl class="facts"><dt>Input</dt><dd>One gene (a segment of DNA)</dd><dt>Output</dt><dd>One protein (a folded chain of amino acids)</dd></dl>`,
+    1:`<h4 style="color:var(--U)">① Transcription</h4><p><b>RNA polymerase</b> attaches near the start of a gene, unzips a small section of DNA, and builds a complementary strand of <b>messenger RNA</b> by reading the template strand.</p><dl class="facts"><dt>Where</dt><dd>Nucleus</dd><dt>Reads</dt><dd>DNA template strand</dd><dt>Makes</dt><dd>mRNA</dd><dt>Pairing</dt><dd>A–U · T–A · G–C · C–G</dd></dl>`,
+    2:`<h4 style="color:var(--cyan)">② Processing &amp; Export</h4><p>In eukaryotes, the mRNA is edited first. <b>Introns</b> are spliced out, and a <b>5′ cap</b> and <b>poly-A tail</b> are added. Then it exits through a <b>nuclear pore</b>. The DNA stays safely inside the nucleus.</p><dl class="facts"><dt>Why?</dt><dd>Protects the master copy; lets the cell make many mRNA copies</dd></dl>`,
+    3:`<h4 style="color:var(--pink)">③ Translation</h4><p>The <b>ribosome</b> clamps onto the mRNA and reads it one <b>codon</b> (3 bases) at a time. <b>tRNA</b> molecules with matching <b>anticodons</b> deliver amino acids, which are linked into a growing chain. The chain then <b>folds</b> into a working protein.</p><dl class="facts"><dt>Where</dt><dd>Ribosome (cytoplasm)</dd><dt>Reads</dt><dd>mRNA codons</dd><dt>Makes</dt><dd>Polypeptide → protein</dd></dl>`
+  };
+  const mr=$('#mrnaG'),tg=$('#trnaG'),pg=$('#polyG');
+  const path=()=>$('#mrnaPath');
+  function set(n){
+    $('#stepInfo').innerHTML=INFO[n];$$('.sbtn').forEach(b=>b.classList.toggle('on',+b.dataset.step===n));
+    $('#geneHL').setAttribute('opacity',n===1?1:0);$('#geneLbl').setAttribute('opacity',n===1?1:0);
+    pg.setAttribute('opacity',n===1?1:0);pg.classList.remove('moving');if(n===1){void pg.getBBox();requestAnimationFrame(()=>pg.classList.add('moving'))}
+    const p=path();const L=p.getTotalLength();p.style.strokeDasharray=L;
+    if(n===0){mr.style.opacity=0;mr.style.transform='translate(150px,292px)'}
+    if(n===1){mr.style.opacity=1;mr.style.transform='translate(150px,292px)';p.style.transition='none';p.style.strokeDashoffset=L;requestAnimationFrame(()=>requestAnimationFrame(()=>{p.style.transition='stroke-dashoffset 2s ease';p.style.strokeDashoffset=0}))}
+    if(n>=2){mr.style.opacity=1;p.style.strokeDashoffset=0;mr.style.transform='translate(515px,250px)'}
+    tg.style.opacity=n===3?1:0;tg.style.transform=n===3?'translate(583px,170px)':'translate(760px,60px)';
+    $$('.bead-svg').forEach((b,i)=>{b.style.transitionDelay=n===3?(0.9+i*.22)+'s':'0s';b.setAttribute('opacity',n===3?1:0)});
+    $('#protLbl').style.transition='opacity .5s '+(n===3?'2.8s':'0s');$('#protLbl').setAttribute('opacity',n===3?1:0);
+  }
+  set(0);
+  $$('.sbtn').forEach(b=>b.onclick=()=>set(+b.dataset.step));
+  let playing=false;
+  $('#playJourney').onclick=async()=>{if(playing)return;playing=true;set(0);await sleep(250);set(1);await sleep(2600);set(2);await sleep(2200);set(3);await sleep(3200);playing=false;markDone('journey',15,'Followed the gene journey')};
+  $('#resetJourney').onclick=()=>set(0);
+})();
+
+/* blitz */
+(function blitz(){
+  const keys=$$('#blitzKeys .key');let on=false,score=0,streak=0,cur='A',t0=0,raf=0;const DUR=20000;
+  $('#blitzBest').textContent=S.blitzBest||0;
+  function next(){let b;do{b=rand('ATGC')}while(b===cur&&Math.random()<.6);cur=b;const d=$('#blitzDna');d.className='base b'+b+' pop';d.textContent=b;const r=$('#blitzRna');r.className='base empty';r.textContent='?'}
+  function press(b){if(!on)return;const need=D2R[cur];const st=$('#blitzStage');st.classList.remove('flash-good','flash-bad');void st.offsetWidth;
+    if(b===need){score++;streak++;const r=$('#blitzRna');r.className='base b'+b+' pop';r.textContent=b;st.classList.add('flash-good');$('#blitzFb').className='fb good';$('#blitzFb').textContent=streak>=5?`🔥 ${streak} in a row!`:'Nice!';setTimeout(next,170)}
+    else{streak=0;st.classList.add('flash-bad');$('#blitzFb').className='fb bad';$('#blitzFb').textContent=b==='T'?'RNA has no T. Use U instead!':`${cur} pairs with ${need} in RNA.`}
+    $('#blitzScore').textContent=score;$('#blitzStreak').textContent=streak}
+  function tick(){const el=Date.now()-t0;$('#blitzTime').style.transform=`scaleX(${Math.max(0,1-el/DUR)})`;if(el>=DUR){end();return}raf=requestAnimationFrame(tick)}
+  function end(){on=false;keys.forEach(k=>k.disabled=true);$('#blitzStart').disabled=false;$('#blitzStart').textContent='⚡ Play again';
+    $('#blitzFb').className='fb good';$('#blitzFb').textContent=`Time! You matched ${score} bases.`;
+    if(score>(S.blitzBest||0)){S.blitzBest=score;save();$('#blitzBest').textContent=score}
+    markDone('blitz',10,'Played Base-Pair Blitz');if(score>=12)award('pair')}
+  $('#blitzStart').onclick=()=>{on=true;score=0;streak=0;$('#blitzScore').textContent=0;$('#blitzStreak').textContent=0;keys.forEach(k=>k.disabled=false);$('#blitzStart').disabled=true;$('#blitzFb').textContent='';next();t0=Date.now();cancelAnimationFrame(raf);tick()};
+  keys.forEach(k=>k.onclick=()=>press(k.dataset.b));
+  document.addEventListener('keydown',e=>{if(curTab!=='concept'||!on||e.target.matches('input,textarea'))return;const k=e.key.toUpperCase();if('AUGCT'.includes(k)&&k.length===1){e.preventDefault();press(k)}});
+})();
+
+/* vocab flips */
+(function vocab(){
+  const V=[['Gene','A segment of DNA that codes for a specific protein (or RNA).'],['Transcription','Copying a gene\'s DNA sequence into mRNA. Happens in the nucleus.'],['Translation','Reading mRNA codons to build a chain of amino acids at the ribosome.'],['RNA polymerase','The enzyme that unzips DNA and builds mRNA from the template strand.'],['mRNA','Messenger RNA: a single-stranded copy of a gene that travels to the ribosome.'],['Codon','A group of 3 mRNA bases that codes for one amino acid (or stop).'],['Anticodon','The 3 bases on a tRNA that are complementary to an mRNA codon.'],['tRNA','Transfer RNA: an adapter molecule that carries a specific amino acid to the ribosome.'],['Ribosome','The protein-building machine made of rRNA and proteins. Reads mRNA and links amino acids.'],['Amino acid','One of 20 building blocks of proteins. Its chemical properties shape how a protein folds.']];
+  const seen=new Set();
+  $('#flips').innerHTML=V.map((v,i)=>`<button class="flip" data-i="${i}"><div class="in"><div class="f"><b>${v[0]}</b><small>tap to flip</small></div><div class="b">${v[1]}</div></div></button>`).join('');
+  $$('.flip').forEach(f=>f.onclick=()=>{f.classList.toggle('on');seen.add(f.dataset.i);if(seen.size===V.length)markDone('vocab',10,'Reviewed all vocabulary')});
+})();
+
+quiz($('#conceptQuiz'),[
+  {q:'Where does transcription happen in a eukaryotic cell?',o:['In the nucleus','At the ribosome','In the cell membrane','In the cytoplasm only'],w:'DNA stays in the nucleus, so the mRNA copy must be made there.'},
+  {q:'A DNA template strand reads 3′-TAC GGA-5′. What mRNA is made?',o:['5′-AUG CCU-3′','5′-ATG CCT-3′','5′-UAC GGA-3′','5′-AUG GGA-3′'],w:'Pair each base: T→A, A→U, C→G, G→C, A→U. RNA uses U, never T.'},
+  {q:'Which molecule carries an anticodon?',o:['tRNA','mRNA','DNA','The amino acid'],w:'tRNA\'s anticodon base-pairs with the mRNA codon so the correct amino acid is delivered.'},
+  {q:'Why does the genetic code use 3-base codons instead of 2-base codons?',o:['2 bases give only 16 combinations, too few for 20 amino acids','3 bases are easier for ribosomes to see','DNA has 3 strands','Each amino acid has exactly 3 atoms'],w:'4² = 16 < 20, but 4³ = 64, which is enough for all 20 amino acids plus start and stop signals.'},
+  {q:'GGU, GGC, GGA, and GGG all code for glycine. This shows the genetic code is…',o:['Redundant (more than one codon per amino acid)','Ambiguous (one codon, many amino acids)','Overlapping','Different in every organism'],w:'Redundancy means some mutations (especially in the 3rd base) don\'t change the amino acid at all.'}
+],(r,n)=>{markDone('cquiz',20,'Concept Check complete');if(r===n)award('concept')});
+
+/* =====================================================================
+   SHAPES (shared by microscope + protein lab)
+   ===================================================================== */
+const NP=48,CIRC=[],SICK=[];
+for(let i=0;i<NP;i++){const a=(-20+360*i/NP)*Math.PI/180;CIRC.push([Math.cos(a),-Math.sin(a)*.92])}
+{const h=NP/2;for(let i=0;i<h;i++){const a=(-20+220*i/(h-1))*Math.PI/180;SICK.push([Math.cos(a)*1.35,-Math.sin(a)+.33])}
+ for(let i=0;i<h;i++){const a=(162.6-145.2*i/(h-1))*Math.PI/180;SICK.push([.985*Math.cos(a)*1.35,-(-.635+.985*Math.sin(a))+.33])}}
+function cellPath(ctx,s){ctx.beginPath();for(let i=0;i<NP;i++){const x=CIRC[i][0]+(SICK[i][0]-CIRC[i][0])*s,y=CIRC[i][1]+(SICK[i][1]-CIRC[i][1])*s;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath()}
+
+/* =====================================================================
+   TAB 2: PHENOMENON
+   ===================================================================== */
+(function story(){
+  const SL=[
+    {t:'Meet <b>Jordan</b>, 15, the fastest runner on their cross-country team. Jordan has never had a serious health problem.',alt:0,o2:100,p:0},
+    {t:'This summer, the team travels to a training camp high in the Rocky Mountains, <b>3,000 meters above sea level</b>. Up here, each breath carries about <b>30% less oxygen</b>.',alt:3000,o2:70,p:.45},
+    {t:'On day three, during a hard uphill run, Jordan suddenly feels <b>sharp pain</b> on the left side of their abdomen. Their legs cramp and they are overwhelmed by exhaustion. Teammates help them down the trail.',alt:3100,o2:68,p:.78},
+    {t:'At the clinic, a doctor looks at a drop of Jordan\'s blood under a microscope and sees something unusual. Some red blood cells aren\'t round. They\'re <b>curved and pointed, like a crescent moon</b>.',alt:3100,o2:68,p:1},
+    {t:'Genetic testing reveals Jordan has <b>sickle cell trait</b>: one of their two copies of a gene called <b>HBB</b> is slightly different. It differs by <b>just one DNA base</b>. Your job: figure out how that could cause all of this.',alt:3100,o2:68,p:1}
+  ];
+  let i=0;const trail=$('#trail');
+  $('#storyDots').innerHTML=SL.map(()=>'<i></i>').join('');
+  function show(){const s=SL[i];$('#storyText').innerHTML=s.t;$$('#storyDots i').forEach((d,k)=>d.classList.toggle('on',k<=i));$('#roAlt').textContent=s.alt.toLocaleString()+' m';$('#roO2').textContent=s.o2+'%';
+    const L=trail.getTotalLength(),pt=trail.getPointAtLength(L*s.p);$('#runner').style.transform=`translate(${pt.x}px,${pt.y}px)`;
+    $('#storyBack').disabled=i===0;$('#storyNext').textContent=i===SL.length-1?'Investigate ↓':'Next →'}
+  $('#storyNext').onclick=()=>{if(i<SL.length-1){i++;show()}else{markDone('story',10,'Read the case file');$('.dq').scrollIntoView({behavior:'smooth',block:'start'})}};
+  $('#storyBack').onclick=()=>{if(i>0){i--;show()}};
+  show();
+})();
+
+const sim=(()=>{
+  const cv=$('#vessel'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1,cells=[],run=false,raf=0,last=0,mode='typical',o2=100,statT=0,interacted=new Set();
+  const N=38;
+  function resize(){const r=cv.getBoundingClientRect();if(!r.width)return false;dpr=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);return true}
+  const R=()=>Math.max(11,Math.min(H*.065,19));
+  function half(x){const c=W/2,n=W*.12,d=Math.abs(x-c),full=H*.43,nar=H*.16;if(d>n*2)return full;if(d<n)return nar;const t=(d-n)/n;return nar+(full-nar)*(t*t*(3-2*t))}
+  function init(){cells=[];for(let i=0;i<N;i++)cells.push({x:Math.random()*W*1.1-20,yr:Math.random()*2-1,v:.8+Math.random()*.4,rot:Math.random()*6.28,vr:(Math.random()-.5)*1.4,u:Math.random(),s:0,f:1})}
+  function thr(c){return mode==='typical'?-1:mode==='trait'?52+c.u*22:79+c.u*25}
+  function step(dt){const base=W*.075;
+    for(const c of cells){const tgt=o2<thr(c)?1:0;c.s+=(tgt-c.s)*Math.min(1,dt*1.6);const h=half(c.x);const narrow=h<H*.3;let f=narrow?(1-.88*c.s):(1-.3*c.s);
+      // queue: slow down if a sickled cell is close ahead in the narrow zone
+      if(narrow){for(const o of cells){if(o!==c&&o.x>c.x&&o.x-c.x<R()*1.6&&Math.abs(o.yr-c.yr)<.5&&o.s>.5){f=Math.min(f,.25);break}}}
+      c.f+=(f-c.f)*Math.min(1,dt*4);c.x+=base*c.v*c.f*dt;c.rot+=c.vr*dt*(1-.7*c.s);if(c.x>W+30){c.x=-30;c.yr=Math.random()*2-1}}}
+  function draw(){ctx.clearRect(0,0,W,H);
+    const tg=ctx.createLinearGradient(0,0,0,H);tg.addColorStop(0,'#1a0d26');tg.addColorStop(1,'#10081a');ctx.fillStyle=tg;ctx.fillRect(0,0,W,H);
+    ctx.beginPath();for(let x=0;x<=W;x+=6)ctx.lineTo(x,H/2-half(x));for(let x=W;x>=0;x-=6)ctx.lineTo(x,H/2+half(x));ctx.closePath();
+    const vg=ctx.createLinearGradient(0,0,0,H);vg.addColorStop(0,'#3d1630');vg.addColorStop(.5,'#5a1f3a');vg.addColorStop(1,'#3d1630');ctx.fillStyle=vg;ctx.fill();
+    ctx.lineWidth=4;ctx.strokeStyle='rgba(244,114,182,.45)';ctx.beginPath();for(let x=0;x<=W;x+=6)ctx.lineTo(x,H/2-half(x));ctx.stroke();ctx.beginPath();for(let x=0;x<=W;x+=6)ctx.lineTo(x,H/2+half(x));ctx.stroke();
+    ctx.fillStyle='rgba(233,237,255,.4)';ctx.font='600 11px JetBrains Mono';ctx.textAlign='center';ctx.fillText('NARROW CAPILLARY',W/2,H/2-half(W/2)-10);ctx.textAlign='left';ctx.fillText('FLOW →',12,H-12);
+    const r=R();
+    for(const c of cells){const h=half(c.x);const y=H/2+c.yr*Math.max(0,h-r*1.05);ctx.save();ctx.translate(c.x,y);ctx.rotate(c.rot);ctx.scale(r,r);
+      cellPath(ctx,c.s);const g=ctx.createRadialGradient(-.3,-.3,.1,0,0,1.3);g.addColorStop(0,c.s>.5?'#ff7a8a':'#ff6b81');g.addColorStop(1,c.s>.5?'#9b1030':'#b3122e');ctx.fillStyle=g;ctx.fill();ctx.lineWidth=.06;ctx.strokeStyle='rgba(255,200,210,.5)';ctx.stroke();
+      if(c.s<.9){ctx.globalAlpha=(1-c.s)*.35;ctx.beginPath();ctx.ellipse(0,0,.45,.4,0,0,6.283);ctx.fillStyle='#5a0a1c';ctx.fill();ctx.globalAlpha=1}
+      ctx.restore()}}
+  function stats(){const sick=cells.filter(c=>c.s>.5).length/cells.length;const flow=cells.reduce((a,c)=>a+c.f,0)/cells.length;
+    $('#mSick').textContent=Math.round(sick*100)+'%';$('#mSickBar').style.width=sick*100+'%';$('#mFlow').textContent=Math.round(flow*100)+'%';$('#mFlowBar').style.width=flow*100+'%'}
+  function loop(t){if(!run)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt);draw();statT+=dt;if(statT>.3){statT=0;stats()}raf=requestAnimationFrame(loop)}
+  function start(){if(run)return;requestAnimationFrame(()=>{if(!resize())return;if(!cells.length)init();run=true;last=performance.now();raf=requestAnimationFrame(loop)})}
+  function stop(){run=false;cancelAnimationFrame(raf)}
+  window.addEventListener('resize',()=>{if(run){resize()}});
+  const LABS=[[95,'sea level, resting'],[84,'mountain camp, resting'],[72,'hard run at altitude'],[0,'extreme low oxygen']];
+  function checkSim(){if(interacted.size>=3)markDone('sim',15,'Investigated the blood samples')}
+  $('#o2').oninput=e=>{o2=+e.target.value;$('#o2Lab').textContent=o2+'% · '+LABS.find(l=>o2>=l[0])[1];if(o2<75)interacted.add('low');checkSim()};
+  $$('#sampleSeg button').forEach(b=>b.onclick=()=>{$$('#sampleSeg button').forEach(x=>x.classList.toggle('on',x===b));mode=b.dataset.m;interacted.add(mode);$('#scopeBadge').textContent='SAMPLE: '+({typical:'TYPICAL BLOOD',trait:"JORDAN'S BLOOD",disease:'PATIENT X'})[mode];checkSim()});
+  return{start,stop};
+})();
+
+(function clues(){
+  const C=[
+    ['🩸','Clue 1','Red blood cells','Typical red blood cells are soft, flexible discs. They bend and fold to squeeze through <b>capillaries</b>, which can be narrower than the cells themselves. Sickled cells are stiff and can\'t bend.'],
+    ['🧲','Clue 2','Hemoglobin','Red blood cells are packed with <b>hemoglobin</b>, a protein that carries oxygen. When oxygen is low, Jordan\'s variant hemoglobin molecules <b>stick together into long, stiff fibers</b>, but typical hemoglobin does not.'],
+    ['👪','Clue 3','Family genetics','Everyone has two copies of the HBB gene. Jordan has <b>one typical</b> and <b>one variant</b> copy (sickle cell trait). <b>Patient X</b> has <b>two variant copies</b> (sickle cell disease), so their cells sickle much more easily, even at sea level.'],
+    ['🧬','Clue 4','DNA sequencing','Lab sequencing found that Jordan\'s variant HBB gene is identical to the typical gene <b>except for one single base</b>. HBB is the gene that codes for <b>beta-globin</b>, one of the protein chains that make up hemoglobin.']
+  ];
+  $('#clues').innerHTML=C.map((c,i)=>`<button class="clue" data-i="${i}"><div class="in"><div class="f"><div class="lock">${c[0]}</div><b>${c[1]}</b><small>${c[2]} · tap to open</small></div><div class="b"><h4>${c[0]} ${c[2]}</h4><div>${c[3]}</div></div></div></button>`).join('');
+  function upd(){const n=Object.keys(S.clues).length;$('#clueCount').textContent=n;if(n===4){markDone('clues',15,'Opened all clue files');checkCase()}}
+  $$('.clue').forEach(c=>{if(S.clues[c.dataset.i])c.classList.add('on');c.onclick=()=>{c.classList.toggle('on');S.clues[c.dataset.i]=1;save();upd()}});upd();
+})();
+function checkCase(){if(S.done.clues&&S.locked)award('case')}
+
+(function notes(){
+  ['notice','wonder','cerC','cerE','cerR','extA','stuName'].forEach(id=>{const el=$('#'+id);if(!el)return;el.value=S.notes[id]||'';el.addEventListener('input',()=>{S.notes[id]=el.value;save()})});
+  const H=[['A','Something in the mountain air (like a virus) infected Jordan\'s blood cells.'],['B','A difference in Jordan\'s DNA changed a protein, which changed how their red blood cells behave.'],['C','The low oxygen at altitude damaged Jordan\'s DNA during the trip.'],['D','Jordan\'s body didn\'t make enough red blood cells.']];
+  $('#hyps').innerHTML=H.map(h=>`<button class="hyp" data-h="${h[0]}"><span class="l">${h[0]}</span><span>${h[1]}</span></button>`).join('');
+  window.__H=H;
+  const sel=h=>{$$('.hyp').forEach(x=>x.classList.toggle('on',x.dataset.h===h));$('#lockHyp').disabled=!h};
+  $$('.hyp').forEach(b=>b.onclick=()=>{if(S.locked)return;S.hyp=b.dataset.h;save();sel(S.hyp)});
+  $('#conf').value=S.conf;$('#confLab').textContent=S.conf+'%';$('#conf').oninput=e=>{if(S.locked){e.target.value=S.conf;return}S.conf=+e.target.value;$('#confLab').textContent=S.conf+'%';save()};
+  sel(S.hyp);
+  function lockUI(){$('#lockHyp').disabled=true;$('#lockHyp').textContent='🔒 Prediction locked';$('#lockedMsg').style.display='block'}
+  if(S.locked)lockUI();
+  $('#lockHyp').onclick=()=>{if(!S.hyp)return;S.locked=true;save();lockUI();markDone('hyp',15,'Made a prediction');checkCase()};
+})();
+
+/* =====================================================================
+   TAB 3: BASIC EXAMPLE
+   ===================================================================== */
+const basic=(()=>{
+  const WORDS=['MAGIC','MAGNET','MARVEL','METAL','MIGHTY','MATH','MERCY','MILK','MELT','MINT','MEGA','MASK'];
+  let g, phase, idx, ci, mistakes, geneNo=1, busy=false;
+  function makeGene(word){const cods=[...word].map((a,i)=>i===0?'AUG':rand(codonsFor(a)));cods.push(rand(codonsFor('*')));return{word,mrna:cods.join(''),codons:cods}}
+  function rowHTML(str,fn){return chunk(str).map(c=>`<div class="codon">${[...c].map(fn).join('')}</div>`).join('')}
+  function setStep(n){$$('#bStepper .stp').forEach((s,k)=>{s.classList.toggle('now',k===n);s.classList.toggle('did',k<n)})}
+  function instr(h){$('#bInstr').innerHTML=h}
+  function fb(t,cls=''){const f=$('#bFb');f.className='fb '+cls;f.innerHTML=t}
+  function actions(btns){const a=$('#bActions');a.innerHTML='';btns.forEach(([label,fn,cls])=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.innerHTML=label;b.onclick=fn;a.appendChild(b)})}
+  function newGene(first){g=first?makeGene('MAGIC'):makeGene(rand(WORDS.filter(w=>!g||w!==g.word)));phase='unzip';idx=0;ci=0;mistakes=0;busy=false;
+    $('#geneNum').textContent='#'+geneNo;
+    const tpl=[...g.mrna].map(b=>R2D[b]).join(''),cod=g.mrna.replace(/U/g,'T');
+    $('#bCoding').innerHTML=rowHTML(cod,b=>tile(b));$('#bTemplate').innerHTML=rowHTML(tpl,(b,i)=>tile(b));$('#bBonds').innerHTML=rowHTML(cod,()=>'<span class="bond"></span>');
+    $('#bMrna').innerHTML=rowHTML(g.mrna,()=>'<span class="base empty">·</span>');
+    $('#bStrands').className='strands';$('#bTxView').hidden=false;$('#bTlView').hidden=true;$('#bChoices').innerHTML='';$('#bReveal').classList.remove('show');$('#bKeypadWrap').style.display='none';$('#rnap').style.opacity=0;
+    setStep(0);instr('This gene is written in DNA. RNA polymerase first needs to <b>unzip</b> the two strands by breaking the hydrogen bonds between base pairs.');fb('');
+    actions([['🧬 Unzip the DNA',unzip]]);
+  }
+  function placeRnap(){const t=$$('#bTemplate .base')[idx];if(!t)return;const r=$('#rnap'),cod=$('.coding-row'),tplRow=$('#bTemplate');const tr_=t.getBoundingClientRect(),cont=$('#bStrands').getBoundingClientRect();
+    const w=t.offsetWidth*3.4;r.style.width=w+'px';r.style.left=(tr_.left-cont.left+t.offsetWidth/2-w/2)+'px';const top=$('.coding-row').getBoundingClientRect().top-cont.top-10;const bot=$('.mrna-row').getBoundingClientRect().bottom-cont.top+8;r.style.top=top+'px';r.style.height=(bot-top)+'px';
+    $$('#bTemplate .base').forEach((b,i)=>b.classList.toggle('reading',i===idx));
+    const st=$('#bStage');const x=tr_.left-st.getBoundingClientRect().left;if(x>st.clientWidth-90||x<120)st.scrollTo({left:st.scrollLeft+x-st.clientWidth/2,behavior:'smooth'})}
+  function unzip(){$('#bStrands').classList.add('unzipped','started');phase='tx';setStep(1);$('#rnap').style.opacity=1;placeRnap();$('#bKeypadWrap').style.display='block';
+    instr('Now <b>transcribe</b>! For each glowing template base, choose the complementary <b>RNA</b> nucleotide. Use the buttons or your keyboard.');fb('');
+    actions([['⏩ Auto-finish',auto,'ghost sm']])}
+  function press(b){if(phase!=='tx'||busy)return;const want=g.mrna[idx];const tb=[...g.mrna].map(x=>R2D[x])[idx];
+    if(b===want){const m=$$('#bMrna .base')[idx];m.className='base b'+b+' pop';m.textContent=b;idx++;fb(['Nice pair!','Correct!','Perfect.','Yes!'][idx%4],'good');
+      if(idx>=g.mrna.length){finishTx();return}placeRnap()}
+    else{mistakes++;const k=$(`#bKeys .key[data-b="${b}"]`);k.classList.remove('shake');void k.offsetWidth;k.classList.add('shake');
+      fb(b==='T'?'RNA doesn\'t contain thymine (T). It uses <b>uracil (U)</b> instead.':b===tb?'That\'s the same base. You need its <b>complementary</b> partner.':`Check the pairing rules: which RNA base pairs with template <b>${tb}</b>? (A–U, T–A, G–C, C–G)`,'bad')}}
+  async function auto(){if(phase!=='tx'||busy)return;busy=true;while(idx<g.mrna.length){const m=$$('#bMrna .base')[idx];const b=g.mrna[idx];m.className='base b'+b+' pop';m.textContent=b;idx++;if(idx<g.mrna.length)placeRnap();await sleep(140)}busy=false;mistakes+=99;finishTx()}
+  function finishTx(){phase='exp';$('#rnap').style.opacity=0;$$('#bTemplate .base').forEach(b=>b.classList.remove('reading'));$('#bKeypadWrap').style.display='none';setStep(2);
+    fb(mistakes===0?'Flawless transcription! 🎯':mistakes<90?`Transcription complete (${mistakes} mistake${mistakes===1?'':'s'}).`:'Transcription complete.','good');
+    if(markDone('tx',mistakes<90?20:8,'Transcribed a gene'))award('tx');
+    instr(`Your mRNA is ready: <b class="mono" style="color:var(--U)">5′-${chunk(g.mrna).join(' ')}-3′</b>. Notice it matches the coding strand, with U instead of T. Next, send it out of the nucleus.`);
+    actions([['🚀 Export mRNA to a ribosome',exportM]])}
+  async function exportM(){$('#bStrands').classList.add('exported');actions([]);await sleep(750);$('#bTxView').hidden=true;$('#bTlView').hidden=false;phase='tl';ci=0;mistakes=0;setStep(3);buildTrack();fb('');$('#bStage').scrollTo({left:0})}
+  function buildTrack(){$('#bChain').className='chain';$('#bChain').innerHTML='';
+    $('#bTrack').innerHTML=g.codons.map((c,i)=>`<div class="codon" data-c="${i}">${[...c].map(b=>tile(b)).join('')}</div>`).join('')+'<div class="ribo" id="ribo"><div class="lg"><span class="site" style="left:22%">P</span><span class="site" style="right:22%">A</span></div><div class="smu"></div><div class="lab">RIBOSOME</div></div>';
+    requestAnimationFrame(()=>{moveRibo();nextCodon()})}
+  function moveRibo(){const c=$$('#bTrack .codon')[ci];const r=$('#ribo');if(!c||!r)return;const w=c.offsetWidth;r.style.width=(w*2+30)+'px';r.style.left=(c.offsetLeft-w-20)+'px';r.style.top='8px';r.style.height='200px';
+    $$('#bTrack .codon').forEach((x,i)=>{x.classList.toggle('cur',i===ci);x.classList.toggle('read',i<ci)});
+    const st=$('#bStage');const x=c.offsetLeft;if(x-st.scrollLeft>st.clientWidth-140||x-st.scrollLeft<140)st.scrollTo({left:Math.max(0,x-st.clientWidth/2),behavior:'smooth'})}
+  function nextCodon(){const cod=g.codons[ci];const a=tr(cod);
+    if(a==='*'){instr(`The ribosome reached <b class="mono">${cod}</b>. Check the chart. What happens at this codon?`);
+      const opts=shuffle([{rf:true},...distract(cod,3)]);renderChoices(opts,cod);return}
+    instr(ci===0?`Translation begins at the <b>start codon</b> <b class="mono">${cod}</b>. Pick the tRNA whose <b>anticodon</b> pairs with it.`:`The A site holds codon <b class="mono">${cod}</b>. Which tRNA's anticodon is complementary to it?`);
+    const right=[...cod].map(b=>RC[b]).join('');renderChoices(shuffle([{ac:right,ok:true},...distract(cod,3)]),cod)}
+  function distract(cod,n){const right=[...cod].map(b=>RC[b]).join('');const out=[],used=new Set([right]);
+    if(tr(cod)!=='*'&&tr([...cod].map(b=>RC[b]).join(''))!=='*'&&cod!==right){out.push({ac:cod,trap:true});used.add(cod)}
+    let guard=0;while(out.length<n&&guard++<200){const c=rand(ALLC);if(tr(c)==='*')continue;const ac=[...c].map(b=>RC[b]).join('');if(used.has(ac))continue;used.add(ac);out.push({ac})}return out}
+  function renderChoices(opts,cod){const box=$('#bChoices');box.innerHTML='';
+    opts.forEach(o=>{const b=document.createElement('button');if(o.rf){b.className='tcard rfc';b.innerHTML='<small>PROTEIN</small><div class="rficon"></div><div class="carry">Release factor</div><small>no amino acid</small>'}
+      else{const pair=[...o.ac].map(x=>RC[x]).join('');const aa=tr(pair);b.className='tcard';b.innerHTML=`<small>ANTICODON 3′→5′</small><div class="ac">${[...o.ac].map(x=>tile(x)).join('')}</div><div class="carry">carries ${AA[aa][0]}</div>`}
+      b.onclick=()=>choose(o,b,cod);box.appendChild(b)})}
+  async function choose(o,el,cod){if(busy)return;const isStop=tr(cod)==='*';
+    if(isStop&&o.rf){busy=true;$$('#bChoices .tcard').forEach(x=>x.disabled=true);const c=$$('#bTrack .codon')[ci];const rf=document.createElement('div');rf.className='rf';rf.textContent='RELEASE FACTOR';rf.style.left=(c.offsetLeft+c.offsetWidth/2-55)+'px';rf.style.top='52px';$('#bTrack').appendChild(rf);fb('Stop codons have no matching tRNA. A release factor frees the finished polypeptide!','good');await sleep(1000);finishTl();return}
+    if(o.ok){busy=true;$$('#bChoices .tcard').forEach(x=>x.disabled=true);const a=tr(cod);const c=$$('#bTrack .codon')[ci];
+      const t=document.createElement('div');t.className='trna drop';t.innerHTML=`${aaBead(a)}<div class="stem"></div><div class="body">${[...o.ac].map(x=>tile(x)).join('')}</div>`;$('#bTrack').appendChild(t);
+      const w=c.offsetWidth;t.style.left=(c.offsetLeft+(w-t.offsetWidth)/2)+'px';t.style.top=(c.offsetTop-t.offsetHeight-6)+'px';
+      fb(`${o.ac} pairs with ${cod}: <b>${AA[a][1]}</b> delivered!${ci>0?' A peptide bond links it to the chain.':''}`,'good');
+      await sleep(850);$('#bChain').insertAdjacentHTML('beforeend',aaBead(a));t.style.opacity=0;await sleep(300);t.remove();ci++;moveRibo();await sleep(400);busy=false;nextCodon()}
+    else{mistakes++;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+      if(o.rf)fb('A release factor only acts at a <b>stop codon</b>. This codon codes for an amino acid.','bad');
+      else if(isStop)fb('No tRNA has an anticodon for a <b>stop codon</b>. Look for something else.','bad');
+      else if(o.trap)fb('That anticodon is <b>identical</b> to the codon. Anticodons must be <b>complementary</b> (A↔U, G↔C).','bad');
+      else fb(`Anticodon ${o.ac} would pair with codon <b class="mono">${[...o.ac].map(x=>RC[x]).join('')}</b>, not ${cod}. Match base by base.`,'bad')}}
+  async function finishTl(){phase='done';setStep(4);$('#bChoices').innerHTML='';actions([]);
+    if(markDone('tl',20,'Translated an mRNA'))award('tl');
+    instr('Translation complete! The polypeptide will now fold into its 3-D shape. Each amino acid has a one-letter code…');
+    await sleep(600);$('#bChain').classList.add('reveal');S.decoded=(S.decoded||0)+1;save();markDone('decode',10,'Decoded a secret gene');if(S.decoded>=3)award('code');
+    $('#bSecret').textContent=g.word;$('#bRevealTxt').innerHTML=`Protein sequence: <b class="mono">${g.codons.slice(0,-1).map(c=>AA[tr(c)][0]).join('–')}</b>. You've decoded <b>${S.decoded}</b> gene${S.decoded===1?'':'s'}${S.decoded<3?` (decode ${3-S.decoded} more for the Codebreaker badge)`:''}.`;
+    $('#bReveal').classList.add('show');confetti(90);setStep(5);$('#bReveal').scrollIntoView({behavior:'smooth',block:'nearest'})}
+  $$('#bKeys .key').forEach(k=>k.onclick=()=>press(k.dataset.b));
+  document.addEventListener('keydown',e=>{if(curTab!=='basic'||phase!=='tx'||e.target.matches('input,textarea'))return;const k=e.key.toUpperCase();if(k.length===1&&'AUGCT'.includes(k)){e.preventDefault();press(k)}});
+  $('#bNewGene').onclick=()=>{geneNo++;newGene(false);$('#bStage').scrollIntoView({behavior:'smooth',block:'center'})};
+  window.addEventListener('resize',()=>{if(curTab==='basic')relayout()});
+  function relayout(){if(phase==='tx')placeRnap();if(phase==='tl')moveRibo()}
+  newGene(true);
+  return{relayout};
+})();
+
+/* =====================================================================
+   TAB 4: APPLY
+   ===================================================================== */
+const HBB_CODING='ATGGTGCACCTGACTCCTGAGGAGAAG', HBB_VAR='ATGGTGCACCTGACTCCTGTGGAGAAG';
+const tplOf=coding=>[...coding].map(b=>({A:'T',T:'A',G:'C',C:'G'})[b]).join('');
+(function detective(){
+  const A=tplOf(HBB_CODING),B=tplOf(HBB_VAR);const diff=[...A].findIndex((x,i)=>x!==B[i]);
+  const row=(s,lab,id)=>`<div class="grow" id="${id}"><div class="rlab"><b>${lab}</b>template 3′→5′</div>${chunk(s).map((c,ci)=>`<div><div class="codon" data-ci="${ci}">${[...c].map((b,k)=>`<span class="base b${b}" data-i="${ci*3+k}">${b}</span>`).join('')}</div><div class="cidx">#${ci+1}</div></div>`).join('')}</div>`;
+  $('#geneRows').innerHTML=row(A,'Typical HBB','gA')+row(B,"Jordan's variant",'gB');
+  let found=false;
+  function onFound(){found=true;$$('#gA .base, #gB .base').forEach(b=>{if(+b.dataset.i===diff)b.classList.add('found')});$$('.codon[data-ci="6"]').forEach(c=>c.classList.add('hlc'));
+    $('#t1').classList.add('ok');$('#t1fb').className='fb good';$('#t1fb').innerHTML=`Found it! Codon #7, position 2: the typical gene has <b>${A[diff]}</b> and Jordan's variant has <b>${B[diff]}</b>. One base out of 27 here (and one out of about 1,600 in the whole gene).`;$('#t2').classList.remove('lock')}
+  $$('#geneRows .base').forEach(b=>b.onclick=()=>{if(found)return;if(+b.dataset.i===diff)onFound();else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');$('#t1fb').className='fb bad';$('#t1fb').textContent='Those match. Compare each codon column carefully.'}});
+  $('#c7check').onclick=()=>{const a=$('#c7a').value.toUpperCase().trim(),b=$('#c7b').value.toUpperCase().trim();const ra=chunk(HBB_CODING)[6].replace(/T/g,'U'),rb=chunk(HBB_VAR)[6].replace(/T/g,'U');
+    $('#c7a').className=a===ra?'ok':'no';$('#c7b').className=b===rb?'ok':'no';const f=$('#t2fb');
+    if(a===ra&&b===rb){f.className='fb good';f.innerHTML=`Correct! <b class="mono">${ra}</b> vs <b class="mono">${rb}</b>. One template base change means one mRNA base change.`;$('#t2').classList.add('ok');$('#t3').classList.remove('lock');$('#t3a').textContent=ra;$('#t3b').textContent=rb}
+    else{f.className='fb bad';f.innerHTML=(a+b).includes('T')?'mRNA never contains T. Use U.':'Pair each template base (3′→5′) with its RNA partner: A→U, T→A, G→C, C→G.'}};
+  const opts=['Glu','Val','Gly','Ala','Leu','Asp'];let pa=false,pb=false;
+  function picker(el,ans,setOk){el.innerHTML=shuffle(opts).map(o=>`<button>${o}</button>`).join('');$$('button',el).forEach(b=>b.onclick=()=>{if(b.textContent===ans){$$('button',el).forEach(x=>x.classList.remove('no'));b.classList.add('ok');setOk()}else{b.classList.add('no');$('#t3fb').className='fb bad';$('#t3fb').textContent='Check the codon chart: 1st base row, 2nd base column, 3rd base inside the box.'}check3()})}
+  picker($('#pickA'),'Glu',()=>pa=true);picker($('#pickB'),'Val',()=>pb=true);
+  function check3(){if(pa&&pb&&!$('#t3').classList.contains('ok')){$('#t3').classList.add('ok');$('#t3fb').className='fb good';$('#t3fb').textContent='Exactly: glutamic acid → valine.';
+    const pA=chunk(HBB_CODING).map(c=>tr(c.replace(/T/g,'U'))),pB=chunk(HBB_VAR).map(c=>tr(c.replace(/T/g,'U')));
+    $('#plA').innerHTML='<div class="rlab"><b>Typical</b>beta-globin</div>'+pA.map((a,i)=>aaBead(a,i===6?'diff':'')).join('')+'<span class="muted small">… (147 total)</span>';
+    $('#plB').innerHTML='<div class="rlab"><b>Jordan\'s variant</b>beta-globin</div>'+pB.map((a,i)=>aaBead(a,i===6?'diff':'')).join('')+'<span class="muted small">…</span>';
+    $('#protCompare').classList.add('show');if(markDone('detect',30,'Solved the gene mystery'))award('detect')}}
+})();
+
+const hb=(()=>{
+  const cv=$('#hbCanvas'),ctx=cv.getContext('2d');let W=0,H=0,run=false,raf=0,last=0,type='A',ox='high',s=0,poly=0;const mols=[];let slots=[];
+  function resize(){const r=cv.getBoundingClientRect();if(!r.width)return false;const d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);return true}
+  (function mkSlots(){const rs=[.5,.62,.74,.86];rs.forEach((rho,fi)=>{const n=Math.floor(rho*3.6/.14);for(let k=0;k<=n;k++){const th=(-15+210*k/n)*Math.PI/180;const mx=rho*Math.cos(th),my=rho*Math.sin(th);if(Math.hypot(mx,my+.635)<1.04)continue;slots.push({x:mx*1.35,y:-my+.33,f:fi,a:-th+Math.PI/2})}})})();
+  const M=Math.min(44,slots.length);slots=slots.slice(0,M);
+  for(let i=0;i<M;i++){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*.6;mols.push({x:Math.cos(a)*r,y:Math.sin(a)*r*.85,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,rot:Math.random()*6.28,vr:(Math.random()-.5)*2,slot:i})}
+  function status(){const el=$('#hbStatus');
+    if(type==='A'&&ox==='high')el.innerHTML='<b>Typical hemoglobin, high O₂.</b> Each molecule carries oxygen. The surface Glu is charged and hydrophilic, so the molecules stay dissolved and drift freely. The cell stays a flexible disc.';
+    else if(type==='A')el.innerHTML='<b>Typical hemoglobin, low O₂.</b> Oxygen is released to the tissues, but the molecules still don\'t stick together. The charged Glu keeps them apart. The cell stays a disc.';
+    else if(ox==='high')el.innerHTML='<b>Variant hemoglobin, high O₂.</b> The sticky Val patch is there, but while carrying oxygen the molecule\'s shape hides the "pocket" it would stick to. The cell stays a disc. (That\'s why Jordan felt fine at sea level.)';
+    else el.innerHTML='<b>Variant hemoglobin, low O₂.</b> Without oxygen, hemoglobin changes shape and exposes a pocket. Each <b>hydrophobic Val</b> patch fits into a neighbor\'s pocket, so the molecules <b>stack into long, stiff fibers</b> that stretch the cell into a sickle.'}
+  function step(dt){const target=(type==='S'&&ox==='low')?1:0;poly+=(target-poly)*Math.min(1,dt*1.4);const sT=target?Math.max(0,(poly-.35)/.65):poly;s+=(sT-s)*Math.min(1,dt*2);
+    for(const m of mols){if(poly>.05&&target){const sl=slots[m.slot];m.x+=(sl.x-m.x)*Math.min(1,dt*2.2);m.y+=(sl.y-m.y)*Math.min(1,dt*2.2);let da=sl.a-m.rot;da=Math.atan2(Math.sin(da),Math.cos(da));m.rot+=da*Math.min(1,dt*3)}
+      else{m.vx+=(Math.random()-.5)*dt*1.4;m.vy+=(Math.random()-.5)*dt*1.4;m.vx*=.96;m.vy*=.96;m.x+=m.vx*dt;m.y+=m.vy*dt;m.rot+=m.vr*dt;const e=(m.x/.72)**2+(m.y/.62)**2;if(e>1){m.vx-=m.x*dt*3;m.vy-=m.y*dt*3;m.x*=.995;m.y*=.995}}}}
+  function draw(){ctx.clearRect(0,0,W,H);const R=Math.min(W/3.2,H/2.5),cx=W/2,cy=H/2;
+    ctx.save();ctx.translate(cx,cy);ctx.scale(R,R);cellPath(ctx,s);const g=ctx.createRadialGradient(0,-.2,.1,0,0,1.4);g.addColorStop(0,'rgba(255,107,129,.28)');g.addColorStop(1,'rgba(179,18,46,.4)');ctx.fillStyle=g;ctx.fill();ctx.lineWidth=.025;ctx.strokeStyle='rgba(255,170,190,.8)';ctx.stroke();
+    if(poly>.3){ctx.globalAlpha=Math.min(1,(poly-.3)*2)*.7;ctx.strokeStyle='#facc15';ctx.lineWidth=.035;ctx.lineCap='round';for(let f=0;f<4;f++){const fs=mols.filter(m=>slots[m.slot].f===f).sort((a,b)=>a.slot-b.slot);ctx.beginPath();fs.forEach((m,i)=>i?ctx.lineTo(m.x,m.y):ctx.moveTo(m.x,m.y));ctx.stroke()}ctx.globalAlpha=1}
+    const r=.042;
+    for(const m of mols){ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.rot);
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(a*r*.85,b*r*.85,r,0,6.283);ctx.fillStyle='#fda4af';ctx.fill();ctx.lineWidth=.008;ctx.strokeStyle='#9f1239';ctx.stroke()});
+      ctx.beginPath();ctx.arc(r*1.9,0,r*.55,0,6.283);ctx.fillStyle=type==='S'?'#facc15':'#60a5fa';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=type==='S'?8:4;ctx.fill();ctx.shadowBlur=0;
+      if(ox==='high'){ctx.fillStyle='#fff';[[-1.9,-.6],[-1.9,.6]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(a*r,b*r,r*.32,0,6.283);ctx.fill()})}
+      ctx.restore()}
+    ctx.restore();
+    ctx.fillStyle='rgba(233,237,255,.55)';ctx.font='600 11px JetBrains Mono';ctx.fillText(s>.5?'SICKLED RED BLOOD CELL':'RED BLOOD CELL (DISC)',14,22)}
+  function loop(t){if(!run)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt);draw();raf=requestAnimationFrame(loop)}
+  function start(){if(run)return;requestAnimationFrame(()=>{if(!resize())return;run=true;last=performance.now();raf=requestAnimationFrame(loop)})}
+  function stop(){run=false;cancelAnimationFrame(raf)}
+  window.addEventListener('resize',()=>{if(run)resize()});
+  function seg(id,fn){$$('#'+id+' button').forEach(b=>b.onclick=()=>{$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v);status();if(type==='S'&&ox==='low')setTimeout(()=>{if(type==='S'&&ox==='low')markDone('protein',20,'Saw hemoglobin form fibers')},1800)})}
+  seg('hbType',v=>type=v);seg('hbO2',v=>ox=v);status();
+  return{start,stop};
+})();
+
+(function mutLab(){
+  const ORIG=tplOf(HBB_CODING+'TAA');let g=[...ORIG].map(b=>({b,m:false}));let sel=-1;
+  const P0=translateT(ORIG);
+  function translateT(tpl){const m=[...tpl].map(b=>D2R[b]).join('');const out=[];for(let i=0;i+3<=m.length;i+=3){const a=tr(m.slice(i,i+3));out.push(a);if(a==='*')break}return out.join('')}
+  const CH=[['silent','Silent','Change a base without changing the protein'],['missense','Missense','Swap one amino acid for another'],['nonsense','Nonsense','Create an early stop codon'],['frameshift','Frameshift','Insert or delete one base'],['sickle','Sickle cell','Recreate Jordan\'s exact Glu → Val change']];
+  $('#chals').innerHTML=CH.map(c=>`<div class="chal" data-c="${c[0]}"><span class="ck">✓</span><b>${c[1]}</b>${c[2]}</div>`).join('');
+  $('#mLabels').innerHTML='<div style="height:31px">TEMPLATE<br>3′→5′</div><div style="height:31px">mRNA<br>5′→3′</div><div style="height:44px">AMINO<br>ACID</div>';
+  function updChals(){$$('.chal').forEach(c=>c.classList.toggle('ok',!!S.mut[c.dataset.c]))}
+  function render(){const tpl=g.map(x=>x.b).join('');const m=[...tpl].map(b=>D2R[b]).join('');let html='',stopped=false;
+    for(let i=0;i<g.length;i+=3){const grp=g.slice(i,i+3);const cod=m.slice(i,i+3);const a=cod.length===3?tr(cod):null;const after=stopped;if(a==='*')stopped=true;
+      const origA=P0[i/3];const changed=a!==null&&!after&&(origA===undefined||a!==origA);
+      html+=`<div class="mcol ${after?'after':''} ${changed?'changed':''}"><div class="codon tpl">${grp.map((x,k)=>`<span class="base b${x.b} ${x.m?'mut':''}" data-i="${i+k}">${x.b}</span>`).join('')}</div><div class="codon mr">${[...cod].map(b=>tile(b)).join('')}</div>${a===null?'<span class="aa none">—</span>':a==='*'?'<span class="aa stopaa"><span class="ab">STOP</span></span>':aaBead(a)}</div>`}
+    $('#mutGene').innerHTML=html;$$('#mutGene .tpl .base').forEach(b=>b.onclick=e=>{e.stopPropagation();openMenu(+b.dataset.i,b)});classify(tpl)}
+  function classify(tpl){const t=$('#mType'),x=$('#mExplain');const P1=translateT(tpl);const d=tpl.length-ORIG.length;let k,txt,cls;
+    if(tpl===ORIG){k=null;t.className='mtype';t.textContent='No mutation';x.innerHTML='This is a mini-version of the typical HBB gene (with a stop codon added). Click a template base to mutate it.';return}
+    if(d%3!==0){k='frameshift';cls='frameshift';txt=`<b>Frameshift!</b> Adding or removing ${Math.abs(d)} base${Math.abs(d)===1?'':'s'} shifted the <b>reading frame</b>. Every codon after the change is read differently, so the protein is scrambled${P1.includes('*')&&P1.length<P0.length?' and stops early':''}. This is usually very harmful.`}
+    else if(d!==0){k='inframe';cls='other';txt=`<b>In-frame ${d>0?'insertion':'deletion'}.</b> ${Math.abs(d)/3} whole codon${Math.abs(d)===3?' was':'s were'} ${d>0?'added':'removed'}, so the reading frame after it is preserved. The protein gains or loses amino acids but keeps the rest of its sequence.`}
+    else if(P1[0]!=='M'){k='start';cls='nonsense';txt='<b>Start codon lost!</b> Without AUG, the ribosome doesn\'t know where to begin, so this protein likely isn\'t made at all.'}
+    else if(P1===P0){k='silent';cls='silent';txt='<b>Silent mutation.</b> The DNA and mRNA changed, but the new codon still codes for the <b>same amino acid</b>, thanks to the redundant genetic code. The protein is identical.'}
+    else if(P1.endsWith('*')&&P1.length<P0.length){k='nonsense';cls='nonsense';txt=`<b>Nonsense mutation.</b> A codon became a <b>premature stop codon</b>. The protein is cut short after only ${P1.length-1} amino acid${P1.length===2?'':'s'} (instead of ${P0.length-1}).`}
+    else if(!P1.endsWith('*')){k='nonstop';cls='other';txt='<b>Stop codon lost.</b> The ribosome keeps reading past where it should have stopped, which adds extra amino acids.'}
+    else{k='missense';cls='missense';const diffs=[...P1].map((a,i)=>a!==P0[i]?`${AA[P0[i]][0]}→${AA[a][0]} (#${i+1})`:null).filter(Boolean);txt=`<b>Missense mutation.</b> ${diffs.join(', ')}. One amino acid swapped for another. The effect depends on how different their chemical properties are.`;
+      if(P1==='MVHLTPVEK*'){txt+=' 🎯 <b style="color:var(--pink)">This is exactly the sickle cell mutation!</b> Hydrophilic, charged Glu becomes hydrophobic Val.'}}
+    t.className='mtype '+cls;t.textContent={frameshift:'Frameshift',inframe:'In-frame indel',start:'Start lost',silent:'Silent',nonsense:'Nonsense',nonstop:'Stop lost',missense:'Missense'}[k];x.innerHTML=txt;
+    const hits=[];if(['silent','missense','nonsense','frameshift'].includes(k))hits.push(k);if(P1==='MVHLTPVEK*'&&d===0)hits.push('sickle');
+    hits.forEach(h=>{if(!S.mut[h]){S.mut[h]=1;save();addXP(10,'Challenge: '+CH.find(c=>c[0]===h)[1])}});updChals();
+    const n=Object.keys(S.mut).length;if(n>=3)markDone('mut',15,'Explored mutations');if(n>=5)award('mutant')}
+  const menu=$('#popMenu');
+  function openMenu(i,el){sel=i;const cur=g[i].b;menu.innerHTML=`<div class="pm-l">SUBSTITUTE ${cur} WITH</div><div class="pm-r">${'ATGC'.split('').filter(b=>b!==cur).map(b=>`<span class="base b${b}" data-a="sub" data-b="${b}">${b}</span>`).join('')}</div><div class="pm-l">INSERT BEFORE IT</div><div class="pm-r">${'ATGC'.split('').map(b=>`<span class="base b${b}" data-a="ins" data-b="${b}">${b}</span>`).join('')}</div><div class="pm-l">OR</div><button class="btn ghost sm" data-a="del" style="width:100%">✂ Delete this base</button>`;
+    const lab=$('#mutLab').getBoundingClientRect(),r=el.getBoundingClientRect();let left=r.left-lab.left-90;left=Math.max(0,Math.min(left,lab.width-224));menu.style.left=left+'px';menu.style.top=(r.bottom-lab.top+8)+'px';menu.classList.add('show');
+    $$('[data-a]',menu).forEach(b=>b.onclick=e=>{e.stopPropagation();const a=b.dataset.a;if(a==='sub')g[sel]={b:b.dataset.b,m:true};else if(a==='ins')g.splice(sel,0,{b:b.dataset.b,m:true});else{g.splice(sel,1);if(g[sel])g[sel].m=true;else if(g[sel-1])g[sel-1].m=true}menu.classList.remove('show');render()})}
+  document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.classList.remove('show')});
+  $('#mReset').onclick=()=>{g=[...ORIG].map(b=>({b,m:false}));render()};
+  $('#mRandom').onclick=()=>{const i=3+Math.floor(Math.random()*(g.length-3));const r=Math.random();if(r<.7){const c=g[i].b;g[i]={b:rand('ATGC'.replace(c,'').split('')),m:true}}else if(r<.85)g.splice(i,0,{b:rand(['A','T','G','C']),m:true});else{g.splice(i,1);if(g[i])g[i].m=true}render()};
+  render();updChals();
+})();
+
+(function chain(){
+  const STEPS=['A single base in the HBB gene\'s DNA changes (T → A on the template strand).','During transcription, the mRNA codon changes from GAG to GUG.','During translation, the ribosome adds valine instead of glutamic acid.','The hemoglobin protein now has a hydrophobic "sticky patch" on its surface.','When oxygen is low, hemoglobin molecules stick together into long, stiff fibers.','The fibers stretch the red blood cell into a rigid sickle shape.','Sickled cells jam in narrow capillaries, blocking blood flow and causing pain.'];
+  const ol=$('#order');let dragEl=null;
+  function build(order){ol.innerHTML=order.map(i=>`<li draggable="true" data-k="${i}"><span class="ix"></span><span class="h">⋮⋮</span><span>${STEPS[i]}</span><span class="mv"><button data-d="-1" aria-label="Move up">↑</button><button data-d="1" aria-label="Move down">↓</button></span></li>`).join('');num();
+    $$('li',ol).forEach(li=>{li.addEventListener('dragstart',e=>{dragEl=li;li.classList.add('drag');try{e.dataTransfer.setData('text/plain','')}catch(_){}});li.addEventListener('dragend',()=>{li.classList.remove('drag');dragEl=null;num()});
+      li.addEventListener('dragover',e=>{e.preventDefault();if(!dragEl||dragEl===li)return;const r=li.getBoundingClientRect();ol.insertBefore(dragEl,e.clientY<r.top+r.height/2?li:li.nextSibling)});
+      $$('.mv button',li).forEach(b=>b.onclick=()=>{const d=+b.dataset.d;if(d<0&&li.previousElementSibling)ol.insertBefore(li,li.previousElementSibling);else if(d>0&&li.nextElementSibling)ol.insertBefore(li.nextElementSibling,li);num()})})}
+  function num(){$$('li',ol).forEach((li,i)=>{$('.ix',li).textContent=i+1;li.classList.remove('right','wrongp')})}
+  let ord;do{ord=shuffle([0,1,2,3,4,5,6])}while(ord.every((v,i)=>v===i));build(ord);
+  $('#orderShuffle').onclick=()=>{build(shuffle([0,1,2,3,4,5,6]));$('#orderFb').textContent=''};
+  $('#orderCheck').onclick=()=>{let ok=0;$$('li',ol).forEach((li,i)=>{const r=+li.dataset.k===i;li.classList.add(r?'right':'wrongp');if(r)ok++});const f=$('#orderFb');
+    if(ok===7){f.className='fb good';f.textContent='Perfect chain: DNA → RNA → protein → cell → body! 🔗';if(markDone('chain',25,'Built the cause-and-effect chain'))award('explain')}
+    else{f.className='fb bad';f.textContent=`${ok}/7 in the right spot. Think: what has to happen first, the code or the cell?`}};
+})();
+
+function renderHypRevisit(){const el=$('#hypRevisit');const H=window.__H||[];
+  if(!S.hyp){el.innerHTML='🔮 <b>Revisit your prediction:</b> You haven\'t made one yet. Go back to Tab 2 to lock in your initial explanation first. It\'s more fun to see if you were right!';return}
+  const h=H.find(x=>x[0]===S.hyp);const right=S.hyp==='B';
+  el.innerHTML=`🔮 <b>Revisit your prediction.</b> In Tab 2 you chose <b>${h[0]}</b>: "${h[1]}" (${S.conf}% confident).<br><br>${right?'<b style="color:var(--good)">Your evidence supports this!</b> A one-base DNA difference changed one amino acid in hemoglobin, which changed how the protein (and the cell) behaves at low oxygen.':'<b style="color:var(--amber)">The evidence points to explanation B</b>: Jordan was born with a one-base difference in HBB. Altitude didn\'t change their DNA or cause an infection. Low oxygen was the <i>trigger</i> that let the variant hemoglobin form fibers. Revising your ideas based on evidence is exactly what scientists do!'}`}
+
+quiz($('#applyQuiz'),[
+  {q:'A template strand codon changes from 3′-CTT-5′ to 3′-CAT-5′. What type of mutation is this?',o:['Missense: GAA (Glu) becomes GUA (Val)','Silent: both code for Glu','Nonsense: it creates a stop codon','Frameshift'],w:'Transcribe both: CTT→GAA (Glu), CAT→GUA (Val). One amino acid swapped means missense. It\'s another way to get the sickle cell change!'},
+  {q:'An mRNA codon changes from UAC to UAA. Predict the effect on the protein.',o:['The protein is cut short, because UAA is a stop codon','Tyr is replaced with a similar amino acid','There is no change at all','Every amino acid after it changes'],w:'UAA is a stop codon, so translation ends early. This is a nonsense mutation.'},
+  {q:'Which mRNA change would MOST likely have no effect on the protein?',o:['GGU → GGC','AUG → AUA','UGG → UGA','Deleting one base'],w:'GGU and GGC both code for glycine (a silent mutation). AUG→AUA destroys the start codon, and UGG→UGA creates a stop.'},
+  {q:'Why does deleting ONE base usually harm a protein more than substituting one base?',o:['It shifts the reading frame, changing every codon after it','It removes exactly one amino acid','It makes the DNA single-stranded','Ribosomes cannot read shorter mRNA'],w:'Codons are read in non-overlapping triplets. Removing one base regroups everything downstream (a frameshift).'},
+  {q:'In sickle cell, why does swapping just ONE amino acid have such a big effect?',o:['A charged, water-loving spot becomes hydrophobic, so hemoglobin molecules stick together','Valine is toxic to red blood cells','The mutated hemoglobin can\'t be translated at all','It turns the DNA in every cell into RNA'],w:'Protein shape and behavior depend on amino acid chemistry. The hydrophobic Val makes hemoglobin molecules clump into fibers when oxygen is low.'},
+  {q:'People with sickle cell trait (one variant copy) usually have no symptoms. Which best explains this?',o:['Their other HBB copy still makes plenty of typical hemoglobin','The variant copy is never transcribed','Their ribosomes fix the mutation','They have extra red blood cells'],w:'Both copies are transcribed and translated, so about half the hemoglobin is typical. Sickling happens only under extreme conditions, like hard exercise at high altitude.'}
+],(r,n)=>{markDone('aquiz',20,'Challenge Round complete');if(r===n)award('scholar')});
+
+$('#extShow').onclick=()=>{const m=$('#extModel');m.style.display=m.style.display==='none'?'block':'none'};
+
+$('#copyWork').onclick=async()=>{const H=window.__H||[];const h=H.find(x=>x[0]===S.hyp);const N=S.notes;
+  const txt=`GENE → PROTEIN LAB: ${N.stuName||'(no name)'}
+XP: ${S.xp} · Badges: ${Object.keys(S.badges).map(k=>BADGES[k][1]).join(', ')||'none'}
+
+PHENOMENON: Mystery at 3,000 m
+I notice: ${N.notice||''}
+I wonder: ${N.wonder||''}
+Initial prediction: ${h?h[0]+'. '+h[1]:'(none)'} (${S.conf}% confident)
+
+SCIENTIFIC EXPLANATION
+Claim: ${N.cerC||''}
+Evidence: ${N.cerE||''}
+Reasoning: ${N.cerR||''}
+
+Extension (natural selection): ${N.extA||''}
+
+Tasks completed: ${Object.keys(S.done).length}/${Object.values(TASKS).flat().length}`;
+  const out=$('#workOut');out.style.display='block';out.value=txt;
+  try{await navigator.clipboard.writeText(txt);toast('📋 Copied! Paste it wherever you turn in work.')}catch(e){out.select();try{document.execCommand('copy');toast('📋 Copied!')}catch(_){toast('Select the text below and copy it (Ctrl/Cmd + C)')}}};
+
+hud();progress();
+})();
+</script>
+</body>
+</html>

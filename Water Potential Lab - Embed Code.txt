@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water Potential Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#050d1c;--card:rgba(120,170,255,.055);--card2:rgba(120,170,255,.10);
+  --line:rgba(140,190,255,.16);--text:#e8f1ff;--muted:#a3b7d6;--dim:#7088ad;
+  --water:#38bdf8;--psis:#fb923c;--psip:#c084fc;--psi:#2dd4bf;
+  --good:#4ade80;--bad:#fb7185;--gold:#fcd34d;
+  --r:20px;--font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --display:'Outfit','Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:
+  radial-gradient(900px 520px at 8% -8%,rgba(56,189,248,.20),transparent 60%),
+  radial-gradient(700px 520px at 100% 0%,rgba(192,132,252,.14),transparent 60%),
+  radial-gradient(900px 600px at 50% 115%,rgba(45,212,191,.13),transparent 60%)}
+.bgfx span{position:absolute;bottom:-30px;border-radius:50%;border:1px solid rgba(125,211,252,.3);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.25),rgba(56,189,248,.05));animation:rise linear infinite}
+@keyframes rise{to{transform:translate(30px,-115vh);opacity:0}}
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:26px 18px 70px}
+header.top{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.logo{flex:0 0 auto;width:60px;height:60px;border-radius:18px;display:grid;place-items:center;font:800 36px var(--display);background:linear-gradient(135deg,#0ea5e9,#2dd4bf);color:#04202c;box-shadow:0 10px 40px rgba(14,165,233,.45),inset 0 2px 0 rgba(255,255,255,.4)}
+h1{font-family:var(--display);font-size:clamp(26px,4vw,40px);margin:0;letter-spacing:-.02em;line-height:1.08}
+.grad{background:linear-gradient(90deg,#7dd3fc,#5eead4 50%,#d8b4fe);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:3px 0 0;font-size:15px}
+nav.tabs{position:sticky;top:0;z-index:30;display:flex;gap:8px;overflow-x:auto;padding:10px;margin:0 -10px 24px;background:rgba(5,13,28,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--muted);padding:8px 15px 8px 8px;border-radius:999px;font:600 14px var(--font);cursor:pointer;transition:.2s}
+.tab .n{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:12px;color:var(--text);transition:.2s}
+.tab:hover{color:var(--text);border-color:rgba(125,211,252,.45);transform:translateY(-1px)}
+.tab.visited .n{background:rgba(74,222,128,.18);color:#bbf7d0}
+.tab.active{background:linear-gradient(135deg,rgba(14,165,233,.32),rgba(45,212,191,.22));color:#fff;border-color:rgba(125,211,252,.65);box-shadow:0 6px 26px rgba(14,165,233,.3)}
+.tab.active .n{background:linear-gradient(135deg,#38bdf8,#2dd4bf);color:#03202c}
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp .5s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kicker{font:700 12px var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--water)}
+h2{font-family:var(--display);font-size:clamp(28px,3.8vw,44px);line-height:1.1;margin:6px 0 12px;letter-spacing:-.025em}
+h3{font-family:var(--display);font-size:22px;margin:0 0 8px;letter-spacing:-.01em;line-height:1.25}
+h4{font-family:var(--display);font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px}
+.lead{font-size:18px;color:#d3e3fb;max-width:860px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;position:relative;box-shadow:0 24px 60px -36px rgba(0,0,0,.9)}
+.card.glow{background:linear-gradient(160deg,rgba(56,189,248,.10),rgba(120,170,255,.04) 40%,rgba(192,132,252,.07))}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sim{display:grid;grid-template-columns:1.3fr .7fr;gap:18px;align-items:start}
+.sim.rev{grid-template-columns:.8fr 1.2fr}
+@media(max-width:920px){.grid2,.sim,.sim.rev,.grid3{grid-template-columns:1fr}}
+.stack>*+*{margin-top:20px}
+.sec{margin-top:26px}
+.big-idea{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:16px;background:linear-gradient(135deg,rgba(14,165,233,.2),rgba(45,212,191,.12));border:1px solid rgba(94,234,212,.38);font-weight:600;font-size:18px;line-height:1.4}
+.big-idea .ico{font-size:28px}
+.callout{border-left:4px solid var(--gold);background:rgba(252,211,77,.07);padding:12px 16px;border-radius:10px;color:#f7ebc4;font-size:15px}
+.callout.blue{border-color:var(--water);background:rgba(56,189,248,.08);color:#d6ecff}
+.callout.purple{border-color:var(--psip);background:rgba(192,132,252,.08);color:#efe1ff}
+.callout.red{border-color:var(--bad);background:rgba(251,113,133,.08);color:#ffe0e6}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+@media(max-width:700px){.facts{grid-template-columns:1fr}}
+.fact{padding:14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);font-size:14.5px}
+.fact b{display:block;font-family:var(--display);font-size:16px;color:#fff;margin-bottom:2px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--text);font:600 14px var(--font);padding:9px 14px;border-radius:12px;cursor:pointer;transition:.15s;line-height:1.2}
+.btn:hover{border-color:rgba(125,211,252,.6);background:rgba(56,189,248,.16)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#0ea5e9,#14b8a6);border-color:transparent;color:#fff;box-shadow:0 8px 24px rgba(14,165,233,.35)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.sel{background:linear-gradient(135deg,rgba(14,165,233,.4),rgba(45,212,191,.3));border-color:rgba(125,211,252,.8);color:#fff}
+.btn.ghost{background:transparent}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.c{justify-content:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.03)}
+.seg button{border:0;background:transparent;color:var(--muted);font:600 13.5px var(--font);padding:9px 13px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:linear-gradient(135deg,rgba(14,165,233,.45),rgba(45,212,191,.32));color:#fff}
+.dials{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center}
+.dial{width:150px;text-align:center;user-select:none;-webkit-user-select:none}
+.dial-label{font:600 13px var(--font);color:var(--muted);min-height:20px;line-height:1.3}
+.dial svg{width:150px;height:150px;touch-action:none;cursor:grab;outline:none;display:block;margin:0 auto}
+.dial svg:active{cursor:grabbing}
+.dial svg:focus-visible{filter:drop-shadow(0 0 10px rgba(56,189,248,.8))}
+.dial-ctrl{display:flex;justify-content:center;gap:8px;margin-top:-8px}
+.dial-ctrl button{width:34px;height:28px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--text);cursor:pointer;font:700 16px var(--font);line-height:1}
+.dial-ctrl button:hover{border-color:rgba(125,211,252,.6)}
+.svgbox svg,svg.full{width:100%;height:auto;display:block}
+canvas{width:100%;height:auto;display:block;border-radius:14px}
+.tick{fill:var(--dim);font:500 11px var(--mono)}
+.zero{fill:#7dd3fc;font:600 11px var(--font)}
+.axis{fill:var(--dim);font:600 11px var(--font);letter-spacing:.05em}
+.s{color:var(--psis)}.p{color:var(--psip)}.t{color:var(--psi)}.w{color:var(--water)}
+.mono{font-family:var(--mono)}
+/* equation */
+.eq-hero{text-align:center;padding:26px 18px}
+.eq{font:700 clamp(34px,6vw,64px) var(--display);letter-spacing:-.01em;line-height:1.1}
+.eq sub{font-size:.5em}
+.eq .op{color:var(--dim);margin:0 .2em;font-weight:500}
+.eq-names{display:flex;justify-content:center;gap:clamp(14px,5vw,60px);flex-wrap:wrap;margin-top:6px;font-size:14px;color:var(--muted)}
+.eq-live{margin-top:16px;display:inline-flex;gap:10px;align-items:baseline;flex-wrap:wrap;justify-content:center;font:700 clamp(20px,3vw,30px) var(--mono);padding:10px 20px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.eq-live .op{color:var(--dim)}
+.unitlab{font:500 15px var(--font);color:var(--muted)}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;align-items:baseline}
+.readout .v{font-family:var(--mono);font-weight:700;text-align:right}
+.rcard{padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.rcard h4{display:flex;justify-content:space-between;align-items:center}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font:700 13px var(--font);border:1px solid}
+.badge.good{color:#bbf7d0;border-color:rgba(74,222,128,.5);background:rgba(74,222,128,.12)}
+.badge.warn{color:#fde68a;border-color:rgba(252,211,77,.5);background:rgba(252,211,77,.12)}
+.badge.bad{color:#fecdd3;border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.12)}
+.badge.blue{color:#bae6fd;border-color:rgba(56,189,248,.5);background:rgba(56,189,248,.12)}
+.narr{font-size:15.5px;line-height:1.55;min-height:3.2em}
+.narr b{color:#fff}
+.analogy{display:flex;gap:14px;align-items:flex-start}
+.analogy .em{font-size:34px;line-height:1;flex:0 0 auto;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.ttable{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;overflow:hidden;border-radius:14px;border:1px solid var(--line)}
+.ttable th,.ttable td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
+.ttable tr:last-child td{border-bottom:0}
+.ttable th{background:rgba(56,189,248,.1);font-family:var(--display);font-size:15px}
+.ttable td:first-child{color:var(--muted);font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,#0c4a6e,#38bdf8);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--water);cursor:pointer;box-shadow:0 0 0 4px rgba(56,189,248,.2)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--water);cursor:pointer}
+.slider-row{display:grid;grid-template-columns:110px 1fr 90px;gap:12px;align-items:center;font-size:14px}
+.slider-row .v{font-family:var(--mono);font-weight:700;text-align:right}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
+details{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;font-family:var(--display);font-size:16px}
+details[open] summary{margin-bottom:8px}
+/* ladder */
+.ladder{position:relative;height:440px;margin-left:8px}
+.ladder .track{position:absolute;left:70px;top:10px;bottom:10px;width:10px;border-radius:9px;background:linear-gradient(180deg,#7dd3fc,#0ea5e9 40%,#1e3a8a 80%,#312e81)}
+.ladder .brk{position:absolute;left:62px;width:26px;height:10px;background:var(--bg);border-top:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:skewY(-12deg)}
+.lm{position:absolute;left:0;display:flex;align-items:center;gap:10px;transform:translateY(-50%);cursor:pointer;background:none;border:0;color:var(--text);font:inherit;padding:0;text-align:left;width:100%}
+.lm .val{width:58px;text-align:right;font:700 12.5px var(--mono);color:var(--muted)}
+.lm .dot{width:18px;height:18px;border-radius:50%;background:#0b1b33;border:3px solid #7dd3fc;margin-left:-1px;flex:0 0 auto;transition:.2s}
+.lm .nm{font-size:14px;padding:3px 10px;border-radius:9px;border:1px solid transparent;transition:.2s}
+.lm:hover .nm{border-color:var(--line);background:rgba(255,255,255,.04)}
+.lm.sel .dot{background:var(--gold);border-color:#fff;transform:scale(1.25);box-shadow:0 0 14px var(--gold)}
+.lm.sel .nm{border-color:rgba(252,211,77,.6);background:rgba(252,211,77,.1)}
+/* predictor */
+.scen{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+@media(max-width:640px){.scen{grid-template-columns:1fr}.scen .mem{transform:rotate(90deg);margin:-6px auto}}
+.comp{border-radius:16px;padding:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(56,189,248,.1),rgba(56,189,248,.02))}
+.comp .ttl{font:700 18px var(--display);margin-bottom:6px}
+.comp .ln{font-family:var(--mono);font-size:15px}
+.mem{display:grid;place-items:center;color:var(--dim);font-size:12px;writing-mode:vertical-rl;letter-spacing:.2em;text-transform:uppercase;border-left:3px dashed rgba(255,255,255,.3);padding-left:6px}
+.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+@media(max-width:640px){.answers{grid-template-columns:1fr}}
+.answers .btn{padding:14px;font-size:16px}
+.btn.right{background:rgba(74,222,128,.2);border-color:var(--good);color:#dcfce7}
+.btn.wrong{background:rgba(251,113,133,.18);border-color:var(--bad);color:#ffe4e6}
+.work{font-family:var(--mono);font-size:14px;line-height:1.7;background:rgba(0,0,0,.25);padding:12px 14px;border-radius:12px;border:1px solid var(--line);overflow-x:auto}
+.scorebar{display:flex;gap:10px;flex-wrap:wrap}
+/* quiz */
+.quiz{max-width:860px;margin:0 auto}
+.qprog{display:flex;gap:6px;margin-bottom:16px}
+.qprog i{flex:1;height:7px;border-radius:9px;background:rgba(255,255,255,.08);transition:.3s}
+.qprog i.ok{background:var(--good)}.qprog i.no{background:var(--bad)}.qprog i.cur{background:var(--water);box-shadow:0 0 10px var(--water)}
+.qtext{font:600 21px var(--display);line-height:1.35;margin-bottom:16px}
+.choices{display:grid;gap:10px}
+.choice{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font:500 16px var(--font);cursor:pointer;transition:.15s}
+.choice:hover:not(:disabled){border-color:rgba(125,211,252,.6);background:rgba(56,189,248,.1);transform:translateX(3px)}
+.choice .k{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.07);font:700 14px var(--mono)}
+.choice.right{border-color:var(--good);background:rgba(74,222,128,.14)}
+.choice.right .k{background:var(--good);color:#052e16}
+.choice.wrong{border-color:var(--bad);background:rgba(251,113,133,.12)}
+.choice.wrong .k{background:var(--bad);color:#4c0519}
+.choice:disabled{cursor:default}
+.explain{margin-top:14px;animation:fadeUp .35s ease}
+.ring{width:170px;height:170px;margin:0 auto}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99}
+.hl{background:linear-gradient(transparent 60%,rgba(56,189,248,.3) 60%);padding:0 2px}
+.kbd{font-family:var(--mono);font-size:.9em;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.fall{stroke-dasharray:5 11;animation:dash .7s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-16}}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+.potgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:920px){.potgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.potgrid{grid-template-columns:1fr}}
+.beak{padding:16px}
+.beak h4{margin:0}
+.beak .ro{font-family:var(--mono);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin:6px 0}
+.beak .pr .btn{padding:7px 10px;font-size:13px}
+.mhwrap{position:relative;margin-top:8px;border-radius:12px;overflow:hidden}
+.mhwrap .cover{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10px;background:rgba(5,13,28,.82);color:var(--muted);font-size:13px;font-weight:600;transition:opacity .4s}
+footer{margin-top:40px;text-align:center;color:var(--dim);font-size:13px}
+@media (prefers-reduced-motion:reduce){.fall,.pulse,.bgfx span{animation:none}}
+</style>
+</head>
+<body>
+<div class="bgfx" id="bgfx"></div>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">Ψ</div>
+    <div>
+      <h1><span class="grad">Water Potential Lab</span></h1>
+      <p class="sub">An interactive AP Biology explorer · Why water moves where it moves</p>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+
+  <!-- ===================== TAB 1 ===================== -->
+  <section class="panel" id="t1" data-title="What is Ψ?">
+    <div class="grid2" style="align-items:center">
+      <div>
+        <div class="kicker">Module 1 · The big idea</div>
+        <h2>What is <span class="grad">water potential?</span></h2>
+        <p class="lead"><b>Water potential</b> (symbol <b>Ψ</b>, the Greek letter <i>psi</i>, pronounced “sigh”) measures how much <b>potential energy</b> water has to move from one place to another.</p>
+        <p class="lead">Water always moves on its own from where Ψ is <b>higher</b> to where Ψ is <b>lower</b>, just like water flowing downhill.</p>
+        <div class="big-idea"><span class="ico">⛰️</span><span>Think of Ψ as <u>elevation</u>. Water flows from <span class="w">high Ψ</span> → <span class="t">low Ψ</span>, never uphill on its own.</span></div>
+      </div>
+      <div class="card glow svgbox" aria-label="Illustration of water flowing down a series of ledges">
+        <svg viewBox="0 0 420 300" class="full">
+          <defs>
+            <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5040"/><stop offset="1" stop-color="#0b1a2c"/></linearGradient>
+            <linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0284c7"/></linearGradient>
+          </defs>
+          <path d="M0,78 L170,78 L170,168 L290,168 L290,256 L420,256 L420,300 L0,300Z" fill="url(#rock)"/>
+          <path d="M0,78 L170,78 M170,168 L290,168 M290,256 L420,256" stroke="#6ee7b7" stroke-width="3" fill="none"/>
+          <rect x="20" y="66" width="140" height="12" rx="6" fill="url(#wat)"/>
+          <rect x="182" y="156" width="98" height="12" rx="6" fill="url(#wat)"/>
+          <rect x="302" y="244" width="108" height="12" rx="6" fill="url(#wat)"/>
+          <path d="M160,72 C178,74 182,110 186,160" stroke="#7dd3fc" stroke-width="7" fill="none" stroke-linecap="round" class="fall"/>
+          <path d="M280,162 C298,164 302,200 306,250" stroke="#7dd3fc" stroke-width="7" fill="none" stroke-linecap="round" class="fall"/>
+          <g font-family="Outfit,Inter,sans-serif" font-weight="700">
+            <text x="22" y="40" fill="#7dd3fc" font-size="17">HIGH Ψ</text><text x="22" y="58" fill="#a3b7d6" font-size="13" font-family="JetBrains Mono,monospace">Ψ = 0 MPa</text>
+            <text x="184" y="128" fill="#a5f3fc" font-size="15">medium Ψ</text><text x="184" y="146" fill="#a3b7d6" font-size="13" font-family="JetBrains Mono,monospace">Ψ = −0.5 MPa</text>
+            <text x="304" y="216" fill="#5eead4" font-size="17">LOW Ψ</text><text x="304" y="234" fill="#a3b7d6" font-size="13" font-family="JetBrains Mono,monospace">Ψ = −1.0 MPa</text>
+          </g>
+          <text x="210" y="290" text-anchor="middle" fill="#e8f1ff" font-size="14" font-weight="600" font-family="Inter,sans-serif">Water flows spontaneously “downhill” in Ψ</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="facts">
+      <div class="fact"><b>📏 Units</b>Ψ is measured in pressure units: <b style="display:inline">megapascals (MPa)</b> or bars. 1 MPa = 10 bars ≈ 10 atmospheres.</div>
+      <div class="fact"><b>🎯 The reference point</b>Pure water in an open container at sea-level air pressure has Ψ = <b style="display:inline">0 MPa</b>. Everything else is compared to it.</div>
+      <div class="fact"><b>🌊 Usually negative</b>Most water in living things has Ψ <b style="display:inline">below zero</b>, like towns built below sea level. More negative = lower = water flows toward it.</div>
+    </div>
+
+    <div class="card sec">
+      <div class="sim">
+        <div>
+          <h3>🧪 Try it: the Downhill Rule</h3>
+          <p class="muted small">Two places are connected by a membrane that lets water through. <b>Drag either pool up or down</b> (or use the sliders) to change its water potential. Watch which way the water flows.</p>
+          <div id="hill1"></div>
+        </div>
+        <div class="stack">
+          <div class="slider-row"><label for="s1a">Location A</label><input type="range" id="s1a" min="-2" max="0.5" step="0.05" value="-0.2"><span class="v" id="s1av"></span></div>
+          <div class="slider-row"><label for="s1b">Location B</label><input type="range" id="s1b" min="-2" max="0.5" step="0.05" value="-1.1"><span class="v" id="s1bv"></span></div>
+          <div class="row">
+            <button class="btn" id="b1swap">⇄ Swap</button>
+            <button class="btn" id="b1eq">＝ Make equal</button>
+            <button class="btn" id="b1rand">🎲 Random</button>
+          </div>
+          <div class="rcard narr" id="n1"></div>
+          <div class="callout blue small"><b>Notice:</b> the <i>size</i> of the difference (ΔΨ) controls how fast water flows. A steeper hill means faster flow. When the pools are level, the flow stops.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card sec">
+      <div class="grid2">
+        <div>
+          <h3>🛗 The Ψ elevator</h3>
+          <p class="muted small">Real places, ranked by water potential. <b>Tap any two</b> to see which way water would move between them.</p>
+          <div class="ladder" id="ladder"><div class="track"></div></div>
+        </div>
+        <div class="stack">
+          <div class="rcard" id="ladderOut" style="min-height:120px"></div>
+          <div class="callout small">Look at the bottom of the elevator: dry air has a water potential of about <b>−94 MPa</b>! That huge drop is why water evaporates out of leaves. We'll come back to this in Module 6.</div>
+          <details>
+            <summary>💡 Why call it “potential energy”?</summary>
+            <p class="small muted">A ball at the top of a hill has potential energy. It <i>can</i> roll down, releasing energy, but it can't roll up by itself. Water is the same: water at high Ψ has more free energy and can move to a place with lower Ψ. Moving water “uphill” to higher Ψ requires an input of energy (for example, pushing on it).</p>
+          </details>
+          <details>
+            <summary>⚠️ Common mix-ups</summary>
+            <ul class="small muted" style="margin:0;padding-left:18px">
+              <li>“Higher Ψ” means <b>closer to zero or positive</b>. −0.2 is <i>higher</i> than −0.8.</li>
+              <li>Water molecules never stop moving. Ψ predicts the <b>net</b> (overall) direction.</li>
+              <li>Ψ is about <b>water's</b> energy, not the solute's.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 2 ===================== -->
+  <section class="panel" id="t2" data-title="What determines Ψ?">
+    <div class="kicker">Module 2 · The equation</div>
+    <h2>What determines <span class="grad">water potential?</span></h2>
+    <p class="lead">Two things set water's “elevation”: <b class="s">how much stuff is dissolved in it</b> and <b class="p">how hard it's being pushed or pulled</b>. Add them together and you get Ψ.</p>
+
+    <div class="card glow eq-hero">
+      <div class="eq"><span class="t">Ψ</span><span class="op">=</span><span class="s">Ψ<sub>s</sub></span><span class="op">+</span><span class="p">Ψ<sub>p</sub></span></div>
+      <div class="eq-names"><span><b class="t">Ψ</b> water potential</span><span><b class="s">Ψ<sub>s</sub></b> solute potential</span><span><b class="p">Ψ<sub>p</sub></b> pressure potential</span></div>
+      <div class="eq-live"><span class="t" id="e2t">0</span><span class="op">=</span><span class="s" id="e2s">0</span><span class="op">+</span><span class="p" id="e2p">0</span><span class="unitlab">MPa</span></div>
+    </div>
+
+    <div class="sim sec">
+      <div class="card">
+        <h3>🎛️ Turn the dials</h3>
+        <p class="muted small">Drag around a dial (or use − / +). Double-click a dial to reset it.</p>
+        <div class="dials">
+          <div id="d2s"></div><div id="d2p"></div><div id="d2n"></div>
+        </div>
+        <div class="row c" style="margin-top:12px" id="pre2"></div>
+      </div>
+      <div class="card">
+        <h3>📊 Energy budget</h3>
+        <p class="muted small">Ψ<sub>s</sub> pulls the total down. Ψ<sub>p</sub> pushes it up (or down if it's a pull).</p>
+        <div id="bars2"></div>
+      </div>
+    </div>
+
+    <div class="card sec">
+      <div class="sim">
+        <div>
+          <h3>⛰️ The downhill picture, live</h3>
+          <div id="hill2"></div>
+        </div>
+        <div class="stack">
+          <div class="rcard narr" id="n2"></div>
+          <div class="analogy"><div class="em">⛏️</div><div class="small"><b>Solutes dig the pool deeper.</b> Every dissolved particle lowers the water's elevation, so Ψ<sub>s</sub> is always zero or negative.</div></div>
+          <div class="analogy"><div class="em">🏗️</div><div class="small"><b>Pressure is a lift.</b> Pushing on water raises it up the hill (+Ψ<sub>p</sub>). Pulling on it (tension) lowers it (−Ψ<sub>p</sub>).</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid3 sec">
+      <div class="card"><h3 class="s">Ψ<sub>s</sub> · Solute potential</h3><p class="small">Caused by <b>dissolved particles</b>. Pure water has Ψ<sub>s</sub> = 0. Adding solute always makes Ψ<sub>s</sub> <b>more negative</b>. It can never be positive.</p><p class="small muted">Also called <i>osmotic potential</i>.</p></div>
+      <div class="card"><h3 class="p">Ψ<sub>p</sub> · Pressure potential</h3><p class="small">Caused by <b>physical pressure</b>. Open container: Ψ<sub>p</sub> = 0. A plant cell pressing against its wall: <b>positive</b>. Water being pulled up a xylem tube: <b>negative</b> (tension).</p></div>
+      <div class="card"><h3 class="t">Ψ · Water potential</h3><p class="small">The <b>sum</b>. Compare Ψ between two places to predict the direction of water movement: <b>high → low</b>. If they're equal, there's no net movement.</p></div>
+    </div>
+    <details class="sec"><summary>🚀 Going beyond AP: other terms</summary><p class="small muted">The full equation includes more terms: Ψ = Ψ<sub>s</sub> + Ψ<sub>p</sub> + Ψ<sub>g</sub> + Ψ<sub>m</sub>. <b>Ψ<sub>g</sub></b> (gravity) matters in tall trees, adding about 0.01 MPa for every meter of height. <b>Ψ<sub>m</sub></b> (matric) describes water clinging to surfaces like soil particles or cell walls. For cells and the AP exam, Ψ<sub>s</sub> + Ψ<sub>p</sub> is what you need.</p></details>
+  </section>
+
+  <!-- ===================== TAB 3 ===================== -->
+  <section class="panel" id="t3" data-title="Solute potential">
+    <div class="kicker">Module 3 · Ψ<sub>s</sub></div>
+    <h2>Solute potential: <span class="grad">why adding solute lowers water potential</span></h2>
+    <p class="lead">When something dissolves in water, its particles attract water molecules and hold them in clusters called <b>hydration shells</b>. Water that is held is less free to move, so the solution's water has <b>less energy</b> than pure water. Its Ψ drops below zero.</p>
+
+    <div class="card sec">
+      <h3>🔬 Zoom in: pure water vs. sugar water</h3>
+      <div class="grid2">
+        <div>
+          <div class="row" style="justify-content:space-between"><h4>💧 Pure water</h4><span class="badge blue">Ψ<sub>s</sub> = 0 MPa</span></div>
+          <canvas id="mini0" width="320" height="210"></canvas>
+          <p class="small muted" style="margin-top:8px">Free water molecules: <b class="mono" style="color:#fff">100%</b>. Every molecule can move freely, so this water has the highest possible solute potential.</p>
+        </div>
+        <div>
+          <div class="row" style="justify-content:space-between"><h4>🍬 Sugar water</h4><span class="badge warn" id="mini1psi">Ψ<sub>s</sub> = 0 MPa</span></div>
+          <canvas id="mini1" width="320" height="210"></canvas>
+          <div class="row" style="margin-top:8px;justify-content:space-between">
+            <span class="small muted">Free water molecules: <b class="mono" style="color:#fff" id="mini1free">100%</b></span>
+            <span class="row"><button class="btn" id="addSugar">＋ Add sugar</button><button class="btn ghost" id="resetSugar">Reset</button></span>
+          </div>
+        </div>
+      </div>
+      <div class="legend" style="margin-top:12px"><span><i style="background:#bae6fd"></i>free water molecule</span><span><i style="background:#0284c7;border:1px solid #7dd3fc"></i>water held in a hydration shell</span><span><i style="background:var(--psis)"></i>sucrose molecule</span></div>
+    </div>
+
+    <div class="grid2 sec">
+      <div class="card">
+        <h3>🧮 Calculating solute potential</h3>
+        <div class="eq" style="font-size:clamp(28px,4.5vw,44px);text-align:center;margin:8px 0 14px"><span class="s">Ψ<sub>s</sub></span><span class="op">=</span>−<span>iCRT</span></div>
+        <table class="ttable">
+          <tr><td>i</td><td><b>Ionization constant</b>: particles per formula unit. Sucrose = 1 (doesn't split), NaCl = 2 (Na⁺ + Cl⁻), CaCl₂ = 3</td></tr>
+          <tr><td>C</td><td><b>Molar concentration</b> (mol/L)</td></tr>
+          <tr><td>R</td><td><b>Pressure constant</b> = 0.0831 L·bar/(mol·K)</td></tr>
+          <tr><td>T</td><td><b>Temperature in kelvin</b> (°C + 273)</td></tr>
+        </table>
+        <p class="small muted" style="margin-top:10px">The answer comes out in <b>bars</b>. Divide by 10 for MPa.</p>
+      </div>
+      <div class="card">
+        <h3>🍬 vs 💧 Pure water vs sugar water</h3>
+        <table class="ttable">
+          <tr><th></th><th>Pure water</th><th>Sugar water</th></tr>
+          <tr><td>Solute particles</td><td>None</td><td>Many</td></tr>
+          <tr><td>Free water</td><td>All of it</td><td>Less (some is held in shells)</td></tr>
+          <tr><td>Ψ<sub>s</sub></td><td class="mono">0 MPa</td><td class="mono">negative<br><span class="small muted">0.1 M ≈ −0.24 MPa</span></td></tr>
+          <tr><td>On the hill</td><td>Higher ⛰️</td><td>Lower 🕳️</td></tr>
+          <tr><td>Net water flow</td><td colspan="2" style="text-align:center"><b>pure water → sugar water</b></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card sec">
+      <h3>⚗️ Osmosis simulator</h3>
+      <p class="muted small">Two solutions are separated by a <b>selectively permeable membrane</b>: water can cross, solutes can't. Set the starting conditions with the dials, then watch the water levels. Changing a dial restarts the run.</p>
+      <div class="sim">
+        <div>
+          <canvas id="osmo" width="640" height="360"></canvas>
+          <div class="row" style="margin-top:10px;justify-content:space-between">
+            <div class="row"><button class="btn primary" id="osPlay">⏸ Pause</button><button class="btn" id="osReset">↺ Restart</button></div>
+            <span class="small muted" id="osCount"></span>
+          </div>
+        </div>
+        <div class="stack">
+          <div>
+            <div class="small muted" style="margin-bottom:6px">Solute type (both sides)</div>
+            <div class="seg" id="osSol"><button data-i="1" class="on">Sucrose · i=1</button><button data-i="2">NaCl · i=2</button><button data-i="3">CaCl₂ · i=3</button></div>
+          </div>
+          <div class="dials"><div id="d3l"></div><div id="d3r"></div><div id="d3t"></div></div>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="rcard"><h4>Side A <span class="badge blue" id="osA_b">—</span></h4><div class="readout" id="osA"></div></div>
+        <div class="rcard"><h4>Side B <span class="badge blue" id="osB_b">—</span></h4><div class="readout" id="osB"></div></div>
+      </div>
+      <div class="work" id="osCalc" style="margin-top:14px"></div>
+      <div class="grid2" style="margin-top:16px;align-items:center">
+        <div id="hill3"></div>
+        <div class="stack">
+          <div class="rcard narr" id="n3"></div>
+          <div class="callout small">Why does flow stop before the concentrations are equal? As water piles up on one side, the taller column <b>pushes back</b> (a positive Ψ<sub>p</sub>), and the entering water also dilutes the solution. Flow stops when the <b>total</b> Ψ is equal on both sides.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid3 sec">
+      <div class="card analogy"><div class="em">💃</div><div><h4>Busy dance partners</h4><p class="small">Picture a dance. Each solute particle grabs a few water molecules as partners. Partnered water can't wander off the dance floor, so fewer water molecules are free to leave through the membrane.</p></div></div>
+      <div class="card analogy"><div class="em">🕳️</div><div><h4>Digging the pool</h4><p class="small">Each dissolved particle digs the water's pool a little deeper. More particles mean a deeper hole and a lower Ψ, so water from the higher pure-water side flows in.</p></div></div>
+      <div class="card analogy"><div class="em">🎟️</div><div><h4>Count heads, not size</h4><p class="small">Ψ<sub>s</sub> depends on the <b>number</b> of particles, not what they are. One NaCl splits into 2 ions, so 0.1 M NaCl lowers Ψ about twice as much as 0.1 M sucrose.</p></div></div>
+    </div>
+    <div class="callout red sec small"><b>Misconception alert:</b> “Sugar pulls the water over.” Not quite! Water molecules move randomly in both directions. More free water molecules hit the membrane from the pure-water side, so more cross in that direction. The net flow is a result of that imbalance, not a pull.</div>
+    <details class="sec"><summary>🚀 Going deeper: it's really about entropy</summary><p class="small muted">Hydration shells are a useful picture, but the deeper reason is thermodynamic. Mixing solute into water increases disorder (entropy), which lowers the <b>free energy</b> of the water. Water moves toward the solution because that increases total entropy. This explains why Ψ<sub>s</sub> depends only on the number of particles (colligative property) and why it grows with temperature (the T in −iCRT).</p></details>
+  </section>
+
+  <!-- ===================== TAB 4 ===================== -->
+  <section class="panel" id="t4" data-title="Pressure potential">
+    <div class="kicker">Module 4 · Ψ<sub>p</sub></div>
+    <h2>Pressure potential: <span class="grad">What happens when water is pushed?</span></h2>
+    <p class="lead">Squeeze water and you give it more energy, so its Ψ goes <b>up</b>. Pull on it (tension) and its Ψ goes <b>down</b>. With enough pushing, you can even force water to flow <i>against</i> the solute gradient.</p>
+
+    <div class="card sec">
+      <h3>🔩 The piston experiment</h3>
+      <p class="muted small">Left side: pure water, open to the air (Ψ = 0). Right side: sugar solution under a piston. Set the sugar concentration, then <b>push</b> (+) or <b>pull</b> (−) the piston.</p>
+      <div class="sim">
+        <div class="svgbox" id="piston"></div>
+        <div class="stack">
+          <div class="dials"><div id="d4c"></div><div id="d4p"></div></div>
+          <div class="row c" id="pre4"></div>
+          <div id="st4"></div>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="rcard"><h4>💧 Left: pure water</h4><div class="work" id="r4L"></div></div>
+        <div class="rcard"><h4>🍬 Right: solution + piston</h4><div class="work" id="r4R"></div></div>
+      </div>
+    </div>
+
+    <div class="card sec">
+      <div class="sim">
+        <div>
+          <h3>⛰️ The same thing, as a hill</h3>
+          <p class="muted small">Pushing is like lifting the right-hand pool with a jack. The solute dug it down; the piston lifts it back up.</p>
+          <div id="hill4"></div>
+        </div>
+        <div class="stack">
+          <div class="rcard narr" id="n4"></div>
+          <div class="callout purple small"><b>Key idea:</b> Ψ<sub>s</sub> didn't change when you pushed. Only Ψ<sub>p</sub> did. Pressure and solutes are two independent “knobs” on water's energy.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid3 sec">
+      <div class="card">
+        <svg viewBox="0 0 200 110" class="full" aria-hidden="true"><rect x="60" y="40" width="80" height="60" rx="8" fill="rgba(56,189,248,.35)" stroke="#7dd3fc" stroke-width="2"/><rect x="62" y="34" width="76" height="12" rx="3" fill="#94a3b8"/><rect x="94" y="6" width="12" height="28" fill="#94a3b8"/><path d="M100 4 v-0" /><path d="M30 20 L30 60 M22 50 L30 62 L38 50" stroke="#c084fc" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M170 20 L170 60 M162 50 L170 62 L178 50" stroke="#c084fc" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+        <h4 class="p">Ψ<sub>p</sub> &gt; 0 · Pushed</h4>
+        <p class="small">A turgid plant cell: the cell wall pushes back on the swollen cell. A water balloon or a squeezed syringe works the same way.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 200 110" class="full" aria-hidden="true"><path d="M60 20 L60 100 L140 100 L140 20" stroke="#cbd5e1" stroke-width="3" fill="none"/><rect x="62" y="46" width="76" height="52" fill="rgba(56,189,248,.35)"/><path d="M40 10 q10 -8 20 0 M140 10 q10 -8 20 0" stroke="#7088ad" stroke-width="2" fill="none"/></svg>
+        <h4 class="t">Ψ<sub>p</sub> = 0 · Open</h4>
+        <p class="small">A beaker open to the air. Only normal atmospheric pressure, which is the reference zero. Most lab solutions have Ψ<sub>p</sub> = 0.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 200 110" class="full" aria-hidden="true"><rect x="94" y="10" width="12" height="92" rx="4" fill="rgba(56,189,248,.35)" stroke="#7dd3fc" stroke-width="2"/><path d="M60 80 L60 40 M52 50 L60 38 L68 50" stroke="#fb7185" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M140 80 L140 40 M132 50 L140 38 L148 50" stroke="#fb7185" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="100" cy="30" r="3" fill="#e0f2fe"/><circle cx="100" cy="55" r="3" fill="#e0f2fe"/><circle cx="100" cy="80" r="3" fill="#e0f2fe"/></svg>
+        <h4 style="color:#fb7185">Ψ<sub>p</sub> &lt; 0 · Pulled</h4>
+        <p class="small">Xylem water being pulled up toward the leaves by transpiration is under <b>tension</b>, like water being sucked up a straw.</p>
+      </div>
+    </div>
+    <div class="grid2 sec">
+      <div class="card analogy"><div class="em">🚿</div><div><h4>Real world: reverse osmosis</h4><p class="small">Water purifiers and desalination plants push seawater (Ψ<sub>s</sub> ≈ −2.7 MPa) at <b>more than 2.7 MPa</b> against a membrane. That raises its Ψ above 0, so fresh water is forced <i>out</i> of the salt water. It's exactly what you can do with the piston above.</p></div></div>
+      <div class="card analogy"><div class="em">🎈</div><div><h4>Analogy: the water balloon</h4><p class="small">Fill a balloon at a faucet. As it stretches, the rubber pushes back harder and harder. Eventually it pushes back as hard as the faucet pushes in, and water stops entering. A plant cell's wall acts the same way. See Module 6.</p></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 5 ===================== -->
+  <section class="panel" id="t5" data-title="Which direction?">
+    <div class="kicker">Module 5 · Predicting movement</div>
+    <h2>Which direction <span class="grad">will water move?</span></h2>
+    <p class="lead">Every water-movement problem uses the same three-step routine. Learn it, then test yourself with the challenge generator.</p>
+    <div class="grid3 sec">
+      <div class="card"><div class="badge blue" style="margin-bottom:10px">Step 1</div><h4>Find Ψ on each side</h4><p class="small">Ψ = Ψ<sub>s</sub> + Ψ<sub>p</sub>. If you're only given concentrations, use Ψ<sub>s</sub> = −iCRT. An open container has Ψ<sub>p</sub> = 0.</p></div>
+      <div class="card"><div class="badge blue" style="margin-bottom:10px">Step 2</div><h4>Compare</h4><p class="small">Which number is higher (closer to zero or more positive)? Remember: −0.3 &gt; −0.9.</p></div>
+      <div class="card"><div class="badge blue" style="margin-bottom:10px">Step 3</div><h4>Go downhill</h4><p class="small">Water moves from <b>higher Ψ → lower Ψ</b> until they're equal. At equilibrium, molecules still cross both ways at equal rates.</p></div>
+    </div>
+
+    <div class="card glow sec">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <h3 style="margin:0">🎯 Prediction challenge</h3>
+        <div class="seg" id="lvl5"><button data-l="1" class="on">Level 1 · Ψ given</button><button data-l="2">Level 2 · Ψs + Ψp</button><button data-l="3">Level 3 · −iCRT</button></div>
+      </div>
+      <div class="scorebar" style="margin-bottom:14px"><span class="badge good" id="sc5">Score 0 / 0</span><span class="badge warn" id="st5">🔥 Streak 0</span></div>
+      <div class="scen" id="scen5"></div>
+      <div class="answers" id="ans5">
+        <button class="btn" data-a="AB">Water moves A → B</button>
+        <button class="btn" data-a="BA">Water moves B → A</button>
+        <button class="btn" data-a="eq">No net movement</button>
+      </div>
+      <div id="fb5" style="margin-top:16px"></div>
+      <div class="row c" style="margin-top:14px"><button class="btn primary" id="next5">Next challenge →</button></div>
+    </div>
+
+    <div class="grid2 sec">
+      <div class="card">
+        <h3>🗣️ Translating tonicity words</h3>
+        <table class="ttable">
+          <tr><th>Solution is…</th><th>Compared to the cell</th><th>Water moves</th></tr>
+          <tr><td>Hypotonic</td><td>fewer solutes → <b>higher Ψ</b></td><td>into the cell</td></tr>
+          <tr><td>Isotonic</td><td>equal Ψ</td><td>no net movement</td></tr>
+          <tr><td>Hypertonic</td><td>more solutes → <b>lower Ψ</b></td><td>out of the cell</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>⚠️ Watch out for</h3>
+        <ul class="small" style="margin:0;padding-left:18px;line-height:1.7">
+          <li>“Water moves toward more solute” works <b>only if pressures are equal</b>. Always check Ψ<sub>p</sub>!</li>
+          <li>Count <b>particles</b>: 0.1 M NaCl has the same Ψ<sub>s</sub> as 0.2 M sucrose.</li>
+          <li>Water moves until <b>Ψ</b> is equal, not necessarily concentration.</li>
+          <li>Use kelvin in −iCRT, and keep track of bars vs MPa.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 6 ===================== -->
+  <section class="panel" id="t6" data-title="Cells">
+    <div class="kicker">Module 6 · Biology in action</div>
+    <h2>Let's connect this to <span class="grad">cells</span></h2>
+    <p class="lead">Every living cell is a bag of solution surrounded by a membrane that water can cross. What happens next depends on one big difference: <b>animal cells, like red blood cells, have no cell wall</b>, while <b>plant cells do</b>.</p>
+    <div class="row" style="margin:18px 0 4px"><button class="btn" onclick="document.getElementById('rbcSec').scrollIntoView({behavior:'smooth'})">🩸 Jump to red blood cells</button><button class="btn" onclick="document.getElementById('plantSec').scrollIntoView({behavior:'smooth'})">🌿 Jump to plant cells</button><button class="btn" onclick="document.getElementById('cmpSec').scrollIntoView({behavior:'smooth'})">⚖️ Jump to the comparison</button></div>
+
+    <!-- ===== Red blood cells ===== -->
+    <h2 id="rbcSec" class="sec" style="font-size:clamp(24px,3vw,32px);scroll-margin-top:80px">🩸 Red blood cells</h2>
+    <p class="lead">A red blood cell is a bag of solution (mostly hemoglobin, salts and other solutes), but it has <b>no cell wall</b>. Nothing pushes back when water rushes in, so its Ψ<sub>p</sub> stays at about <b>0</b>. The only way it can match the water potential outside is by <b>changing its volume</b>, which can swell it until it bursts.</p>
+
+    <div class="card sec">
+      <h3>🩸 Red blood cell in a beaker</h3>
+      <p class="muted small">This cell's Ψ<sub>s</sub> is −0.79 MPa at its normal size (body temperature, 37 °C). Change the NaCl concentration of the solution around it. Normal saline used in IV bags is <b>0.9% NaCl ≈ 0.154 M</b>.</p>
+      <div class="sim">
+        <div class="svgbox" id="rbc6"></div>
+        <div class="stack">
+          <div class="dials"><div id="d6r"></div></div>
+          <div class="row c" id="pre6r"></div>
+          <div class="rcard"><h4>Cell status <span id="rst6" class="badge good">—</span></h4><div class="readout" id="rr6"></div></div>
+          <button class="btn" id="rbcNew" style="display:none">🩸 Add a fresh red blood cell</button>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:16px;align-items:center">
+        <div id="hill6r"></div>
+        <div class="rcard narr" id="rn6"></div>
+      </div>
+    </div>
+
+    <div class="grid3 sec">
+      <div class="card" style="text-align:center"><svg viewBox="0 0 160 110" class="full"><circle cx="80" cy="55" r="44" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/><circle cx="80" cy="55" r="10" fill="#ef4444" opacity=".5"/><g stroke="#7dd3fc" stroke-width="3" stroke-linecap="round" fill="none"><path d="M6 55h14M14 49l6 6-6 6M154 55h-14M146 49l-6 6 6 6"/></g></svg><h4 style="color:var(--bad)">Hypotonic → swells, may lyse 💥</h4><p class="small muted">Higher Ψ outside. Water rushes in, the disc rounds into a sphere, and with no wall to stop it, the membrane can burst (<b>hemolysis</b>).</p></div>
+      <div class="card" style="text-align:center"><svg viewBox="0 0 160 110" class="full"><circle cx="80" cy="55" r="40" fill="#b91c1c" stroke="#fca5a5" stroke-width="2"/><circle cx="80" cy="55" r="17" fill="#f87171" opacity=".55"/></svg><h4 style="color:var(--good)">Isotonic → normal ✅</h4><p class="small muted">Equal Ψ inside and out. No net movement, and the cell keeps its biconcave disc shape. This is why IV fluids are isotonic.</p></div>
+      <div class="card" style="text-align:center"><svg viewBox="0 0 160 110" class="full"><path id="crenIcon" fill="#991b1b" stroke="#fca5a5" stroke-width="2"/><g stroke="#7dd3fc" stroke-width="3" stroke-linecap="round" fill="none"><path d="M30 55h-14M22 49l-6 6 6 6M130 55h14M138 49l6 6-6 6"/></g></svg><h4 style="color:var(--gold)">Hypertonic → crenated 🔻</h4><p class="small muted">Lower Ψ outside. Water leaves, and the cell shrinks and shrivels into a spiky shape (<b>crenation</b>).</p></div>
+    </div>
+
+    <h2 id="plantSec" class="sec" style="font-size:clamp(24px,3vw,32px);margin-top:44px;padding-top:24px;border-top:1px solid var(--line);scroll-margin-top:80px">🌿 Plant cells</h2>
+    <p class="lead">Unlike a red blood cell, a plant cell is a sac of solution (low Ψ<sub>s</sub>) inside a stiff box (the cell wall). When water rushes in, the wall pushes back, building <b>turgor pressure</b> (+Ψ<sub>p</sub>). That pressure keeps plants upright and stops their cells from bursting.</p>
+
+    <div class="card sec">
+      <h3>🌿 Cell in a beaker</h3>
+      <p class="muted small">This cell's contents have Ψ<sub>s</sub> = −0.80 MPa when it is exactly filling its wall. Change the sucrose concentration of the solution around it and watch what happens.</p>
+      <div class="sim">
+        <div class="svgbox" id="cell6"></div>
+        <div class="stack">
+          <div class="dials"><div id="d6"></div></div>
+          <div class="row c" id="pre6"></div>
+          <div class="rcard"><h4>Cell status <span id="cst6" class="badge good">—</span></h4><div class="readout" id="r6"></div></div>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:16px;align-items:center">
+        <div id="bars6"></div>
+        <div class="stack"><div class="rcard narr" id="n6"></div><div id="hill6"></div></div>
+      </div>
+    </div>
+
+    <div class="grid3 sec">
+      <div class="card" style="text-align:center"><svg viewBox="0 0 160 110" class="full"><rect x="18" y="12" width="124" height="86" rx="14" fill="rgba(74,222,128,.1)" stroke="#4ade80" stroke-width="6"/><rect x="24" y="18" width="112" height="74" rx="10" fill="rgba(34,197,94,.25)" stroke="#bbf7d0" stroke-width="1.5"/><rect x="40" y="30" width="80" height="50" rx="10" fill="rgba(56,189,248,.45)"/></svg><h4 style="color:var(--good)">Turgid 💪</h4><p class="small muted">Hypotonic surroundings. Water entered, the protoplast presses on the wall, Ψ<sub>p</sub> &gt; 0. The healthy state for most plants.</p></div>
+      <div class="card" style="text-align:center"><svg viewBox="0 0 160 110" class="full"><rect x="18" y="12" width="124" height="86" rx="14" fill="rgba(74,222,128,.06)" stroke="#4ade80" stroke-width="6"/><rect x="25" y="19" width="110" height="72" rx="10" fill="rgba(34,197,94,.2)" stroke="#bbf7d0" stroke-width="1.5"/><rect x="42" y="32" width="76" height="46" rx="10" fill="rgba(56,189,248,.32)"/></svg><h4 style="color:var(--gold)">Flaccid 🥀</h4><p class="small muted">Isotonic surroundings. No net movement and Ψ<sub>p</sub> ≈ 0. The cell is limp and the plant wilts.</p></div>
+      <div class="card" style="text-align:center"><svg viewBox="0 0 160 110" class="full"><rect x="18" y="12" width="124" height="86" rx="14" fill="rgba(251,146,60,.1)" stroke="#4ade80" stroke-width="6"/><rect x="46" y="32" width="68" height="46" rx="16" fill="rgba(34,197,94,.25)" stroke="#bbf7d0" stroke-width="1.5"/><rect x="58" y="42" width="44" height="26" rx="9" fill="rgba(56,189,248,.3)"/></svg><h4 style="color:var(--bad)">Plasmolyzed 🫥</h4><p class="small muted">Hypertonic surroundings. Water left, and the plasma membrane pulled away from the wall. Usually lethal for the cell.</p></div>
+    </div>
+
+    <div class="card sec">
+      <h3>🌱 From soil to sky: the Ψ staircase</h3>
+      <p class="muted small">Water travels from the soil, through the plant, and out into the air because Ψ <b>drops at every step</b>. Turn the soil-moisture dial to see what drought does.</p>
+      <div class="sim rev">
+        <div class="stack">
+          <div class="dials"><div id="d6s"></div></div>
+          <div class="rcard narr" id="n6s"></div>
+          <div class="callout small">Most crop plants permanently wilt when soil Ψ falls to about <b>−1.5 MPa</b> (the “permanent wilting point”). Some desert plants pack their cells with solutes to push their own Ψ even lower.</div>
+        </div>
+        <div class="svgbox" id="soil6"></div>
+      </div>
+    </div>
+
+    <div class="card glow sec analogy" style="align-items:center">
+      <div class="em">🥔</div>
+      <div style="flex:1"><h4>Plant cells in the lab</h4><p class="small" style="margin:0">A potato is just millions of plant cells. In the next module you'll run the classic AP potato core lab and use it to measure the water potential of potato cells.</p></div>
+      <button class="btn primary" data-go="t8">Go to the Potato Core Lab →</button>
+    </div>
+
+    <h2 id="cmpSec" class="sec" style="font-size:clamp(24px,3vw,32px);margin-top:44px;padding-top:24px;border-top:1px solid var(--line);scroll-margin-top:80px">⚖️ Putting it together</h2>
+    <div class="card sec">
+      <h3>⚖️ Same solution, different results: plant cell vs red blood cell</h3>
+      <table class="ttable">
+        <tr><th>Surrounding solution</th><th>🌿 Plant cell (has a wall)</th><th>🩸 Red blood cell (no wall)</th></tr>
+        <tr><td>Hypotonic (higher Ψ)</td><td><b style="color:var(--good)">Turgid</b>: the wall pushes back (+Ψ<sub>p</sub>), so it can't burst. This is the healthy state.</td><td><b style="color:var(--bad)">Swells and may lyse</b>: Ψ<sub>p</sub> stays ≈ 0, so water keeps entering.</td></tr>
+        <tr><td>Isotonic (equal Ψ)</td><td><b style="color:var(--gold)">Flaccid</b>: limp, the plant wilts</td><td><b style="color:var(--good)">Normal</b>: the ideal state</td></tr>
+        <tr><td>Hypertonic (lower Ψ)</td><td><b style="color:var(--bad)">Plasmolyzed</b>: the membrane pulls away from the wall</td><td><b style="color:var(--gold)">Crenated</b>: the whole cell shrivels</td></tr>
+      </table>
+      <div class="callout blue small" style="margin-top:14px"><b>The key difference is Ψ<sub>p</sub>.</b> A plant cell reaches equilibrium in pure water because its wall raises Ψ<sub>p</sub> until Ψ<sub>s</sub> + Ψ<sub>p</sub> = 0. A red blood cell can only raise its Ψ by diluting its contents (swelling). It would have to swell enormously to reach Ψ = 0, and it bursts long before that.</div>
+    </div>
+    <div class="grid2 sec">
+      <div class="card analogy"><div class="em">🎈</div><div><h4>Analogy: balloon vs. soccer ball</h4><p class="small">A red blood cell is like a thin balloon: keep adding water and it pops. A plant cell is like a bladder inside a tough soccer ball. The ball's outer shell stops it from expanding, so pressure builds instead.</p></div></div>
+      <div class="card analogy"><div class="em">🏥</div><div><h4>Real world: why IV bags hold saline</h4><p class="small">Injecting pure water into a vein would make red blood cells swell and burst. Hospitals use 0.9% NaCl (“normal saline”) because its Ψ matches the inside of blood cells. Freshwater protists face the same problem and pump water out with <b>contractile vacuoles</b>.</p></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== POTATO LAB TAB ===================== -->
+  <section class="panel" id="t8" data-title="Potato core lab">
+    <div class="kicker">Module 7 · Putting it all together</div>
+    <h2>The <span class="grad">potato core lab</span></h2>
+    <p class="lead">This is AP Biology Lab 4. Identical potato cores soak overnight in sucrose solutions of different concentrations. By measuring which cores <b>gain</b> or <b>lose</b> mass, you can find the one concentration where water doesn't move. That tells you the water potential of the potato cells.</p>
+
+    <div class="grid3 sec potsteps">
+      <div class="card"><div class="badge blue" style="margin-bottom:8px">Step 1 · Cut &amp; weigh</div><p class="small" style="margin:0">Use a cork borer to cut equal potato cores. Blot them dry and record each <b>initial mass</b>.</p></div>
+      <div class="card"><div class="badge blue" style="margin-bottom:8px">Step 2 · Soak</div><p class="small" style="margin:0">Put one core in each of six <b>open</b> beakers of sucrose (0.0 to 1.0 M) for 24 hours. Open beaker → the solution's Ψ<sub>p</sub> = 0.</p></div>
+      <div class="card"><div class="badge blue" style="margin-bottom:8px">Step 3 · Reweigh &amp; graph</div><p class="small" style="margin:0">Blot, reweigh, and calculate <b>% change in mass</b> = (final − initial) ÷ initial × 100. Graph it against concentration.</p></div>
+    </div>
+
+    <div class="card glow sec">
+      <div class="row" style="justify-content:space-between;gap:14px">
+        <div><h3 style="margin:0">🧪 Run the lab</h3><p class="small muted" style="margin:4px 0 0">First, <b>predict</b> whether each core will gain or lose mass. Then start the soak.</p></div>
+        <div class="row">
+          <button class="btn primary" id="potPlay">▶ Start soaking</button>
+          <button class="btn" id="potSkip">⏭ Skip to 24 h</button>
+          <button class="btn ghost" id="potReset">↺ Reset</button>
+        </div>
+      </div>
+      <div class="slider-row" style="grid-template-columns:110px 1fr 90px;margin-top:14px"><label for="potT">⏱ Soak time</label><input type="range" id="potT" min="0" max="24" step="0.1" value="0"><span class="v" id="potTv">0.0 h</span></div>
+      <div id="potScore" style="margin-top:12px"></div>
+    </div>
+
+    <div class="potgrid sec" id="potGrid"></div>
+    <div class="legend sec"><span><i style="background:#fb923c"></i>sucrose (can't cross membranes)</span><span><i style="background:#7dd3fc"></i>water movement</span><span>Below each beaker, the <b>hill</b> shows the same thing as water flowing downhill: from the higher Ψ pool to the lower one.</span></div>
+
+    <div class="card sec">
+      <h3>📈 Graph the results: where does the line cross the x-axis?</h3>
+      <p class="muted small">Each point is one beaker. The points update as the cores soak. Drag the slider along the concentration axis to find where the line crosses <b>0% change</b>.</p>
+      <div class="sim">
+        <div class="svgbox" id="potato"></div>
+        <div class="stack">
+          <div class="slider-row" style="grid-template-columns:90px 1fr 70px"><label for="potS">Sucrose</label><input type="range" id="potS" min="0" max="1" step="0.01" value="0.1"><span class="v" id="potV"></span></div>
+          <div class="rcard narr" id="potN"></div>
+          <button class="btn primary" id="potReveal">🎯 Reveal the x-intercept</button>
+          <div class="work small" id="potW" style="display:none"></div>
+        </div>
+      </div>
+      <div style="overflow-x:auto;margin-top:16px"><table class="ttable" id="potTable"></table></div>
+    </div>
+
+    <div class="grid3 sec">
+      <div class="card analogy"><div class="em">⬆️</div><div><h4>Left of the intercept</h4><p class="small">The solution has <b>fewer</b> solutes, so its Ψ is <b>higher</b> than the potato's. Water flows downhill <b>into</b> the potato, and it gains mass.</p></div></div>
+      <div class="card analogy"><div class="em">🎯</div><div><h4>At the intercept</h4><p class="small">No mass change means <b>no net water movement</b>. The two pools are level: Ψ<sub>solution</sub> = Ψ<sub>potato</sub>. That's the measurement!</p></div></div>
+      <div class="card analogy"><div class="em">⬇️</div><div><h4>Right of the intercept</h4><p class="small">The solution has <b>more</b> solutes, so its Ψ is <b>lower</b>. Water flows downhill <b>out of</b> the potato, and it loses mass.</p></div></div>
+    </div>
+    <div class="callout sec small"><b>Why use % change instead of grams?</b> The cores don't start at exactly the same mass. Percent change lets you compare cores fairly. <b>Why does the solution's Ψ equal its Ψ<sub>s</sub>?</b> The beakers are open to the air, so Ψ<sub>p</sub> = 0 and Ψ = Ψ<sub>s</sub> = −iCRT.</div>
+  </section>
+
+  <!-- ===================== TAB 7 ===================== -->
+  <section class="panel" id="t7" data-title="Check understanding">
+    <div class="kicker">Module 8 · Show what you know</div>
+    <h2>Check your <span class="grad">understanding</span></h2>
+    <p class="lead">15 questions, from the basics to AP-exam level. You'll get feedback and an explanation after every answer.</p>
+    <div class="card glow quiz sec" id="quiz"></div>
+  </section>
+
+  <footer>Water Potential Lab · Built for AP Biology · Ψ = Ψ<sub>s</sub> + Ψ<sub>p</sub></footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ================= helpers ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg', R=0.0831;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=(v,d=2)=>{const p=Math.pow(10,d);let r=Math.round(v*p)/p;if(r===0)return (0).toFixed(d);return (r<0?'−':'')+Math.abs(r).toFixed(d)};
+const fmtS=(v,d=2)=>{const s=fmt(v,d);return (s[0]!=='−'&&parseFloat(s)!==0)?'+'+s:s};
+const sub=(t)=>`Ψ<tspan font-size="70%" dy="4">${t}</tspan><tspan dy="-4"></tspan>`;
+let uid=0;
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function niceStep(span){const raw=span/5;const p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p}
+function pt(cx,cy,r,a){const t=a*Math.PI/180;return [cx+r*Math.sin(t),cy-r*Math.cos(t)]}
+function arc(cx,cy,r,a0,a1){if(a1<a0){const t=a0;a0=a1;a1=t}if(a1-a0<0.5)a1=a0+0.5;const p0=pt(cx,cy,r,a0),p1=pt(cx,cy,r,a1);return `M${p0[0].toFixed(2)},${p0[1].toFixed(2)} A${r},${r} 0 ${a1-a0>180?1:0} 1 ${p1[0].toFixed(2)},${p1[1].toFixed(2)}`}
+function setupCanvas(c){const dpr=Math.min(2,window.devicePixelRatio||1);const w=+c.getAttribute('width'),h=+c.getAttribute('height');c.width=w*dpr;c.height=h*dpr;c.style.aspectRatio=w+'/'+h;const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return {ctx,w,h}}
+const visible=e=>e.offsetParent!==null;
+
+/* ================= animation loop ================= */
+const loops=[];let activeTab='t1';
+const onFrame=(fn)=>loops.push(fn);
+let last=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;for(const f of loops)f(dt,now);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* ================= background bubbles ================= */
+(function(){const b=$('#bgfx');for(let i=0;i<16;i++){const s=document.createElement('span');const z=6+Math.random()*22;s.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${14+Math.random()*20}s;animation-delay:${-Math.random()*30}s;opacity:${.3+Math.random()*.5}`;b.appendChild(s)}})();
+
+/* ================= Dial component ================= */
+function Dial(host,o){
+  o=Object.assign({min:0,max:1,step:.01,value:0,label:'',unit:'',color:'#38bdf8',dec:2,signed:false,onChange:()=>{}},o);
+  const id='d'+(++uid);const def=o.value;
+  host.classList.add('dial');
+  host.innerHTML=`<div class="dial-label">${o.label}</div>
+  <svg viewBox="0 0 150 150" tabindex="0" role="slider" aria-label="${o.label.replace(/<[^>]+>/g,'')}" aria-valuemin="${o.min}" aria-valuemax="${o.max}">
+    <defs><radialGradient id="${id}k" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#2c4269"/><stop offset="1" stop-color="#0b172b"/></radialGradient>
+    <filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
+    <g class="tk"></g>
+    <path d="${arc(75,75,56,-135,135)}" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path class="gl" stroke="${o.color}" stroke-width="10" fill="none" stroke-linecap="round" opacity=".6" filter="url(#${id}f)"/>
+    <path class="va" stroke="${o.color}" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <circle cx="75" cy="75" r="41" fill="url(#${id}k)" stroke="rgba(255,255,255,.14)"/>
+    <line class="pt" stroke="${o.color}" stroke-width="4" stroke-linecap="round"/>
+    <text class="vt" x="75" y="80" text-anchor="middle" fill="#fff" style="font:700 17px var(--mono)"></text>
+    <text x="75" y="96" text-anchor="middle" fill="#a3b7d6" style="font:600 10px var(--font)">${o.unit}</text>
+    <circle class="th" r="7.5" fill="#fff" stroke="${o.color}" stroke-width="3"/>
+  </svg>
+  <div class="dial-ctrl"><button type="button" aria-label="decrease">−</button><button type="button" aria-label="increase">+</button></div>`;
+  const svg=host.querySelector('svg'),va=svg.querySelector('.va'),gl=svg.querySelector('.gl'),ptr=svg.querySelector('.pt'),vt=svg.querySelector('.vt'),th=svg.querySelector('.th'),tk=svg.querySelector('.tk');
+  for(let i=0;i<=27;i++){const a=-135+i*10;const maj=i%9===0;const p0=pt(75,75,maj?64:66,a),p1=pt(75,75,70,a);el('line',{x1:p0[0],y1:p0[1],x2:p1[0],y2:p1[1],stroke:maj?'rgba(255,255,255,.45)':'rgba(255,255,255,.15)','stroke-width':maj?2:1.2},tk)}
+  const mn=el('text',{x:30,y:138,'text-anchor':'middle',fill:'#7088ad',style:'font:500 10px var(--mono)'},tk);mn.textContent=fmt(o.min,o.dec>1?1:o.dec);
+  const mx=el('text',{x:120,y:138,'text-anchor':'middle',fill:'#7088ad',style:'font:500 10px var(--mono)'},tk);mx.textContent=fmt(o.max,o.dec>1?1:o.dec);
+  const ang=v=>-135+(v-o.min)/(o.max-o.min)*270;
+  let value=null;
+  const self={get value(){return value},set,host};
+  function draw(){const a=ang(value);const org=clamp(0,o.min,o.max);const d=arc(75,75,56,ang(org),a);va.setAttribute('d',d);gl.setAttribute('d',d);
+    const p0=pt(75,75,27,a),p1=pt(75,75,37,a);ptr.setAttribute('x1',p0[0]);ptr.setAttribute('y1',p0[1]);ptr.setAttribute('x2',p1[0]);ptr.setAttribute('y2',p1[1]);
+    const t=pt(75,75,56,a);th.setAttribute('cx',t[0]);th.setAttribute('cy',t[1]);
+    vt.textContent=o.signed?fmtS(value,o.dec):fmt(value,o.dec);svg.setAttribute('aria-valuenow',value)}
+  function set(v,fire=true){v=clamp(Math.round((v-o.min)/o.step)*o.step+o.min,o.min,o.max);v=+v.toFixed(6);if(v===value)return;value=v;draw();if(fire)o.onChange(v)}
+  let drag=false,lastA=null;
+  function handle(e){const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*150-75,y=(e.clientY-r.top)/r.height*150-75;let a=Math.atan2(x,-y)*180/Math.PI;
+    if(lastA!==null&&Math.abs(a-lastA)>180)return; // jumped across bottom gap
+    lastA=a;a=clamp(a,-135,135);set(o.min+(a+135)/270*(o.max-o.min))}
+  svg.addEventListener('pointerdown',e=>{drag=true;lastA=null;svg.setPointerCapture(e.pointerId);handle(e);e.preventDefault();svg.focus()});
+  svg.addEventListener('pointermove',e=>{if(drag)handle(e)});
+  const end=()=>{drag=false;lastA=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  svg.addEventListener('dblclick',()=>set(def));
+  svg.addEventListener('keydown',e=>{if(['ArrowUp','ArrowRight'].includes(e.key)){set(value+o.step);e.preventDefault()}else if(['ArrowDown','ArrowLeft'].includes(e.key)){set(value-o.step);e.preventDefault()}});
+  const [bm,bp]=host.querySelectorAll('.dial-ctrl button');bm.onclick=()=>set(value-o.step);bp.onclick=()=>set(value+o.step);
+  set(o.value,false);
+  return self;
+}
+
+/* ================= Hill (downhill analogy) component ================= */
+function Hill(host,o){
+  o=Object.assign({min:-2,max:.5,a:'A',b:'B',drag:false,onDrag:null,unit:'MPa',dec:2},o);
+  const id='h'+(++uid);host.classList.add('svgbox');
+  const svg=el('svg',{viewBox:'0 0 640 320',role:'img','aria-label':'Hill diagram: water potential shown as elevation'},host);
+  svg.innerHTML=`<defs>
+    <linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4b39"/><stop offset=".3" stop-color="#14301f"/><stop offset="1" stop-color="#0a1626"/></linearGradient>
+    <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0369a1"/></linearGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(56,189,248,.10)"/><stop offset="1" stop-color="rgba(56,189,248,0)"/></linearGradient></defs>
+    <rect x="0" y="0" width="640" height="320" rx="16" fill="url(#${id}s)"/>
+    <g class="grid"></g>
+    <path class="terr" fill="url(#${id}e)"/>
+    <path class="edge" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linejoin="round" opacity=".85"/>
+    <path class="pA" fill="url(#${id}w)"/><path class="pB" fill="url(#${id}w)"/>
+    <path class="str" fill="none" stroke="#bae6fd" stroke-width="8" stroke-linecap="round" stroke-dasharray="0.1 17"/>
+    <g text-anchor="middle"><text class="nA" fill="#a3b7d6" style="font:600 13px var(--font)"></text><text class="vA" fill="#fff" style="font:700 15px var(--mono)"></text>
+    <text class="nB" fill="#a3b7d6" style="font:600 13px var(--font)"></text><text class="vB" fill="#fff" style="font:700 15px var(--mono)"></text></g>
+    <g class="hd" style="display:none"><g class="hA"><circle r="13" fill="rgba(255,255,255,.92)"/><path d="M0,-7 L-4,-2 L4,-2Z M0,7 L-4,2 L4,2Z" fill="#0369a1"/></g><g class="hB"><circle r="13" fill="rgba(255,255,255,.92)"/><path d="M0,-7 L-4,-2 L4,-2Z M0,7 L-4,2 L4,2Z" fill="#0369a1"/></g></g>
+    <rect x="95" y="284" width="450" height="28" rx="14" fill="rgba(5,13,28,.75)" stroke="rgba(125,211,252,.35)"/>
+    <text class="st" x="320" y="303" text-anchor="middle" fill="#e8f1ff" style="font:600 13.5px var(--font)"></text>`;
+  const q=s=>svg.querySelector(s);
+  const grid=q('.grid'),terr=q('.terr'),edge=q('.edge'),pA=q('.pA'),pB=q('.pB'),str=q('.str'),nA=q('.nA'),vA=q('.vA'),nB=q('.nB'),vB=q('.vB'),st=q('.st'),hA=q('.hA'),hB=q('.hB');
+  let min=o.min,max=o.max;
+  const Y=v=>58+(max-clamp(v,min,max))/(max-min)*180, inv=y=>max-(y-58)/180*(max-min);
+  function buildGrid(){grid.innerHTML='';const s=niceStep(max-min);const d=s<0.1?2:s<1?1:0;
+    for(let v=Math.ceil(min/s-1e-9)*s;v<=max+1e-9;v+=s){const y=Y(v),z=Math.abs(v)<1e-9;el('line',{x1:60,x2:632,y1:y,y2:y,stroke:z?'rgba(125,211,252,.55)':'rgba(255,255,255,.07)','stroke-dasharray':z?'':'3 6'},grid);const t=el('text',{x:54,y:y+4,'text-anchor':'end',class:'tick'},grid);t.textContent=fmt(v,d)}
+    if(min<=0&&max>=0){const t=el('text',{x:630,y:Y(0)-6,'text-anchor':'end',class:'zero'},grid);t.textContent='0 = pure water'}
+    const ax=el('text',{x:16,y:150,class:'axis',transform:'rotate(-90 16 150)','text-anchor':'middle'},grid);ax.textContent='Ψ ('+o.unit+')   higher energy →'}
+  buildGrid();
+  nA.textContent=o.a;nB.textContent=o.b;
+  let ca=null,cb=null,ta=0,tb=0,off=0;
+  const self={set(a,b,instant){ta=a;tb=b;if(ca===null||instant){ca=a;cb=b}},setRange(a,b){min=a;max=b;buildGrid()},setLabels(a,b){nA.textContent=a;nB.textContent=b},setUnit(u,d){o.unit=u;o.dec=d;buildGrid()}};
+  if(o.drag){q('.hd').style.display='';svg.style.touchAction='none';svg.style.cursor='ns-resize';let which=null;
+    const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+    const mv=e=>{const p=toSvg(e);let v=clamp(inv(p.y),min,max);v=Math.round(v*20)/20;o.onDrag(which,v)};
+    svg.addEventListener('pointerdown',e=>{const p=toSvg(e);which=p.x<330?'a':'b';svg.setPointerCapture(e.pointerId);mv(e)});
+    svg.addEventListener('pointermove',e=>{if(which)mv(e)});
+    ['pointerup','pointercancel'].forEach(ev=>svg.addEventListener(ev,()=>which=null))}
+  onFrame(dt=>{if(ca===null||!visible(host))return;
+    ca+=(ta-ca)*Math.min(1,dt*7);cb+=(tb-cb)*Math.min(1,dt*7);
+    const yA=Y(ca),yB=Y(cb);
+    terr.setAttribute('d',`M60,${yA} L85,${yA} Q165,${yA+44} 245,${yA} L262,${yA} C335,${yA} 345,${yB} 418,${yB} L430,${yB} Q510,${yB+44} 590,${yB} L632,${yB} L632,320 L60,320 Z`);
+    edge.setAttribute('d',`M60,${yA} L85,${yA} Q165,${yA+44} 245,${yA} L262,${yA} C335,${yA} 345,${yB} 418,${yB} L430,${yB} Q510,${yB+44} 590,${yB} L632,${yB}`);
+    pA.setAttribute('d',`M85,${yA} Q165,${yA+44} 245,${yA} Z`);pB.setAttribute('d',`M430,${yB} Q510,${yB+44} 590,${yB} Z`);
+    hA.setAttribute('transform',`translate(165,${yA+8})`);hB.setAttribute('transform',`translate(510,${yB+8})`);
+    nA.setAttribute('x',165);nA.setAttribute('y',yA-30);vA.setAttribute('x',165);vA.setAttribute('y',yA-12);
+    nB.setAttribute('x',510);nB.setAttribute('y',yB-30);vB.setAttribute('x',510);vB.setAttribute('y',yB-12);
+    vA.textContent='Ψ = '+fmt(ta,o.dec)+' '+o.unit;vB.textContent='Ψ = '+fmt(tb,o.dec)+' '+o.unit;
+    const D=ta-tb,tol=o.unit==='bar'?0.05:0.005;
+    if(Math.abs(D)<tol){str.style.opacity=0;st.textContent='⇄ Same Ψ: no NET flow (dynamic equilibrium)';vA.setAttribute('fill','#fff');vB.setAttribute('fill','#fff')}
+    else{str.style.opacity=1;const hi=D>0;
+      str.setAttribute('d',hi?`M250,${yA-3} C330,${yA-3} 345,${yB-3} 426,${yB-3}`:`M426,${yB-3} C345,${yB-3} 330,${yA-3} 250,${yA-3}`);
+      const span=(max-min)||1;off-=(40+260*Math.min(1,Math.abs(D)/span*1.6))*dt;str.setAttribute('stroke-dashoffset',off);
+      st.textContent=`💧 Water flows ${hi?o.a:o.b} → ${hi?o.b:o.a}: from higher Ψ to lower Ψ (downhill)`;
+      vA.setAttribute('fill',hi?'#7dd3fc':'#5eead4');vB.setAttribute('fill',hi?'#5eead4':'#7dd3fc')}
+  });
+  return self;
+}
+
+/* ================= Bars component (energy budget) ================= */
+function Bars(host,o){
+  o=Object.assign({min:-3,max:1.5},o);host.classList.add('svgbox');
+  const svg=el('svg',{viewBox:'0 0 400 280',role:'img','aria-label':'Bar chart of solute potential, pressure potential and water potential'},host);
+  const {min,max}=o;const Y=v=>22+(max-v)/(max-min)*208;
+  const g=el('g',{},svg);const s=niceStep(max-min);
+  for(let v=Math.ceil(min/s)*s;v<=max+1e-9;v+=s){const y=Y(v),z=Math.abs(v)<1e-9;el('line',{x1:44,x2:392,y1:y,y2:y,stroke:z?'rgba(255,255,255,.55)':'rgba(255,255,255,.07)','stroke-dasharray':z?'':'3 6'},g);const t=el('text',{x:38,y:y+4,'text-anchor':'end',class:'tick'},g);t.textContent=fmt(v,1)}
+  const cols=[{x:62,c:'#fb923c',l:'s',n:'solute'},{x:178,c:'#c084fc',l:'p',n:'pressure'},{x:294,c:'#2dd4bf',l:'',n:'water potential'}];
+  const rects=cols.map(c=>{const r=el('rect',{x:c.x,width:84,rx:6,fill:c.c,opacity:.9},svg);return r});
+  const vals=cols.map(c=>el('text',{x:c.x+42,'text-anchor':'middle',fill:'#fff',style:'font:700 13px var(--mono)'},svg));
+  cols.forEach(c=>{const t=el('text',{x:c.x+42,y:256,'text-anchor':'middle',fill:c.c,style:'font:700 16px var(--display)'},svg);t.innerHTML=c.l?sub(c.l):'Ψ';const t2=el('text',{x:c.x+42,y:273,'text-anchor':'middle',fill:'#7088ad',style:'font:500 11px var(--font)'},svg);t2.textContent=c.n});
+  const c1=el('line',{stroke:'rgba(255,255,255,.4)','stroke-dasharray':'3 3'},svg),c2=el('line',{stroke:'rgba(255,255,255,.4)','stroke-dasharray':'3 3'},svg);
+  let cs=null,cp=0,ts=0,tp=0;
+  function rect(r,a,b){const y1=Y(Math.max(a,b)),y2=Y(Math.min(a,b));r.setAttribute('y',y1);r.setAttribute('height',Math.max(1.5,y2-y1))}
+  onFrame(dt=>{if(cs===null||!visible(host))return;cs+=(ts-cs)*Math.min(1,dt*8);cp+=(tp-cp)*Math.min(1,dt*8);const t=cs+cp;
+    rect(rects[0],0,cs);rect(rects[1],cs,t);rect(rects[2],0,t);
+    vals[0].setAttribute('y',Y(cs)+(cs<-0.25?-6:16));vals[0].textContent=fmt(ts);
+    vals[1].setAttribute('y',cp>=0?Y(t)-7:Y(t)+16);vals[1].textContent=fmtS(tp);
+    vals[2].setAttribute('y',t<0?Y(t)+16:Y(t)-7);vals[2].textContent=fmt(ts+tp);
+    c1.setAttribute('x1',146);c1.setAttribute('x2',178);c1.setAttribute('y1',Y(cs));c1.setAttribute('y2',Y(cs));
+    c2.setAttribute('x1',262);c2.setAttribute('x2',294);c2.setAttribute('y1',Y(t));c2.setAttribute('y2',Y(t))});
+  return {set(s,p){ts=s;tp=p;if(cs===null){cs=s;cp=p}}};
+}
+
+/* ================= Tabs ================= */
+const panels=$$('.panel');const nav=$('#tabs');
+panels.forEach((p,i)=>{const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.dataset.t=p.id;b.innerHTML=`<span class="n">${i+1}</span>${p.dataset.title}`;b.onclick=()=>show(p.id,true);nav.appendChild(b);
+  const pg=document.createElement('div');pg.className='pager';
+  const prev=panels[i-1],next=panels[i+1];
+  pg.innerHTML=`<span>${prev?`<button class="btn" data-go="${prev.id}">← ${prev.dataset.title}</button>`:''}</span><span>${next?`<button class="btn primary" data-go="${next.id}">Next: ${next.dataset.title} →</button>`:''}</span>`;
+  p.appendChild(pg)});
+$$('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go,true));
+function show(id,scroll){activeTab=id;panels.forEach(p=>p.classList.toggle('active',p.id===id));$$('.tab').forEach(b=>{const on=b.dataset.t===id;b.classList.toggle('active',on);b.setAttribute('aria-selected',on);if(on){b.classList.add('visited');b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}});
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  if(scroll)window.scrollTo({top:0,behavior:'smooth'})}
+show(/^#t[1-8]$/.test(location.hash)?location.hash.slice(1):'t1');
+
+/* ================= TAB 1 ================= */
+(function(){
+  const sa=$('#s1a'),sb=$('#s1b');
+  const hill=Hill($('#hill1'),{min:-2,max:.5,a:'Location A',b:'Location B',drag:true,onDrag:(w,v)=>{(w==='a'?sa:sb).value=v;upd()}});
+  function upd(){const a=+sa.value,b=+sb.value;$('#s1av').textContent=fmt(a)+' MPa';$('#s1bv').textContent=fmt(b)+' MPa';hill.set(a,b);
+    const d=a-b;let t;
+    if(Math.abs(d)<0.001)t=`Both locations have Ψ = <b>${fmt(a)} MPa</b>. The ground is level, so there is <b>no net movement</b>. Water molecules still cross back and forth, but equally in both directions.`;
+    else{const hi=d>0?'A':'B',lo=d>0?'B':'A';t=`Location ${hi} (${fmt(Math.max(a,b))}) is <b>higher</b> than Location ${lo} (${fmt(Math.min(a,b))}), so water flows <b>${hi} → ${lo}</b>. ΔΨ = <b>${fmt(Math.abs(d))} MPa</b>: ${Math.abs(d)>1.2?'a steep drop, so fast flow! 🌊':Math.abs(d)>.4?'a moderate slope.':'a gentle slope, so slow flow.'}`;
+      if(a<0&&b<0)t+=`<br><span class="muted small">Both are negative. The one <i>closer to zero</i> is higher.</span>`}
+    $('#n1').innerHTML=t}
+  sa.oninput=sb.oninput=upd;
+  $('#b1swap').onclick=()=>{const t=sa.value;sa.value=sb.value;sb.value=t;upd()};
+  $('#b1eq').onclick=()=>{sb.value=sa.value;upd()};
+  $('#b1rand').onclick=()=>{sa.value=(Math.round((Math.random()*2.5-2)*20)/20);sb.value=(Math.round((Math.random()*2.5-2)*20)/20);upd()};
+  upd();
+  // ladder
+  const L=[{n:'Pure water, open beaker',v:0,d:'The reference point. Nothing dissolved, no extra pressure: Ψ = 0 by definition.'},
+    {n:'Moist garden soil',v:-0.3,d:'Soil water holds a few dissolved minerals and clings to soil particles, so its Ψ sits a bit below zero.'},
+    {n:'0.2 M sucrose solution',v:-0.49,d:'At 22 °C: Ψs = −(1)(0.2)(0.0831)(295) = −4.9 bar = −0.49 MPa. Open beaker, so Ψp = 0.'},
+    {n:'Typical leaf cell',v:-1.0,d:'Lots of dissolved sugars and ions (very negative Ψs), partly offset by turgor pressure (positive Ψp).'},
+    {n:'Soil at the wilting point',v:-1.5,d:'Soil this dry holds its water so tightly that most plants can no longer pull water out. They wilt.'},
+    {n:'Seawater',v:-2.7,d:'About 0.6 M NaCl, and each NaCl makes 2 particles! That is why drinking seawater dehydrates you.'},
+    {n:'Air at 50% humidity',v:-94,d:'Water vapor in dry air has an extremely low Ψ. This enormous drop pulls water out of leaves (transpiration).'}];
+  const lad=$('#ladder');const pos=v=>v<-10?410:22+Math.sqrt(-v/2.7)*322;
+  const brk=document.createElement('div');brk.className='brk';brk.style.top='372px';lad.appendChild(brk);
+  let sel=[];
+  L.forEach((m,i)=>{const b=document.createElement('button');b.className='lm';b.style.top=pos(m.v)+'px';b.innerHTML=`<span class="val">${fmt(m.v,m.v<-10?0:2)}</span><span class="dot"></span><span class="nm">${m.n}</span>`;
+    b.onclick=()=>{if(sel.includes(i))sel=sel.filter(x=>x!==i);else{sel.push(i);if(sel.length>2)sel.shift()}render()};lad.appendChild(b);m.b=b});
+  function render(){L.forEach((m,i)=>m.b.classList.toggle('sel',sel.includes(i)));const o=$('#ladderOut');
+    if(!sel.length){o.innerHTML='<span class="muted">👆 Tap a location on the elevator to learn about it. Tap a second one to compare.</span>';return}
+    if(sel.length===1){const m=L[sel[0]];o.innerHTML=`<h4>${m.n}</h4><div class="mono" style="font-size:20px;color:#7dd3fc">Ψ ≈ ${fmt(m.v,m.v<-10?0:2)} MPa</div><p class="small" style="margin-top:6px">${m.d}</p><p class="small muted">Now tap a second location to compare.</p>`;return}
+    let [a,b]=sel.map(i=>L[i]);if(b.v>a.v)[a,b]=[b,a];
+    o.innerHTML=`<div class="small muted">Water would move…</div><div style="font:700 19px var(--display);margin:4px 0">${a.n} <span class="w">→</span> ${b.n}</div><div class="mono">${fmt(a.v,a.v<-10?0:2)} MPa → ${fmt(b.v,b.v<-10?0:2)} MPa</div><p class="small" style="margin-top:8px">Water goes from higher Ψ to lower Ψ: down the elevator. ${b.d}</p>`}
+  render();
+})();
+
+/* ================= TAB 2 ================= */
+(function(){
+  const hill=Hill($('#hill2'),{min:-3,max:1.5,a:'This cell',b:'Surroundings'});
+  const bars=Bars($('#bars2'),{min:-3,max:1.5});
+  const ds=Dial($('#d2s'),{label:'Solute potential Ψ<sub>s</sub>',min:-2,max:0,step:.05,value:-.6,unit:'MPa',color:'#fb923c',onChange:upd});
+  const dp=Dial($('#d2p'),{label:'Pressure potential Ψ<sub>p</sub>',min:-1,max:1.5,step:.05,value:.2,unit:'MPa',color:'#c084fc',signed:true,onChange:upd});
+  const dn=Dial($('#d2n'),{label:'Surroundings Ψ',min:-2,max:.5,step:.05,value:0,unit:'MPa',color:'#38bdf8',onChange:upd});
+  const P=[['💧 Pure water',0,0,0],['🍬 Sugar solution',-.6,0,0],['💪 Turgid plant cell',-.7,.7,0],['🥀 Wilting cell',-.9,0,-1.2],['🌲 Xylem (tension)',-.1,-.8,-.4],['🧂 Cell in salty soil',-.7,.3,-1.4]];
+  const pre=$('#pre2');P.forEach(p=>{const b=document.createElement('button');b.className='btn';b.textContent=p[0];b.onclick=()=>{ds.set(p[1],false);dp.set(p[2],false);dn.set(p[3],false);upd()};pre.appendChild(b)});
+  function upd(){const s=ds.value,p=dp.value,n=dn.value,t=s+p;
+    $('#e2t').textContent=fmt(t);$('#e2s').textContent=fmt(s);$('#e2p').textContent=fmtS(p);
+    hill.set(t,n);bars.set(s,p);
+    let x=`Ψ = ${fmt(s)} + (${fmtS(p)}) = <b>${fmt(t)} MPa</b>. `;
+    if(Math.abs(t-n)<0.005)x+=`That equals the surroundings (${fmt(n)} MPa), so there's <b>no net movement</b>.`;
+    else if(t>n)x+=`The cell sits <b>higher</b> on the hill than its surroundings (${fmt(n)} MPa), so water flows <b>out of the cell</b>.`;
+    else x+=`The cell sits <b>lower</b> than its surroundings (${fmt(n)} MPa), so water flows <b>into the cell</b>.`;
+    x+='<br><span class="muted small">';
+    if(s===0)x+='Ψs = 0: no solutes, the pool isn\'t dug down at all. ';else x+=`Solutes dig the pool down by ${fmt(-s)} MPa. `;
+    if(p>0)x+=`Pushing (+${fmt(p)}) lifts it back up.`;else if(p<0)x+=`Tension (${fmt(p)}) drags it even lower.`;else x+='No pressure: Ψp = 0.';
+    $('#n2').innerHTML=x+'</span>'}
+  upd();
+})();
+
+/* ================= TAB 3 : mini beakers ================= */
+function MiniBeaker(canvas){
+  const {ctx,w,h}=setupCanvas(canvas);
+  let waters=[],sugars=[];
+  function reset(){waters=[];sugars=[];for(let i=0;i<80;i++)waters.push({x:10+Math.random()*(w-20),y:10+Math.random()*(h-20),a:Math.random()*6.28,b:null})}
+  reset();
+  function add(){if(sugars.length>=12)return false;const s={x:30+Math.random()*(w-60),y:30+Math.random()*(h-60),a:Math.random()*6.28};sugars.push(s);
+    const free=waters.filter(q=>!q.b).sort((p,q)=>Math.hypot(p.x-s.x,p.y-s.y)-Math.hypot(q.x-s.x,q.y-s.y)).slice(0,5);free.forEach((q,i)=>{q.b=s;q.ang=i*1.2566;q.r=17});return true}
+  function step(dt){
+    for(const s of sugars){s.a+=(Math.random()-.5)*4*dt;s.x+=Math.cos(s.a)*12*dt;s.y+=Math.sin(s.a)*12*dt;if(s.x<26||s.x>w-26)s.a=Math.PI-s.a;if(s.y<26||s.y>h-26)s.a=-s.a;s.x=clamp(s.x,26,w-26);s.y=clamp(s.y,26,h-26)}
+    for(const q of waters){if(q.b){q.ang+=1.6*dt;q.x=q.b.x+Math.cos(q.ang)*q.r;q.y=q.b.y+Math.sin(q.ang)*q.r}else{q.a+=(Math.random()-.5)*7*dt;q.x+=Math.cos(q.a)*42*dt;q.y+=Math.sin(q.a)*42*dt;if(q.x<5||q.x>w-5)q.a=Math.PI-q.a;if(q.y<5||q.y>h-5)q.a=-q.a;q.x=clamp(q.x,5,w-5);q.y=clamp(q.y,5,h-5)}}
+    ctx.clearRect(0,0,w,h);const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(14,165,233,.22)');g.addColorStop(1,'rgba(3,105,161,.35)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    for(const s of sugars){ctx.beginPath();ctx.arc(s.x,s.y,24,0,6.28);ctx.fillStyle='rgba(251,146,60,.10)';ctx.fill()}
+    for(const q of waters){ctx.beginPath();ctx.arc(q.x,q.y,3.6,0,6.28);if(q.b){ctx.fillStyle='#0284c7';ctx.fill();ctx.strokeStyle='#7dd3fc';ctx.lineWidth=1;ctx.stroke()}else{ctx.fillStyle='#bae6fd';ctx.fill()}}
+    for(const s of sugars){hex(ctx,s.x,s.y,9,'#fb923c')}
+  }
+  return {step,add,reset,get free(){return waters.filter(q=>!q.b).length/waters.length},get n(){return sugars.length}};
+}
+function hex(ctx,x,y,r,c){ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx[i?'lineTo':'moveTo'](x+r*Math.cos(a),y+r*Math.sin(a))}ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1;ctx.stroke()}
+(function(){
+  const m0=MiniBeaker($('#mini0')),m1=MiniBeaker($('#mini1'));
+  function upd(){const C=m1.n*0.05;const ps=-C*R*295/10;$('#mini1free').textContent=Math.round(m1.free*100)+'%';$('#mini1psi').innerHTML=`Ψ<sub>s</sub> = ${fmt(ps)} MPa`+(m1.n?` · ${C.toFixed(2)} M`:'')}
+  $('#addSugar').onclick=()=>{if(!m1.add())$('#addSugar').textContent='Max sugar!';upd()};
+  $('#resetSugar').onclick=()=>{m1.reset();$('#addSugar').textContent='＋ Add sugar';upd()};
+  m1.add();m1.add();m1.add();upd();
+  onFrame(dt=>{if(activeTab!=='t3')return;m0.step(dt);m1.step(dt)});
+})();
+
+/* ================= TAB 3 : osmosis sim ================= */
+(function(){
+  const cv=$('#osmo');const {ctx,w,h}=setupCanvas(cv);
+  const TOP=34,BOT=340,MID=320,N0=120,HB=170,K=0.01,NMAX=Math.floor((BOT-TOP-6)/HB*N0);
+  let S,running=true,solI=1;
+  const hill=Hill($('#hill3'),{min:-3,max:.5,a:'Side A',b:'Side B'});
+  const dl=Dial($('#d3l'),{label:'Side A solute',min:0,max:1,step:.05,value:0,unit:'mol/L',color:'#38bdf8',onChange:reset});
+  const dr=Dial($('#d3r'),{label:'Side B solute',min:0,max:1,step:.05,value:.4,unit:'mol/L',color:'#fb923c',onChange:reset});
+  const dt_=Dial($('#d3t'),{label:'Temperature',min:0,max:40,step:1,value:22,unit:'°C',color:'#f472b6',dec:0,onChange:reset});
+  $$('#osSol button').forEach(b=>b.onclick=()=>{$$('#osSol button').forEach(x=>x.classList.toggle('on',x===b));solI=+b.dataset.i;reset()});
+  $('#osPlay').onclick=()=>{running=!running;$('#osPlay').textContent=running?'⏸ Pause':'▶ Play'};
+  $('#osReset').onclick=reset;
+  function rnd(s,hh){return {x:s?MID+6+Math.random()*(w-26-MID-6):24+Math.random()*(MID-30),y:BOT-4-Math.random()*(hh-8)}}
+  function reset(){const cL=dl.value,cR=dr.value,T=dt_.value;
+    S={cL,cR,T,i:solI,n:[N0,N0],h:[HB,HB],hd:[HB,HB],waters:[],sol:[],cross:[0,0],ema:0,t:0};
+    for(let s=0;s<2;s++)for(let j=0;j<N0;j++){const p=rnd(s,HB);S.waters.push({s,x:p.x,y:p.y,a:Math.random()*6.28})}
+    for(let s=0;s<2;s++){const c=s?cR:cL;const cnt=Math.round(c*24);for(let j=0;j<cnt;j++)for(let q=0;q<solI;q++){const p=rnd(s,HB-10);S.sol.push({s,k:solI===1?0:(q===0?(solI===2?1:3):2),x:p.x,y:p.y,a:Math.random()*6.28})}}
+    const p0=psi(0),p1=psi(1);const lo=Math.min(p0.psi,p1.psi);hill.setRange(Math.min(-1,Math.floor(lo-0.3)),.5);hill.set(p0.psi,p1.psi,true);
+    running=true;$('#osPlay').textContent='⏸ Pause';readout(true)}
+  function psi(s){const C0=s?S.cR:S.cL;const C=C0*N0/S.n[s];const TK=S.T+273;const ps=-S.i*C*R*TK/10;const dh=S.h[s]-S.h[1-s];const pp=dh>0?K*dh:0;return {C,ps,pp,psi:ps+pp}}
+  function step(dt){
+    S.t+=dt;const sp=80*(S.T+273)/295;const P=[psi(0),psi(1)];
+    const pc=[0,1].map(s=>clamp(0.5*(N0/S.n[s])*(1+0.9*Math.tanh(1.6*(P[s].psi-P[1-s].psi))),0,1));
+    for(let s=0;s<2;s++){S.h[s]=HB*S.n[s]/N0;S.hd[s]+=(S.h[s]-S.hd[s])*Math.min(1,dt*3)}
+    for(const q of S.waters){q.a+=(Math.random()-.5)*8*dt;q.x+=Math.cos(q.a)*sp*dt;q.y+=Math.sin(q.a)*sp*dt;
+      const ymin=BOT-S.hd[q.s]+4;if(q.y<ymin){q.y=ymin;q.a=-q.a}if(q.y>BOT-4){q.y=BOT-4;q.a=-q.a}
+      if(q.s===0){if(q.x<24){q.x=24;q.a=Math.PI-q.a}
+        if(q.x>MID-3){if(S.n[1]<NMAX&&Math.random()<pc[0]){q.s=1;q.x=MID+4;S.n[0]--;S.n[1]++;S.cross[0]++;S.ema+=1;q.y=Math.max(q.y,BOT-S.hd[1]+4)}else{q.x=MID-3;q.a=Math.PI-q.a}}}
+      else{if(q.x>w-24){q.x=w-24;q.a=Math.PI-q.a}
+        if(q.x<MID+3){if(S.n[0]<NMAX&&Math.random()<pc[1]){q.s=0;q.x=MID-4;S.n[1]--;S.n[0]++;S.cross[1]++;S.ema-=1;q.y=Math.max(q.y,BOT-S.hd[0]+4)}else{q.x=MID+3;q.a=Math.PI-q.a}}}}
+    for(const q of S.sol){q.a+=(Math.random()-.5)*5*dt;q.x+=Math.cos(q.a)*sp*.4*dt;q.y+=Math.sin(q.a)*sp*.4*dt;const x0=q.s?MID+9:26,x1=q.s?w-26:MID-9;
+      if(q.x<x0||q.x>x1){q.a=Math.PI-q.a;q.x=clamp(q.x,x0,x1)}const ymin=BOT-S.hd[q.s]+8;if(q.y<ymin||q.y>BOT-8){q.a=-q.a;q.y=clamp(q.y,ymin,BOT-8)}}
+    S.ema*=Math.exp(-dt/2.5);
+  }
+  function draw(){ctx.clearRect(0,0,w,h);
+    ctx.fillStyle='rgba(255,255,255,.03)';ctx.fillRect(20,TOP,w-40,BOT-TOP);
+    for(let s=0;s<2;s++){const x0=s?MID:20,x1=s?w-20:MID;const y=BOT-S.hd[s];const g=ctx.createLinearGradient(0,y,0,BOT);g.addColorStop(0,'rgba(56,189,248,.38)');g.addColorStop(1,'rgba(3,105,161,.55)');ctx.fillStyle=g;ctx.fillRect(x0,y,x1-x0,BOT-y);
+      const C=(s?S.cR:S.cL)*N0/S.n[s];ctx.fillStyle=`rgba(251,146,60,${Math.min(.28,C*S.i*.09)})`;ctx.fillRect(x0,y,x1-x0,BOT-y);
+      ctx.strokeStyle='#bae6fd';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0+2,y);ctx.lineTo(x1-2,y);ctx.stroke()}
+    ctx.fillStyle='#bae6fd';for(const q of S.waters){ctx.beginPath();ctx.arc(q.x,q.y,2.6,0,6.28);ctx.fill()}
+    const SC=['#fb923c','#a78bfa','#4ade80','#f472b6'];
+    for(const q of S.sol){if(q.k===0)hex(ctx,q.x,q.y,6,SC[0]);else{ctx.beginPath();ctx.arc(q.x,q.y,q.k===2?5.5:4.5,0,6.28);ctx.fillStyle=SC[q.k];ctx.fill();ctx.fillStyle='#0b1b33';ctx.font='bold 8px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(q.k===2?'−':'+',q.x,q.y+3)}}
+    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.strokeRect(20,TOP,w-40,BOT-TOP);
+    ctx.setLineDash([7,5]);ctx.strokeStyle='#e2e8f0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(MID,TOP);ctx.lineTo(MID,BOT);ctx.stroke();ctx.setLineDash([]);
+    ctx.font='600 13px Inter,sans-serif';ctx.textAlign='center';ctx.fillStyle='#a3b7d6';ctx.fillText('SIDE A',170,TOP-12);ctx.fillText('SIDE B',470,TOP-12);ctx.fillText('membrane',MID,TOP-12);
+    if(Math.abs(S.ema)>1.2){const dir=Math.sign(S.ema);const y=BOT-24;ctx.save();ctx.translate(MID,y);ctx.scale(dir,1);ctx.fillStyle='rgba(5,13,28,.8)';ctx.beginPath();ctx.roundRect?ctx.roundRect(-58,-15,116,30,15):ctx.rect(-58,-15,116,30);ctx.fill();ctx.fillStyle='#fde68a';ctx.beginPath();ctx.moveTo(-40,-4);ctx.lineTo(28,-4);ctx.lineTo(28,-10);ctx.lineTo(44,0);ctx.lineTo(28,10);ctx.lineTo(28,4);ctx.lineTo(-40,4);ctx.closePath();ctx.fill();ctx.restore();ctx.fillStyle='#fde68a';ctx.font='700 11px Inter,sans-serif';ctx.fillText('NET WATER FLOW',MID,y-20)}
+    if(S.n[0]>=NMAX||S.n[1]>=NMAX){ctx.fillStyle='#fda4af';ctx.font='600 12px Inter,sans-serif';ctx.fillText('Column full: the tube is too short to reach equilibrium!',w/2,TOP+18)}
+  }
+  let tAcc=0;
+  function readout(force){const P=[psi(0),psi(1)];hill.set(P[0].psi,P[1].psi);
+    ['A','B'].forEach((n,s)=>{const p=P[s];$('#os'+n).innerHTML=`<span>Concentration now</span><span class="v">${p.C.toFixed(3)} M</span><span class="s">Ψ<sub>s</sub> (solute)</span><span class="v s">${fmt(p.ps)} MPa</span><span class="p">Ψ<sub>p</sub> (taller column)</span><span class="v p">${fmtS(p.pp)} MPa</span><span class="t"><b>Ψ total</b></span><span class="v t">${fmt(p.psi)} MPa</span><span>Water molecules</span><span class="v">${S.n[s]}</span>`;
+      const hi=P[s].psi>P[1-s].psi+0.01,lo=P[s].psi<P[1-s].psi-0.01;const b=$('#os'+n+'_b');b.className='badge '+(hi?'blue':lo?'warn':'good');b.textContent=hi?'higher Ψ ⛰️':lo?'lower Ψ 🕳️':'equal Ψ ⚖️'});
+    $('#osCount').innerHTML=`Crossed A→B: <b class="mono">${S.cross[0]}</b> · B→A: <b class="mono">${S.cross[1]}</b>`;
+    const TK=S.T+273,ib=S.i,nm=['','sucrose','NaCl','CaCl₂'][S.i];
+    const cs=(c)=>`−(${ib})(${c.toFixed(2)} mol/L)(0.0831)(${TK} K) = ${fmt(-ib*c*R*TK,2)} bar = ${fmt(-ib*c*R*TK/10,3)} MPa`;
+    $('#osCalc').innerHTML=`<span class="muted">Starting solute potentials (${nm}, i = ${ib}, T = ${S.T} °C = ${TK} K):</span><br>Side A: Ψ<sub>s</sub> = ${cs(S.cL)}<br>Side B: Ψ<sub>s</sub> = ${cs(S.cR)}`;
+    const d=P[0].psi-P[1].psi;let t;
+    if(S.cL===S.cR)t=`Both sides start with the <b>same</b> solute concentration, so they have equal Ψ. Water molecules cross both ways at the same rate: <b>no net movement</b>.`;
+    else if(Math.abs(d)<0.12&&S.t>3)t=`⚖️ <b>Equilibrium reached!</b> The Ψ values now match (within a molecule or two). Water molecules keep crossing in both directions, but at equal rates.`;
+    else{const to=d>0?'B':'A',from=d>0?'A':'B',f=d>0?0:1;t=P[f].pp>0?`The taller column on side ${from} is <b>pushing back</b> (Ψ<sub>p</sub> = ${fmtS(P[f].pp)}), giving it the higher Ψ for now. Water flows <b>${from} → ${to}</b> until the two sides balance.`:`Side ${from} has more free water and a <b>higher Ψ</b>. Water flows <b>${from} → ${to}</b>, so side ${to}'s level rises as its solution becomes more dilute.`}
+    $('#n3').innerHTML=t}
+  reset();
+  onFrame(dt=>{if(activeTab!=='t3')return;if(running)step(dt*1.6);draw();tAcc+=dt;if(tAcc>.15){tAcc=0;readout()}});
+})();
+
+/* ================= TAB 4 : piston ================= */
+(function(){
+  const host=$('#piston');
+  host.innerHTML=`<svg viewBox="0 0 560 360" class="full">
+   <defs><linearGradient id="pw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(56,189,248,.5)"/><stop offset="1" stop-color="rgba(3,105,161,.7)"/></linearGradient>
+   <linearGradient id="ps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient></defs>
+   <rect id="pwL" x="42" width="236" fill="url(#pw)"/><rect id="pwR" x="282" width="236" fill="url(#pw)"/>
+   <rect id="pwRt" x="282" width="236" fill="rgba(251,146,60,.18)"/>
+   <g id="psol"></g><g id="pmol"></g>
+   <path d="M40,40 L40,306 Q40,320 54,320 L506,320 Q520,320 520,306 L520,40" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3"/>
+   <line x1="280" y1="40" x2="280" y2="320" stroke="#e2e8f0" stroke-width="3" stroke-dasharray="8 6"/>
+   <g id="pist"><rect x="392" y="-80" width="16" height="80" fill="url(#ps)"/><rect x="350" y="-92" width="100" height="16" rx="8" fill="url(#ps)"/><rect x="284" y="0" width="232" height="22" rx="5" fill="url(#ps)"/><text id="ptxt" x="400" y="15" text-anchor="middle" fill="#0b1b33" style="font:700 12px var(--mono)"></text></g>
+   <g id="parr"></g>
+   <text x="160" y="308" text-anchor="middle" fill="#e0f2fe" style="font:600 13px var(--font)">pure water · open to air</text>
+   <text x="400" y="308" text-anchor="middle" fill="#ffedd5" style="font:600 13px var(--font)" id="pRl">sugar solution</text>
+   <text x="280" y="342" text-anchor="middle" fill="#a3b7d6" style="font:600 12px var(--font)">membrane (water passes, sugar doesn't)</text>
+  </svg>`;
+  const wL=$('#pwL'),wR=$('#pwR'),wRt=$('#pwRt'),pist=$('#pist'),ptxt=$('#ptxt'),parr=$('#parr'),gsol=$('#psol'),gmol=$('#pmol');
+  const sols=[];for(let i=0;i<40;i++){const c=el('circle',{r:4.5,fill:'#fb923c',stroke:'rgba(255,255,255,.6)','stroke-width':1},gsol);sols.push({c,fx:Math.random(),fy:Math.random(),ph:Math.random()*6})}
+  const mols=[];for(let i=0;i<22;i++){const c=el('circle',{r:4,fill:'#e0f2fe',opacity:0},gmol);mols.push({c,on:false})}
+  const hill=Hill($('#hill4'),{min:-3.5,max:2.5,a:'Pure water',b:'Solution + piston'});
+  const dc=Dial($('#d4c'),{label:'Sugar on right',min:0,max:1,step:.05,value:.4,unit:'mol/L',color:'#fb923c',onChange:upd});
+  const dp=Dial($('#d4p'),{label:'Piston pressure Ψ<sub>p</sub>',min:-1,max:2.5,step:.05,value:0,unit:'MPa',color:'#c084fc',signed:true,onChange:upd});
+  const pre=$('#pre4');[['Open (no push)',null,0],['Balance it ⚖️',null,'bal'],['Push hard 💪',null,2],['Pull ↑',null,-.6]].forEach(p=>{const b=document.createElement('button');b.className='btn';b.textContent=p[0];b.onclick=()=>{const ps=-dc.value*R*295/10;dp.set(p[2]==='bal'?Math.round(-ps*20)/20:p[2])};pre.appendChild(b)});
+  let flow=0,lvl=0,spawn=0;
+  function upd(){const C=dc.value,P=dp.value,ps=-C*R*295/10,psi=ps+P;flow=0-psi;
+    hill.set(0,psi);
+    $('#r4L').innerHTML=`Ψ = Ψ<sub>s</sub> + Ψ<sub>p</sub><br>Ψ = 0 + 0 = <b class="t">0.00 MPa</b>`;
+    $('#r4R').innerHTML=`Ψ<sub>s</sub> = −(1)(${C.toFixed(2)})(0.0831)(295)/10 = <span class="s">${fmt(ps)}</span><br>Ψ = <span class="s">${fmt(ps)}</span> + (<span class="p">${fmtS(P)}</span>) = <b class="t">${fmt(psi)} MPa</b>`;
+    let st,cls,n;
+    if(Math.abs(psi)<0.03){st='⚖️ Balanced: no net flow';cls='good';n=`The push (${fmtS(P)} MPa) exactly cancels the solute potential (${fmt(ps)} MPa). Both sides have Ψ ≈ 0, so the pools are level and <b>no net water moves</b>.`}
+    else if(psi<0){st='➡️ Osmosis: water moves INTO the solution';cls='blue';n=`The solution's Ψ (${fmt(psi)}) is <b>lower</b> than pure water's (0). Water flows downhill <b>into the solution</b>. `+(P>0?`The push helps a little, but not enough. Push harder than ${fmt(-ps)} MPa to stop the flow.`:P<0?`Pulling on the piston (tension) makes Ψ even <b>lower</b>, so water rushes in faster, like sucking on a straw.`:`Try pushing the piston!`)}
+    else{st='⬅️ Reverse osmosis! Water is pushed OUT';cls='warn';n=`You pushed so hard (${fmtS(P)} MPa) that the solution's Ψ rose to <b>${fmtS(psi)} MPa</b>, which is <b>higher</b> than pure water. Water is forced <b>out of the solution</b>, “uphill” against the sugar gradient. That's how desalination works!`}
+    $('#st4').innerHTML=`<span class="badge ${cls}" style="font-size:14px;padding:8px 14px">${st}</span>`;$('#n4').innerHTML=n;
+    sols.forEach((s,i)=>s.c.style.display=i<Math.round(C*40)?'':'none');
+    $('#pRl').textContent=C>0?`sugar solution (${C.toFixed(2)} M)`:'pure water';
+    parr.innerHTML='';if(Math.abs(P)>0.01){const up=P<0,col=up?'#fb7185':'#c084fc',L=18+Math.min(Math.abs(P),2.5)*14;const g=el('g',{id:'parrg'},parr);
+      el('path',{d:up?`M0,0 L0,${-L} M-9,${-L+11} L0,${-L} L9,${-L+11}`:`M0,${-L} L0,0 M-9,-11 L0,0 L9,-11`,stroke:col,'stroke-width':5,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},g);
+      const t=el('text',{x:16,y:-L/2+4,fill:col,style:'font:800 13px var(--display)'},g);t.textContent=up?'PULL':'PUSH'}}
+  upd();
+  onFrame((dt,now)=>{if(activeTab!=='t4')return;
+    const tgt=34*Math.tanh(flow*0.9);lvl+=(tgt-lvl)*Math.min(1,dt*1.2);
+    const yL=130+lvl,yR=130-lvl;wL.setAttribute('y',yL);wL.setAttribute('height',320-yL-1);wR.setAttribute('y',yR);wR.setAttribute('height',320-yR-1);
+    wRt.setAttribute('y',yR);wRt.setAttribute('height',320-yR-1);wRt.setAttribute('fill',`rgba(251,146,60,${Math.min(.16,dc.value*.16)})`);
+    pist.setAttribute('transform',`translate(0,${yR-22})`);ptxt.textContent=fmtS(dp.value)+' MPa';const g=$('#parrg');if(g)g.setAttribute('transform',`translate(330,${yR-36})`);
+    sols.forEach(s=>{s.ph+=dt;s.c.setAttribute('cx',296+s.fx*208+Math.sin(s.ph*1.3)*4);s.c.setAttribute('cy',yR+12+s.fy*(300-yR-24)+Math.cos(s.ph)*4)});
+    const rate=Math.min(10,Math.abs(flow)*7);spawn+=rate*dt;const dir=Math.sign(flow);
+    while(spawn>1){spawn--;const m=mols.find(m=>!m.on);if(m&&dir){m.on=true;m.t=0;m.dir=dir;m.y=150+Math.random()*150}}
+    if(Math.random()<dt*2.5){const m=mols.find(m=>!m.on);if(m){m.on=true;m.t=0;m.dir=Math.random()<.5?1:-1;m.y=150+Math.random()*150}}
+    mols.forEach(m=>{if(!m.on){m.c.setAttribute('opacity',0);return}m.t+=dt*.8;if(m.t>1){m.on=false;return}const x=m.dir>0?240+m.t*80:320-m.t*80;m.c.setAttribute('cx',x);m.c.setAttribute('cy',m.y);m.c.setAttribute('opacity',Math.sin(m.t*Math.PI))});
+  });
+})();
+
+/* ================= TAB 5 : predictor ================= */
+(function(){
+  let level=1,cur=null,answered=false,score=0,total=0,streak=0;
+  const hostH=document.createElement('div');hostH.style.marginTop='12px';
+  const hill=Hill(hostH,{min:-2,max:.5,a:'A',b:'B'});
+  const SOL=[{n:'sucrose',i:1},{n:'glucose',i:1},{n:'NaCl',i:2},{n:'CaCl₂',i:3}];
+  const r=(a,b,s)=>+(Math.round((a+Math.random()*(b-a))/s)*s).toFixed(3);
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  function gen(){const eq=Math.random()<0.2;let A,B;
+    if(level===1){A={psi:r(-1.5,0,.1)};B={psi:eq?A.psi:r(-1.5,0,.1)}}
+    else if(level===2){A={s:r(-1.5,-.1,.1),p:r(-.3,.8,.1)};B={s:r(-1.5,-.1,.1)};B.p=eq?+(A.s+A.p-B.s).toFixed(2):r(-.3,.8,.1);if(B.p>1.4||B.p<-.6)return gen();A.psi=A.s+A.p;B.psi=B.s+B.p}
+    else{const sa=pick(SOL);A={sol:sa,C:r(.1,.5,.05)};if(eq){const opts=SOL.filter(sb=>sb.i!==sa.i).map(sb=>({sol:sb,C:sa.i*A.C/sb.i})).filter(o=>Math.abs(o.C*100-Math.round(o.C*100))<1e-6&&o.C<=1);B=opts.length?(o=>({sol:o.sol,C:+o.C.toFixed(2)}))(pick(opts)):{sol:pick(SOL.filter(s=>s.i===sa.i)),C:A.C}}else B={sol:pick(SOL),C:r(.1,.5,.05)};
+      [A,B].forEach(x=>{x.psi=-x.sol.i*x.C*R*295})}
+    return {A,B}}
+  function card(n,x){if(level===1)return `<div class="comp"><div class="ttl">Cell ${n}</div><div class="ln">Ψ = ${fmt(x.psi,1)} MPa</div></div>`;
+    if(level===2)return `<div class="comp"><div class="ttl">Cell ${n}</div><div class="ln"><span class="s">Ψ<sub>s</sub> = ${fmt(x.s,1)} MPa</span></div><div class="ln"><span class="p">Ψ<sub>p</sub> = ${fmtS(x.p,1)} MPa</span></div></div>`;
+    return `<div class="comp"><div class="ttl">Beaker side ${n}</div><div class="ln">${x.C.toFixed(2)} M ${x.sol.n}</div><div class="small muted">open container · 22 °C</div></div>`}
+  function load(){cur=gen();answered=false;$('#scen5').innerHTML=card('A',cur.A)+'<div class="mem">membrane</div>'+card('B',cur.B);$('#fb5').innerHTML='';$$('#ans5 .btn').forEach(b=>{b.className='btn';b.disabled=false});$('#next5').style.visibility='hidden'}
+  function answer(a){if(answered)return;answered=true;total++;const {A,B}=cur;const tol=level===3?0.01:0.001;const d=A.psi-B.psi;const key=Math.abs(d)<tol?'eq':d>0?'AB':'BA';const ok=a===key;
+    if(ok){score++;streak++}else streak=0;
+    $$('#ans5 .btn').forEach(b=>{b.disabled=true;if(b.dataset.a===key)b.classList.add('right');else if(b.dataset.a===a)b.classList.add('wrong')});
+    $('#sc5').textContent=`Score ${score} / ${total}`;$('#st5').textContent=`🔥 Streak ${streak}`;
+    let w='';
+    if(level===1)w=`Ψ<sub>A</sub> = ${fmt(A.psi,1)} MPa,  Ψ<sub>B</sub> = ${fmt(B.psi,1)} MPa`;
+    else if(level===2)w=`Ψ<sub>A</sub> = ${fmt(A.s,1)} + (${fmtS(A.p,1)}) = <b>${fmt(A.psi,1)} MPa</b><br>Ψ<sub>B</sub> = ${fmt(B.s,1)} + (${fmtS(B.p,1)}) = <b>${fmt(B.psi,1)} MPa</b>`;
+    else w=[['A',A],['B',B]].map(([n,x])=>`Ψ<sub>${n}</sub> = −iCRT = −(${x.sol.i})(${x.C.toFixed(2)})(0.0831)(295) = <b>${fmt(x.psi,2)} bar</b>  <span class="muted">(Ψ<sub>p</sub> = 0, open)</span>`).join('<br>');
+    const msg=key==='eq'?'The water potentials are <b>equal</b>, so there is <b>no net movement</b> (dynamic equilibrium).':`Ψ<sub>${key[0]}</sub> is higher, so water moves <b>${key[0]} → ${key[1]}</b>, downhill.`;
+    $('#fb5').innerHTML=`<div class="callout ${ok?'blue':'red'}" style="font-size:16px">${ok?'✅ <b>Correct!</b> ':'❌ <b>Not quite.</b> '}${msg}${level===3&&A.sol.i!==B.sol.i?'<br><span class="small">Remember to count particles: '+A.sol.n+' has i = '+A.sol.i+', '+B.sol.n+' has i = '+B.sol.i+'.</span>':''}</div><div class="work" style="margin-top:10px">${w}</div>`;
+    $('#fb5').appendChild(hostH);
+    const u=level===3?'bar':'MPa';hill.setUnit(u,level===3?1:1);const lo=Math.min(A.psi,B.psi,0),hi=Math.max(A.psi,B.psi,0);
+    if(level===3)hill.setRange(Math.floor(lo/5)*5-5,2);else hill.setRange(Math.floor(lo*2)/2-.5,Math.max(.5,Math.ceil(hi*2)/2+.5));
+    hill.setLabels(level===3?'Side A':'Cell A',level===3?'Side B':'Cell B');hill.set(A.psi,B.psi,true);
+    $('#next5').style.visibility='visible';if(ok&&streak>0&&streak%5===0)confetti()}
+  $$('#ans5 .btn').forEach(b=>b.onclick=()=>answer(b.dataset.a));
+  $('#next5').onclick=load;
+  $$('#lvl5 button').forEach(b=>b.onclick=()=>{$$('#lvl5 button').forEach(x=>x.classList.toggle('on',x===b));level=+b.dataset.l;load()});
+  load();
+})();
+
+/* ================= TAB 6 : plant cell ================= */
+(function(){
+  const PS0=-0.8,E=5;
+  const cellPsi=V=>PS0/V+(V>1?E*(V-1):0);
+  const solveV=po=>{let lo=.15,hi=2;for(let k=0;k<60;k++){const m=(lo+hi)/2;if(cellPsi(m)<po)lo=m;else hi=m}return (lo+hi)/2};
+  const host=$('#cell6');
+  host.innerHTML=`<svg viewBox="0 0 520 390" class="full">
+   <defs><linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(56,189,248,.18)"/><stop offset="1" stop-color="rgba(3,105,161,.35)"/></linearGradient>
+   <radialGradient id="cy" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="rgba(74,222,128,.18)"/><stop offset="1" stop-color="rgba(34,197,94,.38)"/></radialGradient></defs>
+   <path d="M30,30 L30,360 Q30,380 50,380 L470,380 Q490,380 490,360 L490,30" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3"/>
+   <rect x="32" y="62" width="456" height="316" fill="url(#bk)"/><rect id="ctint" x="32" y="62" width="456" height="316" fill="#fb923c" opacity="0"/>
+   <line x1="32" y1="62" x2="488" y2="62" stroke="#bae6fd" stroke-width="2"/>
+   <g id="cdots"></g>
+   <rect id="cwall" rx="22" fill="rgba(74,222,128,.06)" stroke="#4ade80" stroke-width="9"/>
+   <rect id="cprot" rx="16" fill="url(#cy)" stroke="#bbf7d0" stroke-width="2"/>
+   <rect id="cvac" rx="18" fill="rgba(56,189,248,.45)" stroke="rgba(186,230,253,.6)" stroke-width="1.5"/>
+   <g id="cchl"></g><circle id="cnuc" r="13" fill="#a78bfa" stroke="#ddd6fe" stroke-width="2"/>
+   <g id="carr"></g>
+   <g style="font:600 12px var(--font)"><text id="lw" fill="#86efac">cell wall</text><text id="lv" fill="#e0f2fe" text-anchor="middle">central vacuole</text><text id="lm" fill="#fecdd3" text-anchor="middle"></text></g>
+   <text x="260" y="50" text-anchor="middle" fill="#a3b7d6" id="csol" style="font:600 13px var(--font)"></text>
+  </svg>`;
+  const wall=$('#cwall'),prot=$('#cprot'),vac=$('#cvac'),nuc=$('#cnuc'),gch=$('#cchl'),garr=$('#carr'),tint=$('#ctint'),gd=$('#cdots');
+  const chl=[];for(let i=0;i<12;i++)chl.push(el('ellipse',{rx:9,ry:5,fill:'#22c55e',stroke:'#86efac','stroke-width':1},gch));
+  const dots=[];for(let i=0;i<60;i++)dots.push({c:el('circle',{r:3.5,fill:'#fb923c',opacity:.8},gd),x:44+Math.random()*432,y:76+Math.random()*290,ph:Math.random()*6});
+  const arrs=[];[[260,72,0],[260,368,180],[44,215,-90],[476,215,90],[110,90,-35],[410,90,35],[110,345,-145],[410,345,145]].forEach(([x,y,a])=>{const g=el('g',{},garr);el('path',{d:'M0,-14 L0,14 M-7,6 L0,14 L7,6',stroke:'#7dd3fc','stroke-width':4,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},g);arrs.push({g,x,y,a})});
+  const bars=Bars($('#bars6'),{min:-2.6,max:1});
+  const hill=Hill($('#hill6'),{min:-2.6,max:.5,a:'Solution',b:'Cell'});
+  const d=Dial($('#d6'),{label:'Outside sucrose',min:0,max:1,step:.01,value:0,unit:'mol/L',color:'#fb923c',onChange:upd});
+  const pre=$('#pre6');[['💧 Pure water',0],['0.15 M',.15],['0.33 M ≈ isotonic',.33],['0.6 M',.6],['🧂 1.0 M',1]].forEach(p=>{const b=document.createElement('button');b.className='btn';b.textContent=p[0];b.onclick=()=>d.set(p[1]);pre.appendChild(b)});
+  let V=1.14,Veq=1.14,po=0,acc=0;
+  function upd(){po=-d.value*R*295/10;Veq=solveV(po);dots.forEach((q,i)=>q.c.style.display=i<Math.round(d.value*60)?'':'none');tint.setAttribute('opacity',d.value*.12);
+    $('#csol').textContent=d.value?`${d.value.toFixed(2)} M sucrose · Ψ = ${fmt(po)} MPa`:'pure water · Ψ = 0 MPa'}
+  function info(){const ps=PS0/V,pp=V>1?E*(V-1):0,pc=ps+pp;
+    $('#r6').innerHTML=`<span>Ψ outside</span><span class="v w">${fmt(po)} MPa</span><span class="s">Cell Ψ<sub>s</sub></span><span class="v s">${fmt(ps)} MPa</span><span class="p">Cell Ψ<sub>p</sub> (turgor)</span><span class="v p">${fmtS(pp)} MPa</span><span class="t"><b>Cell Ψ</b></span><span class="v t">${fmt(pc)} MPa</span><span>Relative volume</span><span class="v">${Math.round(V*100)}%</span>`;
+    const b=$('#cst6');let st;if(pp>0.04){b.className='badge good';b.textContent='Turgid 💪';st='turgid'}else if(V>0.965){b.className='badge warn';b.textContent='Flaccid 🥀';st='flaccid'}else{b.className='badge bad';b.textContent='Plasmolyzed 🫥';st='plasmo'}
+    bars.set(ps,pp);hill.set(po,pc);
+    const moving=Math.abs(pc-po)>0.03;let n;
+    if(moving)n=pc<po?`Cell Ψ (${fmt(pc)}) is <b>lower</b> than outside (${fmt(po)}), so water is flowing <b>into</b> the cell…`:`Cell Ψ (${fmt(pc)}) is <b>higher</b> than outside (${fmt(po)}), so water is flowing <b>out of</b> the cell…`;
+    else if(st==='turgid')n=`<b>Equilibrium, turgid.</b> Water entered until the wall pushed back with Ψ<sub>p</sub> = ${fmtS(pp)} MPa. Now Ψ<sub>cell</sub> = ${fmt(ps)} + ${fmt(pp)} = ${fmt(pc)} MPa, which matches the outside. The cell <b>can't burst</b> because the wall holds it.`;
+    else if(st==='flaccid')n=`<b>Isotonic: flaccid.</b> The outside Ψ matches the cell's own Ψ<sub>s</sub>, so there's little net movement and no turgor (Ψ<sub>p</sub> ≈ 0). The plant would droop.`;
+    else n=`<b>Plasmolysis!</b> Water left until the shrinking protoplast's solution became concentrated enough (Ψ<sub>s</sub> = ${fmt(ps)}) to match the outside. The membrane has pulled away from the wall, and Ψ<sub>p</sub> = 0.`;
+    $('#n6').innerHTML=n}
+  upd();V=Veq;info();
+  onFrame((dt)=>{if(activeTab!=='t6')return;const dV=(Veq-V)*Math.min(1,dt*1.1);V+=dV;
+    const cx=260,cy=218,W=280,H=190;const sw=V>1?1+(V-1)*.7:1;const ww=W*sw,wh=H*sw;
+    wall.setAttribute('x',cx-ww/2);wall.setAttribute('y',cy-wh/2);wall.setAttribute('width',ww);wall.setAttribute('height',wh);
+    const s=V>=1?1:Math.sqrt(V);const pw=(ww-14)*s,ph=(wh-14)*s;
+    prot.setAttribute('x',cx-pw/2);prot.setAttribute('y',cy-ph/2);prot.setAttribute('width',pw);prot.setAttribute('height',ph);prot.setAttribute('rx',V<0.97?30*s:16);
+    const vw=pw*.66,vh=ph*.6;vac.setAttribute('x',cx-vw/2+pw*.06);vac.setAttribute('y',cy-vh/2);vac.setAttribute('width',vw);vac.setAttribute('height',vh);vac.setAttribute('fill',`rgba(56,189,248,${.25+.35*Math.min(1,0.8/V-0.6)})`);
+    nuc.setAttribute('cx',cx-pw/2+24*Math.max(.7,s));nuc.setAttribute('cy',cy);nuc.setAttribute('r',13*Math.max(.75,s));
+    chl.forEach((c,i)=>{const a=i/12*Math.PI*2+.2;c.setAttribute('cx',cx+Math.cos(a)*(pw/2-11));c.setAttribute('cy',cy+Math.sin(a)*(ph/2-9));c.setAttribute('transform',`rotate(${a*57.3+90} ${cx+Math.cos(a)*(pw/2-11)} ${cy+Math.sin(a)*(ph/2-9)})`)});
+    $('#lw').setAttribute('x',cx+ww/2-74);$('#lw').setAttribute('y',cy-wh/2-10);$('#lv').setAttribute('x',cx+pw*.06);$('#lv').setAttribute('y',cy+4);
+    const lm=$('#lm');if(V<0.95){lm.textContent='membrane pulled away from wall';lm.setAttribute('x',cx);lm.setAttribute('y',cy+ph/2+16)}else lm.textContent='';
+    const sp=(Veq-V);const op=Math.min(1,Math.abs(sp)*14);arrs.forEach(a=>{const inw=sp>0;a.g.setAttribute('transform',`translate(${a.x},${a.y}) rotate(${a.a+(inw?0:180)})`);a.g.setAttribute('opacity',op)});
+    dots.forEach(q=>{q.ph+=dt;q.c.setAttribute('cx',q.x+Math.sin(q.ph)*3);q.c.setAttribute('cy',q.y+Math.cos(q.ph*1.2)*3)});
+    acc+=dt;if(acc>.12){acc=0;info()}});
+})();
+
+/* ================= TAB 6 : soil to sky ================= */
+(function(){
+  const host=$('#soil6');
+  const ROOT=-0.5,STEM=-0.7,LEAF=-1.0;
+  host.innerHTML=`<svg viewBox="0 0 640 380" class="full">
+    <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(56,189,248,.12)"/><stop offset="1" stop-color="rgba(56,189,248,0)"/></linearGradient>
+    <linearGradient id="stp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0ea5e9"/><stop offset="1" stop-color="rgba(14,165,233,.1)"/></linearGradient></defs>
+    <rect x="0" y="0" width="270" height="380" rx="14" fill="url(#sk)"/>
+    <circle cx="40" cy="40" r="18" fill="#fcd34d" opacity=".9"/><g stroke="#fcd34d" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M40 10v-6M40 70v6M10 40h-6M70 40h6M19 19l-4-4M61 61l4 4M19 61l-4 4M61 19l4-4"/></g>
+    <rect id="soilr" x="0" y="270" width="270" height="110" rx="0" fill="#5b3a1e"/>
+    <g stroke="#e7c9a0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"><path d="M135 270 C130 300 110 320 90 345"/><path d="M135 270 C140 305 160 320 185 350"/><path d="M135 270 L136 360"/><path d="M118 310 C105 315 95 312 80 318"/><path d="M150 312 C165 316 175 312 190 318"/></g>
+    <path d="M135 270 C133 220 138 170 135 110" stroke="#4ade80" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <g id="lf1"><path d="M135 175 C160 150 200 150 220 160 C200 178 165 186 135 175Z" fill="#22c55e" stroke="#86efac" stroke-width="2"/></g>
+    <g id="lf2"><path d="M135 140 C110 115 70 115 50 125 C70 143 105 151 135 140Z" fill="#22c55e" stroke="#86efac" stroke-width="2"/></g>
+    <g id="lf3"><path d="M135 112 C150 90 175 80 195 82 C182 100 160 112 135 112Z" fill="#16a34a" stroke="#86efac" stroke-width="2"/></g>
+    <g id="drops"></g>
+    <text x="135" y="372" text-anchor="middle" fill="#fde68a" style="font:600 12px var(--font)" id="soilLab">soil</text>
+    <g id="stairs"></g><g id="balls"></g>
+  </svg>`;
+  const Y=v=>70+(-v)/1.6*200;const X=i=>318+i*62;
+  const stairs=$('#stairs'),balls=$('#balls');
+  const names=['Soil','Root','Stem','Leaf','Air'];
+  const cols=names.map((n,i)=>{const r=el('rect',{x:X(i),width:52,rx:6,fill:'url(#stp)',stroke:'rgba(125,211,252,.5)'},stairs);const v=el('text',{x:X(i)+26,'text-anchor':'middle',fill:'#fff',style:'font:700 12px var(--mono)'},stairs);const l=el('text',{x:X(i)+26,y:352,'text-anchor':'middle',fill:'#a3b7d6',style:'font:600 13px var(--font)'},stairs);l.textContent=n;return {r,v}});
+  el('line',{x1:310,x2:630,y1:Y(0),y2:Y(0),stroke:'rgba(125,211,252,.4)','stroke-dasharray':'4 4'},stairs);
+  const z=el('text',{x:630,y:Y(0)-6,'text-anchor':'end',class:'zero'},stairs);z.textContent='Ψ = 0';
+  const brk=el('path',{d:`M${X(4)-4},300 l10,-6 l10,6 l10,-6 l10,6 l10,-6 l10,6`,stroke:'#e8f1ff','stroke-width':2,fill:'none'},stairs);
+  const block=el('g',{},stairs);el('circle',{r:16,fill:'rgba(251,113,133,.25)',stroke:'#fb7185','stroke-width':2},block);const bx=el('text',{y:5,'text-anchor':'middle',fill:'#fb7185',style:'font:800 16px var(--font)'},block);bx.textContent='✕';
+  const bs=[];for(let i=0;i<6;i++)bs.push({c:el('circle',{r:6,fill:'#7dd3fc',stroke:'#fff','stroke-width':1.5},balls),t:i/6});
+  const drops=[];for(let i=0;i<7;i++)drops.push({c:el('circle',{r:4,fill:'#7dd3fc'},$('#drops')),t:i/7});
+  const path=[[135,350],[135,272],[135,200],[136,140],[175,102],[230,40]];
+  const segL=[];let tot=0;for(let i=1;i<path.length;i++){const l=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);segL.push(l);tot+=l}
+  function along(t){let d=t*tot;for(let i=0;i<segL.length;i++){if(d<=segL[i]){const f=d/segL[i];return [path[i][0]+(path[i+1][0]-path[i][0])*f,path[i][1]+(path[i+1][1]-path[i][1])*f]}d-=segL[i]}return path[path.length-1]}
+  let soil=-0.1,droop=0,dTarget=0;
+  const ds=Dial($('#d6s'),{label:'Soil water potential',min:-1.5,max:0,step:.05,value:-.1,unit:'MPa',color:'#a16207',onChange:upd});
+  function upd(){soil=ds.value;const vals=[soil,ROOT,STEM,LEAF,-95];
+    cols.forEach((c,i)=>{const y=i===4?300:Y(vals[i]);c.r.setAttribute('y',y);c.r.setAttribute('height',330-y);c.v.setAttribute('y',i===4?y-16:y-8);c.v.textContent=i===4?'≈ −95':fmt(vals[i],2)});
+    const ok=soil>ROOT;block.style.display=ok?'none':'';block.setAttribute('transform',`translate(${X(0)+57},${Y(ROOT)-30})`);
+    dTarget=ok?0:clamp((ROOT-soil)/0.6+0.3,0,1);
+    const wet=clamp((soil+1.5)/1.5,0,1);$('#soilr').setAttribute('fill',`rgb(${Math.round(150-60*wet)},${Math.round(105-50*wet)},${Math.round(60-30*wet)})`);
+    $('#soilLab').textContent=wet>.8?'moist soil':wet>.45?'drying soil':'very dry soil';
+    $('#n6s').innerHTML=ok?`✅ Ψ falls at every step: soil (${fmt(soil)}) &gt; root (${fmt(ROOT)}) &gt; stem (${fmt(STEM)}) &gt; leaf (${fmt(LEAF)}) &gt; air (≈ −95). Water flows continuously <b>downhill</b> from soil to sky. This is <b>transpiration</b>, and the pull from evaporation puts xylem water under tension (negative Ψ<sub>p</sub>).`
+      :`⚠️ The soil's Ψ (${fmt(soil)}) is now <b>lower</b> than the root's (${fmt(ROOT)}). Water can't flow uphill into the root! The leaves keep losing water to the air, cells lose turgor, and the plant <b>wilts</b>.`}
+  upd();
+  onFrame(dt=>{if(activeTab!=='t6')return;droop+=(dTarget-droop)*Math.min(1,dt*1.5);
+    $('#lf1').setAttribute('transform',`rotate(${droop*45} 135 175)`);$('#lf2').setAttribute('transform',`rotate(${-droop*45} 135 140)`);$('#lf3').setAttribute('transform',`rotate(${droop*55} 135 112)`);
+    const ok=soil>ROOT;
+    drops.forEach(d=>{if(!ok){d.c.setAttribute('opacity',0);return}d.t=(d.t+dt*.18)%1;const p=along(d.t);d.c.setAttribute('cx',p[0]);d.c.setAttribute('cy',p[1]);d.c.setAttribute('opacity',d.t>.82?(1-d.t)/.18:.95)});
+    const vals=[soil,ROOT,STEM,LEAF,-1.25];
+    bs.forEach(b=>{if(!ok){b.c.setAttribute('opacity',0);return}b.t=(b.t+dt*.16)%1;const f=b.t*4;const i=Math.floor(f),u=f-i;const x0=X(i)+26,x1=X(i+1)+26;const y0=(i===4?300:Y(vals[i]))-7,y1=(i+1===4?300:Y(vals[i+1]))-7;
+      const x=x0+(x1-x0)*u;const y=u<.5?y0-Math.sin(u*Math.PI)*14:y0+(y1-y0)*((u-.5)/.5)**2-Math.sin(u*Math.PI)*14*(1-(u-.5)*2);b.c.setAttribute('cx',x);b.c.setAttribute('cy',y);b.c.setAttribute('opacity',b.t>.92?(1-b.t)/.08:1)});
+  });
+})();
+
+/* ================= TAB 6 : red blood cell ================= */
+(function(){
+  const TK=310,PS0=-0.308*R*TK/10,B=0.4,VLYSE=1.6; // B = osmotically inactive volume fraction (Boyle–van't Hoff)
+  const vol=po=>po>=-1e-6?99:B+(1-B)*PS0/po;
+  (function(){let d='';for(let k=0;k<=96;k++){const a=k/96*Math.PI*2,r=34*(1+0.13*Math.max(0,Math.sin(a*11)));d+=(k?'L':'M')+(80+r*Math.cos(a)).toFixed(1)+','+(55+r*Math.sin(a)).toFixed(1)}$('#crenIcon').setAttribute('d',d+'Z')})();
+  const host=$('#rbc6');
+  host.innerHTML=`<svg viewBox="0 0 520 390" class="full">
+   <defs><linearGradient id="rbk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(56,189,248,.18)"/><stop offset="1" stop-color="rgba(3,105,161,.35)"/></linearGradient>
+   <radialGradient id="rbg" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#f87171"/><stop offset=".7" stop-color="#dc2626"/><stop offset="1" stop-color="#991b1b"/></radialGradient></defs>
+   <path d="M30,30 L30,360 Q30,380 50,380 L470,380 Q490,380 490,360 L490,30" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3"/>
+   <rect x="32" y="62" width="456" height="316" fill="url(#rbk)"/>
+   <line x1="32" y1="62" x2="488" y2="62" stroke="#bae6fd" stroke-width="2"/>
+   <g id="rdots"></g><g id="rhb"></g>
+   <path id="rcell" fill="url(#rbg)" stroke="#fecaca" stroke-width="2.5"/>
+   <ellipse id="rpale" cx="260" cy="220" fill="#fca5a5" opacity=".45"/>
+   <g id="rarr"></g>
+   <text id="rboom" x="260" y="230" text-anchor="middle" fill="#fecdd3" style="font:800 30px var(--display)" opacity="0">💥 LYSED!</text>
+   <text x="260" y="50" text-anchor="middle" fill="#a3b7d6" id="rsol" style="font:600 13px var(--font)"></text>
+   <text x="260" y="370" text-anchor="middle" fill="#a3b7d6" style="font:500 12px var(--font)">top view of one red blood cell (greatly magnified)</text>
+  </svg>`;
+  const cell=$('#rcell'),pale=$('#rpale'),boom=$('#rboom'),garr=$('#rarr'),ghb=$('#rhb');
+  const dots=[];for(let i=0;i<70;i++){const g=el('g',{},$('#rdots'));el('circle',{r:3,fill:'#c084fc',cx:-3},g);el('circle',{r:3.6,fill:'#4ade80',cx:3.5},g);dots.push({g,x:44+Math.random()*432,y:76+Math.random()*290,ph:Math.random()*6})}
+  const hb=[];for(let i=0;i<40;i++)hb.push({c:el('circle',{r:4,fill:'#ef4444',opacity:0},ghb),a:Math.random()*6.28,s:.5+Math.random()});
+  const arrs=[];[[260,90,0],[260,350,180],[60,220,-90],[460,220,90],[120,110,-40],[400,110,40],[120,330,-140],[400,330,140]].forEach(([x,y,a])=>{const g=el('g',{},garr);el('path',{d:'M0,-14 L0,14 M-7,6 L0,14 L7,6',stroke:'#7dd3fc','stroke-width':4,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},g);arrs.push({g,x,y,a})});
+  const hill=Hill($('#hill6r'),{min:-2.5,max:.5,a:'Solution',b:'Red blood cell'});
+  const d=Dial($('#d6r'),{label:'Outside NaCl',min:0,max:.45,step:.005,value:.154,unit:'mol/L',color:'#ef4444',dec:3,onChange:upd});
+  const pre=$('#pre6r');[['💧 Pure water',0],['0.05 M',.05],['0.1 M',.1],['0.154 M (0.9% saline)',.154],['0.3 M',.3],['🧂 0.45 M',.45]].forEach(p=>{const b=document.createElement('button');b.className='btn';b.textContent=p[0];b.onclick=()=>d.set(p[1]);pre.appendChild(b)});
+  let po=0,Vt=1,V=1,lysed=false,lt=0,acc=0;
+  function upd(){po=-2*d.value*R*TK/10;Vt=Math.min(vol(po),VLYSE+.05);
+    dots.forEach((q,i)=>q.g.style.display=i<Math.round(d.value/.45*70)?'':'none');
+    $('#rsol').textContent=d.value?`${d.value.toFixed(3)} M NaCl (${(d.value*5.844).toFixed(2)}%) · Ψ = ${fmt(po)} MPa`:'pure water · Ψ = 0 MPa';
+    if(lysed&&Vt<VLYSE)fresh()}
+  function fresh(){lysed=false;lt=0;V=1;boom.setAttribute('opacity',0);cell.style.display='';pale.style.display='';hb.forEach(h=>h.c.setAttribute('opacity',0));$('#rbcNew').style.display='none'}
+  $('#rbcNew').onclick=()=>{fresh();if(Vt>=VLYSE)d.set(.154)};
+  function info(){const ps=PS0*(1-B)/(V-B);
+    $('#rr6').innerHTML=lysed?`<span>Ψ outside</span><span class="v w">${fmt(po)} MPa</span><span>Cell</span><span class="v" style="color:var(--bad)">burst 💥</span>`
+      :`<span>Ψ outside</span><span class="v w">${fmt(po)} MPa</span><span class="s">Cell Ψ<sub>s</sub></span><span class="v s">${fmt(ps)} MPa</span><span class="p">Cell Ψ<sub>p</sub> (no wall!)</span><span class="v p">0.00 MPa</span><span class="t"><b>Cell Ψ</b></span><span class="v t">${fmt(ps)} MPa</span><span>Relative volume</span><span class="v">${Math.round(V*100)}%</span>`;
+    const b=$('#rst6');let n;const moving=!lysed&&Math.abs(ps-po)>0.02;
+    if(lysed){b.className='badge bad';b.textContent='Lysed 💥';n=`<b>Hemolysis!</b> The outside Ψ (${fmt(po)} MPa) was so much higher than the cell's that water kept pouring in. With <b>no cell wall</b>, nothing could build up Ψ<sub>p</sub> to stop it. The membrane stretched past its limit and burst, spilling hemoglobin. Raise the NaCl concentration to add a fresh cell.`}
+    else if(V>1.08){b.className='badge warn';b.textContent=V>1.4?'Swollen, near bursting ⚠️':'Swollen 🎈';n=moving?`Cell Ψ (${fmt(ps)}) is <b>lower</b> than outside (${fmt(po)}), so water flows <b>in</b>. The cell swells and its contents get more dilute…`:`Equilibrium, but the cell had to <b>swell to ${Math.round(V*100)}%</b> of normal size to dilute its contents enough. Ψ<sub>p</sub> is still 0, because only dilution can raise its Ψ.`}
+    else if(V<0.92){b.className='badge warn';b.textContent='Crenated 🔻';n=moving?`Cell Ψ (${fmt(ps)}) is <b>higher</b> than outside (${fmt(po)}), so water flows <b>out</b>. The cell shrinks…`:`<b>Crenated.</b> Water left until the shrunken cell's concentrated contents (Ψ<sub>s</sub> = ${fmt(ps)}) matched the outside. The cell is shriveled and spiky.`}
+    else{b.className='badge good';b.textContent='Normal ✅';n=moving?`Water is moving ${ps<po?'in':'out'}, but only a little…`:`<b>Isotonic.</b> The outside Ψ matches the cell's Ψ (${fmt(ps)} MPa), so there's no net movement. The cell keeps its healthy biconcave disc shape. This is why IV fluids are 0.9% saline.`}
+    $('#rn6').innerHTML=n;hill.set(po,lysed?po:ps)}
+  upd();V=Vt;info();
+  onFrame(dt=>{if(activeTab!=='t6')return;
+    if(!lysed){V+=(Vt-V)*Math.min(1,dt*1.1);if(V>=VLYSE){lysed=true;lt=0;$('#rbcNew').style.display=''}}
+    const cx=260,cy=220;
+    if(!lysed){const r=95*Math.sqrt(V);const cren=clamp((0.94-V)/0.3,0,1);let p='';
+      for(let k=0;k<=120;k++){const a=k/120*Math.PI*2;const rr=r*(1+cren*0.14*Math.max(0,Math.sin(a*13)));p+=(k?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1)}
+      cell.setAttribute('d',p+'Z');const pr=V>1?r*0.42*clamp(1-(V-1)/0.45,0,1):r*0.42;pale.setAttribute('rx',pr);pale.setAttribute('ry',pr);
+      const sp=Vt-V,op=Math.min(1,Math.abs(sp)*10);arrs.forEach(a=>{a.g.setAttribute('transform',`translate(${a.x},${a.y}) rotate(${a.a+(sp>0?0:180)})`);a.g.setAttribute('opacity',op)})}
+    else{lt+=dt;const r=95*Math.sqrt(VLYSE);arrs.forEach(a=>a.g.setAttribute('opacity',0));
+      cell.style.display=lt<.25?'':'none';pale.style.display='none';boom.setAttribute('opacity',lt<1.2?Math.min(1,lt*3):Math.max(.35,1-(lt-1.2)*.4));
+      hb.forEach(h=>{const rr=r*0.6+Math.min(lt,4)*45*h.s;h.c.setAttribute('cx',cx+Math.cos(h.a)*rr);h.c.setAttribute('cy',cy+Math.sin(h.a)*rr*0.8);h.c.setAttribute('opacity',Math.max(0,.9-lt*0.15))})}
+    dots.forEach(q=>{q.ph+=dt;q.g.setAttribute('transform',`translate(${q.x+Math.sin(q.ph)*3},${q.y+Math.cos(q.ph*1.2)*3})`)});
+    acc+=dt;if(acc>.12){acc=0;info()}});
+})();
+
+/* ================= POTATO CORE LAB TAB ================= */
+function MiniHill(host,o){
+  o=Object.assign({min:-2.6,max:.3,a:'Solution',b:'Potato'},o);
+  const id='m'+(++uid);
+  const svg=el('svg',{viewBox:'0 0 300 176',class:'full',role:'img','aria-label':'Water flowing downhill between the solution and the potato'},host);
+  svg.innerHTML=`<defs><linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4b39"/><stop offset="1" stop-color="#0a1626"/></linearGradient>
+    <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs>
+    <rect width="300" height="176" fill="rgba(56,189,248,.06)"/>
+    <path class="terr" fill="url(#${id}e)"/><path class="edge" fill="none" stroke="#6ee7b7" stroke-width="2.5"/>
+    <path class="pA" fill="url(#${id}w)"/><path class="pB" fill="url(#${id}w)"/>
+    <path class="str" fill="none" stroke="#bae6fd" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.1 13"/>
+    <g text-anchor="middle"><text class="nA" x="68" fill="#fdba74" style="font:700 13px var(--font)">${o.a}</text><text class="vA" x="68" fill="#fff" style="font:700 12px var(--mono)"></text>
+    <text class="nB" x="232" fill="#fde68a" style="font:700 13px var(--font)">🥔 ${o.b}</text><text class="vB" x="232" fill="#fff" style="font:700 12px var(--mono)"></text></g>
+    <text class="st" x="150" y="168" text-anchor="middle" fill="#e8f1ff" style="font:600 12px var(--font)"></text>`;
+  const q=s=>svg.querySelector(s);const terr=q('.terr'),edge=q('.edge'),pA=q('.pA'),pB=q('.pB'),str=q('.str'),vA=q('.vA'),vB=q('.vB'),nA=q('.nA'),nB=q('.nB'),st=q('.st');
+  const Y=v=>46+(o.max-clamp(v,o.min,o.max))/(o.max-o.min)*96;
+  let ca=null,cb=0,ta=0,tb=0,off=0,show=true,hideB=true;
+  onFrame(dt=>{if(ca===null||!visible(host))return;ca+=(ta-ca)*Math.min(1,dt*6);cb+=(tb-cb)*Math.min(1,dt*6);
+    const yA=Y(ca),yB=Y(cb);
+    const top=`M0,${yA} L20,${yA} Q68,${yA+28} 116,${yA} L124,${yA} C150,${yA} 150,${yB} 176,${yB} L184,${yB} Q232,${yB+28} 280,${yB} L300,${yB}`;
+    terr.setAttribute('d',top+' L300,176 L0,176 Z');edge.setAttribute('d',top);
+    pA.setAttribute('d',`M20,${yA} Q68,${yA+28} 116,${yA} Z`);pB.setAttribute('d',`M184,${yB} Q232,${yB+28} 280,${yB} Z`);
+    nA.setAttribute('y',yA-22);vA.setAttribute('y',yA-7);nB.setAttribute('y',yB-22);vB.setAttribute('y',yB-7);
+    vA.textContent='Ψ = '+fmt(ta)+' MPa';vB.textContent=hideB?'Ψ = ?':'Ψ ≈ '+fmt(tb)+' MPa';
+    const D=ta-tb;
+    if(!show||Math.abs(D)<0.01){str.style.opacity=0;st.textContent=show?'⇄ Level: no net flow':''}
+    else{str.style.opacity=1;str.setAttribute('d',D>0?`M118,${yA-2} C150,${yA-2} 150,${yB-2} 182,${yB-2}`:`M182,${yB-2} C150,${yB-2} 150,${yA-2} 118,${yA-2}`);
+      off-=(30+120*Math.min(1,Math.abs(D)))*dt;str.setAttribute('stroke-dashoffset',off);
+      st.textContent=D>0?'💧 Water flows downhill INTO the potato':'💧 Water flows downhill OUT of the potato'}});
+  return {set(a,b){ta=a;tb=b;if(ca===null){ca=a;cb=b}},flow(v){show=v},reveal(v){hideB=!v}};
+}
+(function(){
+  const CONC=[0,.2,.4,.6,.8,1],FINAL=[20,6,-7,-16,-22,-26],M0=[2.05,1.98,2.02,2.10,1.95,2.01];
+  const X0=0.29,TK=295,PSIPOT=-X0*R*TK/10;
+  const psiSol=c=>-c*R*TK/10;
+  const prog=t=>(1-Math.exp(-t/6))/(1-Math.exp(-4));
+  let t=0,playing=false,revealed=false;const pred=Array(6).fill(null);
+  const grid=$('#potGrid');
+  const B=CONC.map((c,i)=>{
+    const card=document.createElement('div');card.className='card beak';
+    card.innerHTML=`<div class="row" style="justify-content:space-between"><h4>${c.toFixed(1)} M sucrose</h4><span class="badge warn">Ψ = ${fmt(psiSol(c))} MPa</span></div>
+      <svg viewBox="0 0 200 196" class="full">
+        <path d="M28,18 L28,180 Q28,192 40,192 L160,192 Q172,192 172,180 L172,18" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.5"/>
+        <rect x="30" y="44" width="140" height="146" fill="rgba(56,189,248,.26)"/>
+        <rect x="30" y="44" width="140" height="146" fill="#fb923c" opacity="${(c*.22).toFixed(3)}"/>
+        <line x1="30" y1="44" x2="170" y2="44" stroke="#bae6fd" stroke-width="1.5"/>
+        <g class="dots"></g>
+        <path class="core" stroke="#a16207" stroke-width="2"/>
+        <ellipse class="ctop" stroke="#a16207" stroke-width="1.5"/>
+        <g class="arr"></g>
+        <text x="100" y="34" text-anchor="middle" fill="#a3b7d6" style="font:600 11px var(--font)">${c===0?'distilled water':'sucrose solution'}</text>
+      </svg>
+      <div class="ro"><span>Start <b>${M0[i].toFixed(2)} g</b></span><span>Now <b class="now"></b></span><span class="pct"></span></div>
+      <div class="row c pr"><span class="small muted">Predict:</span><button class="btn" data-p="gain">⬆ Gain</button><button class="btn" data-p="lose">⬇ Lose</button></div>
+      <div class="mhwrap"><div class="mh"></div><div class="cover">▶ Start soaking to see<br>which way the water flows</div></div>`;
+    grid.appendChild(card);
+    const svg=card.querySelector('svg'),dots=svg.querySelector('.dots'),arr=svg.querySelector('.arr');
+    const n=Math.round(c*16);for(let k=0,m=0;m<n&&k<200;k++){const x=38+((k*53+i*17)%124),y=56+((k*37+i*11)%128);if(Math.abs(x-100)<36)continue;m++;el('circle',{cx:x,cy:y,r:3,fill:'#fb923c',opacity:.85},dots)}
+    const arrows=[[-1,100],[1,100],[-1,150],[1,150]].map(([side,y])=>{const g=el('g',{},arr);el('path',{d:'M0,-10 L0,10 M-5,4 L0,10 L5,4',stroke:'#7dd3fc','stroke-width':3,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},g);return {g,side,y}});
+    const prb=[...card.querySelectorAll('[data-p]')];prb.forEach(b=>b.onclick=()=>{if(t>0)return;pred[i]=b.dataset.p;prb.forEach(x=>x.classList.toggle('sel',x===b));score()});
+    const mh=MiniHill(card.querySelector('.mh'));
+    return {card,svg,core:svg.querySelector('.core'),top:svg.querySelector('.ctop'),arrows,prb,mh,cover:card.querySelector('.cover'),now:card.querySelector('.now'),pct:card.querySelector('.pct'),c,i};
+  });
+  // graph
+  const X=c=>60+c*470,Yg=v=>30+(25-v)/55*220;
+  const svg=el('svg',{viewBox:'0 0 560 300',class:'full'},$('#potato'));
+  for(let v=-30;v<=25;v+=10){el('line',{x1:60,x2:530,y1:Yg(v),y2:Yg(v),stroke:'rgba(255,255,255,.07)','stroke-dasharray':'3 6'},svg);const tx=el('text',{x:52,y:Yg(v)+4,'text-anchor':'end',class:'tick'},svg);tx.textContent=(v>0?'+':'')+v+'%'}
+  el('line',{x1:60,x2:530,y1:Yg(0),y2:Yg(0),stroke:'rgba(255,255,255,.75)','stroke-width':2},svg);
+  const xa=el('text',{x:534,y:Yg(0)+4,fill:'#a3b7d6',style:'font:600 11px var(--font)'},svg);xa.textContent='x';
+  for(let c=0;c<=1.001;c+=.2){const tx=el('text',{x:X(c),y:268,'text-anchor':'middle',class:'tick'},svg);tx.textContent=c.toFixed(1)}
+  const xl=el('text',{x:295,y:292,'text-anchor':'middle',class:'axis'},svg);xl.textContent='SUCROSE CONCENTRATION (M)';
+  const yl=el('text',{x:14,y:140,'text-anchor':'middle',class:'axis',transform:'rotate(-90 14 140)'},svg);yl.textContent='% CHANGE IN MASS';
+  const gain=el('text',{x:X(.03),y:Yg(23),fill:'#7dd3fc',style:'font:600 12px var(--font)'},svg);gain.textContent='gained water ↑';
+  const loss=el('text',{x:X(.7),y:Yg(-29)+4,fill:'#fda4af',style:'font:600 12px var(--font)'},svg);loss.textContent='lost water ↓';
+  const line=el('path',{stroke:'#2dd4bf','stroke-width':3,fill:'none'},svg);
+  const pts=CONC.map(()=>el('circle',{r:6,fill:'#0b1b33',stroke:'#2dd4bf','stroke-width':3},svg));
+  const icpt=el('g',{style:'display:none'},svg);el('circle',{cx:X(X0),cy:Yg(0),r:10,fill:'none',stroke:'#fcd34d','stroke-width':3,class:'pulse'},icpt);el('line',{x1:X(X0),x2:X(X0),y1:Yg(0),y2:250,stroke:'#fcd34d','stroke-width':1.5,'stroke-dasharray':'4 3'},icpt);
+  const ti=el('text',{x:X(X0)+14,y:Yg(0)-14,fill:'#fcd34d',style:'font:700 13px var(--font)'},icpt);ti.textContent='x-intercept ≈ 0.29 M';
+  const cur=el('line',{y1:30,y2:250,stroke:'#fff','stroke-width':1.5,'stroke-dasharray':'4 4'},svg);const dot=el('circle',{r:7,fill:'#fff'},svg);
+  const wait=el('text',{x:295,y:150,'text-anchor':'middle',fill:'#a3b7d6',style:'font:600 15px var(--font)'},svg);wait.textContent='▶ Run the lab to collect data';
+  const s=$('#potS');
+  const pctAt=i=>FINAL[i]*prog(t);
+  const interp=c=>{const D=CONC.map((x,i)=>[x,pctAt(i)]);for(let i=1;i<D.length;i++)if(c<=D[i][0]){const f=(c-D[i-1][0])/(D[i][0]-D[i-1][0]);return D[i-1][1]+f*(D[i][1]-D[i-1][1])}return D[D.length-1][1]};
+  function graph(){const has=t>0.05;wait.style.display=has?'none':'';
+    line.setAttribute('d',has?'M'+CONC.map((c,i)=>X(c)+','+Yg(pctAt(i))).join(' L'):'');
+    pts.forEach((p,i)=>{p.setAttribute('cx',X(CONC[i]));p.setAttribute('cy',Yg(pctAt(i)));p.style.display=has?'':'none'});
+    const c=+s.value,m=interp(c),ps=psiSol(c);$('#potV').textContent=c.toFixed(2)+' M';
+    cur.setAttribute('x1',X(c));cur.setAttribute('x2',X(c));dot.setAttribute('cx',X(c));dot.setAttribute('cy',Yg(m));dot.style.display=has?'':'none';
+    let txt;
+    if(!has)txt='No data yet. Start soaking the cores above, then come back to find where the line crosses the x-axis.';
+    else if(t<23.9)txt=`⏳ Hour ${t.toFixed(1)} of 24. The points are still moving as water flows. Wait for the full 24 hours before reading the graph.`;
+    else if(Math.abs(c-X0)<0.02)txt=`🎯 <b>You found it!</b> At about <b>0.29 M</b>, the line crosses 0% change. Here the solution's Ψ equals the potato's Ψ, so there's no net water movement.`;
+    else if(c<X0)txt=`At ${c.toFixed(2)} M the line is <b>above</b> the x-axis (${fmtS(m,1)}%). The solution's Ψ (${fmt(ps)} MPa) is higher than the potato's, so water would flow <b>in</b>. Slide right to find where it reaches 0.`;
+    else txt=`At ${c.toFixed(2)} M the line is <b>below</b> the x-axis (${fmt(m,1)}%). The solution's Ψ (${fmt(ps)} MPa) is lower than the potato's, so water would flow <b>out</b>. Slide left to find where it reaches 0.`;
+    $('#potN').innerHTML=txt;$('#potReveal').disabled=t<23.9;$('#potReveal').style.opacity=t<23.9?.5:1;
+    $('#potTable').innerHTML=`<tr><th>Sucrose (M)</th><th>Initial mass (g)</th><th>Mass now (g)</th><th>% change</th><th>Water moved</th></tr>`+CONC.map((c,i)=>{const p=pctAt(i);return `<tr><td>${c.toFixed(1)}</td><td class="mono">${M0[i].toFixed(2)}</td><td class="mono">${(M0[i]*(1+p/100)).toFixed(2)}</td><td class="mono" style="color:${p>0.05?'#7dd3fc':p<-0.05?'#fda4af':'inherit'}">${has?fmtS(p,1)+'%':'—'}</td><td>${!has?'—':p>0?'into potato':'out of potato'}</td></tr>`}).join('')}
+  function reveal(v){revealed=v;icpt.style.display=v?'':'none';$('#potW').style.display=v?'':'none';B.forEach(b=>b.mh.reveal(v));
+    $('#potW').innerHTML=`At the x-intercept, Ψ<sub>potato</sub> = Ψ<sub>solution</sub><br>Ψ<sub>s</sub> = −iCRT = −(1)(0.29 mol/L)(0.0831 L·bar/mol·K)(295 K)<br>Ψ<sub>s</sub> = ${fmt(PSIPOT*10,2)} bar = ${fmt(PSIPOT,2)} MPa<br>Ψ = Ψ<sub>s</sub> + Ψ<sub>p</sub> = ${fmt(PSIPOT,2)} + 0 (open beaker)<br><b>Ψ<sub>potato</sub> ≈ ${fmt(PSIPOT,2)} MPa</b>`}
+  $('#potReveal').onclick=()=>{reveal(true);s.value=X0;graph();confetti()};
+  s.oninput=graph;
+  function score(){const box=$('#potScore');
+    if(t<23.9){const n=pred.filter(Boolean).length;box.innerHTML=n<6?`<span class="badge blue">Predictions made: ${n} / 6</span>`:`<span class="badge good">All 6 predictions locked in. Start soaking!</span>`;return}
+    let right=0,made=0;B.forEach((b,i)=>{const truth=FINAL[i]>0?'gain':'lose';b.prb.forEach(x=>{x.classList.remove('right','wrong');if(x.dataset.p===truth)x.classList.add('right');else if(x.dataset.p===pred[i])x.classList.add('wrong')});if(pred[i]){made++;if(pred[i]===truth)right++}});
+    box.innerHTML=made?`<span class="badge ${right===made?'good':'warn'}" style="font-size:14px;padding:8px 14px">Your predictions: ${right} / ${made} correct ${right===6?'🏆':''}</span>`:`<span class="badge blue">Soak complete! Each beaker now shows what happened (green = correct answer).</span>`}
+  function setT(v){const was=t;t=clamp(v,0,24);$('#potT').value=t;$('#potTv').textContent=t.toFixed(1)+' h';
+    B.forEach(b=>{b.prb.forEach(x=>x.disabled=t>0);b.cover.style.opacity=t>0?0:1;b.cover.style.pointerEvents=t>0?'none':''});
+    if(t<23.9&&revealed)reveal(false);
+    if((was<23.9)!==(t<23.9)||t===0)score();graph()}
+  function setPlay(v){playing=v;$('#potPlay').textContent=playing?'⏸ Pause':t>=24?'▶ Replay':t>0?'▶ Resume':'▶ Start soaking'}
+  $('#potPlay').onclick=()=>{if(t>=24)setT(0);setPlay(!playing)};
+  $('#potSkip').onclick=()=>{setPlay(false);setT(24);setPlay(false)};
+  $('#potReset').onclick=()=>{setPlay(false);pred.fill(null);B.forEach(b=>b.prb.forEach(x=>x.classList.remove('sel','right','wrong')));setT(0);score()};
+  $('#potT').oninput=e=>{setPlay(false);setT(+e.target.value)};
+  setT(0);score();
+  onFrame(dt=>{if(activeTab!=='t8')return;
+    if(playing){setT(t+dt*2.4);if(t>=24)setPlay(false)}
+    const rate=Math.exp(-t/6)/6/(1-Math.exp(-4));
+    B.forEach((b,i)=>{const p=FINAL[i]*prog(t);const sc=1+p/100*1.4;const w=46*sc,h=92*sc,cx=100,base=172,top=base-h,amp=p<0?-p/100*9:0;
+      let d=`M${cx-w/2},${base}`;for(let k=1;k<=12;k++){const y=base-h*k/12;d+=` L${(cx-w/2+(k<12?amp*Math.sin(k*1.9):0)).toFixed(1)},${y.toFixed(1)}`}
+      d+=` A${w/2},6 0 0 1 ${cx+w/2},${top}`;for(let k=11;k>=0;k--){const y=base-h*k/12;d+=` L${(cx+w/2-(k>0?amp*Math.sin(k*2.3):0)).toFixed(1)},${y.toFixed(1)}`}
+      d+=` A${w/2},6 0 0 1 ${cx-w/2},${base} Z`;
+      const L=70+p*0.35;b.core.setAttribute('d',d);b.core.setAttribute('fill',`hsl(44,${p<0?60:85}%,${L}%)`);
+      b.top.setAttribute('cx',cx);b.top.setAttribute('cy',top);b.top.setAttribute('rx',w/2);b.top.setAttribute('ry',6);b.top.setAttribute('fill',`hsl(46,90%,${L+8}%)`);
+      const op=t>0&&t<24?Math.min(1,rate*Math.abs(FINAL[i])*0.6):0;const inw=FINAL[i]>0;
+      b.arrows.forEach(a=>{const x=cx+a.side*(w/2+16);a.g.setAttribute('transform',`translate(${x},${a.y}) rotate(${(a.side>0?90:-90)+(inw?0:180)})`);a.g.setAttribute('opacity',op)});
+      b.now.textContent=(M0[i]*(1+p/100)).toFixed(2)+' g';b.pct.innerHTML=t>0?`<b style="color:${p>0?'#7dd3fc':'#fda4af'}">${fmtS(p,1)}%</b>`:'<span class="muted">—</span>';
+      const ps=psiSol(b.c),pp=PSIPOT+(ps-PSIPOT)*0.85*prog(t);b.mh.set(ps,pp);b.mh.flow(t>0)});
+  });
+})();
+
+/* ================= Confetti ================= */
+const cf=$('#confetti'),cfx=cf.getContext('2d');let parts=[];
+function confetti(){cf.width=innerWidth;cf.height=innerHeight;const C=['#38bdf8','#2dd4bf','#c084fc','#fb923c','#fcd34d','#4ade80'];for(let i=0;i<160;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:4+Math.random()*5,c:C[i%6],a:Math.random()*6,va:(Math.random()-.5)*.3,life:0})}
+onFrame(dt=>{if(!parts.length)return;cfx.clearRect(0,0,cf.width,cf.height);parts.forEach(p=>{p.vy+=30*dt;p.x+=p.vx*dt*30;p.y+=p.vy*dt*30;p.a+=p.va;p.life+=dt;cfx.save();cfx.translate(p.x,p.y);cfx.rotate(p.a);cfx.fillStyle=p.c;cfx.globalAlpha=Math.max(0,1-p.life/3);cfx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cfx.restore()});parts=parts.filter(p=>p.life<3&&p.y<cf.height+40);if(!parts.length)cfx.clearRect(0,0,cf.width,cf.height)});
+
+/* ================= TAB 7 : Quiz ================= */
+(function(){
+  const Q=[
+   {q:'By definition, what is the water potential of pure water in an open container at normal atmospheric pressure?',c:['+1.0 MPa','0 MPa','−1.0 MPa','It depends on the volume of water'],a:1,e:'Pure water at atmospheric pressure is the <b>reference point</b>: Ψ = 0 MPa. Volume doesn\'t matter. Ψ is energy <i>per unit volume</i>.'},
+   {q:'Cell A has Ψ = −0.3 MPa. Cell B has Ψ = −0.8 MPa. They are next to each other. Which way does water move?',c:['A → B','B → A','No net movement','Toward whichever cell is larger'],a:0,e:'−0.3 is <b>higher</b> than −0.8 (closer to zero). Water moves from higher Ψ to lower Ψ: <b>A → B</b>.'},
+   {q:'What happens to the solute potential (Ψs) of water when sucrose is dissolved in it?',c:['It increases (becomes more positive)','It stays at zero because sucrose is uncharged','It decreases (becomes more negative)','It becomes equal to Ψp'],a:2,e:'Any dissolved particle, charged or not, binds water and lowers its free energy. Ψ<sub>s</sub> becomes <b>more negative</b>.'},
+   {q:'Calculate Ψs of a 0.2 M NaCl solution at 27 °C (300 K). (R = 0.0831 L·bar/mol·K)',c:['−4.99 bar','−9.97 bar','+9.97 bar','−0.50 bar'],a:1,e:'NaCl splits into Na⁺ + Cl⁻, so <b>i = 2</b>. Ψ<sub>s</sub> = −(2)(0.2)(0.0831)(300) = <b>−9.97 bar</b> (≈ −1.0 MPa). −4.99 bar is what you get if you forget i.'},
+   {q:'A plant cell has Ψs = −0.7 MPa and Ψp = +0.5 MPa. What is its water potential?',c:['−1.2 MPa','+0.2 MPa','−0.2 MPa','−0.35 MPa'],a:2,e:'Ψ = Ψ<sub>s</sub> + Ψ<sub>p</sub> = −0.7 + 0.5 = <b>−0.2 MPa</b>.'},
+   {q:'That same cell (Ψ = −0.2 MPa) is placed in pure water. What happens?',c:['Water leaves the cell until it plasmolyzes','Water enters, and Ψp rises until the cell\'s Ψ reaches 0','Water enters until the cell bursts','Nothing, because the cell is already turgid'],a:1,e:'Pure water (0) is higher than the cell (−0.2), so water flows <b>in</b>. As the cell swells, the wall pushes back harder (Ψ<sub>p</sub> increases) until Ψ<sub>cell</sub> = 0. The wall prevents bursting.'},
+   {q:'Why don\'t plant cells burst in pure water the way animal cells can?',c:['Their membranes are impermeable to water','The rigid cell wall pushes back, creating positive Ψp that raises the cell\'s Ψ to match the outside','Plant cells contain no solutes','The central vacuole pumps water out'],a:1,e:'The <b>cell wall</b> generates turgor pressure (+Ψ<sub>p</sub>). When Ψ<sub>s</sub> + Ψ<sub>p</sub> = 0, net inflow stops. Animal cells have no wall, so they can lyse.'},
+   {q:'Water in xylem is often pulled upward under tension. This means xylem Ψp is usually:',c:['Positive','Zero','Negative','Always equal to Ψs'],a:2,e:'Tension is a <b>negative pressure</b>. Transpiration pulls on the water column like a straw, so xylem Ψ<sub>p</sub> &lt; 0.'},
+   {q:'Side 1 holds 0.1 M sucrose. Side 2 holds 0.1 M NaCl. Same temperature, and the membrane lets only water through. Water moves:',c:['From side 1 to side 2','From side 2 to side 1','No net movement, since the molarity is the same','You can\'t tell without the volumes'],a:0,e:'NaCl has i = 2, so it makes <b>twice as many particles</b>. Side 2 has the lower Ψ<sub>s</sub>, and water moves <b>1 → 2</b>.'},
+   {q:'A piston pushes on a sugar solution (Ψs = −1.0 MPa) with +1.4 MPa of pressure. Pure water is on the other side of the membrane. Water moves:',c:['Into the sugar solution','Out of the sugar solution into the pure water','No net movement','Only the sugar moves'],a:1,e:'Ψ<sub>solution</sub> = −1.0 + 1.4 = <b>+0.4 MPa</b>, higher than pure water\'s 0. Water is pushed <b>out</b>. This is reverse osmosis.'},
+   {q:'Potato cores showed no mass change in 0.25 M sucrose at 22 °C (295 K). What is the potato tissue\'s approximate water potential?',c:['−0.25 MPa','−0.61 MPa','−6.1 MPa','+0.61 MPa'],a:1,e:'No mass change means Ψ<sub>potato</sub> = Ψ<sub>solution</sub> = −(1)(0.25)(0.0831)(295) = −6.13 bar = <b>−0.61 MPa</b>. Watch the units: −6.1 is in bars, not MPa.'},
+   {q:'Two solutions reach equal water potential. What are the water molecules doing?',c:['All movement stops','They still cross in both directions at equal rates, so there is no NET movement','They only move toward the side with more solute','They evaporate'],a:1,e:'Molecules never stop moving. At equilibrium the crossing rates are equal, so this is a <b>dynamic</b> equilibrium.'},
+   {q:'Which change would RAISE the water potential of a solution?',c:['Adding more salt','Increasing the pressure on it','Pulling on it (creating tension)','Raising the temperature (with solute present)'],a:1,e:'Pressure adds to Ψ (+Ψ<sub>p</sub>). Adding solute or tension lowers Ψ. Raising T makes −iCRT <i>more negative</i>, so it also lowers Ψ.'},
+   {q:'A plant cell is placed in 0.8 M sucrose, and its plasma membrane pulls away from the cell wall. This is called:',c:['Turgor','Lysis','Plasmolysis','Flaccidity'],a:2,e:'The surroundings are hypertonic (lower Ψ). Water leaves and the protoplast shrinks away from the wall: <b>plasmolysis</b>.'},
+   {q:'Red blood cells and plant cells are both placed in distilled water. Why do the red blood cells burst while the plant cells do not?',c:['Red blood cells contain more solutes than plant cells','Red blood cells have no cell wall, so no positive Ψp builds up to stop water from entering','Distilled water has a lower Ψ than the cells','Plant cell membranes do not let water through'],a:1,e:'Distilled water (Ψ = 0) is higher than either cell, so water enters both. A plant cell\'s <b>wall</b> builds turgor (+Ψ<sub>p</sub>) until its Ψ reaches 0. A red blood cell has <b>no wall</b>, so Ψ<sub>p</sub> stays ≈ 0 and water keeps entering until the cell <b>lyses</b>.'}
+  ];
+  const box=$('#quiz');let i=0,res=[];
+  function render(){if(i>=Q.length)return done();const q=Q[i];
+    box.innerHTML=`<div class="qprog">${Q.map((_,k)=>`<i class="${k<res.length?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="kicker">Question ${i+1} of ${Q.length}</span><span class="badge good">Score ${res.filter(Boolean).length}</span></div>
+    <div class="qtext">${q.q}</div><div class="choices">${q.c.map((c,k)=>`<button class="choice" data-k="${k}"><span class="k">${'ABCD'[k]}</span><span>${c}</span></button>`).join('')}</div><div id="qx"></div>`;
+    $$('.choice',box).forEach(b=>b.onclick=()=>pick(+b.dataset.k))}
+  function pick(k){const q=Q[i];const ok=k===q.a;res.push(ok);
+    $$('.choice',box).forEach(b=>{b.disabled=true;const kk=+b.dataset.k;if(kk===q.a)b.classList.add('right');else if(kk===k)b.classList.add('wrong')});
+    $$('.qprog i',box)[i].className=ok?'ok':'no';
+    $('#qx').innerHTML=`<div class="explain callout ${ok?'blue':'red'}" style="font-size:15.5px">${ok?'✅ <b>Correct!</b> ':'❌ <b>Not quite.</b> '}${q.e}</div><div class="row c" style="margin-top:14px"><button class="btn primary" id="qn">${i+1<Q.length?'Next question →':'See my results 🎉'}</button></div>`;
+    $('#qn').onclick=()=>{i++;render()};$('#qn').focus({preventScroll:true})}
+  function done(){const sc=res.filter(Boolean).length,pc=sc/Q.length;const C=2*Math.PI*70;
+    const msg=pc>=.9?'🏆 Water potential master!':pc>=.7?'🌊 Great flow! Almost there.':pc>=.5?'🌱 Growing! Review the modules below.':'💧 Keep going! Revisit the simulations and try again.';
+    const miss=Q.map((q,k)=>res[k]?null:`<li>${q.q}<br><span class="muted small">Answer: ${q.c[q.a]}</span></li>`).filter(Boolean);
+    box.innerHTML=`<div style="text-align:center"><svg class="ring" viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" stroke="rgba(255,255,255,.08)" stroke-width="14" fill="none"/><circle cx="85" cy="85" r="70" stroke="url(#rg)" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 85 85)" id="ringc" style="transition:stroke-dashoffset 1.4s ease"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs><text x="85" y="92" text-anchor="middle" fill="#fff" style="font:800 34px var(--display)">${sc}/${Q.length}</text></svg>
+      <h3 style="font-size:26px;margin-top:10px">${msg}</h3><p class="muted">You scored ${Math.round(pc*100)}%.</p></div>
+      ${miss.length?`<details open style="margin-top:14px"><summary>Review the ones you missed (${miss.length})</summary><ol class="small" style="line-height:1.6;padding-left:20px">${miss.join('')}</ol></details>`:''}
+      <div class="row c" style="margin-top:16px"><button class="btn primary" id="qr">↺ Try again</button><button class="btn" data-go2="t1">Back to Module 1</button></div>`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>$('#ringc').style.strokeDashoffset=C*(1-pc)));
+    $('#qr').onclick=()=>{i=0;res=[];render()};$('[data-go2]',box).onclick=()=>show('t1',true);
+    if(pc>=.7)confetti()}
+  render();
+})();
+})();
+</script>
+</body>
+</html>

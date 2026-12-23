@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bell Curve Simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b18; --card:rgba(255,255,255,.045); --card-b:rgba(255,255,255,.09);
+  --text:#eef1fb; --muted:#a3abc8; --dim:#6f7899;
+  --teal:#2dd4bf; --sky:#38bdf8; --violet:#a78bfa; --pink:#f472b6; --amber:#fbbf24; --red:#fb7185; --green:#4ade80;
+  --r:18px;
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font)}
+body{min-height:100vh;overflow-x:hidden;line-height:1.55;-webkit-font-smoothing:antialiased}
+b,strong{font-weight:700;color:#fff}
+.bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0;background:
+  radial-gradient(900px 520px at 8% -10%,rgba(45,212,191,.17),transparent 60%),
+  radial-gradient(800px 520px at 100% 0%,rgba(167,139,250,.19),transparent 60%),
+  radial-gradient(800px 600px at 50% 115%,rgba(244,114,182,.10),transparent 60%)}
+.bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+.app{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:26px 20px 40px}
+
+/* ---------- Hero ---------- */
+.hero{display:flex;align-items:center;gap:20px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:16px;min-width:0}
+.logo{width:62px;height:62px;flex:none;border-radius:18px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(45,212,191,.18),rgba(167,139,250,.18));border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 10px 30px -10px rgba(45,212,191,.5),inset 0 1px 0 rgba(255,255,255,.12)}
+.logo path.c{stroke-dasharray:120;stroke-dashoffset:120;animation:draw 1.6s .2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero h1{font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1.05;
+  background:linear-gradient(92deg,#fff 10%,#b9fbf0 45%,#d6c8ff 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{color:var(--muted);font-size:14.5px;margin-top:6px;max-width:640px}
+.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#cfd5ee}
+.tag.t1{border-color:rgba(45,212,191,.35);color:#9ff5e7}
+.tag.t2{border-color:rgba(167,139,250,.38);color:#d4c8ff}
+.tag.t3{border-color:rgba(244,114,182,.35);color:#fbc4df}
+.meter{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:16px;background:var(--card);border:1px solid var(--card-b)}
+.meter svg{width:52px;height:52px;transform:rotate(-90deg)}
+.meter circle{fill:none;stroke-width:5}
+.meter .track{stroke:rgba(255,255,255,.1)}
+.meter .prog{stroke:url(#meterGrad);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.meter b{display:block;font-family:var(--mono);font-size:20px;line-height:1}
+.meter span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+
+/* ---------- Tabs ---------- */
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:22px;padding:6px;border-radius:20px;background:rgba(0,0,0,.25);border:1px solid var(--card-b)}
+.tab{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;transition:.25s;position:relative;min-width:0}
+.tab .num{width:30px;height:30px;flex:none;border-radius:10px;display:grid;place-items:center;font:700 13px var(--mono);background:rgba(255,255,255,.07);color:var(--muted);transition:.25s}
+.tab .lbl{min-width:0}
+.tab .lbl b{display:block;font-size:13.5px;color:#dfe4f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .lbl small{display:block;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab:hover{background:rgba(255,255,255,.05)}
+.tab.active{background:linear-gradient(135deg,rgba(45,212,191,.16),rgba(167,139,250,.16));box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 8px 24px -12px rgba(45,212,191,.6)}
+.tab.active .num{background:linear-gradient(135deg,var(--teal),var(--violet));color:#07101c}
+.tab.active .lbl b{color:#fff}
+.tab:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* ---------- Panels ---------- */
+.panel{display:none}
+.panel.active{display:block;animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;margin:26px 0 14px;flex-wrap:wrap}
+.panel-head h2{font-size:clamp(22px,3vw,28px);font-weight:800;letter-spacing:-.025em;line-height:1.15}
+.panel-head h2 em{font-style:normal;background:linear-gradient(90deg,var(--teal),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.panel-head p{color:var(--muted);font-size:14px;max-width:640px;margin-top:4px}
+.bigq{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);color:#fde7a6;font-size:13px;max-width:420px}
+.bigq .i{font-size:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+.card{background:var(--card);border:1px solid var(--card-b);border-radius:var(--r);padding:18px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.stage{padding:10px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.cvw{position:relative;flex:1 1 auto;min-height:var(--mh,480px)}
+.cvw canvas{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:12px;touch-action:pan-y}
+#anaCanvas{cursor:crosshair}
+#selHist{display:block;width:100%;height:130px;margin-top:8px;flex:none}
+.stage-note{position:absolute;right:20px;bottom:16px;font-size:11.5px;color:var(--dim);pointer-events:none}
+.side{display:flex;flex-direction:column;gap:14px}
+.side .card{padding:16px}
+.h3{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.h3::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.07)}
+.ctrl{margin-bottom:14px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13.5px;font-weight:600;color:#dce1f4}
+.chip{font:700 12px var(--mono);padding:3px 8px;border-radius:8px;background:rgba(45,212,191,.12);color:#8ff3e2;border:1px solid rgba(45,212,191,.25)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,var(--teal),var(--violet)) 0 0/var(--p,50%) 100% no-repeat,rgba(255,255,255,.1)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(45,212,191,.22),0 2px 10px rgba(0,0,0,.5);transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(45,212,191,.22),0 2px 10px rgba(0,0,0,.5)}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(45,212,191,.55)}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btns.two{grid-template-columns:1fr 1fr}
+.btn{font:600 13.5px var(--font);color:var(--text);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:10px 12px;border-radius:12px;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:7px;justify-content:center;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.btn.primary{background:linear-gradient(135deg,var(--teal),#22b8cf 50%,var(--violet));color:#06121a;border:none;font-weight:800;box-shadow:0 8px 22px -8px rgba(45,212,191,.7)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.wide{grid-column:1/-1}
+.btn.on{background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.45);color:#fde68a}
+.btn.ghost{background:transparent}
+.seg{display:flex;background:rgba(0,0,0,.28);border:1px solid var(--card-b);border-radius:13px;padding:3px;gap:3px}
+.seg button{flex:1;background:transparent;border:0;color:var(--muted);padding:8px 6px;border-radius:10px;font:700 12.5px var(--font);cursor:pointer;transition:.2s;white-space:nowrap}
+.seg button:hover{color:#fff}
+.seg button.active{background:linear-gradient(135deg,rgba(45,212,191,.22),rgba(167,139,250,.22));color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.seg.wrap{flex-wrap:wrap}
+.seg.wrap button{flex:1 1 45%}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13.5px;color:#dce1f4;user-select:none;margin-top:10px}
+.switch input{appearance:none;-webkit-appearance:none;width:40px;height:23px;border-radius:99px;background:rgba(255,255,255,.13);position:relative;transition:.25s;flex:none;cursor:pointer}
+.switch input::after{content:'';position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.25s cubic-bezier(.3,1.4,.5,1)}
+.switch input:checked{background:linear-gradient(90deg,var(--teal),var(--violet))}
+.switch input:checked::after{transform:translateX(17px)}
+.switch input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06)}
+.stat span{display:block;font-size:11px;color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.stat b{font:700 18px var(--mono);color:#fff;display:block;margin-top:2px}
+.stat b small{font-size:11px;color:var(--muted);font-weight:500}
+.insight{font-size:13.5px;color:#cfd5ee;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,rgba(45,212,191,.09),rgba(167,139,250,.09));border:1px solid rgba(255,255,255,.08)}
+.lower{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;margin-top:16px}
+.missions{list-style:none;display:flex;flex-direction:column;gap:8px}
+.missions li{display:flex;gap:11px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.06);font-size:13.5px;color:#cfd5ee;transition:.4s}
+.missions li .ck{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.2);display:grid;place-items:center;font-size:12px;color:transparent;transition:.4s;margin-top:1px}
+.missions li.done{background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.3);color:#c9f7d8}
+.missions li.done .ck{background:var(--green);border-color:var(--green);color:#052e16;font-weight:900}
+.missions li.pop{animation:pop .6s}
+@keyframes pop{40%{transform:scale(1.04)}}
+.explain h4{font-size:15px;margin-bottom:6px}
+.explain p,.explain li{font-size:13.5px;color:#c7cde6}
+.explain ul{padding-left:18px;display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.explain .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.vocab{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.vocab span{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.3);color:#ddd3ff;cursor:help}
+.ap{margin-top:12px;font-size:12.5px;color:#fde7a6;padding:9px 12px;border-radius:10px;background:rgba(251,191,36,.07);border:1px dashed rgba(251,191,36,.35)}
+.readout .big{font:800 40px var(--mono);line-height:1;background:linear-gradient(90deg,var(--amber),#fde68a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.readout .rule{display:flex;flex-direction:column;gap:7px}
+.readout .rule div{display:flex;align-items:center;gap:10px;font-size:13px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.2)}
+.readout .rule i{width:10px;height:10px;border-radius:3px;flex:none}
+.readout .rule b{font-family:var(--mono);min-width:52px}
+.readout .rule span{color:var(--muted);font-family:var(--mono);font-size:12.5px;margin-left:auto}
+.mode-info .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;margin-bottom:8px}
+.mode-info p{font-size:13.5px;color:#cfd5ee;margin-bottom:8px}
+.mode-info .eff{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.mode-info .eff div{padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.22);font-size:12.5px;color:var(--muted)}
+.mode-info .eff b{display:block;font-size:14px}
+.mode-info .ex{font-size:12.5px;color:#a9b1cf;border-left:3px solid var(--violet);padding-left:10px}
+.verdict{padding:12px 14px;border-radius:12px;font-size:13.5px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.2);transition:.3s}
+.verdict.sig{background:rgba(74,222,128,.09);border-color:rgba(74,222,128,.35);color:#c9f7d8}
+.verdict.ns{background:rgba(251,191,36,.09);border-color:rgba(251,191,36,.35);color:#fde7a6}
+.verdict>b:first-child{display:block;font-size:15px;margin-bottom:2px}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th{text-align:right;font-weight:700;padding:6px 4px;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t td{padding:6px 4px;border-top:1px solid rgba(255,255,255,.06);text-align:right;font-family:var(--mono)}
+table.t td:first-child{font-family:var(--font);color:#cfd5ee}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.formula{font-family:var(--mono);font-size:12.5px;color:#dbe1f7;display:flex;flex-direction:column;gap:8px}
+.formula div{padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.06);overflow-wrap:anywhere}
+.formula div small{display:block;font-family:var(--font);color:var(--dim);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.formula .v{color:var(--teal)}
+.reps{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:10px}
+.reps i{aspect-ratio:1;border-radius:5px;animation:popin .35s backwards}
+.reps i.s{background:var(--green);box-shadow:0 0 10px rgba(74,222,128,.4)}
+.reps i.n{background:rgba(251,191,36,.5)}
+@keyframes popin{from{transform:scale(0);opacity:0}}
+.reps-sum{font-size:13px;color:#cfd5ee;margin-top:8px}
+
+/* ---------- Quiz ---------- */
+.quiz-wrap{max-width:780px;margin:0 auto}
+.q-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);font-weight:700}
+.q-score{font-family:var(--mono)}
+.q-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);margin:10px 0 18px;overflow:hidden}
+.q-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--violet));border-radius:99px;transition:width .5s}
+.q-text{font-size:clamp(17px,2.2vw,20px);font-weight:700;line-height:1.4;margin-bottom:14px;letter-spacing:-.01em}
+.q-fig{display:block;width:100%;height:200px;border-radius:12px;background:rgba(0,0,0,.25);margin-bottom:14px;border:1px solid rgba(255,255,255,.06)}
+.q-choices{display:flex;flex-direction:column;gap:9px}
+.choice{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;padding:13px 15px;border-radius:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:14.5px;transition:.2s;color:#e4e8f7}
+.choice:hover:not([disabled]){background:rgba(255,255,255,.09);border-color:rgba(45,212,191,.4);transform:translateX(3px)}
+.choice:focus-visible{outline:2px solid var(--teal)}
+.choice .letter{width:28px;height:28px;flex:none;border-radius:8px;display:grid;place-items:center;font:700 13px var(--mono);background:rgba(255,255,255,.08)}
+.choice.correct{background:rgba(74,222,128,.13);border-color:var(--green);color:#dcfce7}
+.choice.correct .letter{background:var(--green);color:#052e16}
+.choice.wrong{background:rgba(251,113,133,.12);border-color:var(--red);color:#ffe4e6;animation:shake .4s}
+.choice.wrong .letter{background:var(--red);color:#4c0519}
+.choice[disabled]{cursor:default}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.q-exp{margin-top:14px;padding:13px 15px;border-radius:13px;font-size:14px;color:#d7ddf2;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.3);animation:rise .4s}
+.q-exp>b:first-child{display:block;margin-bottom:3px}
+.q-actions{display:flex;justify-content:flex-end;margin-top:14px;gap:8px}
+.result{text-align:center;padding:10px 0}
+.result .ring{width:150px;height:150px;margin:6px auto 14px;position:relative}
+.result .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.result .ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 34px var(--mono)}
+.result h3{font-size:24px;letter-spacing:-.02em}
+.result p{color:var(--muted);margin:6px auto 18px;max-width:480px}
+
+/* ---------- Phenomenon ---------- */
+.phen-badge{display:inline-flex;gap:6px;align-items:center;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#fde68a;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);padding:4px 11px;border-radius:99px;margin-bottom:10px}
+#phChart{display:block;width:100%;height:210px;margin-top:8px;flex:none}
+.timeline{display:flex;flex-direction:column;gap:7px;position:relative}
+.tl-step{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:13px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.07);transition:.25s}
+.tl-step:hover{border-color:rgba(255,255,255,.2)}
+.tl-step:focus-visible{outline:2px solid var(--teal)}
+.tl-step .yr{font:800 14px var(--mono);padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.07);color:var(--muted);transition:.25s}
+.tl-step .tx b{display:block;font-size:13.5px;color:#dfe4f7}
+.tl-step .tx small{display:block;font-size:11.5px;color:var(--dim)}
+.tl-step.active{background:linear-gradient(135deg,rgba(45,212,191,.16),rgba(167,139,250,.16));border-color:rgba(255,255,255,.2)}
+.tl-step.active .yr{background:linear-gradient(135deg,var(--teal),var(--violet));color:#07101c}
+.tl-step[data-s="1"].active .yr{background:linear-gradient(135deg,var(--amber),#f97316)}
+.tl-step.seen:not(.active) .yr{color:var(--green)}
+.narr{animation:rise .5s}
+.narr .yrh{font:800 12px var(--mono);letter-spacing:.08em;color:var(--amber);display:block;margin-bottom:3px}
+.poll{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.poll button{font:700 12.5px var(--font);color:var(--text);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:9px 4px;border-radius:11px;cursor:pointer;transition:.2s}
+.poll button:hover:not([disabled]){background:rgba(255,255,255,.12)}
+.poll button.sel{background:rgba(251,191,36,.16);border-color:var(--amber);color:#fde68a}
+.poll button[disabled]{cursor:default;opacity:.75}
+.poll button.sel[disabled]{opacity:1}
+.poll-fb{font-size:13px;color:#cfd5ee;margin-top:10px}
+.poll-fb:empty{display:none}
+.nw label{display:block;font-size:13px;font-weight:700;color:#dce1f4;margin:8px 0 6px}
+.nw textarea{width:100%;min-height:78px;background:rgba(0,0,0,.25);border:1px solid var(--card-b);border-radius:12px;color:var(--text);font:14px/1.5 var(--font);padding:10px 12px;resize:vertical;transition:border-color .2s}
+.nw textarea:focus{outline:none;border-color:rgba(45,212,191,.5)}
+.nw textarea::placeholder{color:var(--dim)}
+.drivingq{padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(45,212,191,.13),rgba(167,139,250,.13));border:1px solid rgba(255,255,255,.12);font-size:16.5px;font-weight:800;letter-spacing:-.01em;margin-bottom:12px;line-height:1.35}
+.dq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.dq{all:unset;cursor:pointer;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:3px;transition:.2s}
+.dq:hover{border-color:rgba(45,212,191,.5);transform:translateY(-2px);background:rgba(45,212,191,.06)}
+.dq:focus-visible{outline:2px solid var(--teal)}
+.dq .n{font:700 10.5px var(--mono);color:var(--teal);letter-spacing:.05em}
+.dq b{font-size:13.5px;line-height:1.35}
+.dq span:last-child{font-size:12px;color:var(--muted)}
+.logo .beak{transform-origin:34px 18px;animation:peck 4s ease-in-out infinite}
+@keyframes peck{0%,86%,100%{transform:none}90%{transform:rotate(8deg)}94%{transform:rotate(-2deg)}}
+
+footer{margin-top:28px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+footer button{all:unset;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;z-index:50;pointer-events:none;
+  padding:12px 18px;border-radius:14px;background:rgba(10,20,30,.92);border:1px solid rgba(74,222,128,.45);color:#dcfce7;font-size:14px;font-weight:600;
+  box-shadow:0 20px 40px -10px rgba(0,0,0,.6),0 0 30px -5px rgba(74,222,128,.35);transition:.45s cubic-bezier(.2,.9,.3,1.3);display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+[hidden]{display:none!important}
+
+@media (max-width:980px){
+  .grid{grid-template-columns:1fr}
+  .lower{grid-template-columns:1fr}
+  .tabs{grid-template-columns:repeat(6,minmax(150px,1fr));overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+}
+@media (max-width:600px){
+  .app{padding:18px 16px 30px}
+  .cvw{min-height:380px!important}
+  #tab-selection .cvw{min-height:320px!important}
+  #tab-sampling .cvw{min-height:440px!important}
+  .explain .cols{grid-template-columns:1fr}
+  .meter{width:100%}
+  .logo{width:50px;height:50px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div><div class="bg-grid"></div>
+
+<div class="app">
+  <header class="hero">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="46" height="46" viewBox="0 0 48 48">
+          <defs>
+            <linearGradient id="lg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+            <linearGradient id="lgBeak" x1="0" x2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+          </defs>
+          <!-- branch -->
+          <path d="M4 38 Q24 34 44 37" stroke="#a16207" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <!-- tail -->
+          <path d="M8 27 L2 22 L4 30 Z" fill="url(#lg)" opacity=".85"/>
+          <!-- body -->
+          <ellipse cx="17" cy="27" rx="11" ry="8" fill="url(#lg)"/>
+          <!-- wing -->
+          <path d="M9 25 Q17 19 24 26 Q17 31 9 25 Z" fill="#0b1124" opacity=".35"/>
+          <!-- head -->
+          <circle cx="28" cy="18" r="7" fill="url(#lg)"/>
+          <!-- big seed-cracking beak -->
+          <path class="beak" d="M33.5 13.5 Q41 15 43 19 Q39 23.5 33.5 23 Z" fill="url(#lgBeak)"/>
+          <path d="M34 18.6 L42.4 19" stroke="#92400e" stroke-width=".9" opacity=".7"/>
+          <!-- eye -->
+          <circle cx="29.5" cy="16.5" r="1.7" fill="#0b1124"/><circle cx="30" cy="16" r=".55" fill="#fff"/>
+          <!-- legs -->
+          <path d="M15 34.5 L14 37 M20 34.5 L21 37" stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- seed -->
+          <ellipse cx="40" cy="31" rx="2.6" ry="2" fill="#d6a463"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Bell Curve Simulation</h1>
+        <p class="sub">Start with a real mystery from the Galápagos. Then discover how genes build bell curves, how natural selection reshapes them, and how scientists use them to test ideas.</p>
+        <div class="tags">
+          <span class="tag t1">AP Biology</span>
+          <span class="tag t2">Unit 5 · Heredity</span>
+          <span class="tag t3">Unit 7 · Natural Selection</span>
+          <span class="tag">Science Practice 5 · Statistics</span>
+        </div>
+      </div>
+    </div>
+    <div class="meter" title="Complete missions in each module">
+      <svg viewBox="0 0 52 52" aria-hidden="true">
+        <defs><linearGradient id="meterGrad" x1="0" x2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+        <circle class="track" cx="26" cy="26" r="21"/>
+        <circle class="prog" id="meterProg" cx="26" cy="26" r="21" stroke-dasharray="131.95" stroke-dashoffset="131.95"/>
+      </svg>
+      <div><b id="meterCount">0/16</b><span>Missions done</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Simulation modules">
+    <button class="tab active" role="tab" aria-selected="true" data-tab="phenom"><span class="num">1</span><span class="lbl"><b>The Phenomenon</b><small>Drought on Daphne Major</small></span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="galton"><span class="num">2</span><span class="lbl"><b>Genes → Curves</b><small>Where bell curves come from</small></span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="anatomy"><span class="num">3</span><span class="lbl"><b>Anatomy of a Curve</b><small>Mean, SD &amp; 68-95-99.7</small></span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="selection"><span class="num">4</span><span class="lbl"><b>Natural Selection</b><small>Reshape the curve</small></span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="sampling"><span class="num">5</span><span class="lbl"><b>Samples &amp; Error Bars</b><small>Is the difference real?</small></span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="quiz"><span class="num">6</span><span class="lbl"><b>Challenge</b><small>Test what you know</small></span></button>
+  </nav>
+
+  <main>
+    <!-- =============== 1. GALTON / POLYGENIC =============== -->
+    <!-- =============== 0. PHENOMENON =============== -->
+    <section class="panel active" id="tab-phenom" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <div class="phen-badge">🔎 Anchoring phenomenon</div>
+          <h2>The drought that <em>changed a species</em></h2>
+          <p>In 1977, a severe drought hit <b>Daphne Major</b>, a tiny volcanic island in the Galápagos. Biologists <b>Peter and Rosemary Grant</b> had been measuring the island's medium ground finches for years. When the rain returned, the finch population was <b>measurably different</b>. What happened?</p>
+        </div>
+        <div class="bigq"><span class="i">🤔</span><span>Play the story and watch the birds' <b>beaks</b>. What do you <b>notice</b>? What do you <b>wonder</b>?</span></div>
+      </div>
+      <div class="grid">
+        <div class="card stage">
+          <div class="cvw" style="--mh:340px"><canvas id="phScene" aria-label="Animated scene of finches on Daphne Major before, during, and after the drought"></canvas></div>
+          <canvas id="phChart" aria-label="Beak depth distributions before and after the drought"></canvas>
+        </div>
+        <div class="side">
+          <div class="card">
+            <div class="h3">The story</div>
+            <div class="timeline" id="pTimeline">
+              <button class="tl-step active" data-s="0"><span class="yr">1976</span><span class="tx"><b>A normal year</b><small>Rain and plenty of small, soft seeds</small></span></button>
+              <button class="tl-step" data-s="1"><span class="yr">1977</span><span class="tx"><b>The drought</b><small>Small seeds run out</small></span></button>
+              <button class="tl-step" data-s="2"><span class="yr">1978</span><span class="tx"><b>The next generation</b><small>The survivors' offspring hatch</small></span></button>
+            </div>
+            <div class="btns two" style="margin-top:12px">
+              <button class="btn primary" id="pPlay">▶ Play the story</button>
+              <button class="btn ghost" id="pReplay">↺ Start over</button>
+            </div>
+          </div>
+          <div class="insight narr" id="pNarr"></div>
+          <div class="card">
+            <div class="stats">
+              <div class="stat"><span>Year</span><b id="psYear">1976</b></div>
+              <div class="stat"><span>Rainfall</span><b id="psRain">Normal</b></div>
+              <div class="stat"><span>Finches alive</span><b id="psAlive">≈1,200</b></div>
+              <div class="stat"><span>Avg beak depth</span><b id="psBeak">–</b></div>
+            </div>
+          </div>
+          <div class="card" id="pPoll">
+            <div class="h3">🔮 Make a prediction</div>
+            <p style="font-size:13.5px;color:#cfd5ee;margin-bottom:10px">Before you watch the drought: what will happen to the <b>average beak depth</b> of the finches?</p>
+            <div class="poll">
+              <button data-v="inc">⬆ Increase</button><button data-v="dec">⬇ Decrease</button><button data-v="same">⟷ Same</button>
+            </div>
+            <div class="poll-fb" id="pPollFb"></div>
+          </div>
+        </div>
+      </div>
+      <div class="lower">
+        <div class="card nw">
+          <div class="h3">📝 Notice &amp; Wonder</div>
+          <label for="pNotice">I notice…</label>
+          <textarea id="pNotice" placeholder="e.g., After the drought, most of the birds that survived had…"></textarea>
+          <label for="pWonder">I wonder…</label>
+          <textarea id="pWonder" placeholder="e.g., Why would a deeper beak help a finch survive a drought?"></textarea>
+          <div class="h3" style="margin-top:16px">🎯 Missions</div>
+          <ul class="missions" data-missions="phenom"></ul>
+        </div>
+        <div class="card">
+          <div class="h3">🧭 Driving question board</div>
+          <div class="drivingq">How can a bell curve help us explain what happened to the finches of Daphne Major?</div>
+          <div class="dq-grid">
+            <button class="dq" data-go="galton"><span class="n">MODULE 2 →</span><b>Why do beak sizes vary in a bell-curve pattern?</b><span>Genes → Curves · polygenic traits</span></button>
+            <button class="dq" data-go="anatomy"><span class="n">MODULE 3 →</span><b>How do we describe all that variation?</b><span>Mean, SD &amp; the 68-95-99.7 rule</span></button>
+            <button class="dq" data-go="selection"><span class="n">MODULE 4 →</span><b>How did the drought reshape the curve?</b><span>Directional selection, generation by generation</span></button>
+            <button class="dq" data-go="sampling"><span class="n">MODULE 5 →</span><b>Was the change real, or just chance?</b><span>Samples, standard error &amp; error bars</span></button>
+            <button class="dq" data-go="quiz"><span class="n">MODULE 6 →</span><b>Can you explain the phenomenon?</b><span>Take the Challenge</span></button>
+          </div>
+          <div class="ap">📘 <b>AP Bio link:</b> This is one of the best-documented cases of natural selection observed in real time. Selection acted on <b>individuals'</b> phenotypes (beak depth), but evolution happened in the <b>population</b>. Because beak depth is heritable, the change carried into the next generation.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-galton" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Why do so many traits make a <em>bell curve</em>?</h2>
+          <p>Each falling ball is one offspring. Each row of pegs is one allele it inherits: a <b style="color:var(--teal)">+</b> allele bounces it right (taller), a <b style="color:var(--pink)">−</b> allele bounces it left (shorter).</p>
+        </div>
+        <div class="bigq"><span class="i">🤔</span><span>Predict first: if a trait is controlled by <b>many genes</b>, what shape will the population make?</span></div>
+      </div>
+      <div class="grid">
+        <div class="card stage">
+          <div class="cvw" style="--mh:500px"><canvas id="galtonCanvas" aria-label="Galton board simulation of polygenic inheritance"></canvas></div>
+        </div>
+        <div class="side">
+          <div class="card">
+            <div class="h3">Genetics</div>
+            <div class="ctrl">
+              <div class="row"><span>Genes controlling height</span><span class="chip" data-out="gGenes"></span></div>
+              <input type="range" id="gGenes" min="1" max="7" step="1" value="3" aria-label="Number of genes">
+            </div>
+            <div class="ctrl">
+              <div class="row"><span>Drop speed</span><span class="chip" data-out="gSpeed"></span></div>
+              <input type="range" id="gSpeed" min="0.5" max="3" step="0.5" value="1" aria-label="Animation speed">
+            </div>
+            <div class="h3" style="margin-top:16px">Make offspring</div>
+            <div class="btns">
+              <button class="btn" id="gDrop1">+1</button>
+              <button class="btn" id="gDrop50">+50</button>
+              <button class="btn" id="gDrop500">+500</button>
+              <button class="btn primary wide" id="gAuto">🌧️ Start continuous rain</button>
+              <button class="btn" id="gInstant" style="grid-column:span 2">⚡ +1,000 instantly</button>
+              <button class="btn ghost" id="gReset">↺ Reset</button>
+            </div>
+            <label class="switch"><input type="checkbox" id="gCurve"> Show predicted bell curve</label>
+          </div>
+          <div class="card">
+            <div class="h3">Population data</div>
+            <div class="stats">
+              <div class="stat"><span>Offspring</span><b id="gsN">0</b></div>
+              <div class="stat"><span>Phenotypes</span><b id="gsClasses">7</b></div>
+              <div class="stat"><span>Mean (+ alleles)</span><b id="gsMean">–</b></div>
+              <div class="stat"><span>Std. dev.</span><b id="gsSD">–</b></div>
+            </div>
+          </div>
+          <div class="insight" id="gInsight"></div>
+        </div>
+      </div>
+      <div class="lower">
+        <div class="card"><div class="h3">🎯 Missions</div><ul class="missions" data-missions="galton"></ul></div>
+        <div class="card explain">
+          <div class="h3">💡 What's going on?</div>
+          <div class="cols">
+            <div>
+              <h4>Many genes, small effects</h4>
+              <p>Height, skin color, and seed weight are <b>polygenic</b>. Several genes each add a small amount to the trait. Each <b>+</b> allele makes the organism a little taller.</p>
+              <ul>
+                <li>Getting <b>all +</b> or <b>all −</b> alleles is rare, like flipping heads 10 times in a row.</li>
+                <li>Most offspring get a <b>mix</b>, so they pile up in the middle.</li>
+              </ul>
+            </div>
+            <div>
+              <h4>From steps to a smooth curve</h4>
+              <p>With 1 gene there are only 3 phenotypes. Add genes and the number of phenotype classes grows (2 × genes + 1). Add environmental effects like nutrition and sunlight, and the steps blur into a smooth, <b>continuous</b> bell curve.</p>
+              <div class="vocab"><span title="A trait controlled by two or more genes">polygenic trait</span><span title="A trait with a range of values instead of distinct categories">continuous variation</span><span title="The observable trait of an organism">phenotype</span><span title="A distribution shaped like a symmetrical bell">normal distribution</span></div>
+            </div>
+          </div>
+          <div class="ap">📘 <b>AP Bio link:</b> Polygenic inheritance is a non-Mendelian pattern. Traits controlled by many genes, plus the environment, show continuous variation that follows a normal distribution.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============== 2. ANATOMY =============== -->
+    <section class="panel" id="tab-anatomy" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>The <em>anatomy</em> of a bell curve</h2>
+          <p>Every dot is one individual. Slide the <b>mean</b> to move the curve and the <b>standard deviation</b> to change its spread. Hover over the curve to see where any individual falls.</p>
+        </div>
+        <div class="bigq"><span class="i">🤔</span><span>What happens to the <b>height</b> of the curve when you make it narrower? Why?</span></div>
+      </div>
+      <div class="grid">
+        <div class="card stage">
+          <div class="cvw" style="--mh:470px"><canvas id="anaCanvas" aria-label="Interactive normal distribution"></canvas></div>
+          <div class="stage-note" id="anaNote">Hover to inspect · drag in range mode</div>
+        </div>
+        <div class="side">
+          <div class="card">
+            <div class="h3">Choose a trait</div>
+            <div class="seg wrap" id="aTrait">
+              <button class="active" data-v="height">🧍 Height</button>
+              <button data-v="beak">🐦 Beak depth</button>
+              <button data-v="birth">👶 Birth weight</button>
+              <button data-v="leaf">🍃 Leaf length</button>
+            </div>
+            <div class="ctrl" style="margin-top:16px">
+              <div class="row"><span>Mean (μ)</span><span class="chip" data-out="aMean"></span></div>
+              <input type="range" id="aMean" aria-label="Mean">
+            </div>
+            <div class="ctrl">
+              <div class="row"><span>Standard deviation (σ)</span><span class="chip" data-out="aSD"></span></div>
+              <input type="range" id="aSD" aria-label="Standard deviation">
+            </div>
+            <div class="h3" style="margin-top:16px">Tool</div>
+            <div class="seg" id="aTool">
+              <button class="active" data-v="rule">68-95-99.7 rule</button>
+              <button data-v="range">📏 Measure a range</button>
+            </div>
+            <div class="btns" id="aSnap" hidden style="margin-top:10px">
+              <button class="btn" data-k="1">±1 SD</button><button class="btn" data-k="2">±2 SD</button><button class="btn" data-k="3">±3 SD</button>
+            </div>
+            <label class="switch"><input type="checkbox" id="aDots" checked> Show individuals</label>
+            <div class="btns two" style="margin-top:12px">
+              <button class="btn" id="aPin">📌 Pin this curve</button>
+              <button class="btn ghost" id="aResetBtn">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card readout" id="aReadout"></div>
+        </div>
+      </div>
+      <div class="lower">
+        <div class="card"><div class="h3">🎯 Missions</div><ul class="missions" data-missions="anatomy"></ul></div>
+        <div class="card explain">
+          <div class="h3">💡 Key ideas</div>
+          <div class="cols">
+            <div>
+              <h4>Mean: the center</h4>
+              <p>The <b>mean</b> (average) sits at the peak. In a perfect bell curve, the mean, median, and mode are all the same value.</p>
+              <h4 style="margin-top:10px">Standard deviation: the spread</h4>
+              <p>The <b>SD</b> is roughly the typical distance from the mean. A small SD means individuals are very similar. A large SD means lots of variation. On the curve, 1 SD is the distance from the mean to where the curve changes from bending down to bending up (the inflection point).</p>
+            </div>
+            <div>
+              <h4>Area = 100% of the population</h4>
+              <p>The total area under the curve is always 100%, so a narrower curve <b>must</b> be taller.</p>
+              <ul>
+                <li><b style="color:var(--teal)">≈68%</b> of individuals fall within ±1 SD</li>
+                <li><b style="color:var(--sky)">≈95%</b> fall within ±2 SD</li>
+                <li><b style="color:var(--violet)">≈99.7%</b> fall within ±3 SD</li>
+              </ul>
+            </div>
+          </div>
+          <div class="ap">📘 <b>AP Bio link:</b> Variation is the raw material for natural selection. A population with a larger SD has more phenotypic variation, so selection has more to act on.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============== 3. SELECTION =============== -->
+    <section class="panel" id="tab-selection" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Natural selection <em>reshapes</em> the curve</h2>
+          <p>A population of 3,000 Galápagos finches varies in beak depth. Choose a type of selection, then watch who survives and how the next generation's curve changes.</p>
+        </div>
+        <div class="bigq"><span class="i">🤔</span><span>Which type of selection makes the curve <b>narrower</b>? Which one could make <b>two peaks</b>?</span></div>
+      </div>
+      <div class="grid">
+        <div class="card stage">
+          <div class="cvw" style="--mh:390px"><canvas id="selCanvas" aria-label="Natural selection histogram"></canvas></div>
+          <canvas id="selHist" aria-label="Mean beak depth over generations"></canvas>
+        </div>
+        <div class="side">
+          <div class="card">
+            <div class="h3">Type of selection</div>
+            <div class="seg" id="sMode">
+              <button class="active" data-v="stabilizing">Stabilizing</button>
+              <button data-v="directional">Directional</button>
+              <button data-v="disruptive">Disruptive</button>
+            </div>
+            <div class="seg" id="sDir" hidden style="margin-top:8px">
+              <button data-v="-1">⟵ Favor smaller</button>
+              <button class="active" data-v="1">Favor larger ⟶</button>
+            </div>
+            <div class="ctrl" style="margin-top:14px">
+              <div class="row"><span>Selection strength</span><span class="chip" data-out="sStrength"></span></div>
+              <input type="range" id="sStrength" min="0" max="1" step="0.05" value="0.5" aria-label="Selection strength">
+            </div>
+            <div class="ctrl">
+              <div class="row"><span>Speed</span><span class="chip" data-out="sSpeed"></span></div>
+              <input type="range" id="sSpeed" min="0.5" max="4" step="0.5" value="1" aria-label="Speed">
+            </div>
+            <div class="btns">
+              <button class="btn primary" id="sRun" style="grid-column:span 2">▶ Run evolution</button>
+              <button class="btn" id="sStep">+1 gen</button>
+              <button class="btn ghost wide" id="sReset">↺ New population</button>
+            </div>
+            <label class="switch"><input type="checkbox" id="sGhost" checked> Show original population</label>
+            <label class="switch"><input type="checkbox" id="sFit" checked> Show survival chance</label>
+          </div>
+          <div class="card">
+            <div class="stats">
+              <div class="stat"><span>Generation</span><b id="ssGen">0</b></div>
+              <div class="stat"><span>Survived</span><b id="ssSurv">–</b></div>
+              <div class="stat"><span>Mean</span><b id="ssMean">–</b></div>
+              <div class="stat"><span>Std. dev.</span><b id="ssSD">–</b></div>
+            </div>
+            <div class="stat" style="margin-top:8px"><span>Shift in mean from generation 0</span><b id="ssShift">0.00 SD</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="lower">
+        <div class="card"><div class="h3">🎯 Missions</div><ul class="missions" data-missions="selection"></ul></div>
+        <div class="card mode-info" id="sModeInfo"></div>
+      </div>
+    </section>
+
+    <!-- =============== 4. SAMPLING =============== -->
+    <section class="panel" id="tab-sampling" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Is the difference <em>real</em>, or just chance?</h2>
+          <p><b>Experiment:</b> Does fertilizer make bean plants grow taller? You can't measure every plant in the world, so you measure a <b>sample</b>. Error bars (±2 SE) show how much to trust each sample mean.</p>
+        </div>
+        <div class="bigq"><span class="i">🤔</span><span>If the error bars of two groups <b>overlap</b>, can you claim fertilizer works?</span></div>
+      </div>
+      <div class="grid">
+        <div class="card stage">
+          <div class="cvw" style="--mh:500px"><canvas id="sampCanvas" aria-label="Sampling and error bars simulation"></canvas></div>
+        </div>
+        <div class="side">
+          <div class="card">
+            <div class="h3">Experiment design</div>
+            <div class="ctrl">
+              <div class="row"><span>Sample size (n per group)</span><span class="chip" data-out="eN"></span></div>
+              <input type="range" id="eN" min="3" max="100" step="1" value="8" aria-label="Sample size">
+            </div>
+            <div class="ctrl">
+              <div class="row"><span>True fertilizer effect</span><span class="chip" data-out="eEffect"></span></div>
+              <input type="range" id="eEffect" min="0" max="12" step="0.5" value="4" aria-label="True effect">
+            </div>
+            <div class="ctrl">
+              <div class="row"><span>Natural variation (SD)</span><span class="chip" data-out="eSD"></span></div>
+              <input type="range" id="eSD" min="2" max="10" step="0.5" value="6" aria-label="Population standard deviation">
+            </div>
+            <div class="btns two">
+              <button class="btn primary" id="eCollect">🌱 Collect samples</button>
+              <button class="btn" id="eRepeat">🔁 Repeat 20×</button>
+            </div>
+            <label class="switch"><input type="checkbox" id="eTruth" checked> Reveal true populations</label>
+          </div>
+          <div class="verdict" id="eVerdict"><b>Ready when you are</b>Click <i>Collect samples</i> to run your experiment.</div>
+          <div class="card" id="eRepeatCard" hidden>
+            <div class="h3">20 repeated experiments</div>
+            <div class="reps" id="eReps"></div>
+            <div class="reps-sum" id="eRepsSum"></div>
+          </div>
+        </div>
+      </div>
+      <div class="lower">
+        <div class="card">
+          <div class="h3">📊 Your data</div>
+          <div id="eTable"><p style="font-size:13px;color:var(--muted)">Collect a sample to see the statistics.</p></div>
+          <div class="h3" style="margin-top:16px">🎯 Missions</div>
+          <ul class="missions" data-missions="sampling"></ul>
+        </div>
+        <div class="card explain">
+          <div class="h3">🧮 The math (from the AP Bio formula sheet), using your control group</div>
+          <div class="formula" id="eFormulas">
+            <div><small>Mean</small>x̄ = Σx / n</div>
+            <div><small>Standard deviation</small>s = √[ Σ(x − x̄)² / (n − 1) ]</div>
+            <div><small>Standard error of the mean</small>SE = s / √n</div>
+            <div><small>95% confidence interval (error bars)</small>x̄ ± 2 SE</div>
+          </div>
+          <div class="ap">📘 <b>How to read error bars:</b> If the ±2 SE bars of two groups <b>overlap</b>, the difference is probably <b>not statistically significant</b> because chance could explain it. If they <b>don't overlap</b>, the difference is likely significant. A larger sample size (n) gives a smaller SE and narrower bars.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============== 5. QUIZ =============== -->
+    <section class="panel" id="tab-quiz" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Bell Curve <em>Challenge</em></h2>
+          <p>12 AP-style questions. Each one gives instant feedback and an explanation. Keep your streak going! 🔥</p>
+        </div>
+      </div>
+      <div class="quiz-wrap">
+        <div class="card" id="quizCard" style="padding:24px"></div>
+        <div class="card" style="margin-top:16px"><div class="h3">🎯 Mission</div><ul class="missions" data-missions="quiz"></ul></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Bell Curve Simulation · Built for AP Biology</span>
+    <button id="resetProgress">Reset mission progress</button>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(function(){
+'use strict';
+
+/* ======================= Utilities ======================= */
+const C={teal:'#2dd4bf',sky:'#38bdf8',violet:'#a78bfa',pink:'#f472b6',amber:'#fbbf24',red:'#fb7185',green:'#4ade80',
+  text:'#eef1fb',muted:'#a3abc8',dim:'#6f7899',grid:'rgba(255,255,255,0.05)',axis:'rgba(255,255,255,0.2)'};
+const FONT="'Plus Jakarta Sans',system-ui,-apple-system,sans-serif";
+const MONO="'JetBrains Mono',ui-monospace,Menlo,monospace";
+const SQ2PI=Math.sqrt(2*Math.PI);
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const easeIO=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const easeOut=t=>1-Math.pow(1-t,3);
+function randn(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function pdf(x,m,s){const z=(x-m)/s;return Math.exp(-.5*z*z)/(s*SQ2PI);}
+function erf(x){const sg=x<0?-1:1;x=Math.abs(x);const t=1/(1+.3275911*x);
+  const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return sg*y;}
+function cdf(x,m,s){return .5*(1+erf((x-m)/(s*Math.SQRT2)));}
+function mean(a){let s=0;for(let i=0;i<a.length;i++)s+=a[i];return s/a.length;}
+function sdev(a,pop){const m=mean(a);let s=0;for(let i=0;i<a.length;i++){const d=a[i]-m;s+=d*d;}return Math.sqrt(s/(a.length-(pop?0:1)));}
+function binom(n,k){let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;}
+function hexA(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
+function mix(h1,h2,t){const a=parseInt(h1.slice(1),16),b=parseInt(h2.slice(1),16);
+  const r=Math.round(lerp(a>>16&255,b>>16&255,t)),g=Math.round(lerp(a>>8&255,b>>8&255,t)),bl=Math.round(lerp(a&255,b&255,t));return `rgb(${r},${g},${bl})`;}
+function grad3(t){return t<.5?mix(C.teal,C.sky,t*2):mix(C.sky,C.violet,(t-.5)*2);}
+function niceStep(range,target){const raw=range/target,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p;}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+
+function makeCanvas(el){
+  const o={el,ctx:el.getContext('2d'),w:0,h:0,cw:-1,ch:-1};
+  o.fit=()=>{const cw=el.clientWidth,ch=el.clientHeight;if(!cw||!ch)return false;if(cw===o.cw&&ch===o.ch)return true;
+    const dpr=Math.min(window.devicePixelRatio||1,2);o.cw=cw;o.ch=ch;o.w=cw;o.h=ch;
+    el.width=Math.round(cw*dpr);el.height=Math.round(ch*dpr);o.ctx.setTransform(dpr,0,0,dpr,0,0);return true;};
+  return o;
+}
+function rrect(ctx,x,y,w,h,r){r=Math.min(r,w/2,Math.abs(h)/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
+function topRect(ctx,x,y,w,h,r){if(h<=0)return;r=Math.min(r,w/2,h);ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h);ctx.closePath();}
+function pill(ctx,text,x,y,bg,fg,font,align){ctx.save();ctx.font=font||`700 11.5px ${FONT}`;const tw=ctx.measureText(text).width,pw=tw+16,ph=22;
+  let px=align==='left'?x:align==='right'?x-pw:x-pw/2;ctx.fillStyle=bg;rrect(ctx,px,y-ph/2,pw,ph,11);ctx.fill();
+  ctx.fillStyle=fg;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(text,px+8,y+.5);ctx.restore();return {x:px,w:pw};}
+function drawAxis(ctx,X,min,max,x0,x1,y,o={}){
+  ctx.save();ctx.strokeStyle=C.axis;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y+.5);ctx.lineTo(x1,y+.5);ctx.stroke();
+  const step=o.step||niceStep(max-min,o.ticks||8);const dec=o.dec!=null?o.dec:(step<.1?2:step<1?1:0);
+  ctx.font=`500 11px ${MONO}`;ctx.textAlign='center';ctx.textBaseline='top';
+  for(let i=Math.ceil(min/step-1e-9);i*step<=max+1e-9;i++){const v=i*step,px=X(v);
+    if(o.grid!=null){ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(px+.5,o.grid);ctx.lineTo(px+.5,y);ctx.stroke();}
+    ctx.strokeStyle=C.axis;ctx.beginPath();ctx.moveTo(px+.5,y);ctx.lineTo(px+.5,y+5);ctx.stroke();
+    ctx.fillStyle=C.muted;ctx.fillText(v.toFixed(dec),px,y+8);}
+  if(o.label){ctx.fillStyle=C.dim;ctx.font=`700 11.5px ${FONT}`;ctx.fillText(o.label,(x0+x1)/2,y+26);}
+  ctx.restore();
+}
+function bindRange(id,onInput,fmt){
+  const el=$('#'+id),out=$(`[data-out="${id}"]`);
+  const upd=()=>{const p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--p',p+'%');if(out)out.textContent=fmt?fmt(+el.value):el.value;};
+  el.addEventListener('input',()=>{upd();onInput(+el.value);});upd();
+  return {el,upd,set(v){el.value=v;upd();},config(min,max,step,v){el.min=min;el.max=max;el.step=step;el.value=v;upd();},get v(){return +el.value;}};
+}
+function bindSeg(el,cb){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;
+  $$('button',el).forEach(x=>x.classList.toggle('active',x===b));cb(b.dataset.v,b);});}
+
+/* ======================= Toast & Confetti ======================= */
+let toastT;
+function toast(html){const t=$('#toast');t.innerHTML=html;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200);}
+const Confetti=(()=>{
+  const el=$('#confetti'),ctx=el.getContext('2d');let parts=[],running=false;
+  const cols=[C.teal,C.violet,C.pink,C.amber,C.sky,C.green];
+  function size(){const d=Math.min(devicePixelRatio||1,2);el.width=innerWidth*d;el.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);}
+  function burst(n=160,x=innerWidth/2,y=innerHeight*.35){size();
+    for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=4+Math.random()*9;
+      parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-6,r:Math.random()*6,vr:(Math.random()-.5)*.35,w:6+Math.random()*6,h:3+Math.random()*4,c:cols[i%cols.length],life:0});}
+    if(!running){running=true;requestAnimationFrame(tick);}}
+  function tick(){ctx.clearRect(0,0,innerWidth,innerHeight);
+    for(const p of parts){p.vy+=.28;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life++;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=Math.max(0,1-p.life/220);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}
+    parts=parts.filter(p=>p.y<innerHeight+40&&p.life<220);
+    if(parts.length)requestAnimationFrame(tick);else{running=false;ctx.clearRect(0,0,innerWidth,innerHeight);}}
+  return {burst};
+})();
+
+/* ======================= Missions ======================= */
+const MISSIONS=[
+  {id:'p1',tab:'phenom',text:'Watch the whole story, from <b>1976</b> through <b>1978</b>.'},
+  {id:'p2',tab:'phenom',text:'<b>Predict</b> what will happen to beak depth <i>before</i> you watch the drought.'},
+  {id:'p3',tab:'phenom',text:'Write at least one <b>notice</b> and one <b>wonder</b>.'},
+  {id:'g1',tab:'galton',text:'With just <b>1 gene</b>, make 200+ offspring. How many phenotypes appear?'},
+  {id:'g2',tab:'galton',text:'Set <b>5 or more genes</b> and make 500+ offspring. Does it look like a bell?'},
+  {id:'g3',tab:'galton',text:'Turn on the <b>predicted bell curve</b> (with 100+ offspring) and compare.'},
+  {id:'a1',tab:'anatomy',text:'Squeeze the curve: drag the <b>SD to its minimum</b>. What happens to its height?'},
+  {id:'a2',tab:'anatomy',text:'In <b>Measure a range</b> mode, drag the handles to capture <b>≈95%</b> of the population.'},
+  {id:'a3',tab:'anatomy',text:'<b>Pin</b> a curve, then change the mean or SD to compare two populations.'},
+  {id:'s1',tab:'selection',text:'Run <b>stabilizing</b> selection for 10+ generations. What happens to the SD?'},
+  {id:'s2',tab:'selection',text:'Use <b>directional</b> selection to shift the mean by <b>2+ SD</b>.'},
+  {id:'s3',tab:'selection',text:'Use <b>disruptive</b> selection to split the population into <b>two peaks</b>.'},
+  {id:'e1',tab:'sampling',text:'Collect a large sample: <b>n ≥ 50</b> per group.'},
+  {id:'e2',tab:'sampling',text:'Get a result where the error bars <b>do NOT overlap</b> (likely significant).'},
+  {id:'e3',tab:'sampling',text:'Get a result where the error bars <b>DO overlap</b> (not significant).'},
+  {id:'q1',tab:'quiz',text:'Score <b>10 or more</b> out of 12 on the Challenge.'},
+];
+let done=new Set(store.get('bcs-missions-v1',[]));
+function renderMissions(popId){
+  $$('[data-missions]').forEach(ul=>{const tab=ul.dataset.missions;
+    ul.innerHTML=MISSIONS.filter(m=>m.tab===tab).map(m=>`<li class="${done.has(m.id)?'done':''}${popId===m.id?' pop':''}"><span class="ck">✓</span><span>${m.text}</span></li>`).join('');});
+  const n=done.size,total=MISSIONS.length;$('#meterCount').textContent=`${n}/${total}`;
+  $('#meterProg').style.strokeDashoffset=131.95*(1-n/total);
+}
+function complete(id){if(done.has(id))return;done.add(id);store.set('bcs-missions-v1',[...done]);renderMissions(id);
+  const m=MISSIONS.find(x=>x.id===id);toast(`<span style="font-size:20px">🏆</span><span>Mission complete! <span style="font-weight:500;color:#bbf7d0">${m.text.replace(/<[^>]+>/g,'')}</span></span>`);
+  if(done.size===MISSIONS.length){setTimeout(()=>{Confetti.burst(260);toast('<span style="font-size:20px">🎉</span><span>All missions complete. You\'re a bell curve expert!</span>');},900);}
+  else Confetti.burst(60,innerWidth/2,innerHeight*.9);}
+$('#resetProgress').addEventListener('click',()=>{done=new Set();store.set('bcs-missions-v1',[]);renderMissions();toast('Mission progress reset.');});
+
+/* ======================= Tabs & Loop ======================= */
+const modules={};let active='phenom';
+function show(tab){active=tab;
+  $$('.tab').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('active',on);b.setAttribute('aria-selected',on);});
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+tab));
+  if(modules[tab]&&modules[tab].onShow)modules[tab].onShow();}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});}));
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const m=modules[active];if(m&&m.frame)m.frame(dt,now);requestAnimationFrame(loop);}
+
+/* ============================================================
+   MODULE 0 — Phenomenon: the 1977 drought on Daphne Major
+   ============================================================ */
+modules.phenom=(function(){
+  const sc=makeCanvas($('#phScene')),ch=makeCanvas($('#phChart'));
+  const MU=9.4,SD=.9,D0=6.5,D1=12.5;
+  // Simulated population inspired by the Grants' data
+  const pop=[];for(let i=0;i<1200;i++)pop.push(clamp(MU+SD*randn(),6.7,12.3));
+  const keyed=pop.map((d,i)=>({i,k:Math.pow(Math.random(),1/Math.exp(.75*(d-MU)))})).sort((a,b)=>b.k-a.k);
+  const survIdx=new Set(keyed.slice(0,180).map(o=>o.i));
+  const surv=pop.filter((_,i)=>survIdx.has(i)),dead=pop.filter((_,i)=>!survIdx.has(i));
+  const mPop=mean(pop),mSurv=mean(surv);
+  const off=[];const offMu=mPop+.75*(mSurv-mPop);for(let i=0;i<700;i++)off.push(clamp(offMu+SD*.95*randn(),6.7,12.3));
+  const mOff=mean(off);
+  const GRID=160,xs=[];for(let i=0;i<=GRID;i++)xs.push(D0+(D1-D0)*i/GRID);
+  const dens=a=>{const bw=.28;return xs.map(x=>{let s=0;for(const v of a){const z=(x-v)/bw;s+=Math.exp(-.5*z*z);}return s/(a.length*bw*SQ2PI);});};
+  const DP=dens(pop),DS=dens(surv),DO=dens(off),yMaxC=Math.max(...DP,...DS,...DO)*1.12;
+
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const birds=[];
+  const mk=(d,role)=>({d,role,x:.05+Math.random()*.9,y:Math.random(),face:Math.random()<.5?1:-1,ph:Math.random()*6.28,rate:.8+Math.random()*1.6,
+    a:role==='off'?0:1,timer:Math.random()*3,peck:0,moving:false});
+  shuffle([...surv]).slice(0,9).forEach(d=>birds.push(mk(d,'surv')));
+  shuffle([...dead]).slice(0,51).forEach(d=>birds.push(mk(d,'dead')));
+  shuffle([...off]).slice(0,26).forEach(d=>birds.push(mk(d,'off')));
+  birds.forEach(b=>b.tx=b.x);birds.sort((a,b)=>a.y-b.y);
+  const smallSeeds=[],bigSeeds=[],drops=[],clouds=[{x:.1,y:.12,s:1},{x:.45,y:.2,s:.7},{x:.7,y:.09,s:.9}];
+  for(let i=0;i<120;i++)smallSeeds.push({x:Math.random(),y:Math.random()});
+  for(let i=0;i<16;i++)bigSeeds.push({x:Math.random(),y:Math.random(),r:Math.random()*6});
+  for(let i=0;i<170;i++)drops.push({x:Math.random(),y:Math.random()*600,sp:.7+Math.random()*.6});
+
+  const TG=[{dr:0,rain:1,small:1},{dr:1,rain:0,small:.03},{dr:.25,rain:.55,small:.75}];
+  const S={step:0,dr:0,rain:1,small:1,ca:[1,0,0],playing:false,pt:0,pred:null,seen:new Set([0]),t:0};
+  const NARR=[
+    `<span class="yrh">1976 · A NORMAL YEAR</span>🌧️ Rain brings plenty of <b>small, soft seeds</b>. About <b>1,200</b> medium ground finches live on the island. Their <b>beak depths vary</b>, and that variation forms a <b>bell curve</b> (teal, in the graph below).`,
+    `<span class="yrh">1977 · THE DROUGHT</span>☀️ Almost no rain falls and the small seeds run out. What's left are <b>large, hard seeds</b> (like caltrop) that only finches with <b>deep, strong beaks</b> can crack. About <b>85%</b> of the finches die. Compare the survivors' curve (amber) to the original.`,
+    `<span class="yrh">1978 · THE NEXT GENERATION</span>🐣 The rain returns and the survivors breed. Beak depth is <b>heritable</b>, so their offspring (violet) have <b>deeper beaks on average</b> than the population had before the drought. The population <b>evolved</b>.<div style="margin-top:8px;font-size:12.5px;color:var(--muted)">How can a bell curve explain this? Use the driving question board below to explore. 👇</div>`];
+
+  function go(s){S.step=s;S.seen.add(s);
+    $$('#pTimeline .tl-step').forEach(b=>{const k=+b.dataset.s;b.classList.toggle('active',k===s);b.classList.toggle('seen',S.seen.has(k));});
+    const n=$('#pNarr');n.innerHTML=NARR[s];n.style.animation='none';void n.offsetHeight;n.style.animation='';
+    $('#psYear').textContent=1976+s;$('#psRain').textContent=['Normal','Almost none','Returning'][s];
+    $('#psAlive').innerHTML=['≈1,200','≈180','Recovering'][s];
+    const m=[mPop,mSurv,mOff][s],dl=m-mPop;
+    $('#psBeak').innerHTML=`${m.toFixed(2)}<small> mm${s?` (${dl>=0?'+':''}${dl.toFixed(2)})`:''}</small>`;
+    $$('#pPoll .poll button').forEach(b=>b.disabled=!!S.pred||s>0);
+    pollFb();
+    if(s===2&&S.seen.has(1))complete('p1');}
+  function pollFb(){const fb=$('#pPollFb');
+    if(!S.pred){fb.innerHTML=S.step>0?'<span style="color:var(--muted)">💡 Go back to <b>1976</b> to make your prediction before you watch the drought.</span>':'';return;}
+    const lbl={inc:'increase',dec:'decrease',same:'stay the same'}[S.pred];
+    if(S.step===0)fb.innerHTML=`🔒 Locked in: you predicted it will <b>${lbl}</b>. Now press <b>Play the story</b>.`;
+    else fb.innerHTML=S.pred==='inc'?`✅ <b>Your prediction was right!</b> The survivors' average beak depth <b>increased</b> from ${mPop.toFixed(2)} to ${mSurv.toFixed(2)} mm.`
+      :`🤔 You predicted it would <b>${lbl}</b>, but it actually <b>increased</b> (${mPop.toFixed(2)} → ${mSurv.toFixed(2)} mm). Why might deeper beaks help a finch survive?`;}
+  $$('#pPoll .poll button').forEach(b=>b.onclick=()=>{if(S.pred||S.step>0)return;S.pred=b.dataset.v;b.classList.add('sel');
+    $$('#pPoll .poll button').forEach(x=>x.disabled=true);complete('p2');pollFb();});
+  function setPlay(v){S.playing=v;S.pt=0;const b=$('#pPlay');b.innerHTML=v?'❚❚ Pause':'▶ Play the story';b.classList.toggle('on',v);b.classList.toggle('primary',!v);}
+  $('#pPlay').onclick=()=>{if(S.playing){setPlay(false);return;}if(S.step===2)go(0);setPlay(true);};
+  $('#pReplay').onclick=()=>{setPlay(false);go(0);};
+  $$('#pTimeline .tl-step').forEach(b=>b.onclick=()=>{setPlay(false);go(+b.dataset.s);});
+  // notice & wonder
+  const nw=store.get('bcs-nw-v1',{n:'',w:''});const tn=$('#pNotice'),tw=$('#pWonder');tn.value=nw.n||'';tw.value=nw.w||'';
+  const saveNW=()=>{store.set('bcs-nw-v1',{n:tn.value,w:tw.value});if(tn.value.trim().length>=8&&tw.value.trim().length>=8)complete('p3');};
+  tn.addEventListener('input',saveNW);tw.addEventListener('input',saveNW);
+  // driving question board
+  $$('.dq').forEach(b=>b.onclick=()=>{const t=b.dataset.go;show(t);if(t==='selection'){const d=$('#sMode [data-v=directional]');if(d)d.click();}
+    $('.tabs').scrollIntoView({behavior:'smooth',block:'start'});});
+
+  function drawFinch(ctx,x,y,s,depth,face,a,peck,juv){
+    ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);const k=s*(juv?.88:1);ctx.scale(face*k,k);
+    ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,.5,9,2,0,0,Math.PI*2);ctx.fill();
+    if(peck)ctx.rotate(.38);
+    ctx.strokeStyle='#d9a066';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-1,-2);ctx.lineTo(-2,0);ctx.moveTo(2,-2);ctx.lineTo(3,0);ctx.stroke();
+    ctx.fillStyle=juv?'#4a3d30':'#1d2230';ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(-16,-11.5);ctx.lineTo(-15,-5.5);ctx.closePath();ctx.fill();
+    const bg=ctx.createLinearGradient(0,-14,0,-1);bg.addColorStop(0,juv?'#7a6652':'#454d61');bg.addColorStop(1,juv?'#4a3d30':'#1c212c');
+    ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(0,-7,9,6,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(-2.5,-7.5,5.5,3.4,-.2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=juv?'#6e5b48':'#3a4152';ctx.beginPath();ctx.arc(7,-12,4.7,0,Math.PI*2);ctx.fill();
+    const bd=1.8+(depth-7)*1.05,bl=2.6+(depth-7)*.75,bx=10.4;
+    ctx.fillStyle='#eab676';ctx.strokeStyle='#a16207';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(bx,-12-bd/2);
+    ctx.quadraticCurveTo(bx+bl*.8,-12-bd/2,bx+bl,-11.6);ctx.quadraticCurveTo(bx+bl*.6,-12+bd/2,bx,-12+bd/2);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(8.3,-13.3,1.05,0,Math.PI*2);ctx.fill();ctx.fillStyle='#0b0f18';ctx.beginPath();ctx.arc(8.55,-13.3,.6,0,Math.PI*2);ctx.fill();
+    ctx.restore();}
+
+  function scene(){const {ctx,w,h}=sc,d=S.dr;ctx.clearRect(0,0,w,h);
+    ctx.save();rrect(ctx,0,0,w,h,12);ctx.clip();
+    const sk=ctx.createLinearGradient(0,0,0,h*.55);sk.addColorStop(0,mix('#0f2a4a','#3b1a0c',d));sk.addColorStop(1,mix('#4a8db5','#e0904a',d));ctx.fillStyle=sk;ctx.fillRect(0,0,w,h);
+    const sx=w*.84,sy=h*.17,sr=15+d*11;const sg=ctx.createRadialGradient(sx,sy,0,sx,sy,sr*4.5);sg.addColorStop(0,`rgba(255,240,190,${.35+d*.45})`);sg.addColorStop(1,'rgba(255,190,90,0)');
+    ctx.fillStyle=sg;ctx.fillRect(sx-sr*5,sy-sr*5,sr*10,sr*10);ctx.fillStyle=mix('#fff6d5','#ffcf6e',d);ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fill();
+    const ca=(1-d)*.85;if(ca>.02){ctx.fillStyle=`rgba(225,235,248,${ca})`;
+      clouds.forEach(c=>{const cx=((c.x*w+S.t*10*c.s)%(w+220))-110,cy=c.y*h,s=c.s*Math.max(.8,w/800);ctx.beginPath();
+        ctx.ellipse(cx,cy,42*s,14*s,0,0,Math.PI*2);ctx.ellipse(cx-20*s,cy+4*s,26*s,11*s,0,0,Math.PI*2);ctx.ellipse(cx+14*s,cy-8*s,24*s,13*s,0,0,Math.PI*2);ctx.fill();});}
+    const hy=h*.5,sea=ctx.createLinearGradient(0,hy,0,h);sea.addColorStop(0,mix('#2a6f96','#3f7f8f',d));sea.addColorStop(1,'#0b2f4a');ctx.fillStyle=sea;ctx.fillRect(0,hy,w,h-hy);
+    ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;for(let i=0;i<7;i++){const y=hy+8+i*9,o=(S.t*12+i*57)%w;ctx.beginPath();ctx.moveTo(o,y);ctx.lineTo(o+30+i*4,y);ctx.stroke();}
+    // Daphne Major: a tuff cone with a crater
+    const isl=ctx.createLinearGradient(0,h*.24,0,h*.62);isl.addColorStop(0,mix('#6aa463','#c39a5e',d));isl.addColorStop(1,mix('#2f6a3b','#8a6a42',d));
+    ctx.fillStyle=isl;ctx.beginPath();ctx.moveTo(w*.1,h*.62);ctx.bezierCurveTo(w*.2,h*.52,w*.29,h*.28,w*.36,h*.255);ctx.lineTo(w*.4,h*.29);ctx.lineTo(w*.47,h*.285);ctx.lineTo(w*.51,h*.25);
+    ctx.bezierCurveTo(w*.58,h*.28,w*.68,h*.52,w*.82,h*.62);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.14)';ctx.beginPath();ctx.moveTo(w*.51,h*.25);ctx.bezierCurveTo(w*.58,h*.28,w*.68,h*.52,w*.82,h*.62);ctx.lineTo(w*.55,h*.62);ctx.closePath();ctx.fill();
+    ctx.fillStyle=mix('#3b8f4f','#8b7a5c',d);[[.24,.47],[.3,.38],[.45,.4],[.56,.36],[.63,.5],[.38,.52]].forEach(([px,py])=>{ctx.beginPath();ctx.arc(w*px,h*py,4+3*(1-d),0,Math.PI*2);ctx.fill();});
+    const gy=h*.66,gr=ctx.createLinearGradient(0,gy,0,h);gr.addColorStop(0,mix('#3e6e3a','#c49a62',d));gr.addColorStop(1,mix('#1f3a26','#7d5a36',d));
+    ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(0,gy+8);ctx.quadraticCurveTo(w*.3,gy-6,w*.55,gy+4);ctx.quadraticCurveTo(w*.8,gy+12,w,gy);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+    [[.04,1],[.18,.8],[.5,.9],[.72,1.1],[.94,.85]].forEach(([px,s])=>{const x=w*px,y=gy+6;ctx.fillStyle=mix('#3f9a52','#8f826a',d);
+      for(let j=0;j<4;j++){ctx.beginPath();ctx.arc(x+(j-1.5)*7*s,y-4*s-(j%2)*5*s,(7-d*2.5)*s,0,Math.PI*2);ctx.fill();}
+      if(d>.4){ctx.strokeStyle=`rgba(90,70,50,${d})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-6*s,y-16*s);ctx.moveTo(x,y);ctx.lineTo(x+7*s,y-14*s);ctx.stroke();}});
+    const bandTop=gy+20,bandH=h-gy-30;
+    if(S.small>.02){ctx.fillStyle=`rgba(243,227,168,${S.small})`;for(const s of smallSeeds){ctx.beginPath();ctx.arc(s.x*w,gy+16+s.y*(h-gy-22),1.6,0,Math.PI*2);ctx.fill();}}
+    for(const s of bigSeeds){const x=s.x*w,y=gy+16+s.y*(h-gy-22);ctx.save();ctx.translate(x,y);ctx.rotate(s.r);ctx.strokeStyle='#5a3a1e';ctx.lineWidth=1.4;
+      ctx.beginPath();for(let k=0;k<4;k++){const an=k*Math.PI/2;ctx.moveTo(0,0);ctx.lineTo(Math.cos(an)*6,Math.sin(an)*6);}ctx.stroke();
+      ctx.fillStyle='#8a5a2e';ctx.beginPath();ctx.arc(0,0,3.8,0,Math.PI*2);ctx.fill();ctx.restore();}
+    const base=clamp(h/380,.85,1.45);
+    for(const b of birds){if(b.a<.01)continue;const by=bandTop+b.y*bandH,s=base*lerp(.85,1.25,b.y);
+      const hop=b.moving?-Math.abs(Math.sin(S.t*12+b.ph))*4:0,rise=b.role==='dead'&&S.step>0?-(1-b.a)*18:0;
+      drawFinch(ctx,b.x*w,by+hop+rise,s,b.d,b.face,b.a,b.peck>0,b.role==='off');}
+    if(S.rain>.02){ctx.strokeStyle=`rgba(200,225,255,${.42*S.rain})`;ctx.lineWidth=1.2;ctx.beginPath();
+      for(const r of drops){const x=r.x*w;ctx.moveTo(x,r.y);ctx.lineTo(x-3,r.y+12);}ctx.stroke();}
+    if(d>.3){ctx.fillStyle=`rgba(255,140,40,${(d-.3)*.12})`;ctx.fillRect(0,0,w,h);}
+    ctx.restore();
+    ctx.save();ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=10;ctx.fillStyle='#fff';ctx.font=`800 ${w<500?28:36}px ${MONO}`;ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    ctx.fillText(1976+S.step,18,48);ctx.font=`800 10.5px ${FONT}`;ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText('DAPHNE MAJOR · GALÁPAGOS',20,66);ctx.restore();
+    pill(ctx,['🐦 ≈1,200 finches','🐦 ≈180 survivors','🐣 Survivors + offspring'][S.step],18,90,'rgba(0,0,0,.5)','#fff',null,'left');
+    if(w>560){const y=h-14;ctx.save();ctx.fillStyle='rgba(0,0,0,.5)';rrect(ctx,12,y-11,248,22,11);ctx.fill();
+      ctx.fillStyle='#f3e3a8';ctx.beginPath();ctx.arc(26,y,2.2,0,Math.PI*2);ctx.fill();ctx.font=`600 11px ${FONT}`;ctx.fillStyle='#e2e8f0';ctx.textBaseline='middle';ctx.textAlign='left';
+      ctx.fillText('small soft seeds',33,y);ctx.fillStyle='#8a5a2e';ctx.beginPath();ctx.arc(136,y,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e2e8f0';ctx.fillText('large hard seeds',145,y);ctx.restore();}
+    pill(ctx,'1 bird ≈ 20 finches · simulated data',w-12,h-14,'rgba(0,0,0,.5)','#cbd5e1',`600 10.5px ${FONT}`,'right');}
+
+  function chart(){const {ctx,w,h}=ch;if(!w)return;ctx.clearRect(0,0,w,h);
+    ctx.fillStyle='rgba(0,0,0,.22)';rrect(ctx,0,0,w,h,12);ctx.fill();
+    const sets=[[DP,C.teal,'1976 population',mPop],[DS,C.amber,'1977 drought survivors',mSurv],[DO,C.violet,'1978 offspring',mOff]];
+    ctx.font=`600 11.5px ${FONT}`;let lx=14,ly=16;const items=sets.map(([,c,l,m])=>({c,t:`${l} · avg ${m.toFixed(2)} mm`}));
+    items.forEach((it,i)=>{const tw=ctx.measureText(it.t).width+30;if(lx+tw>w-10){lx=14;ly+=18;}ctx.globalAlpha=.3+.7*S.ca[i];
+      ctx.fillStyle=it.c;ctx.beginPath();ctx.arc(lx+5,ly,4.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#dfe4f7';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(it.t,lx+15,ly);lx+=tw;});
+    ctx.globalAlpha=1;
+    const L={l:40,r:w-16,t:ly+16,b:h-38},X=v=>L.l+(v-D0)/(D1-D0)*(L.r-L.l),Y=v=>L.b-v/yMaxC*(L.b-L.t);
+    drawAxis(ctx,X,D0,D1,L.l,L.r,L.b,{step:.5,dec:1,label:'Beak depth (mm)  ·  deeper beaks →'});
+    ctx.save();ctx.translate(14,(L.t+L.b)/2);ctx.rotate(-Math.PI/2);ctx.fillStyle=C.dim;ctx.font=`700 10.5px ${FONT}`;ctx.textAlign='center';ctx.fillText('Share of birds',0,0);ctx.restore();
+    sets.forEach(([D,col,,m],i)=>{const a=S.ca[i];if(a<.01)return;ctx.save();ctx.globalAlpha=a;
+      ctx.beginPath();ctx.moveTo(X(D0),L.b);xs.forEach((x,j)=>ctx.lineTo(X(x),Y(D[j])));ctx.lineTo(X(D1),L.b);ctx.closePath();ctx.fillStyle=hexA(col,.12);ctx.fill();
+      ctx.beginPath();xs.forEach((x,j)=>j?ctx.lineTo(X(x),Y(D[j])):ctx.moveTo(X(x),Y(D[j])));ctx.strokeStyle=col;ctx.lineWidth=2.6;ctx.shadowColor=col;ctx.shadowBlur=10;ctx.stroke();
+      ctx.shadowBlur=0;ctx.setLineDash([4,4]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(m),L.b);ctx.lineTo(X(m),L.t);ctx.stroke();ctx.restore();});
+    if(S.ca[1]>.5){const x0=X(mPop),x1=X(mSurv),y=L.t+6;ctx.save();ctx.globalAlpha=Math.min(1,(S.ca[1]-.5)*2);ctx.strokeStyle='#fff';ctx.fillStyle='#fff';ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1-5,y);ctx.stroke();ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x1-6,y-4);ctx.lineTo(x1-6,y+4);ctx.fill();
+      ctx.font=`700 11px ${FONT}`;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(`shift +${(mSurv-mPop).toFixed(2)} mm`,x1+8,y);ctx.restore();}}
+
+  function frame(dt){if(!sc.fit())return;ch.fit();S.t+=dt;
+    if(S.playing){S.pt+=dt;if(S.pt>6.5){S.pt=0;if(S.step<2)go(S.step+1);if(S.step===2)setPlay(false);}}
+    const tg=TG[S.step],k=1-Math.exp(-dt*1.8);S.dr+=(tg.dr-S.dr)*k;S.rain+=(tg.rain-S.rain)*Math.min(1,k*1.5);S.small+=(tg.small-S.small)*k;
+    const kc=1-Math.exp(-dt*2.5);S.ca=S.ca.map((a,i)=>a+((i<=S.step?1:0)-a)*kc);
+    for(const b of birds){const ta=b.role==='surv'?1:b.role==='dead'?(S.step===0?1:0):(S.step===2?1:0);b.a+=(ta-b.a)*(1-Math.exp(-dt*b.rate));
+      b.timer-=dt;if(b.timer<=0){b.timer=1+Math.random()*3;if(Math.random()<.5){b.tx=clamp(b.x+(Math.random()-.5)*.14,.04,.96);b.face=b.tx>b.x?1:-1;}else b.peck=.45;}
+      const dx=b.tx-b.x;b.x+=dx*Math.min(1,dt*2.5);b.moving=Math.abs(dx)>.004;b.peck=Math.max(0,b.peck-dt);}
+    for(const r of drops){r.y+=dt*430*r.sp;if(r.y>sc.h){r.y=-14;r.x=Math.random();}}
+    scene();chart();}
+  go(0);
+  return {frame,onShow(){}};
+})();
+
+/* ============================================================
+   MODULE 1 — Genes → Curves (Galton board / polygenic)
+   ============================================================ */
+modules.galton=(function(){
+  const cv=makeCanvas($('#galtonCanvas'));
+  const LET='ABCDEFG';
+  const S={genes:3,bins:[],flash:[],balls:[],queue:0,total:0,auto:false,showCurve:false,speed:1,acc:0,scale:8,dirty:true};
+  const rows=()=>S.genes*2;
+  function reset(){const n=rows();S.bins=new Array(n+1).fill(0);S.flash=new Array(n+1).fill(0);S.balls=[];S.queue=0;S.total=0;S.scale=8;S.dirty=true;insight();}
+  function G(){const n=rows(),w=cv.w,h=cv.h;const binBottom=h-48;const binH=Math.max(110,h*.31);const binTop=binBottom-binH;
+    const spacing=Math.min((w-60)/(n+1),80);const lastY=binTop-24;const rowH=Math.min(spacing*.92,(lastY-62)/Math.max(1,n-1));
+    return {n,w,h,binBottom,binTop,spacing,rowH,cx:w/2,lastY,pegR:clamp(spacing*.08,2.2,5),ballR:clamp(spacing*.12,2.6,6.5),startY:lastY-(n-1)*rowH-Math.max(26,rowH*.9)};}
+  const barTop=(g,k)=>g.binBottom-Math.min(1,S.bins[k]/S.scale)*(g.binBottom-g.binTop-8);
+  function spawn(){const n=rows(),ks=[0];let k=0;for(let i=0;i<n;i++){if(Math.random()<.5)k++;ks.push(k);}S.balls.push({ks,seg:0,t:0,hue:Math.random()});}
+  function P(g,b,i){if(i===0)return {x:g.cx,y:g.startY};
+    if(i<=g.n){const r=i-1,j=b.ks[r];return {x:g.cx+(j-r/2)*g.spacing,y:g.lastY-(g.n-1-r)*g.rowH-g.pegR-g.ballR};}
+    const k=b.ks[g.n];return {x:g.cx+(k-g.n/2)*g.spacing,y:barTop(g,k)-g.ballR};}
+  const segDur=(n,i)=>(i===0?.2:i===n?.24:.1)/S.speed;
+  function land(k){S.bins[k]++;S.total++;S.flash[k]=1;S.dirty=true;}
+  function checkMissions(){if(S.genes===1&&S.total>=200)complete('g1');if(S.genes>=5&&S.total>=500)complete('g2');if(S.showCurve&&S.total>=100)complete('g3');}
+  function stats(){if(!S.dirty)return;S.dirty=false;const n=rows();let N=0,sm=0;S.bins.forEach((c,k)=>{N+=c;sm+=c*k;});
+    $('#gsN').textContent=N.toLocaleString();$('#gsClasses').textContent=n+1;
+    if(N>1){const m=sm/N;let v=0;S.bins.forEach((c,k)=>v+=c*(k-m)*(k-m));
+      $('#gsMean').innerHTML=`${m.toFixed(2)}<small> / ${n}</small>`;$('#gsSD').innerHTML=`${Math.sqrt(v/N).toFixed(2)}<small> pred ${(Math.sqrt(n)/2).toFixed(2)}</small>`;}
+    else{$('#gsMean').textContent='–';$('#gsSD').textContent='–';}
+    checkMissions();}
+  function insight(){const g=S.genes,n=g*2;let t;
+    if(g===1)t=`<b>1 gene (Aa × Aa)</b> → only <b>3 phenotypes</b> (short, medium, tall) in a <b>1 : 2 : 1</b> ratio. These are distinct categories, not a smooth curve.`;
+    else if(g===2)t=`<b>2 genes</b> → <b>5 phenotype classes</b>. The middle is already the most common. Can you see a bell shape starting to form?`;
+    else t=`<b>${g} genes</b> (${n} alleles) → <b>${n+1} phenotype classes</b>. Each allele has a small effect, so offspring pile up in the middle and the result is a <b>bell curve</b>.`;
+    $('#gInsight').innerHTML=`💡 ${t}<div style="margin-top:6px;font-size:12px;color:var(--muted)">Chance of getting <b>all ${n} "+" alleles</b>: 1 in ${Math.pow(2,n).toLocaleString()}</div>`;}
+
+  const genesR=bindRange('gGenes',v=>{S.genes=v;reset();},v=>`${v} gene${v>1?'s':''} · ${v*2} alleles`);
+  bindRange('gSpeed',v=>S.speed=v,v=>`${v}×`);
+  $('#gDrop1').onclick=()=>S.queue+=1;
+  $('#gDrop50').onclick=()=>S.queue+=50;
+  $('#gDrop500').onclick=()=>S.queue+=500;
+  $('#gAuto').onclick=e=>{S.auto=!S.auto;e.currentTarget.classList.toggle('on',S.auto);e.currentTarget.classList.toggle('primary',!S.auto);
+    e.currentTarget.innerHTML=S.auto?'⏸ Stop the rain':'🌧️ Start continuous rain';};
+  $('#gInstant').onclick=()=>{const n=rows();for(let i=0;i<1000;i++){let k=0;for(let j=0;j<n;j++)if(Math.random()<.5)k++;S.bins[k]++;}
+    S.total+=1000;S.bins.forEach((_,k)=>S.flash[k]=1);S.dirty=true;};
+  $('#gReset').onclick=reset;
+  $('#gCurve').onchange=e=>{S.showCurve=e.target.checked;S.dirty=true;};
+
+  function frame(dt){
+    if(!cv.fit())return;const g=G();
+    let rate=0;if(S.queue>0)rate=30*S.speed+S.queue*1.4;else if(S.auto)rate=16*S.speed;
+    S.acc+=dt*rate;
+    while(S.acc>=1){S.acc-=1;if(S.queue>0){S.queue--;spawn();}else if(S.auto)spawn();else{S.acc=0;break;}if(S.balls.length>700){S.acc=0;break;}}
+    for(let i=S.balls.length-1;i>=0;i--){const b=S.balls[i];b.t+=dt/segDur(g.n,b.seg);let landed=false;
+      while(b.t>=1){b.t-=1;b.seg++;if(b.seg>g.n){land(b.ks[g.n]);landed=true;break;}b.t*=segDur(g.n,b.seg-1)/segDur(g.n,b.seg);}
+      if(landed)S.balls.splice(i,1);}
+    let mx=Math.max(...S.bins);if(S.showCurve&&S.total)mx=Math.max(mx,S.total/(Math.sqrt(g.n)/2*SQ2PI));
+    const target=Math.max(6,mx*1.18);S.scale+=(target-S.scale)*(1-Math.exp(-dt*5));if(S.scale<mx)S.scale=mx;
+    S.flash=S.flash.map(f=>Math.max(0,f-dt*2.5));
+    draw(g);stats();
+  }
+  function draw(g){
+    const {ctx,w,h}=cv,n=g.n;ctx.clearRect(0,0,w,h);
+    // hopper
+    ctx.save();ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(g.cx-26,g.startY-20);ctx.lineTo(g.cx-7,g.startY-4);ctx.moveTo(g.cx+26,g.startY-20);ctx.lineTo(g.cx+7,g.startY-4);ctx.stroke();
+    ctx.fillStyle=C.dim;ctx.font=`700 10.5px ${FONT}`;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('OFFSPRING',g.cx+32,g.startY-14);ctx.restore();
+    // pegs
+    ctx.save();ctx.shadowColor='rgba(167,139,250,.8)';ctx.shadowBlur=8;
+    for(let r=0;r<n;r++){const y=g.lastY-(n-1-r)*g.rowH;
+      for(let j=0;j<=r;j++){const x=g.cx+(j-r/2)*g.spacing;ctx.fillStyle=(r>>1)%2?'rgba(214,200,255,.9)':'rgba(190,250,240,.9)';ctx.beginPath();ctx.arc(x,y,g.pegR,0,Math.PI*2);ctx.fill();}}
+    ctx.restore();
+    // gene labels
+    if(g.rowH>=11){ctx.save();ctx.font=`700 ${g.rowH>=18?11:9.5}px ${MONO}`;ctx.textAlign='right';ctx.textBaseline='middle';
+      for(let r=0;r<n;r++){const y=g.lastY-(n-1-r)*g.rowH;const x=g.cx+(-r/2)*g.spacing-Math.max(14,g.spacing*.45);
+        ctx.fillStyle=(r>>1)%2?hexA(C.violet,.85):hexA(C.teal,.85);ctx.fillText(LET[r>>1]+(r%2?'₂':'₁'),x,y);}
+      ctx.restore();}
+    // bins
+    const bw=g.spacing,left=g.cx-(n+1)/2*bw,bh=g.binBottom-g.binTop;
+    ctx.save();ctx.fillStyle='rgba(0,0,0,.22)';rrect(ctx,left-4,g.binTop-6,bw*(n+1)+8,bh+6,10);ctx.fill();ctx.restore();
+    for(let k=0;k<=n;k++){const x=left+k*bw,top=barTop(g,k),hgt=g.binBottom-top,col=grad3(n?k/n:.5);
+      if(hgt>.5){const gr=ctx.createLinearGradient(0,top,0,g.binBottom);gr.addColorStop(0,col);gr.addColorStop(1,hexA('#1e293b',.4));
+        ctx.fillStyle=gr;topRect(ctx,x+2,top,bw-4,hgt,Math.min(6,bw/4));ctx.fill();
+        if(S.flash[k]>0){ctx.save();ctx.globalAlpha=S.flash[k]*.8;ctx.shadowColor=col;ctx.shadowBlur=18;ctx.fillStyle='#fff';ctx.fillRect(x+3,top,bw-6,2.5);ctx.restore();}}
+      if(bw>=22&&S.bins[k]>0){ctx.fillStyle='rgba(255,255,255,.75)';ctx.font=`600 ${bw>=36?11:9.5}px ${MONO}`;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(S.bins[k],x+bw/2,top-4);}
+      ctx.fillStyle=C.muted;ctx.font=`600 11px ${MONO}`;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(k,x+bw/2,g.binBottom+7);}
+    ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;
+    for(let k=0;k<=n+1;k++){const x=Math.round(left+k*bw)+.5;ctx.beginPath();ctx.moveTo(x,g.binTop);ctx.lineTo(x,g.binBottom);ctx.stroke();}
+    ctx.strokeStyle=C.axis;ctx.beginPath();ctx.moveTo(left-4,g.binBottom+.5);ctx.lineTo(left+bw*(n+1)+4,g.binBottom+.5);ctx.stroke();
+    ctx.fillStyle=C.dim;ctx.font=`700 11.5px ${FONT}`;ctx.textAlign='center';ctx.fillText('Number of "+" (tall) alleles inherited  →  shortest to tallest',g.cx,g.binBottom+25);
+    // predicted curve
+    if(S.showCurve&&S.total>0){const mu=n/2,sd=Math.sqrt(n)/2,X=v=>g.cx+(v-mu)*bw,Yc=c=>g.binBottom-Math.min(1.05,c/S.scale)*(bh-8);
+      ctx.save();ctx.beginPath();for(let i=0;i<=200;i++){const v=-.5+(n+1)*i/200;const y=Yc(S.total*pdf(v,mu,sd));i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y);}
+      ctx.strokeStyle=C.amber;ctx.lineWidth=3;ctx.shadowColor=C.amber;ctx.shadowBlur=12;ctx.stroke();
+      ctx.shadowBlur=0;ctx.fillStyle=C.amber;for(let k=0;k<=n;k++){const e=S.total*binom(n,k)/Math.pow(2,n);ctx.beginPath();ctx.arc(X(k),Yc(e),3,0,Math.PI*2);ctx.fill();}
+      pill(ctx,'Predicted normal curve',left+bw*(n+1),g.binTop-14,hexA(C.amber,.18),'#fde68a',null,'right');ctx.restore();}
+    // balls
+    const glow=S.balls.length<220;ctx.save();if(glow){ctx.shadowColor=C.teal;ctx.shadowBlur=10;}
+    for(const b of S.balls){const A=P(g,b,b.seg),B=P(g,b,b.seg+1);let t=b.t,x,y;
+      if(b.seg===0||b.seg===n){const e=t*t;x=lerp(A.x,B.x,b.seg===0?e:easeOut(t));y=lerp(A.y,B.y,e);}
+      else{x=lerp(A.x,B.x,easeIO(t));y=lerp(A.y,B.y,t)-Math.sin(Math.PI*t)*g.rowH*.45;}
+      ctx.fillStyle=b.hue<.5?'#c8fff6':'#e6deff';ctx.beginPath();ctx.arc(x,y,g.ballR,0,Math.PI*2);ctx.fill();}
+    ctx.restore();
+    if(S.total===0&&S.balls.length===0&&S.queue===0){ctx.save();ctx.fillStyle='rgba(255,255,255,.55)';ctx.font=`600 14px ${FONT}`;ctx.textAlign='center';
+      ctx.fillText('Press  +50  or  Start continuous rain  to make offspring',g.cx,g.binTop+bh/2);ctx.restore();}
+  }
+  reset();
+  return {frame,onShow(){}};
+})();
+
+/* ============================================================
+   MODULE 2 — Anatomy of a curve
+   ============================================================ */
+modules.anatomy=(function(){
+  const cv=makeCanvas($('#anaCanvas'));
+  const TR={
+    height:{name:'Adult human height',unit:'cm',m:170,s:8,min:130,max:210,mMin:150,mMax:190,mStep:.5,sMin:2,sMax:14,sStep:.25,dec:1,noun:'people'},
+    beak:{name:'Finch beak depth',unit:'mm',m:9.5,s:1,min:5,max:14,mMin:7.5,mMax:11.5,mStep:.05,sMin:.25,sMax:1.8,sStep:.05,dec:2,noun:'finches'},
+    birth:{name:'Newborn birth weight',unit:'kg',m:3.4,s:.5,min:1,max:5.8,mMin:2.5,mMax:4.3,mStep:.05,sMin:.15,sMax:.9,sStep:.01,dec:2,noun:'babies'},
+    leaf:{name:'Oak leaf length',unit:'cm',m:12,s:2,min:2,max:22,mMin:8,mMax:16,mStep:.1,sMin:.5,sMax:3.6,sStep:.05,dec:1,noun:'leaves'},
+  };
+  const S={key:'height',m:170,s:8,dm:170,ds:8,mode:'rule',lo:162,hi:178,pin:null,pinMoved:false,hover:null,drag:null,yMax:0,dots:[],showDots:true,dragged:false,L:null};
+  for(let i=0;i<460;i++)S.dots.push({z:randn(),u:.04+Math.random()*.92});
+  const T=()=>TR[S.key];
+  const f=v=>v.toFixed(T().dec);
+  const meanR=bindRange('aMean',v=>{S.m=v;afterChange();},v=>`${v.toFixed(T().dec)} ${T().unit}`);
+  const sdR=bindRange('aSD',v=>{S.s=v;afterChange();},v=>`${v.toFixed(T().dec)} ${T().unit}`);
+  function setTrait(k){S.key=k;const t=T();S.m=t.m;S.s=t.s;S.dm=t.m;S.ds=t.s;S.lo=t.m-t.s;S.hi=t.m+t.s;S.pin=null;S.yMax=0;S.dragged=false;
+    meanR.config(t.mMin,t.mMax,t.mStep,t.m);sdR.config(t.sMin,t.sMax,t.sStep,t.s);$('#aPin').textContent='📌 Pin this curve';readout();}
+  function afterChange(){if(S.s<=T().sMin+1e-9)complete('a1');
+    if(S.pin&&(Math.abs(S.m-S.pin.m)>=S.pin.s*.5||Math.abs(S.s-S.pin.s)/S.pin.s>=.25))complete('a3');readout();}
+  bindSeg($('#aTrait'),setTrait);
+  bindSeg($('#aTool'),v=>{S.mode=v;$('#aSnap').hidden=v!=='range';if(v==='range'){S.lo=S.m-S.s;S.hi=S.m+S.s;}readout();});
+  $('#aSnap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;S.lo=S.m-k*S.s;S.hi=S.m+k*S.s;readout();});
+  $('#aDots').onchange=e=>S.showDots=e.target.checked;
+  $('#aPin').onclick=()=>{if(S.pin){S.pin=null;$('#aPin').textContent='📌 Pin this curve';}else{S.pin={m:S.m,s:S.s};$('#aPin').textContent='✕ Unpin curve';toast('📌 Curve pinned. Now change the mean or SD to compare.');}};
+  $('#aResetBtn').onclick=()=>setTrait(S.key);
+
+  function readout(){const t=T(),el=$('#aReadout');
+    if(S.mode==='rule'){
+      el.innerHTML=`<div class="h3">Where the ${t.noun} are</div><div class="rule">
+        <div><i style="background:${C.teal}"></i><b>68%</b>within ±1 SD<span>${f(S.m-S.s)} – ${f(S.m+S.s)}</span></div>
+        <div><i style="background:${C.sky}"></i><b>95%</b>within ±2 SD<span>${f(S.m-2*S.s)} – ${f(S.m+2*S.s)}</span></div>
+        <div><i style="background:${C.violet}"></i><b>99.7%</b>within ±3 SD<span>${f(S.m-3*S.s)} – ${f(S.m+3*S.s)}</span></div></div>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Only about <b>0.3%</b> of ${t.noun} are more than 3 SD from the mean. Extremes are rare!</p>`;
+    }else{const lo=Math.min(S.lo,S.hi),hi=Math.max(S.lo,S.hi);const p=(cdf(hi,S.m,S.s)-cdf(lo,S.m,S.s))*100;
+      const zl=(lo-S.m)/S.s,zh=(hi-S.m)/S.s;
+      el.innerHTML=`<div class="h3">Measured range</div><div class="big">${p.toFixed(1)}%</div>
+        <p style="font-size:13px;color:#cfd5ee;margin-top:6px">of ${t.noun} are between <b>${f(lo)}</b> and <b>${f(hi)} ${t.unit}</b></p>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:4px;font-family:var(--mono)">z: ${zl>=0?'+':''}${zl.toFixed(2)} → ${zh>=0?'+':''}${zh.toFixed(2)} SD</p>`;
+      if(S.dragged&&p>=94.5&&p<=95.9)complete('a2');}}
+
+  function layout(){return {l:50,r:cv.w-22,t:86,b:cv.h-56};}
+  const XF=(L,t)=>v=>L.l+(v-t.min)/(t.max-t.min)*(L.r-L.l);
+  const XI=(L,t)=>px=>t.min+(px-L.l)/(L.r-L.l)*(t.max-t.min);
+  function localX(e){return e.clientX-cv.el.getBoundingClientRect().left;}
+  cv.el.addEventListener('pointerdown',e=>{if(S.mode!=='range'||!S.L)return;const t=T(),X=XF(S.L,t),x=localX(e),v=clamp(XI(S.L,t)(x),t.min,t.max);
+    S.drag=Math.abs(X(S.lo)-x)<Math.abs(X(S.hi)-x)?'lo':'hi';S[S.drag]=v;S.dragged=true;cv.el.setPointerCapture(e.pointerId);readout();e.preventDefault();});
+  cv.el.addEventListener('pointermove',e=>{if(!S.L)return;const t=T(),v=clamp(XI(S.L,t)(localX(e)),t.min,t.max);S.hover=v;
+    if(S.drag){S[S.drag]=v;if(S.lo>S.hi){const a=S.lo;S.lo=S.hi;S.hi=a;S.drag=S.drag==='lo'?'hi':'lo';}readout();}});
+  const end=()=>{S.drag=null;};
+  cv.el.addEventListener('pointerup',end);cv.el.addEventListener('pointercancel',end);
+  cv.el.addEventListener('pointerleave',()=>{if(!S.drag)S.hover=null;});
+
+  function frame(dt){if(!cv.fit())return;const k=1-Math.exp(-dt*12);S.dm+=(S.m-S.dm)*k;S.ds+=(S.s-S.ds)*k;
+    const t=T(),peak=1/(S.ds*SQ2PI),p0=1/(t.s*SQ2PI),target=Math.max(peak,p0*.9)*1.16;
+    S.yMax=S.yMax?S.yMax+(target-S.yMax)*(1-Math.exp(-dt*5)):target;draw();}
+
+  function draw(){
+    const {ctx,w,h}=cv,t=T(),L=layout();S.L=L;ctx.clearRect(0,0,w,h);
+    const X=XF(L,t),m=S.dm,s=S.ds,Y=d=>L.b-d/S.yMax*(L.b-L.t);
+    drawAxis(ctx,X,t.min,t.max,L.l,L.r,L.b,{grid:L.t-24,label:`${t.name} (${t.unit})`});
+    ctx.save();ctx.beginPath();ctx.rect(L.l,0,L.r-L.l,L.b);ctx.clip();
+    const curve=(mm,ss)=>{ctx.beginPath();for(let i=0;i<=260;i++){const v=t.min+(t.max-t.min)*i/260,y=Y(pdf(v,mm,ss));i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y);}};
+    const fillUnder=(a,b,col)=>{a=Math.max(a,t.min);b=Math.min(b,t.max);if(b<=a)return;ctx.beginPath();ctx.moveTo(X(a),L.b);
+      for(let i=0;i<=140;i++){const v=a+(b-a)*i/140;ctx.lineTo(X(v),Y(pdf(v,m,s)));}ctx.lineTo(X(b),L.b);ctx.closePath();ctx.fillStyle=col;ctx.fill();};
+    if(S.mode==='rule'){[[3,C.violet,.16],[2,C.sky,.2],[1,C.teal,.3]].forEach(([k,c,a])=>fillUnder(m-k*s,m+k*s,hexA(c,a)));}
+    else{const g=ctx.createLinearGradient(0,L.t,0,L.b);g.addColorStop(0,hexA(C.amber,.5));g.addColorStop(1,hexA(C.amber,.15));fillUnder(Math.min(S.lo,S.hi),Math.max(S.lo,S.hi),g);}
+    // pinned ghost
+    if(S.pin){ctx.save();curve(S.pin.m,S.pin.s);ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(244,114,182,.85)';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+      const py=Y(pdf(S.pin.m,S.pin.m,S.pin.s));if(py>L.t-20)pill(ctx,'📌 Pinned',X(S.pin.m),Math.max(L.t-10,py-14),hexA(C.pink,.2),'#fbcfe8');}
+    // dots
+    if(S.showDots){for(const d of S.dots){const v=m+s*d.z;if(v<t.min||v>t.max)continue;const az=Math.abs(d.z);let col;
+        if(S.mode==='rule')col=az<1?'#b5fff2':az<2?'#bae6fd':az<3?'#ddd6fe':'#fbcfe8';
+        else{const lo=Math.min(S.lo,S.hi),hi=Math.max(S.lo,S.hi);col=v>=lo&&v<=hi?'#fff3c4':'rgba(255,255,255,.35)';}
+        ctx.fillStyle=col;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(X(v),L.b-(L.b-Y(pdf(v,m,s)))*d.u,2.1,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
+    // curve
+    ctx.save();curve(m,s);const g=ctx.createLinearGradient(L.l,0,L.r,0);g.addColorStop(0,C.teal);g.addColorStop(.5,C.sky);g.addColorStop(1,C.violet);
+    ctx.strokeStyle=g;ctx.lineWidth=3.2;ctx.shadowColor=hexA(C.teal,.8);ctx.shadowBlur=16;ctx.stroke();ctx.restore();
+    ctx.restore();
+    // mean line
+    const peakY=Y(pdf(m,m,s));ctx.save();ctx.setLineDash([4,5]);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.3;
+    ctx.beginPath();ctx.moveTo(X(m),L.b);ctx.lineTo(X(m),Math.max(peakY,L.t-20));ctx.stroke();ctx.restore();
+    // SD arrow at inflection height
+    const iy=Y(pdf(m+s,m,s));if(iy>L.t-30){ctx.save();ctx.strokeStyle='#fff';ctx.fillStyle='#fff';ctx.lineWidth=1.6;
+      const x0=X(m),x1=X(m+s);ctx.beginPath();ctx.moveTo(x0,iy);ctx.lineTo(x1-6,iy);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x1,iy);ctx.lineTo(x1-7,iy-4);ctx.lineTo(x1-7,iy+4);ctx.fill();
+      [m-s,m+s].forEach(v=>{ctx.beginPath();ctx.arc(X(v),iy,4,0,Math.PI*2);ctx.fillStyle=C.pink;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();});
+      if(x1-x0>40){ctx.font=`700 11px ${FONT}`;ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(`1 SD = ${f(s)} ${t.unit}`,(x0+x1)/2+(x1-x0<90?40:0),iy-7);}
+      ctx.restore();}
+    if(peakY>L.t-24)pill(ctx,`Mean μ = ${f(m)} ${t.unit}`,X(m),Math.max(14,peakY-16),'rgba(255,255,255,.14)','#fff');
+    // rule brackets or range handles
+    if(S.mode==='rule'){[[3,C.violet,'99.7%'],[2,C.sky,'95%'],[1,C.teal,'68%']].forEach(([k,c,lbl],i)=>{
+        const y=18+i*20,a=X(Math.max(t.min,m-k*s)),b=X(Math.min(t.max,m+k*s));
+        ctx.save();ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(a,y+6);ctx.lineTo(a,y);ctx.lineTo(b,y);ctx.lineTo(b,y+6);ctx.stroke();
+        ctx.setLineDash([2,4]);ctx.globalAlpha=.35;ctx.beginPath();ctx.moveTo(a,y+6);ctx.lineTo(a,L.b);ctx.moveTo(b,y+6);ctx.lineTo(b,L.b);ctx.stroke();ctx.restore();
+        pill(ctx,`${lbl} · ±${k} SD`,(a+b)/2,y,'#0b1124',c,`800 10.5px ${FONT}`);});}
+    else{[S.lo,S.hi].forEach(v=>{const x=X(clamp(v,t.min,t.max));ctx.save();ctx.strokeStyle=C.amber;ctx.lineWidth=2;ctx.shadowColor=C.amber;ctx.shadowBlur=10;
+        ctx.beginPath();ctx.moveTo(x,L.b);ctx.lineTo(x,L.t-6);ctx.stroke();ctx.shadowBlur=0;
+        ctx.fillStyle=C.amber;ctx.beginPath();ctx.arc(x,L.b,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+        ctx.strokeStyle='#4a3500';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-2.5,L.b-4);ctx.lineTo(x-2.5,L.b+4);ctx.moveTo(x+2.5,L.b-4);ctx.lineTo(x+2.5,L.b+4);ctx.stroke();ctx.restore();
+        pill(ctx,f(v),x,L.t-16,hexA(C.amber,.22),'#fde68a',`700 11px ${MONO}`);});
+      const lo=Math.min(S.lo,S.hi),hi=Math.max(S.lo,S.hi),p=(cdf(hi,S.m,S.s)-cdf(lo,S.m,S.s))*100;
+      pill(ctx,`${p.toFixed(1)}% of ${t.noun}`,clamp((X(lo)+X(hi))/2,L.l+70,L.r-70),26,C.amber,'#2a1d00',`800 13px ${FONT}`);}
+    // hover
+    if(S.hover!=null&&!S.drag){const v=S.hover,x=X(v),y=Y(pdf(v,m,s)),z=(v-m)/s,pc=cdf(v,m,s)*100;
+      ctx.save();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,L.b);ctx.lineTo(x,Math.max(L.t-20,y));ctx.stroke();
+      ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(x,Math.max(y,L.t-20),5,0,Math.PI*2);ctx.fill();ctx.restore();
+      const lines=[`${f(v)} ${t.unit}`,`z = ${z>=0?'+':''}${z.toFixed(2)} SD from mean`,`Larger than ${pc.toFixed(1)}% of ${t.noun}`];
+      ctx.save();ctx.font=`600 12px ${FONT}`;const bw=Math.max(...lines.map(l=>ctx.measureText(l).width))+22,bh=66;
+      let bx=x+14,by=clamp(y-bh/2,L.t-20,L.b-bh-6);if(bx+bw>w-6)bx=x-14-bw;
+      ctx.fillStyle='rgba(8,12,28,.92)';ctx.strokeStyle='rgba(255,255,255,.15)';rrect(ctx,bx,by,bw,bh,10);ctx.fill();ctx.stroke();
+      ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#fff';ctx.font=`800 13px ${MONO}`;ctx.fillText(lines[0],bx+11,by+9);
+      ctx.font=`600 11.5px ${FONT}`;ctx.fillStyle=Math.abs(z)<1?C.teal:Math.abs(z)<2?C.sky:Math.abs(z)<3?C.violet:C.pink;ctx.fillText(lines[1],bx+11,by+29);
+      ctx.fillStyle=C.muted;ctx.fillText(lines[2],bx+11,by+46);ctx.restore();}
+  }
+  setTrait('height');
+  return {frame,onShow(){}};
+})();
+
+/* ============================================================
+   MODULE 3 — Natural selection
+   ============================================================ */
+modules.selection=(function(){
+  const cv=makeCanvas($('#selCanvas')),hv=makeCanvas($('#selHist'));
+  const N=3000,MU=10,SIG=1.2,LO=3,HI=17,BW=.25,NB=Math.round((HI-LO)/BW),MUT=SIG*.22;
+  const S={pop:null,gen:0,mode:'stabilizing',dir:1,str:.5,speed:1,running:false,phase:'idle',pt:0,
+    curH:null,survH:null,elimH:null,nextH:null,next:null,history:[],yMax:0,ghost:true,fit:true,fitMean:MU,surv:null,stabGens:0};
+  function hist(a){const h=new Array(NB).fill(0);for(let i=0;i<a.length;i++){const b=Math.floor((a[i]-LO)/BW);if(b>=0&&b<NB)h[b]++;}return h;}
+  function fitness(x){const st=S.str;
+    if(S.mode==='stabilizing'){const sw=SIG*lerp(2.2,.65,st);return Math.exp(-((x-MU)**2)/(2*sw*sw));}
+    if(S.mode==='directional'){const sc=SIG*lerp(1.4,.35,st);return 1/(1+Math.exp(-S.dir*(x-S.fitMean)/sc));}
+    const sw=SIG*lerp(.55,1.15,st);return 1-.97*Math.exp(-((x-MU)**2)/(2*sw*sw));}
+  function reset(){S.pop=new Float32Array(N);for(let i=0;i<N;i++)S.pop[i]=clamp(MU+SIG*randn(),LO+.01,HI-.01);
+    S.gen=0;S.phase='idle';S.pt=0;S.curH=hist(S.pop);S.history=[{m:mean(S.pop),s:sdev(S.pop)}];S.fitMean=mean(S.pop);S.surv=null;S.stabGens=0;S.yMax=0;
+    setRunning(false);stats();}
+  function startGen(){S.fitMean=mean(S.pop);const surv=[];S.elimH=new Array(NB).fill(0);
+    for(let i=0;i<N;i++){const x=S.pop[i];if(Math.random()<fitness(x))surv.push(x);else{const b=Math.floor((x-LO)/BW);if(b>=0&&b<NB)S.elimH[b]++;}}
+    if(surv.length<30){const sorted=[...S.pop].sort((a,b)=>fitness(b)-fitness(a));while(surv.length<30)surv.push(sorted[surv.length]);}
+    S.survH=hist(surv);S.surv=surv.length/N;
+    const next=new Float32Array(N);for(let i=0;i<N;i++){const p=surv[(Math.random()*surv.length)|0];next[i]=clamp(p+randn()*MUT,LO+.01,HI-.01);}
+    S.next=next;S.nextH=hist(next);S.phase='select';S.pt=0;}
+  function finishGen(){S.pop=S.next;S.curH=S.nextH;S.gen++;if(S.mode==='stabilizing')S.stabGens++;
+    const m=mean(S.pop),s=sdev(S.pop);S.history.push({m,s});stats();
+    if(S.stabGens>=10)complete('s1');
+    if(S.mode==='directional'&&Math.abs(m-MU)>=2*SIG)complete('s2');
+    if(S.mode==='disruptive'&&bimodal(S.curH))complete('s3');
+    if(Math.abs(m-MU)>4.3*SIG&&S.running){setRunning(false);toast('🧭 The population reached the limit of possible beak sizes. Try another type of selection!');}}
+  function bimodal(h){const k=[1,2,3,4,3,2,1],sm=h.map((_,i)=>{let s=0,ws=0;k.forEach((w,j)=>{const ii=i+j-3;if(ii>=0&&ii<h.length){s+=h[ii]*w;ws+=w;}});return s/ws;});
+    const mx=Math.max(...sm);const peaks=[];for(let i=1;i<sm.length-1;i++)if(sm[i]>=sm[i-1]&&sm[i]>sm[i+1]&&sm[i]>.3*mx)peaks.push(i);
+    for(let a=0;a<peaks.length;a++)for(let b=a+1;b<peaks.length;b++){if(peaks[b]-peaks[a]<6)continue;let v=Infinity;for(let i=peaks[a];i<=peaks[b];i++)v=Math.min(v,sm[i]);
+      if(v<.6*Math.min(sm[peaks[a]],sm[peaks[b]]))return true;}return false;}
+  function stats(){const last=S.history[S.history.length-1];$('#ssGen').textContent=S.gen;
+    $('#ssMean').innerHTML=`${last.m.toFixed(2)}<small> mm</small>`;$('#ssSD').innerHTML=`${last.s.toFixed(2)}<small> mm</small>`;
+    $('#ssSurv').textContent=S.surv==null?'–':Math.round(S.surv*100)+'%';
+    const sh=(last.m-MU)/SIG;$('#ssShift').innerHTML=`${sh>=0?'+':''}${sh.toFixed(2)} SD <small>(${last.s<S.history[0].s*.92?'narrower':last.s>S.history[0].s*1.08?'wider':'similar'} spread)</small>`;}
+  function setRunning(v){S.running=v;const b=$('#sRun');b.innerHTML=v?'❚❚ Pause':'▶ Run evolution';b.classList.toggle('on',v);b.classList.toggle('primary',!v);}
+  const INFO={
+    stabilizing:{c:C.teal,title:'Stabilizing selection',icon:'⟶ ● ⟵',desc:'Individuals with <b>average</b> traits survive best. <b>Both extremes</b> are selected against.',
+      mean:'Stays about the same',sd:'Decreases ↓ (curve gets narrower &amp; taller)',
+      ex:'<b>Real example:</b> Human birth weight. Historically, very small and very large babies had lower survival, so medium birth weights were favored.'},
+    directional:{c:C.amber,title:'Directional selection',icon:'● ⟶ ⟶',desc:'<b>One extreme</b> is favored, so the whole curve <b>shifts</b> generation after generation.',
+      mean:'Shifts toward the favored side',sd:'Stays similar or shrinks a little',
+      ex:'<b>Real example:</b> During the 1977 drought on Daphne Major (Galápagos), mostly large, hard seeds were left. Finches with <b>deeper beaks</b> survived, and their offspring had deeper beaks on average.'},
+    disruptive:{c:C.pink,title:'Disruptive selection',icon:'⟵ ● ⟶',desc:'<b>Both extremes</b> are favored over the average. The middle is selected against.',
+      mean:'May stay about the same',sd:'Increases ↑. The curve can split into <b>two peaks</b>',
+      ex:'<b>Real example:</b> African seedcracker finches. Small-beaked birds eat soft seeds and large-beaked birds crack hard seeds. Medium beaks do poorly at both.'}};
+  function modeInfo(){const i=INFO[S.mode];$('#sModeInfo').innerHTML=`<div class="h3">💡 What you're seeing</div>
+    <span class="badge" style="background:${hexA(i.c,.15)};color:${i.c};border:1px solid ${hexA(i.c,.4)}">${i.icon}&nbsp; ${i.title}</span>
+    <p>${i.desc}</p><div class="eff"><div>Effect on mean<b>${i.mean}</b></div><div>Effect on SD<b>${i.sd}</b></div></div>
+    <p class="ex">${i.ex}</p>
+    <div class="ap">📘 <b>AP Bio link:</b> Natural selection acts on <b>phenotypes</b>, but only <b>heritable</b> variation is passed on. Here, offspring inherit their parent's beak depth (plus small random variation), so the population <b>evolves</b>. Individuals don't evolve. Populations do.</div>`;}
+  bindSeg($('#sMode'),v=>{S.mode=v;$('#sDir').hidden=v!=='directional';modeInfo();});
+  bindSeg($('#sDir'),v=>S.dir=+v);
+  bindRange('sStrength',v=>S.str=v,v=>v<.3?'Weak':v<.7?'Moderate':'Strong');
+  bindRange('sSpeed',v=>S.speed=v,v=>`${v}×`);
+  $('#sRun').onclick=()=>{setRunning(!S.running);if(S.running&&S.phase==='idle')startGen();};
+  $('#sStep').onclick=()=>{setRunning(false);if(S.phase==='idle')startGen();};
+  $('#sReset').onclick=reset;
+  $('#sGhost').onchange=e=>S.ghost=e.target.checked;
+  $('#sFit').onchange=e=>S.fit=e.target.checked;
+
+  const DUR=()=>.75/S.speed;
+  function frame(dt){if(!cv.fit())return;hv.fit();
+    if(S.phase!=='idle'){S.pt+=dt;const d=S.phase==='rest'?.3/S.speed:DUR();
+      if(S.pt>=d){S.pt=0;if(S.phase==='select')S.phase='breed';else if(S.phase==='breed'){finishGen();S.phase='rest';}
+        else{S.phase='idle';if(S.running)startGen();}}}
+    draw(dt);drawHist();}
+  function draw(dt){
+    const {ctx,w,h}=cv;ctx.clearRect(0,0,w,h);const L={l:48,r:w-58,t:44,b:h-48};
+    const X=v=>L.l+(v-LO)/(HI-LO)*(L.r-L.l);
+    let disp,elim=null,ea=0,phaseLbl='Ready';
+    if(S.phase==='select'){const p=S.pt/DUR();disp=S.survH;elim=S.elimH;ea=p<.45?1:1-(p-.45)/.55;phaseLbl=`Gen ${S.gen} → Selection: who survives?`;}
+    else if(S.phase==='breed'){const p=easeIO(S.pt/DUR());disp=S.survH.map((v,i)=>lerp(v,S.nextH[i],p));phaseLbl=`Survivors reproduce → Gen ${S.gen+1}`;}
+    else{disp=S.curH;phaseLbl=S.phase==='rest'?`Generation ${S.gen}`:S.gen?`Generation ${S.gen} · paused`:'Generation 0 · press Run';}
+    const ghostPeak=N*BW*pdf(MU,MU,SIG);let mx=ghostPeak;for(let i=0;i<NB;i++)mx=Math.max(mx,disp[i]+(elim?elim[i]*ea:0));
+    const target=mx*1.12;S.yMax=S.yMax?S.yMax+(target-S.yMax)*(1-Math.exp(-dt*4)):target;if(S.yMax<mx)S.yMax=mx;
+    const Y=c=>L.b-c/S.yMax*(L.b-L.t);
+    drawAxis(ctx,X,LO,HI,L.l,L.r,L.b,{step:1,dec:0,grid:L.t,label:'Beak depth (mm)'});
+    ctx.save();ctx.translate(16,(L.t+L.b)/2);ctx.rotate(-Math.PI/2);ctx.fillStyle=C.dim;ctx.font=`700 11.5px ${FONT}`;ctx.textAlign='center';ctx.fillText('Number of birds',0,0);ctx.restore();
+    // fitness
+    if(S.fit){ctx.save();ctx.beginPath();ctx.moveTo(X(LO),L.b);for(let i=0;i<=200;i++){const v=LO+(HI-LO)*i/200;ctx.lineTo(X(v),L.b-fitness(v)*(L.b-L.t));}ctx.lineTo(X(HI),L.b);ctx.closePath();
+      ctx.fillStyle=hexA(C.amber,.06);ctx.fill();ctx.beginPath();for(let i=0;i<=200;i++){const v=LO+(HI-LO)*i/200,y=L.b-fitness(v)*(L.b-L.t);i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y);}
+      ctx.strokeStyle=hexA(C.amber,.9);ctx.setLineDash([7,5]);ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle=hexA(C.amber,.85);ctx.font=`600 10.5px ${MONO}`;ctx.textAlign='left';ctx.textBaseline='middle';
+      [0,.5,1].forEach(v=>ctx.fillText(Math.round(v*100)+'%',L.r+8,L.b-v*(L.b-L.t)));
+      ctx.save();ctx.translate(w-10,(L.t+L.b)/2);ctx.rotate(Math.PI/2);ctx.textAlign='center';ctx.font=`700 11px ${FONT}`;ctx.fillText('Chance of surviving',0,0);ctx.restore();ctx.restore();}
+    // bars
+    const bpx=(L.r-L.l)/NB;
+    for(let i=0;i<NB;i++){const x=L.l+i*bpx,v=disp[i];
+      if(v>0){const top=Y(v),gr=ctx.createLinearGradient(0,top,0,L.b);gr.addColorStop(0,hexA(C.teal,.95));gr.addColorStop(1,hexA(C.teal,.18));ctx.fillStyle=gr;topRect(ctx,x+1,top,bpx-2,L.b-top,3);ctx.fill();}
+      if(elim&&elim[i]>0&&ea>0){const y0=Y(v),y1=Y(v+elim[i]);ctx.fillStyle=hexA(C.red,.85*ea);topRect(ctx,x+1,y1-(1-ea)*8,bpx-2,y0-y1,3);ctx.fill();}}
+    // smooth outline
+    const k=[1,4,6,4,1];ctx.save();ctx.beginPath();for(let i=0;i<NB;i++){let s=0,ws=0;k.forEach((wt,j)=>{const ii=i+j-2;if(ii>=0&&ii<NB){s+=disp[ii]*wt;ws+=wt;}});
+      const x=L.l+(i+.5)*bpx,y=Y(s/ws);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.strokeStyle='rgba(220,255,250,.9)';ctx.lineWidth=2;ctx.shadowColor=C.teal;ctx.shadowBlur=12;ctx.stroke();ctx.restore();
+    // ghost
+    if(S.ghost){ctx.save();ctx.beginPath();for(let i=0;i<=200;i++){const v=LO+(HI-LO)*i/200,y=Y(N*BW*pdf(v,MU,SIG));i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y);}
+      ctx.strokeStyle='rgba(255,255,255,.55)';ctx.setLineDash([3,5]);ctx.lineWidth=1.6;ctx.stroke();ctx.restore();}
+    // legend + phase
+    ctx.save();ctx.font=`600 11px ${FONT}`;ctx.textBaseline='middle';ctx.textAlign='left';let lx=L.l;const ly=16;
+    const item=(draw,txt)=>{draw(lx,ly);ctx.fillStyle=C.muted;ctx.fillText(txt,lx+20,ly);lx+=ctx.measureText(txt).width+36;};
+    item((x,y)=>{ctx.fillStyle=C.teal;ctx.fillRect(x,y-5,12,10);},'Current population');
+    if(S.ghost)item((x,y)=>{ctx.strokeStyle='#fff';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+14,y);ctx.stroke();ctx.setLineDash([]);},'Generation 0');
+    if(S.fit&&w>620)item((x,y)=>{ctx.strokeStyle=C.amber;ctx.setLineDash([4,3]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+14,y);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;},'Survival chance');
+    if(w>760)item((x,y)=>{ctx.fillStyle=C.red;ctx.fillRect(x,y-5,12,10);},'Eliminated');
+    ctx.restore();
+    const pc=S.phase==='select'?C.red:S.phase==='breed'?C.green:'#fff';
+    if(w>520)pill(ctx,phaseLbl,L.r,16,hexA(pc==='#fff'?'#ffffff':pc,.16),pc==='#fff'?'#e2e8f0':pc,null,'right');
+  }
+  function drawHist(){const {ctx,w,h}=hv;if(!w)return;ctx.clearRect(0,0,w,h);
+    const L={l:48,r:w-58,t:18,b:h-22};const G=Math.max(15,S.gen+1);const ymin=MU-4.2*SIG,ymax=MU+4.2*SIG;
+    const X=g=>L.l+g/G*(L.r-L.l),Y=v=>L.b-(clamp(v,ymin,ymax)-ymin)/(ymax-ymin)*(L.b-L.t);
+    ctx.fillStyle='rgba(0,0,0,.2)';rrect(ctx,L.l-6,L.t-12,L.r-L.l+12,L.b-L.t+18,10);ctx.fill();
+    ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.moveTo(L.l,Y(MU));ctx.lineTo(L.r,Y(MU));ctx.stroke();ctx.restore();
+    const H=S.history;
+    ctx.beginPath();H.forEach((p,i)=>{const x=X(i),y=Y(p.m+p.s);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    for(let i=H.length-1;i>=0;i--)ctx.lineTo(X(i),Y(H[i].m-H[i].s));ctx.closePath();ctx.fillStyle=hexA(C.teal,.18);ctx.fill();
+    ctx.beginPath();H.forEach((p,i)=>{const x=X(i),y=Y(p.m);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.strokeStyle=C.teal;ctx.lineWidth=2.2;ctx.stroke();
+    const lp=H[H.length-1];ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(H.length-1),Y(lp.m),3.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=C.dim;ctx.font=`700 10.5px ${FONT}`;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('MEAN BEAK DEPTH ± 1 SD OVER GENERATIONS',L.l,L.t-9);
+    ctx.font=`500 10px ${MONO}`;ctx.fillStyle=C.muted;ctx.textBaseline='top';ctx.textAlign='center';
+    const step=G<=20?5:G<=50?10:25;for(let g=0;g<=G;g+=step)ctx.fillText(g,X(g),L.b+4);
+    ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(`${MU} mm`,L.r+8,Y(MU));}
+  reset();modeInfo();
+  return {frame,onShow(){}};
+})();
+
+/* ============================================================
+   MODULE 4 — Sampling & error bars
+   ============================================================ */
+modules.sampling=(function(){
+  const cv=makeCanvas($('#sampCanvas'));
+  const CM=25,D0=0,D1=65;
+  const S={eff:4,sd:6,n:8,truth:true,exp:null,t:0};
+  bindRange('eN',v=>S.n=v,v=>`n = ${v}`);
+  bindRange('eEffect',v=>S.eff=v,v=>v===0?'none (0 cm)':`+${v} cm`);
+  bindRange('eSD',v=>S.sd=v,v=>`${v} cm`);
+  $('#eTruth').onchange=e=>S.truth=e.target.checked;
+  function summarize(a){const n=a.length,m=mean(a),s=sdev(a),se=s/Math.sqrt(n);return {n,m,s,se,lo:m-2*se,hi:m+2*se,sum:a.reduce((x,y)=>x+y,0),ss:a.reduce((x,y)=>x+(y-m)**2,0)};}
+  function runExp(){const mk=(mu)=>{const a=[];for(let i=0;i<S.n;i++)a.push(mu+S.sd*randn());return a;};
+    const c=mk(CM),t=mk(CM+S.eff),sc=summarize(c),st=summarize(t);
+    return {c,t,sc,st,overlap:Math.min(sc.hi,st.hi)>Math.max(sc.lo,st.lo),eff:S.eff,sd:S.sd,n:S.n,
+      jc:c.map(()=>({j:(Math.random()-.5),u:Math.random()})),jt:t.map(()=>({j:(Math.random()-.5),u:Math.random()}))};}
+  function report(e){
+    const v=$('#eVerdict');v.className='verdict '+(e.overlap?'ns':'sig');
+    v.innerHTML=e.overlap?`<b>⚠️ Error bars overlap</b>The difference could just be due to chance. You <b>can't conclude</b> fertilizer had an effect from this sample.`
+      :`<b>✅ Error bars don't overlap</b>The difference is <b>likely statistically significant</b>. It's probably not just chance.`;
+    if(e.eff===0&&!e.overlap)v.innerHTML+=`<div style="margin-top:6px;font-size:12.5px;opacity:.85">😮 Plot twist: the true effect is 0! Rarely, chance alone produces non-overlapping bars. That's why scientists <b>repeat</b> experiments.</div>`;
+    const r=(o,k,d)=>o[k].toFixed(d);
+    $('#eTable').innerHTML=`<table class="t"><tr><th></th><th><span class="dot" style="background:${C.teal}"></span>Control</th><th><span class="dot" style="background:${C.pink}"></span>Fertilizer</th></tr>
+      <tr><td>Sample size (n)</td><td>${e.sc.n}</td><td>${e.st.n}</td></tr>
+      <tr><td>Mean (x̄)</td><td>${r(e.sc,'m',2)}</td><td>${r(e.st,'m',2)}</td></tr>
+      <tr><td>Std. deviation (s)</td><td>${r(e.sc,'s',2)}</td><td>${r(e.st,'s',2)}</td></tr>
+      <tr><td>Std. error (SE)</td><td>${r(e.sc,'se',2)}</td><td>${r(e.st,'se',2)}</td></tr>
+      <tr><td>x̄ ± 2SE (95% CI)</td><td>${r(e.sc,'lo',1)}–${r(e.sc,'hi',1)}</td><td>${r(e.st,'lo',1)}–${r(e.st,'hi',1)}</td></tr></table>`;
+    const c=e.sc;
+    $('#eFormulas').innerHTML=`<div><small>Mean</small>x̄ = Σx / n = ${c.sum.toFixed(1)} / ${c.n} = <span class="v">${c.m.toFixed(2)} cm</span></div>
+      <div><small>Standard deviation</small>s = √[ Σ(x − x̄)² / (n − 1) ] = √[ ${c.ss.toFixed(1)} / ${c.n-1} ] = <span class="v">${c.s.toFixed(2)} cm</span></div>
+      <div><small>Standard error of the mean</small>SE = s / √n = ${c.s.toFixed(2)} / √${c.n} = <span class="v">${c.se.toFixed(2)} cm</span></div>
+      <div><small>95% confidence interval (error bars)</small>x̄ ± 2SE = ${c.m.toFixed(2)} ± ${(2*c.se).toFixed(2)} = <span class="v">${c.lo.toFixed(2)} to ${c.hi.toFixed(2)} cm</span></div>`;
+    if(e.n>=50)complete('e1');if(!e.overlap)complete('e2');else complete('e3');}
+  $('#eCollect').onclick=()=>{S.exp=runExp();S.t=0;report(S.exp);$('#eRepeatCard').hidden=true;};
+  $('#eRepeat').onclick=()=>{const res=[];let e;for(let i=0;i<20;i++){e=runExp();res.push(!e.overlap);}S.exp=e;S.t=0;report(e);
+    const k=res.filter(Boolean).length;$('#eRepeatCard').hidden=false;
+    $('#eReps').innerHTML=res.map((s,i)=>`<i class="${s?'s':'n'}" style="animation-delay:${i*40}ms" title="Experiment ${i+1}: ${s?'no overlap':'overlap'}"></i>`).join('');
+    $('#eRepsSum').innerHTML=`<b style="color:var(--green)">${k} of 20</b> experiments showed a significant difference (no overlap).<br><span style="color:var(--muted);font-size:12.5px">${
+      S.eff===0?'The true effect is 0, so nearly all should overlap. Any green squares are false alarms caused by chance.':
+      k>=17?`With n = ${S.n}, you'd almost always detect this effect. 💪`:k>=8?`Hit or miss. Try a <b>larger n</b> to detect the effect more reliably.`:`The effect is hard to detect. Increase <b>n</b> or the effect size, or reduce the variation.`}</span>`;};
+
+  function frame(dt){if(!cv.fit())return;S.t+=dt;draw();}
+  function draw(){
+    const {ctx,w,h}=cv;ctx.clearRect(0,0,w,h);const L={l:24,r:w-24};const X=v=>L.l+(v-D0)/(D1-D0)*(L.r-L.l);
+    const axisY=h-40,cTop=34,cBase=h*.37,yC=h*.47,yT=h*.555,yCb=h*.69,yTb=h*.79;
+    drawAxis(ctx,X,D0,D1,L.l,L.r,axisY,{step:5,dec:0,grid:cTop-10,label:'Plant height (cm)'});
+    const sec=(t,y)=>{ctx.fillStyle=C.dim;ctx.font=`800 10.5px ${FONT}`;ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText(t,L.l,y);};
+    sec('TRUE POPULATIONS',cTop-12);sec('YOUR SAMPLES',yC-16);sec('SAMPLE MEAN ± 2 SE  (ERROR BARS)',yCb-22);
+    // populations
+    const peak=1/(S.sd*SQ2PI),ys=d=>cBase-d/peak*(cBase-cTop);
+    const pop=(mu,col,lbl)=>{ctx.save();ctx.beginPath();ctx.moveTo(X(D0),cBase);for(let i=0;i<=220;i++){const v=D0+(D1-D0)*i/220;ctx.lineTo(X(v),ys(pdf(v,mu,S.sd)));}ctx.lineTo(X(D1),cBase);ctx.closePath();
+      ctx.fillStyle=hexA(col,.13);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2.4;ctx.shadowColor=col;ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;
+      ctx.setLineDash([3,4]);ctx.strokeStyle=hexA(col,.7);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(mu),cBase);ctx.lineTo(X(mu),cTop);ctx.stroke();ctx.restore();
+      return X(mu);};
+    if(S.truth){const xc=pop(CM,C.teal),xt=pop(CM+S.eff,C.pink);
+      ctx.font=`700 11px ${FONT}`;ctx.textBaseline='bottom';ctx.fillStyle=C.teal;ctx.textAlign='right';ctx.fillText(`Control μ = ${CM}`,xc-6,cTop+12);
+      ctx.fillStyle=C.pink;ctx.textAlign='left';ctx.fillText(`Fertilizer μ = ${CM+S.eff}`,xt+6,cTop+12);}
+    else{ctx.save();ctx.fillStyle='rgba(255,255,255,.04)';rrect(ctx,L.l,cTop-4,L.r-L.l,cBase-cTop+4,12);ctx.fill();ctx.fillStyle=C.muted;ctx.font=`600 13px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('🙈 Hidden. In real research you never get to see the true populations!',(L.l+L.r)/2,(cTop+cBase)/2);ctx.restore();}
+    ctx.strokeStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.moveTo(L.l,cBase+.5);ctx.lineTo(L.r,cBase+.5);ctx.stroke();
+    // rows bg
+    [[yC,C.teal,'Control'],[yT,C.pink,'Fertilizer']].forEach(([y,c,t])=>{ctx.fillStyle='rgba(255,255,255,.035)';rrect(ctx,L.l,y-13,L.r-L.l,26,8);ctx.fill();});
+    [[yCb,C.teal],[yTb,C.pink]].forEach(([y])=>{ctx.fillStyle='rgba(255,255,255,.035)';rrect(ctx,L.l,y-15,L.r-L.l,30,8);ctx.fill();});
+    const e=S.exp;
+    if(!e){ctx.fillStyle='rgba(255,255,255,.55)';ctx.font=`600 13.5px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Click  🌱 Collect samples  to measure some plants',(L.l+L.r)/2,(yC+yTb)/2);return;}
+    const total=Math.max(e.c.length,1),spread=Math.min(1,.4+total*.012);
+    const dots=(arr,jit,y,col,mu,off)=>{arr.forEach((v,i)=>{const delay=off+i/total*spread,p=clamp((S.t-delay)/.45,0,1);if(p<=0)return;
+        const x=X(clamp(v,D0,D1)),sy=S.truth?ys(pdf(v,mu,e.sd)*jit[i].u):cBase-10,ty=y+jit[i].j*16,yy=lerp(sy,ty,easeIO(p));
+        ctx.fillStyle=col;ctx.globalAlpha=.5+.45*p;ctx.beginPath();ctx.arc(x,yy,p<1?3.2:3.6,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;};
+    dots(e.c,e.jc,yC,'#a7fff1',CM,0);dots(e.t,e.jt,yT,'#ffc6e5',CM+e.eff,.12);
+    ctx.font=`700 10.5px ${FONT}`;ctx.textBaseline='middle';ctx.textAlign='right';
+    ctx.fillStyle=hexA(C.teal,.9);ctx.fillText(`Control (n=${e.n})`,L.r-6,yC-20+4);ctx.fillStyle=hexA(C.pink,.9);ctx.fillText(`Fertilizer (n=${e.n})`,L.r-6,yT+20-2);
+    const barsAt=spread+.12+.45,q=easeOut(clamp((S.t-barsAt)/.6,0,1));
+    if(q>0){
+      if(e.overlap){const lo=Math.max(e.sc.lo,e.st.lo),hi=Math.min(e.sc.hi,e.st.hi);ctx.save();ctx.globalAlpha=q;ctx.fillStyle=hexA(C.amber,.16);
+        ctx.fillRect(X(lo),yCb-18,X(hi)-X(lo),yTb-yCb+36);ctx.setLineDash([3,3]);ctx.strokeStyle=hexA(C.amber,.8);ctx.strokeRect(X(lo)+.5,yCb-18,X(hi)-X(lo),yTb-yCb+36);
+        ctx.restore();pill(ctx,'OVERLAP',(X(lo)+X(hi))/2,(yCb+yTb)/2,hexA(C.amber,.9*q),'#2a1d00',`800 10px ${FONT}`);}
+      else{const a=Math.min(e.sc.hi,e.st.hi),b=Math.max(e.sc.lo,e.st.lo);ctx.save();ctx.globalAlpha=q;ctx.setLineDash([3,3]);ctx.strokeStyle=hexA(C.green,.8);
+        ctx.beginPath();ctx.moveTo(X(a),yCb);ctx.lineTo(X(a),yTb);ctx.moveTo(X(b),yCb);ctx.lineTo(X(b),yTb);ctx.stroke();ctx.restore();
+        pill(ctx,'GAP ✓',(X(a)+X(b))/2,(yCb+yTb)/2,hexA(C.green,.9*q),'#052e16',`800 10px ${FONT}`);}
+      const bar=(s,y,col)=>{const xm=X(s.m),xl=lerp(xm,X(s.lo),q),xh=lerp(xm,X(s.hi),q);ctx.save();ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.shadowColor=col;ctx.shadowBlur=10;
+        ctx.beginPath();ctx.moveTo(xl,y);ctx.lineTo(xh,y);ctx.moveTo(xl,y-9);ctx.lineTo(xl,y+9);ctx.moveTo(xh,y-9);ctx.lineTo(xh,y+9);ctx.stroke();
+        ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(xm,y,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle=col;ctx.stroke();ctx.restore();
+        ctx.save();ctx.globalAlpha=q;ctx.font=`700 11px ${MONO}`;ctx.fillStyle=col;ctx.textBaseline='middle';const txt=`x̄ = ${s.m.toFixed(1)} ± ${(2*s.se).toFixed(1)}`;
+        const tw=ctx.measureText(txt).width;if(xh+10+tw<L.r){ctx.textAlign='left';ctx.fillText(txt,xh+10,y);}else{ctx.textAlign='right';ctx.fillText(txt,xl-10,y);}ctx.restore();
+        ctx.save();ctx.strokeStyle=hexA(col,.6);ctx.lineWidth=1.5;const yy=y===yCb?yC:yT;ctx.beginPath();ctx.moveTo(xm,yy-12);ctx.lineTo(xm,yy+12);ctx.stroke();ctx.restore();};
+      bar(e.sc,yCb,C.teal);bar(e.st,yTb,C.pink);}
+  }
+  return {frame,onShow(){}};
+})();
+
+/* ============================================================
+   MODULE 5 — Quiz
+   ============================================================ */
+modules.quiz=(function(){
+  const card=$('#quizCard');
+  const QS=[
+    {q:'Adult height in a population has a mean of 170 cm and a standard deviation of 7 cm. About what percent of people are between 163 cm and 177 cm?',
+     c:['About 68%','About 95%','About 50%','About 99.7%'],a:0,exp:'163 and 177 are each <b>1 SD</b> from the mean (170 ± 7). About <b>68%</b> of a normal distribution falls within ±1 SD.'},
+    {q:'These two populations of the same species have the same mean. Which population has more variation in the trait?',fig:'twoCurves',
+     c:['Population B, because its curve is wider (larger SD)','Population A, because its curve is taller','Both have the same variation because the means are equal','You can\'t tell without knowing the sample size'],a:0,
+     exp:'Variation is shown by the <b>spread</b> (standard deviation), not the height. B is wider, so it has a larger SD and more variation. A is taller only because it is narrower, and both areas equal 100%.'},
+    {q:'Why does a trait like human height form a bell curve instead of a few distinct categories?',
+     c:['It is controlled by many genes (polygenic) plus environmental effects','It is controlled by a single gene with two alleles','Tall alleles are always dominant','Mutations constantly create new heights'],a:0,
+     exp:'Many genes, each with a small additive effect, create many phenotype classes. Environmental factors like nutrition blur them into a smooth, continuous bell curve.'},
+    {q:'A population of insects was measured before and after a change in the environment. Which type of selection does the graph show?',fig:'directional',
+     c:['Directional selection','Stabilizing selection','Disruptive selection','No selection occurred'],a:0,
+     exp:'The whole curve <b>shifted</b> toward one extreme, so the mean changed. One extreme phenotype was favored, which is <b>directional selection</b>.'},
+    {q:'Finch beak depth has a mean of 9.5 mm and SD of 1.0 mm. About 95% of finches have beaks between:',fig:'beak',
+     c:['7.5 mm and 11.5 mm','8.5 mm and 10.5 mm','6.5 mm and 12.5 mm','9.0 mm and 10.0 mm'],a:0,
+     exp:'95% falls within <b>±2 SD</b>: 9.5 − 2(1.0) = 7.5 and 9.5 + 2(1.0) = 11.5. (8.5–10.5 is ±1 SD, or 68%. 6.5–12.5 is ±3 SD, or 99.7%.)'},
+    {q:'A student measured 16 plants. The sample standard deviation is s = 4.0 cm. What is the standard error of the mean (SE)?',
+     c:['1.0 cm','0.25 cm','4.0 cm','0.5 cm'],a:0,exp:'SE = s / √n = 4.0 / √16 = 4.0 / 4 = <b>1.0 cm</b>.'},
+    {q:'The graph shows mean plant height ±2 SE for two groups. What is the best conclusion?',fig:'errorbars',
+     c:['The difference is not statistically significant. It could be due to chance','Fertilizer definitely increases plant growth','Fertilizer decreases plant growth','The two groups have identical means'],a:0,
+     exp:'The ±2 SE error bars <b>overlap</b>, so we cannot be confident that the difference is real. It may be due to random sampling variation.'},
+    {q:'A researcher increases the sample size from 10 plants to 100 plants per group (the SD stays about the same). What happens to the error bars?',
+     c:['They get narrower','They get wider','They stay the same','They disappear completely'],a:0,
+     exp:'SE = s / √n. A larger n means a smaller SE, so the error bars get <b>narrower</b> and the estimate of the mean is more precise.'},
+    {q:'Which type of selection is shown by this before-and-after graph?',fig:'disruptive',
+     c:['Disruptive selection','Stabilizing selection','Directional selection','Artificial selection only'],a:0,
+     exp:'Both extremes were favored and the middle phenotype was selected against, creating two peaks (bimodal). This is <b>disruptive selection</b>.'},
+    {q:'A population experiences stabilizing selection for many generations. What happens to its distribution?',
+     c:['The SD decreases. The curve becomes narrower around the same mean','The mean shifts to a higher value','The SD increases and the curve splits in two','Nothing changes because selection needs a new mutation'],a:0,
+     exp:'Stabilizing selection removes <b>both extremes</b>, so variation (SD) decreases while the mean stays about the same.'},
+    {q:'In a normal distribution, about what percent of individuals are more than 2 SD <i>above</i> the mean?',
+     c:['About 2.5%','About 5%','About 16%','About 0.15%'],a:0,
+     exp:'95% are within ±2 SD, leaving 5% outside. Split evenly between both tails, that is <b>2.5%</b> above +2 SD. (16% are above +1 SD, and 0.15% are above +3 SD.)'},
+    {q:'In a perfectly symmetrical bell curve, where are the mean, median, and mode?',
+     c:['All at the same value, at the peak of the curve','The mean is at the peak, and the median and mode are in the tails','They are each 1 SD apart','The mode is always larger than the mean'],a:0,
+     exp:'A normal distribution is symmetrical, so the <b>mean = median = mode</b>, all at the center peak.'},
+  ];
+  let Q;
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function start(){Q={i:0,score:0,streak:0,best:0,list:QS.map(q=>{const ch=shuffle(q.c.map((t,i)=>({t,ok:i===q.a})));return {...q,ch};})};render();}
+  function render(){const q=Q.list[Q.i];
+    card.innerHTML=`<div class="q-top"><span>Question ${Q.i+1} of ${Q.list.length}</span><span class="q-score">⭐ ${Q.score} · 🔥 ${Q.streak}</span></div>
+      <div class="q-bar"><i style="width:${Q.i/Q.list.length*100}%"></i></div>
+      <h3 class="q-text">${q.q}</h3>${q.fig?'<canvas class="q-fig" aria-label="Figure for this question"></canvas>':''}
+      <div class="q-choices">${q.ch.map((c,i)=>`<button class="choice" data-i="${i}"><span class="letter">${'ABCD'[i]}</span><span>${c.t}</span></button>`).join('')}</div>
+      <div class="q-exp" hidden></div><div class="q-actions"><button class="btn primary" id="qNext" hidden>${Q.i===Q.list.length-1?'See results 🏁':'Next question →'}</button></div>`;
+    if(q.fig)requestAnimationFrame(()=>drawFig(q.fig,$('.q-fig',card)));
+    $$('.choice',card).forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+    $('#qNext').onclick=()=>{Q.i++;if(Q.i>=Q.list.length)results();else render();};}
+  function answer(i){const q=Q.list[Q.i],ok=q.ch[i].ok;
+    $$('.choice',card).forEach((b,j)=>{b.disabled=true;if(q.ch[j].ok)b.classList.add('correct');else if(j===i)b.classList.add('wrong');});
+    if(ok){Q.score++;Q.streak++;Q.best=Math.max(Q.best,Q.streak);if(Q.streak>=3&&Q.streak%3===0)toast(`🔥 ${Q.streak} in a row! Keep it going!`);}else Q.streak=0;
+    $('.q-score',card).textContent=`⭐ ${Q.score} · 🔥 ${Q.streak}`;
+    const ex=$('.q-exp',card);ex.hidden=false;ex.innerHTML=`<b>${ok?'✅ Correct!':'❌ Not quite.'}</b>${q.exp}`;
+    if(!ok)ex.style.borderColor='rgba(251,113,133,.4)';
+    const n=$('#qNext');n.hidden=false;n.focus({preventScroll:true});}
+  function results(){const p=Q.score/Q.list.length,C2=131.95*2.857;
+    const msg=p>=.9?['Bell curve master! 🏆','Outstanding. You really understand variation, selection, and statistics.']:p>=.75?['Great work! 🌟','You have a strong grasp of bell curves. Review any missed ideas in the modules.']:p>=.5?['Good progress 👍','Revisit the modules (especially the missions) and try again.']:['Keep exploring 🔍','Work through modules 1–4 and their missions, then take the challenge again.'];
+    card.innerHTML=`<div class="result"><div class="ring"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="66" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="12"/>
+      <circle id="resRing" cx="80" cy="80" r="66" fill="none" stroke="url(#meterGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${2*Math.PI*66}" stroke-dashoffset="${2*Math.PI*66}" style="transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)"/></svg>
+      <b>${Q.score}/${Q.list.length}</b></div><h3>${msg[0]}</h3><p>${msg[1]}<br><span style="font-size:13px">Best streak: 🔥 ${Q.best}</span></p>
+      <button class="btn primary" id="qAgain">↺ Try again (new order)</button></div>`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{const r=$('#resRing');if(r)r.style.strokeDashoffset=2*Math.PI*66*(1-p);}));
+    $('#qAgain').onclick=start;if(Q.score>=10)complete('q1');if(p>=.75)setTimeout(()=>Confetti.burst(200),500);}
+  function drawFig(name,el){const cv=makeCanvas(el);if(!cv.fit())return;const {ctx,w,h}=cv;const L={l:30,r:w-30,t:24,b:h-34};
+    const curveFn=(fn,d0,d1,ymax,col,dash,fill)=>{const X=v=>L.l+(v-d0)/(d1-d0)*(L.r-L.l),Y=y=>L.b-y/ymax*(L.b-L.t);ctx.save();ctx.beginPath();
+      for(let i=0;i<=220;i++){const v=d0+(d1-d0)*i/220;i?ctx.lineTo(X(v),Y(fn(v))):ctx.moveTo(X(v),Y(fn(v)));}
+      if(fill){ctx.lineTo(X(d1),L.b);ctx.lineTo(X(d0),L.b);ctx.closePath();ctx.fillStyle=hexA(col,.15);ctx.fill();ctx.beginPath();for(let i=0;i<=220;i++){const v=d0+(d1-d0)*i/220;i?ctx.lineTo(X(v),Y(fn(v))):ctx.moveTo(X(v),Y(fn(v)));}}
+      if(dash)ctx.setLineDash([6,5]);ctx.strokeStyle=col;ctx.lineWidth=2.6;if(!dash){ctx.shadowColor=col;ctx.shadowBlur=10;}ctx.stroke();ctx.restore();return {X,Y};};
+    const base=()=>{ctx.strokeStyle=C.axis;ctx.beginPath();ctx.moveTo(L.l,L.b+.5);ctx.lineTo(L.r,L.b+.5);ctx.stroke();};
+    const label=(t,x,y,col,al='center')=>{ctx.font=`800 12px ${FONT}`;ctx.fillStyle=col;ctx.textAlign=al;ctx.textBaseline='middle';ctx.fillText(t,x,y);};
+    const xlab=t=>{ctx.font=`700 11px ${FONT}`;ctx.fillStyle=C.dim;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(t,(L.l+L.r)/2,L.b+12);};
+    if(name==='twoCurves'){base();const pk=pdf(0,0,1)*1.1;const a=curveFn(v=>pdf(v,0,1),-7,7,pk,C.teal,false,true);curveFn(v=>pdf(v,0,2.4),-7,7,pk,C.pink,false,true);
+      label('A',a.X(.9),a.Y(pdf(.9,0,1))-10,C.teal,'left');label('B',a.X(3.6),a.Y(pdf(3.6,0,2.4))-12,C.pink);xlab('Trait value →');}
+    else if(name==='directional'){base();const pk=pdf(0,0,.9)*1.12;const a=curveFn(v=>pdf(v,-1.4,1),-5,5,pk,'#cbd5e1',true,false);curveFn(v=>pdf(v,1.5,.9),-5,5,pk,C.amber,false,true);
+      label('Before',a.X(-1.4),a.Y(pdf(0,0,1))-12,'#cbd5e1');label('After',a.X(1.5),a.Y(pdf(0,0,.9))-12,C.amber);xlab('Body color: light → dark');}
+    else if(name==='disruptive'){base();const f2=v=>.5*pdf(v,-2.1,.75)+.5*pdf(v,2.1,.75);const pk=pdf(0,0,.75)*.62;
+      const a=curveFn(v=>pdf(v,0,1.35),-5,5,pk,'#cbd5e1',true,false);curveFn(f2,-5,5,pk,C.pink,false,true);
+      label('Before',a.X(0),a.Y(pdf(0,0,1.35))-12,'#cbd5e1');label('After',a.X(2.1),a.Y(f2(2.1))-12,C.pink);xlab('Beak size: small → large');}
+    else if(name==='beak'){const d0=5.5,d1=13.5,pk=pdf(9.5,9.5,1)*1.12;const a=curveFn(v=>pdf(v,9.5,1),d0,d1,pk,C.sky,false,true);
+      drawAxis(ctx,a.X,d0,d1,L.l,L.r,L.b,{step:1,dec:1});ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.moveTo(a.X(9.5),L.b);ctx.lineTo(a.X(9.5),a.Y(pk/1.12));ctx.stroke();ctx.restore();
+      label('mean 9.5 mm',a.X(9.5),L.t-8,'#fff');}
+    else if(name==='errorbars'){const bars=[{l:'Control',m:24,se:1.6,c:C.teal},{l:'Fertilizer',m:26.2,se:1.7,c:C.pink}];const y0=0,y1=32,Y=v=>L.b-(v-y0)/(y1-y0)*(L.b-L.t);
+      ctx.strokeStyle=C.axis;ctx.beginPath();ctx.moveTo(L.l+20,L.t);ctx.lineTo(L.l+20,L.b);ctx.lineTo(L.r,L.b);ctx.stroke();
+      ctx.font=`500 10.5px ${MONO}`;ctx.fillStyle=C.muted;ctx.textAlign='right';ctx.textBaseline='middle';for(let v=0;v<=30;v+=10)ctx.fillText(v,L.l+14,Y(v));
+      const bw=Math.min(90,(L.r-L.l)/5);bars.forEach((b,i)=>{const cx=L.l+20+(L.r-L.l-20)*(i===0?.33:.67);const gr=ctx.createLinearGradient(0,Y(b.m),0,L.b);gr.addColorStop(0,hexA(b.c,.8));gr.addColorStop(1,hexA(b.c,.2));
+        ctx.fillStyle=gr;topRect(ctx,cx-bw/2,Y(b.m),bw,L.b-Y(b.m),6);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();
+        const a=Y(b.m+2*b.se),c=Y(b.m-2*b.se);ctx.moveTo(cx,a);ctx.lineTo(cx,c);ctx.moveTo(cx-10,a);ctx.lineTo(cx+10,a);ctx.moveTo(cx-10,c);ctx.lineTo(cx+10,c);ctx.stroke();
+        ctx.font=`700 11.5px ${FONT}`;ctx.fillStyle=C.muted;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(b.l,cx,L.b+8);});
+      ctx.save();ctx.translate(12,(L.t+L.b)/2);ctx.rotate(-Math.PI/2);ctx.font=`700 10.5px ${FONT}`;ctx.fillStyle=C.dim;ctx.textAlign='center';ctx.fillText('Height (cm)',0,0);ctx.restore();}
+  }
+  start();
+  return {onShow(){}};
+})();
+
+/* ======================= Boot ======================= */
+renderMissions();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

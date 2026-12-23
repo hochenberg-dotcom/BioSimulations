@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uphill: Active Transport Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a18; --bg2:#0b1230; --panel:rgba(18,26,58,.72); --panel2:rgba(27,37,80,.6);
+  --line:rgba(150,175,255,.16); --line2:rgba(150,175,255,.3);
+  --text:#eaeeff; --muted:#9ba7d4; --dim:#6b77a8;
+  --teal:#2ee6c5; --violet:#8b7bff; --pink:#ff5fa2; --amber:#ffb340; --atp:#ff5f7e;
+  --green:#5ce087; --na:#5b8cff; --k:#ffaa33; --red:#ff5d6c;
+  --r:18px; --shadow:0 20px 60px -20px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text)}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.55;min-height:100vh;overflow-x:hidden;
+  background:
+   radial-gradient(900px 600px at 10% -10%, rgba(139,123,255,.22), transparent 60%),
+   radial-gradient(800px 500px at 100% 10%, rgba(46,230,197,.14), transparent 60%),
+   radial-gradient(900px 700px at 50% 120%, rgba(255,95,162,.12), transparent 60%),
+   var(--bg);}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.15;letter-spacing:-.01em}
+em{font-style:normal;background:linear-gradient(90deg,var(--teal),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+@media (max-width:600px){.wrap{padding:0 16px}}
+
+/* ---------- Header ---------- */
+.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(6,10,24,.72);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:44px;height:44px;flex:none;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--violet),var(--pink));box-shadow:0 8px 24px -6px rgba(139,123,255,.7)}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.brand h1{font-size:22px;white-space:nowrap}
+.brand h1 span{font-weight:500;color:var(--muted);font-size:15px;margin-left:6px}
+.hud{display:flex;align-items:center;gap:12px}
+.rank{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:rgba(46,230,197,.12);color:var(--teal);border:1px solid rgba(46,230,197,.3);white-space:nowrap}
+.xpbar{width:140px;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.xpbar div{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--violet),var(--pink));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.xpnum{font-size:13px;color:var(--muted);white-space:nowrap}.xpnum b{color:var(--text);font-size:16px}
+@media (max-width:760px){.brand h1 span{display:none}.xpbar{width:70px}.rank{display:none}}
+
+/* ---------- Tabs ---------- */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:18px 0 6px}
+.tab{position:relative;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);transition:.25s;overflow:hidden}
+.tab:hover{border-color:var(--line2);transform:translateY(-2px)}
+.tab .tnum{font-family:"Space Grotesk";font-weight:700;font-size:13px;width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--muted)}
+.tab .tl{display:flex;flex-direction:column;min-width:0}
+.tab small{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.tab .tt{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .ring{margin-left:auto;width:22px;height:22px;flex:none;border-radius:50%;background:conic-gradient(var(--teal) calc(var(--p,0)*1%), rgba(255,255,255,.1) 0);display:grid;place-items:center}
+.tab .ring::after{content:"";width:14px;height:14px;border-radius:50%;background:#121a3d}
+.tab.active{background:linear-gradient(135deg,rgba(139,123,255,.28),rgba(46,230,197,.14));border-color:rgba(139,123,255,.6);box-shadow:0 14px 40px -18px rgba(139,123,255,.8)}
+.tab.active .tnum{background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff}
+.tab.active small{color:var(--teal)}
+@media (max-width:860px){.tabs{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:420px){.tab .ring{display:none}.tab{padding:10px}.tab .tt{font-size:13px}}
+
+/* ---------- Layout ---------- */
+.panel{display:none;padding:22px 0 60px;animation:fadeUp .5s ease}
+.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+.section{margin-top:34px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.kicker{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
+.sec-head h3{font-size:26px;margin-top:4px}
+.sec-head p{color:var(--muted);max-width:560px;font-size:15px}
+.hero h2{font-size:clamp(30px,4.4vw,50px);margin:6px 0 14px}
+.hero p.lead{font-size:17.5px;color:#c9d1f5;max-width:620px}
+.def{margin-top:20px;padding:18px 20px;border-radius:16px;border:1px solid rgba(46,230,197,.35);background:linear-gradient(135deg,rgba(46,230,197,.12),rgba(139,123,255,.08));position:relative}
+.def b.tag{position:absolute;top:-11px;left:16px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:var(--teal);color:#04241e;padding:3px 9px;border-radius:99px}
+.def p{font-size:16.5px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:600;font-size:14.5px;background:rgba(255,255,255,.07);border:1px solid var(--line2);transition:.2s;user-select:none}
+.btn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--violet),var(--pink));border-color:transparent;color:#fff;box-shadow:0 10px 28px -10px rgba(255,95,162,.7)}
+.btn.teal{background:linear-gradient(135deg,#1fcfb0,#2aa4e6);border-color:transparent;color:#03201c}
+.btn.on{background:rgba(46,230,197,.18);border-color:var(--teal);color:var(--teal)}
+.btn.off{background:rgba(255,93,108,.12);border-color:rgba(255,93,108,.5);color:#ff9aa4}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.callout{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:14px;background:rgba(255,179,64,.09);border:1px solid rgba(255,179,64,.35)}
+.callout .ic{font-size:22px;line-height:1}
+.nav-foot{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
+
+/* ---------- Analogy ---------- */
+.analogy{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ana{padding:16px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.ana h4{font-size:15px;display:flex;align-items:center;gap:8px}
+.ana p{font-size:13px;color:var(--muted);margin-top:4px}
+.ana svg{width:100%;height:auto;display:block;margin-top:8px}
+@media (max-width:520px){.analogy{grid-template-columns:1fr}}
+
+/* ---------- Simulator ---------- */
+.sim{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}
+@media (max-width:900px){.sim{grid-template-columns:1fr}}
+.canvas-box{position:relative;border-radius:16px;overflow:hidden;background:#0a1028;border:1px solid var(--line)}
+.canvas-box canvas{display:block;width:100%}
+.ctrl{display:flex;flex-direction:column;gap:14px}
+.ctrl .row{display:flex;gap:8px;flex-wrap:wrap}
+.ctrl label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--teal) var(--v,50%),rgba(255,255,255,.1) var(--v,50%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--violet);box-shadow:0 0 0 4px rgba(139,123,255,.25);cursor:grab}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--violet);cursor:grab}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat > div{padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.stat b{display:block;font-family:"Space Grotesk";font-size:26px;line-height:1.1}
+.stat span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.meter{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width .3s}
+.missions{list-style:none;display:flex;flex-direction:column;gap:8px}
+.missions li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);transition:.3s}
+.missions .chk{width:20px;height:20px;flex:none;border-radius:6px;border:2px solid var(--line2);display:grid;place-items:center;font-size:12px;color:transparent;margin-top:1px}
+.missions li.done{border-color:rgba(46,230,197,.45);background:rgba(46,230,197,.08)}
+.missions li.done .chk{background:var(--teal);border-color:var(--teal);color:#03201c}
+.missions li b{display:block;font-size:14px}
+
+/* ---------- Compare table ---------- */
+.compare{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:16px;border:1px solid var(--line)}
+.compare th,.compare td{padding:14px 16px;text-align:left;vertical-align:top;font-size:14.5px;border-bottom:1px solid var(--line)}
+.compare tr:last-child td{border-bottom:none}
+.compare thead th{font-family:"Space Grotesk";font-size:16px}
+.compare thead th:nth-child(2){background:rgba(46,230,197,.12);color:var(--teal)}
+.compare thead th:nth-child(3){background:rgba(255,95,162,.12);color:var(--pink)}
+.compare td:first-child{color:var(--muted);font-weight:600;width:22%;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.compare td:nth-child(3){background:rgba(255,95,162,.04)}
+.tbl-wrap{overflow-x:auto}
+
+/* ---------- Flip cards ---------- */
+.flip{perspective:1000px;height:200px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.flipped .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:18px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .f{background:linear-gradient(160deg,rgba(139,123,255,.18),rgba(18,26,58,.9));justify-content:space-between}
+.flip .f .em{font-size:34px}
+.flip .f h4{font-size:19px}
+.flip .f small{color:var(--muted);font-size:12px}
+.flip .b{background:linear-gradient(160deg,rgba(46,230,197,.16),rgba(18,26,58,.95));transform:rotateY(180deg);font-size:14px;gap:8px;overflow:auto}
+.flip .b .ex{font-size:12.5px;color:var(--teal)}
+
+/* ---------- Sort game ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:10px;min-height:60px;padding:14px;border-radius:16px;border:1px dashed var(--line2);background:rgba(255,255,255,.02)}
+.chip{padding:10px 14px;border-radius:12px;font-size:14px;background:#1a2350;border:1px solid var(--line2);cursor:grab;transition:.2s;user-select:none;max-width:100%}
+.chip:hover{border-color:var(--violet)}
+.chip.sel{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,179,64,.3);transform:translateY(-2px)}
+.chip.right{border-color:var(--green);background:rgba(92,224,135,.14)}
+.chip.wrong{border-color:var(--red);background:rgba(255,93,108,.14)}
+.chip .why{display:none;font-size:12.5px;color:var(--muted);margin-top:4px}
+.chip.wrong .why,.chip.right .why{display:block}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.bin{min-height:180px;border-radius:16px;padding:14px;border:2px dashed var(--line2);transition:.2s;display:flex;flex-direction:column;gap:8px}
+.bin h4{font-size:16px;display:flex;align-items:center;gap:8px}
+.bin.pass{background:rgba(46,230,197,.05)}.bin.act{background:rgba(255,95,162,.05)}
+.bin.hover,.bin.target{border-color:var(--amber);background:rgba(255,179,64,.08)}
+@media (max-width:600px){.bins{grid-template-columns:1fr}}
+
+/* ---------- Phenomenon ---------- */
+.casefile{position:relative;overflow:hidden;padding:28px;border-radius:22px;border:1px solid rgba(255,179,64,.35);background:linear-gradient(135deg,rgba(255,179,64,.14),rgba(255,95,162,.08) 50%,rgba(18,26,58,.8))}
+.casefile .stamp{position:absolute;right:22px;top:18px;font-family:"Space Grotesk";font-weight:700;letter-spacing:.12em;font-size:12px;color:var(--amber);border:2px solid var(--amber);padding:6px 10px;border-radius:8px;transform:rotate(6deg);opacity:.85}
+.casefile h2{font-size:clamp(28px,4vw,44px);margin:8px 0 12px;max-width:760px}
+.casefile p{max-width:760px;color:#d9def7;font-size:16.5px}
+.scene-wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+@media (max-width:900px){.scene-wrap{grid-template-columns:1fr}}
+.scene{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0c1430}
+.scene svg{display:block;width:100%;height:auto}
+.dayctl{padding:16px 18px;border-top:1px solid var(--line);background:rgba(0,0,0,.2)}
+.dayctl .dlabel{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.dayctl .dlabel b{font-family:"Space Grotesk";font-size:22px}
+.readout{display:flex;flex-direction:column;gap:14px}
+.ro .top-line{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px}
+.ro .top-line b{font-family:"Space Grotesk";font-size:16px}
+.soiltest{display:flex;flex-wrap:wrap;gap:8px}
+.soiltest .pill{background:rgba(92,224,135,.1);border-color:rgba(92,224,135,.35);color:#a8f0bf}
+.datatbl{width:100%;border-collapse:collapse;font-size:14px}
+.datatbl th,.datatbl td{padding:10px 12px;text-align:center;border-bottom:1px solid var(--line)}
+.datatbl th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.datatbl tr.hl td{background:rgba(255,179,64,.12);color:#fff;font-weight:600}
+textarea,input[type=text]{width:100%;font:inherit;font-size:15px;color:var(--text);background:rgba(0,0,0,.25);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;resize:vertical;min-height:96px;outline:none;transition:.2s}
+textarea:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(139,123,255,.25)}
+.nw h4{display:flex;align-items:center;gap:8px;font-size:17px;margin-bottom:8px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:14.5px;transition:.2s;width:100%}
+.opt:hover{border-color:var(--line2);background:rgba(255,255,255,.07)}
+.opt .lt{width:26px;height:26px;flex:none;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:13px;background:rgba(255,255,255,.08)}
+.opt.picked{border-color:var(--amber);background:rgba(255,179,64,.1)}
+.opt.picked .lt{background:var(--amber);color:#2a1800}
+.opt.correct{border-color:var(--green);background:rgba(92,224,135,.12)}
+.opt.correct .lt{background:var(--green);color:#052612}
+.opt.incorrect{border-color:var(--red);background:rgba(255,93,108,.1);animation:shake .4s}
+.opt.incorrect .lt{background:var(--red);color:#fff}
+.opts.locked .opt{pointer-events:none}
+.fb{margin-top:10px;font-size:14px;padding:12px 14px;border-radius:12px;display:none}
+.fb.show{display:block}
+.fb.good{background:rgba(92,224,135,.1);border:1px solid rgba(92,224,135,.35)}
+.fb.bad{background:rgba(255,93,108,.08);border:1px solid rgba(255,93,108,.35)}
+.fb.info{background:rgba(139,123,255,.1);border:1px solid rgba(139,123,255,.35)}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.clue{position:relative;min-height:240px;display:flex;flex-direction:column}
+.clue .lock{position:absolute;inset:0;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(160deg,#1c2558,#121a3d);z-index:2;transition:opacity .5s, transform .5s}
+.clue .lock .big{font-size:40px}
+.clue.open .lock{opacity:0;pointer-events:none;transform:scale(1.04)}
+.clue h4{font-size:18px;margin:6px 0 8px}
+.clue .num{font-family:"Space Grotesk";font-size:12px;letter-spacing:.14em;color:var(--amber);font-weight:700}
+.bigstat{font-family:"Space Grotesk";font-size:38px;font-weight:700;background:linear-gradient(90deg,var(--amber),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1;margin:4px 0}
+.dq{margin-top:34px;padding:28px;border-radius:22px;text-align:center;background:radial-gradient(600px 200px at 50% 0%,rgba(139,123,255,.35),transparent),var(--panel);border:1px solid rgba(139,123,255,.45)}
+.dq .kicker{color:var(--violet)}
+.dq h3{font-size:clamp(22px,3vw,32px);margin-top:8px;max-width:820px;margin-left:auto;margin-right:auto}
+
+/* ---------- Pump stage ---------- */
+.stage{position:relative;width:100%;aspect-ratio:16/10;min-height:360px;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(180deg,#0f2a4a 0%,#123456 36%,#2a1840 64%,#24123a 100%);user-select:none;-webkit-user-select:none}
+@media (max-width:600px){.stage{aspect-ratio:auto;height:420px}}
+.zl{position:absolute;left:14px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);z-index:1}
+.zl.o{top:12px}.zl.i{bottom:12px}
+.mem{position:absolute;left:0;right:0;top:38%;height:24%;
+  background:
+   radial-gradient(circle at 50% 50%,#ff9cc4 0 5px,transparent 6px) top left/16px 14px repeat-x,
+   radial-gradient(circle at 50% 50%,#ff9cc4 0 5px,transparent 6px) bottom left/16px 14px repeat-x,
+   repeating-linear-gradient(90deg,rgba(255,180,210,.28) 0 2px,transparent 2px 8px) center/100% 68% no-repeat;
+  opacity:.9}
+.pump{position:absolute;left:50%;top:25%;width:15%;height:50%;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 10px 22px rgba(139,123,255,.55))}
+.pump .sub{position:absolute;top:0;width:52%;height:100%;border-radius:45% 45% 40% 40%;transition:transform .9s cubic-bezier(.5,0,.3,1),background .6s;background:linear-gradient(180deg,#a99cff,#6a59f0)}
+.pump .sub.l{left:-2%}.pump .sub.r{right:-2%}
+.pump.inward .sub.l{transform:rotate(9deg)}.pump.inward .sub.r{transform:rotate(-9deg)}
+.pump.outward .sub.l{transform:rotate(-9deg)}.pump.outward .sub.r{transform:rotate(9deg)}
+.pump.charged .sub{background:linear-gradient(180deg,#ff9dc6,#b44cf0)}
+.pump .plabel{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:11px;font-weight:700;letter-spacing:.1em;white-space:nowrap;color:#d6d0ff}
+.pdot{position:absolute;right:-16px;top:58%;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,#ff7a2f);color:#3a1600;font-weight:800;font-size:12px;display:grid;place-items:center;opacity:0;transform:scale(.3);transition:.4s;z-index:3;box-shadow:0 0 16px rgba(255,140,60,.9)}
+.pdot.on{opacity:1;transform:scale(1)}
+.ion{position:absolute;width:clamp(24px,3.8vw,36px);height:clamp(24px,3.8vw,36px);border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;font-size:clamp(9px,1.2vw,12px);font-weight:800;z-index:4;transition:left .75s cubic-bezier(.4,0,.2,1),top .75s cubic-bezier(.4,0,.2,1),width .6s,height .6s,opacity .6s,font-size .4s;cursor:pointer}
+.ion.na{background:radial-gradient(circle at 35% 30%,#d4e3ff,#4e7dff 60%,#2a4fd0);color:#07164a;box-shadow:0 0 14px rgba(91,140,255,.7)}
+.ion.k{background:radial-gradient(circle at 35% 30%,#fff1cf,#ffaa33 60%,#e07a00);color:#3d1f00;box-shadow:0 0 14px rgba(255,170,51,.7)}
+.ion.live::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid currentColor;opacity:.0;animation:ping 1.6s infinite}
+.ion.na.live::after{border-color:#9dbcff}.ion.k.live::after{border-color:#ffd18a}
+@keyframes ping{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.ion.spent{width:13px;height:13px;font-size:0;opacity:.5;cursor:default;box-shadow:none;z-index:1}
+.ion.bound{cursor:default}
+.ion.bad{animation:shake .4s}
+.dot{position:absolute;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);opacity:.45}
+.dot.na{background:#5b8cff}.dot.k{background:#ffaa33}
+.atp{position:absolute;transform:translate(-50%,-50%);padding:8px 14px;border-radius:999px;font-weight:800;font-size:clamp(11px,1.4vw,14px);background:linear-gradient(135deg,#ff7a9a,#ff3d6e);color:#fff;z-index:5;cursor:pointer;transition:left .6s cubic-bezier(.4,0,.2,1),top .6s cubic-bezier(.4,0,.2,1),opacity .5s,transform .4s;box-shadow:0 0 22px rgba(255,61,110,.7);letter-spacing:.04em}
+.atp .bolt{margin-right:4px}
+.atp.live{animation:glow 1.2s infinite alternate}
+@keyframes glow{from{box-shadow:0 0 10px rgba(255,61,110,.5)}to{box-shadow:0 0 30px rgba(255,61,110,1),0 0 0 6px rgba(255,61,110,.2)}}
+.adp{background:linear-gradient(135deg,#8a8fb8,#5a5f88);box-shadow:none;cursor:default}
+.stage-msg{position:absolute;left:50%;bottom:44%;transform:translate(-50%,0);z-index:8;padding:8px 14px;border-radius:12px;font-size:13.5px;font-weight:600;background:rgba(10,12,30,.92);border:1px solid var(--red);color:#ffc3c9;opacity:0;transition:.3s;pointer-events:none;max-width:86%;text-align:center}
+.stage-msg.show{opacity:1}
+.flash{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,95,162,.45),transparent 40%);opacity:0;transition:opacity .4s}
+.flash.go{opacity:1}
+.steps{list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:s}
+.steps li{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;font-size:14px;color:var(--muted);border:1px solid transparent;transition:.3s}
+.steps li::before{counter-increment:s;content:counter(s);width:24px;height:24px;flex:none;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.06);font-weight:700;font-size:12px}
+.steps li.now{color:var(--text);background:rgba(139,123,255,.14);border-color:rgba(139,123,255,.5)}
+.steps li.now::before{background:var(--violet);color:#fff}
+.steps li.past{color:#b7c0e6}
+.steps li.past::before{content:"✓";background:rgba(46,230,197,.25);color:var(--teal)}
+.narr{padding:16px 18px;border-radius:14px;background:linear-gradient(135deg,rgba(139,123,255,.16),rgba(46,230,197,.06));border:1px solid rgba(139,123,255,.4);min-height:96px}
+.narr b{color:#fff}
+.narr .nt{font-family:"Space Grotesk";font-size:18px;font-weight:700;margin-bottom:4px}
+.battery{height:22px;border-radius:8px;border:2px solid var(--line2);padding:2px;position:relative}
+.battery i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--na),var(--violet),var(--k));width:0;transition:width .4s}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+/* ---------- Application ---------- */
+.app-sim{display:grid;grid-template-columns:1fr 320px;gap:18px}
+@media (max-width:980px){.app-sim{grid-template-columns:1fr}}
+.cond{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:6px 10px;border-radius:99px}
+.hudrow{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none}
+.hudrow .pill{background:rgba(5,8,20,.75);backdrop-filter:blur(6px);color:var(--text)}
+.chartbox{margin-top:12px;padding:12px;border-radius:14px;background:#0a1028;border:1px solid var(--line)}
+.chartbox canvas{display:block;width:100%}
+.plant-mini{display:flex;gap:14px;align-items:center}
+.plant-mini svg{width:96px;flex:none}
+.case{display:flex;flex-direction:column;gap:12px}
+.case .cimg{font-size:40px;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.06)}
+.case h4{font-size:19px}
+.case .q{font-weight:600;font-size:15px}
+.cer label{display:block;font-weight:700;margin:14px 0 6px;font-family:"Space Grotesk";font-size:17px}
+.cer label span{font-family:Inter;font-weight:400;font-size:13px;color:var(--muted);margin-left:6px}
+.expert{display:none;margin-top:16px}
+.expert.show{display:block;animation:fadeUp .5s}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.chain .lnk{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line2);font-size:13.5px;font-weight:600}
+.chain .ar{color:var(--pink);font-weight:800}
+
+/* ---------- Toast / modal / confetti ---------- */
+.toasts{position:fixed;right:18px;bottom:18px;z-index:100;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:rgba(18,24,56,.96);border:1px solid rgba(46,230,197,.5);box-shadow:var(--shadow);font-size:14px;animation:tin .4s cubic-bezier(.2,.8,.2,1)}
+.toast b{font-family:"Space Grotesk";color:var(--teal);font-size:17px}
+@keyframes tin{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
+.confetti{position:fixed;top:-12px;width:10px;height:14px;z-index:200;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.modal{position:fixed;inset:0;z-index:150;display:none;place-items:center;background:rgba(3,5,14,.75);backdrop-filter:blur(6px);padding:16px}
+.modal.show{display:grid}
+.modal .card{max-width:520px;text-align:center;animation:fadeUp .5s}
+.modal .medal{font-size:64px}
+.footer{color:var(--dim);font-size:12.5px;text-align:center;padding:10px 0 30px}
+.footer button{text-decoration:underline;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M3 21 L11 9 L15 14 L23 4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="4" r="2.6" fill="#ffe08a"/></svg>
+      </div>
+      <div>
+        <div class="eyebrow">Honors Biology · Cell Transport</div>
+        <h1>Uphill <span>The Active Transport Lab</span></h1>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="rank" id="rank">Passive Particle</div>
+      <div class="xpbar"><div id="xpFill"></div></div>
+      <div class="xpnum"><b id="xpNum">0</b> XP</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="concept" role="tab"><span class="tnum">01</span><span class="tl"><small>The Concept</small><span class="tt">What Is Active Transport?</span></span><span class="ring" id="ring-c"></span></button>
+    <button class="tab" data-tab="phenom" role="tab"><span class="tnum">02</span><span class="tl"><small>The Phenomenon</small><span class="tt">The Drowning Field</span></span><span class="ring" id="ring-p"></span></button>
+    <button class="tab" data-tab="pump" role="tab"><span class="tnum">03</span><span class="tl"><small>Basic Example</small><span class="tt">The Na⁺/K⁺ Pump</span></span><span class="ring" id="ring-k"></span></button>
+    <button class="tab" data-tab="apply" role="tab"><span class="tnum">04</span><span class="tl"><small>Application</small><span class="tt">Root Rescue Lab</span></span><span class="ring" id="ring-a"></span></button>
+  </nav>
+</div>
+
+<main class="wrap">
+
+<!-- ======================= TAB 1: CONCEPT ======================= -->
+<section class="panel active" id="tab-concept">
+  <div class="grid2 hero">
+    <div>
+      <span class="kicker">01 · The Big Idea</span>
+      <h2>Some molecules have to be pushed <em>uphill.</em></h2>
+      <p class="lead">Left alone, molecules spread out. They drift from where they're crowded to where they're scarce, the way perfume spreads across a room. That's <b>passive transport</b>, and it costs the cell nothing. But living cells often need the opposite: they need to <b>pile molecules up</b> where there are already more. That takes work.</p>
+      <div class="def">
+        <b class="tag">Definition</b>
+        <p><b>Active transport</b> is the movement of molecules across a cell membrane <b>against their concentration gradient</b> (from <span style="color:var(--teal)">low</span> → <span style="color:var(--pink)">high</span> concentration), using <b>energy</b> (usually from <b style="color:var(--atp)">ATP</b>) and a <b>carrier protein</b> called a <i>pump</i>.</p>
+      </div>
+      <div class="callout" style="margin-top:16px">
+        <div class="ic">🌱</div>
+        <div class="small"><b>Mystery ahead:</b> In Tab 02 you'll meet a farm field that's soaked in water and full of nutrients, and the plants in it are <i>starving</i>. Learn the idea here first, then use it to solve the case.</div>
+      </div>
+    </div>
+    <div class="card">
+      <span class="kicker">Think of it like this</span>
+      <div class="analogy" style="margin-top:10px">
+        <div class="ana">
+          <h4><span style="color:var(--teal)">●</span> Passive = Downhill</h4>
+          <p>Like a ball rolling down a hill: no push needed.</p>
+          <svg viewBox="0 0 200 120" aria-label="Ball rolling downhill">
+            <defs><linearGradient id="hillA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ee6c5" stop-opacity=".45"/><stop offset="1" stop-color="#2ee6c5" stop-opacity="0"/></linearGradient></defs>
+            <path d="M10 30 Q 100 40 190 100 L190 120 L10 120 Z" fill="url(#hillA)"/>
+            <path id="pathA" d="M18 22 Q 100 32 182 92" fill="none" stroke="#2ee6c5" stroke-width="2" stroke-dasharray="4 5" opacity=".6"/>
+            <text x="14" y="16" fill="#9ba7d4" font-size="10" font-family="Inter">HIGH</text>
+            <text x="160" y="116" fill="#9ba7d4" font-size="10" font-family="Inter">LOW</text>
+            <circle r="9" fill="#ffb340"><animateMotion dur="2.6s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".5 0 .9 .6"><mpath href="#pathA"/></animateMotion></circle>
+          </svg>
+        </div>
+        <div class="ana">
+          <h4><span style="color:var(--pink)">●</span> Active = Uphill</h4>
+          <p>Like pushing a ball up a hill: needs energy (ATP).</p>
+          <svg viewBox="0 0 200 120" aria-label="Ball pushed uphill with ATP">
+            <defs><linearGradient id="hillB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5fa2" stop-opacity=".45"/><stop offset="1" stop-color="#ff5fa2" stop-opacity="0"/></linearGradient></defs>
+            <path d="M10 30 Q 100 40 190 100 L190 120 L10 120 Z" fill="url(#hillB)"/>
+            <path id="pathB" d="M18 22 Q 100 32 182 92" fill="none" stroke="#ff5fa2" stroke-width="2" stroke-dasharray="4 5" opacity=".6"/>
+            <text x="14" y="16" fill="#9ba7d4" font-size="10" font-family="Inter">HIGH</text>
+            <text x="160" y="116" fill="#9ba7d4" font-size="10" font-family="Inter">LOW</text>
+            <g><animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#pathB"/></animateMotion>
+              <circle r="9" fill="#ffb340"/>
+              <g transform="translate(10,-2)"><path d="M3 -12 L-3 0 L2 0 L-2 10 L7 -3 L2 -3 L5 -12 Z" fill="#ff5f7e"><animate attributeName="opacity" values="1;.3;1" dur=".5s" repeatCount="indefinite"/></path></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <p class="small muted" style="margin-top:12px">A <b>concentration gradient</b> is the "hill": a difference in concentration between two areas. Passive transport goes <i>down</i> it. Active transport climbs <i>up</i> it.</p>
+    </div>
+  </div>
+
+  <!-- Simulator -->
+  <div class="section">
+    <div class="sec-head">
+      <div><span class="kicker">Explore</span><h3>The Gradient Simulator</h3></div>
+      <p>Each yellow dot is a solute molecule. Open the <b>channel</b> to allow diffusion, or power the <b>pump</b> with ATP. Complete both missions.</p>
+    </div>
+    <div class="sim">
+      <div class="canvas-box"><canvas id="gradCanvas" aria-label="Particle simulation of a membrane with a channel and a pump"></canvas></div>
+      <div class="card ctrl" style="padding:18px">
+        <div class="row">
+          <button class="btn sm on" id="gChan">🚪 Channel: OPEN</button>
+          <button class="btn sm off" id="gPump">⚡ Pump: OFF</button>
+        </div>
+        <div>
+          <label><span>ATP supply</span><span id="gAtpLbl">Medium</span></label>
+          <input type="range" id="gAtpSl" min="0" max="10" value="5">
+        </div>
+        <div>
+          <label><span>ATP available</span><span id="gAtpNum">40</span></label>
+          <div class="meter"><i id="gAtpBar" style="background:linear-gradient(90deg,#ff5f7e,#ff9a5f)"></i></div>
+        </div>
+        <div class="stat">
+          <div><span>Outside</span><b id="gOut" style="color:var(--teal)">0</b></div>
+          <div><span>Inside</span><b id="gIn" style="color:var(--violet)">0</b></div>
+        </div>
+        <div class="row">
+          <button class="btn sm" id="gR1">↺ Uneven start</button>
+          <button class="btn sm" id="gR2">↺ Even start</button>
+        </div>
+        <ul class="missions">
+          <li data-m="c-eq"><span class="chk">✓</span><div><b>Mission A: Reach equilibrium</b>Pump off, channel open. Watch an uneven start even out.</div></li>
+          <li data-m="c-pump"><span class="chk">✓</span><div><b>Mission B: Build a gradient</b>Use the pump to pack <b>48+</b> molecules inside. (Hint: what does the open channel do?)</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compare -->
+  <div class="section">
+    <div class="sec-head"><div><span class="kicker">Compare</span><h3>Passive vs. Active Transport</h3></div></div>
+    <div class="tbl-wrap">
+    <table class="compare">
+      <thead><tr><th></th><th>Passive Transport</th><th>Active Transport</th></tr></thead>
+      <tbody>
+        <tr><td>Direction</td><td>High → low concentration<br><span class="muted small">(down the gradient)</span></td><td>Low → high concentration<br><span class="muted small">(against the gradient)</span></td></tr>
+        <tr><td>Energy</td><td>None from the cell. Molecules' own random motion does the work.</td><td>Requires cell energy, usually <b style="color:var(--atp)">ATP</b></td></tr>
+        <tr><td>Proteins</td><td>Sometimes (channels & carriers in <i>facilitated</i> diffusion)</td><td>Always: a <b>pump</b> (carrier protein), or vesicles for bulk transport</td></tr>
+        <tr><td>Outcome</td><td>Gradients <b>shrink</b> until equilibrium is reached</td><td>Gradients are <b>built and maintained</b></td></tr>
+        <tr><td>Examples</td><td>O₂ diffusing into blood · osmosis · glucose into red blood cells</td><td>Na⁺/K⁺ pump · stomach acid H⁺ pump · endocytosis</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- Vocab -->
+  <div class="section">
+    <div class="sec-head"><div><span class="kicker">Vocabulary</span><h3>Tap each card to flip it</h3></div><p id="flipCount" class="small">0 / 6 flipped</p></div>
+    <div class="grid3" id="flips"></div>
+  </div>
+
+  <!-- Sort -->
+  <div class="section">
+    <div class="sec-head">
+      <div><span class="kicker">Challenge</span><h3>Passive or Active? Sort it.</h3></div>
+      <p>Tap a card, then tap a bin (or drag it). Ask yourself: <b>Is it going against the gradient? Does it need energy?</b></p>
+    </div>
+    <div class="chips" id="pool"></div>
+    <div class="bins">
+      <div class="bin pass" data-bin="passive"><h4>🛝 Passive <span class="muted small">(no energy)</span></h4></div>
+      <div class="bin act" data-bin="active"><h4>⚡ Active <span class="muted small">(needs energy)</span></h4></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center">
+      <button class="btn primary" id="sortCheck">Check my sort</button>
+      <button class="btn" id="sortReset">Reset</button>
+      <span id="sortMsg" class="small muted"></span>
+    </div>
+  </div>
+
+  <div class="nav-foot"><span></span><button class="btn primary" data-go="phenom">Next: The Phenomenon →</button></div>
+</section>
+
+<!-- ======================= TAB 2: PHENOMENON ======================= -->
+<section class="panel" id="tab-phenom">
+  <div class="casefile">
+    <div class="stamp">CASE FILE #02</div>
+    <span class="kicker" style="color:var(--amber)">02 · The Phenomenon</span>
+    <h2>The Drowning Field: plants starving in a nutrient bath</h2>
+    <p>After a week of record storms, a soybean field in central Iowa sits under standing water. The farmer tests the soil: it is <b>loaded with potassium and nitrogen</b>, everything a plant needs. Yet within days, the leaves turn <b style="color:#e8d046">yellow</b>, growth stops, and an agronomist diagnoses the plants with <b>nutrient deficiency</b>.</p>
+    <p style="margin-top:10px">How can a plant <b>starve</b> while it is surrounded by food and water?</p>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><div><span class="kicker">Observe</span><h3>Watch the flood unfold</h3></div><p>Drag the slider through the week. Watch the plant and track what's happening <b>below the ground</b>.</p></div>
+    <div class="scene-wrap">
+      <div class="scene">
+        <svg id="sceneSvg" viewBox="0 0 600 380" aria-label="Soybean plant in a flooding field"></svg>
+        <div class="dayctl">
+          <div class="dlabel"><span class="kicker" style="color:var(--amber)">Time since flooding began</span><b id="dayLbl">Day 0</b></div>
+          <input type="range" id="daySl" min="0" max="7" step="0.1" value="0">
+        </div>
+      </div>
+      <div class="card readout">
+        <div>
+          <span class="kicker">Field Sensor Readout</span>
+          <div class="soiltest" style="margin-top:10px">
+            <span class="pill">✔ Soil K⁺: HIGH</span><span class="pill">✔ Soil nitrogen: HIGH</span><span class="pill">✔ Water: PLENTY</span>
+          </div>
+        </div>
+        <div class="ro"><div class="top-line"><span>Soil oxygen (O₂)</span><b id="roO2">21%</b></div><div class="meter"><i id="mO2" style="background:#7fd3ff"></i></div></div>
+        <div class="ro"><div class="top-line"><span>Root cell ATP</span><b id="roATP">100%</b></div><div class="meter"><i id="mATP" style="background:var(--atp)"></i></div></div>
+        <div class="ro"><div class="top-line"><span>K⁺ inside root cells</span><b id="roK">100 mM</b></div><div class="meter"><i id="mK" style="background:var(--k)"></i></div></div>
+        <div class="ro"><div class="top-line"><span>Leaf greenness</span><b id="roG">100%</b></div><div class="meter"><i id="mG" style="background:var(--green)"></i></div></div>
+        <p class="small muted">The soil around the roots stays at about <b>1 mM K⁺</b> the whole time. The nutrients never leave.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><div><span class="kicker">Data</span><h3>Field measurements</h3></div><p class="small">Modeled data, representative of flooding studies on crop plants. The highlighted row follows your slider.</p></div>
+    <div class="card tbl-wrap" style="padding:8px 8px">
+      <table class="datatbl"><thead><tr><th>Day</th><th>Soil O₂ (%)</th><th>Root ATP<br>(% normal)</th><th>Root K⁺ (mM)</th><th>Soil K⁺ (mM)</th><th>Leaf greenness<br>(% normal)</th></tr></thead><tbody id="dataBody"></tbody></table>
+    </div>
+  </div>
+
+  <div class="section grid2">
+    <div class="card nw">
+      <span class="kicker">Notice & Wonder</span>
+      <h4 style="margin-top:6px">👀 What do you notice in the data?</h4>
+      <textarea id="nNotice" placeholder="I notice that when soil oxygen drops..."></textarea>
+      <h4 style="margin-top:16px">🤔 What do you wonder?</h4>
+      <textarea id="nWonder" placeholder="I wonder why the root cells have so much more K⁺ than the soil..."></textarea>
+      <button class="btn teal" id="saveNW" style="margin-top:12px">Save my thinking</button>
+      <span id="nwMsg" class="small muted" style="margin-left:8px"></span>
+    </div>
+    <div class="card">
+      <span class="kicker">Initial Hypothesis</span>
+      <h4 style="margin:6px 0 4px;font-size:19px">Why are the plants starving?</h4>
+      <p class="small muted" style="margin-bottom:12px">Pick your best guess. There's no penalty. You'll test it in the Root Rescue Lab (Tab 04).</p>
+      <div class="opts" id="predOpts"></div>
+      <div class="fb info" id="predFb"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><div><span class="kicker">Investigate</span><h3>Unlock the clues</h3></div><p>Each clue is a piece of evidence. Put them together to explain the phenomenon.</p></div>
+    <div class="grid3">
+      <div class="card clue" id="clue1">
+        <div class="lock"><div class="big">🔒</div><button class="btn primary sm" data-clue="1">Unlock Clue 1</button></div>
+        <span class="num">CLUE 1 · THE CONCENTRATION CLUE</span>
+        <h4>Roots hoard potassium</h4>
+        <div class="bigstat">100×</div>
+        <p class="small">Root cells hold about <b>100 mM</b> K⁺. The soil water around them holds about <b>1 mM</b>. That makes the inside roughly 100 times more concentrated.</p>
+        <p class="small" style="margin-top:10px"><b>Quick check:</b> By <i>diffusion alone</i>, which way would K⁺ move?</p>
+        <div class="row" style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn sm" data-dir="in">Into the root</button>
+          <button class="btn sm" data-dir="out">Out of the root</button>
+        </div>
+        <div class="fb" id="dirFb"></div>
+      </div>
+      <div class="card clue" id="clue2">
+        <div class="lock"><div class="big">🔒</div><button class="btn primary sm" data-clue="2">Unlock Clue 2</button></div>
+        <span class="num">CLUE 2 · THE BREATHING CLUE</span>
+        <h4>Roots need oxygen too</h4>
+        <div class="bigstat">10,000×</div>
+        <p class="small">Root cells are alive, and they carry out <b>cellular respiration</b> using O₂ from tiny air pockets in soil. When water fills those pockets, O₂ has to move through water instead, where it diffuses about <b>10,000 times slower</b> than through air.</p>
+      </div>
+      <div class="card clue" id="clue3">
+        <div class="lock"><div class="big">🔒</div><button class="btn primary sm" data-clue="3">Unlock Clue 3</button></div>
+        <span class="num">CLUE 3 · THE ENERGY CLUE</span>
+        <h4>No oxygen, (almost) no ATP</h4>
+        <div class="bigstat">~30 → 2</div>
+        <p class="small">With oxygen, a cell gets about <b>30+ ATP</b> from each glucose. Without oxygen, it can only make about <b>2 ATP</b> per glucose by fermentation. The cell's energy supply falls by more than 90%.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="dq">
+    <span class="kicker">Driving Question</span>
+    <h3>How can a plant starve for nutrients while sitting in a nutrient-rich bath, and what does that reveal about how cells move molecules?</h3>
+    <p class="muted" style="margin-top:10px">Keep this question in mind. Next, you'll zoom in on a real molecular pump to see how cells move things <i>uphill</i>.</p>
+  </div>
+
+  <div class="nav-foot"><button class="btn" data-go="concept">← The Concept</button><button class="btn primary" data-go="pump">Next: The Na⁺/K⁺ Pump →</button></div>
+</section>
+
+<!-- ======================= TAB 3: PUMP ======================= -->
+<section class="panel" id="tab-pump">
+  <div class="grid2" style="align-items:end">
+    <div>
+      <span class="kicker">03 · Basic Example</span>
+      <h2 style="font-size:clamp(28px,4vw,44px);margin:6px 0 12px">Run the <em>Sodium-Potassium Pump</em> yourself</h2>
+      <p class="lead muted" style="font-size:16.5px">Nearly every animal cell, including yours, uses this protein pump. For every <b style="color:var(--atp)">1 ATP</b>, it moves <b style="color:var(--na)">3 Na⁺ out</b> and <b style="color:var(--k)">2 K⁺ in</b>. Both moves go <b>against</b> their gradients. Your neurons depend on it to send every signal.</p>
+    </div>
+    <div class="legend" style="justify-content:flex-end">
+      <span><i style="background:var(--na)"></i>Na⁺ sodium</span>
+      <span><i style="background:var(--k)"></i>K⁺ potassium</span>
+      <span><i style="background:var(--atp);border-radius:4px"></i>ATP</span>
+      <span><i style="background:#ff7a2f"></i>P = phosphate</span>
+    </div>
+  </div>
+
+  <div class="sim section" style="margin-top:20px;grid-template-columns:1fr 330px">
+    <div>
+      <div class="stage" id="stage">
+        <div class="zl o">Outside the cell · LOTS of Na⁺</div>
+        <div class="zl i">Inside the cell (cytoplasm) · LOTS of K⁺</div>
+        <div class="mem"></div>
+        <div class="pump inward" id="pump"><span class="plabel">Na⁺/K⁺ PUMP</span><div class="sub l"></div><div class="sub r"></div><div class="pdot" id="pdot">P</div></div>
+        <div id="ionLayer"></div>
+        <div class="flash" id="flash"></div>
+        <div class="stage-msg" id="stageMsg"></div>
+      </div>
+      <div class="row" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn" id="autoBtn">▶ Autopilot</button>
+        <button class="btn" id="pumpReset">↺ Reset</button>
+        <span class="pill">Cycles: <b id="cyc" style="color:#fff">0</b></span>
+        <span class="pill">Na⁺ out: <b id="naOut" style="color:var(--na)">0</b></span>
+        <span class="pill">K⁺ in: <b id="kIn" style="color:var(--k)">0</b></span>
+        <span class="pill">ATP spent: <b id="atpSp" style="color:var(--atp)">0</b></span>
+      </div>
+    </div>
+    <div class="ctrl">
+      <div class="narr" id="narr"></div>
+      <ol class="steps" id="steps">
+        <li>3 Na⁺ bind from inside</li>
+        <li>ATP transfers a phosphate to the pump</li>
+        <li>Pump changes shape and releases Na⁺ outside</li>
+        <li>2 K⁺ bind from outside</li>
+        <li>Phosphate leaves, so the pump snaps back</li>
+        <li>K⁺ released inside: cycle complete!</li>
+      </ol>
+      <div class="card" style="padding:16px">
+        <label style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between"><span>Gradient strength</span><span id="batPct">0%</span></label>
+        <div class="battery" style="margin-top:8px"><i id="bat"></i></div>
+        <p class="small muted" style="margin-top:8px">Ions constantly <b>leak back</b> through channels, which drains the gradient. Stop pumping and watch the meter fall. This is why cells must spend ATP <i>nonstop</i>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><div><span class="kicker">Check your understanding</span><h3>Pump Quiz</h3></div><p id="quizScore" class="small"></p></div>
+    <div class="grid2" id="pumpQuiz"></div>
+  </div>
+
+  <div class="nav-foot"><button class="btn" data-go="phenom">← The Phenomenon</button><button class="btn primary" data-go="apply">Next: Root Rescue Lab →</button></div>
+</section>
+
+<!-- ======================= TAB 4: APPLY ======================= -->
+<section class="panel" id="tab-apply">
+  <span class="kicker">04 · Application</span>
+  <h2 style="font-size:clamp(28px,4vw,44px);margin:6px 0 12px">Root Rescue Lab: <em>solve the Drowning Field</em></h2>
+  <p class="lead muted" style="font-size:16.5px;max-width:820px">Zoom into a single <b>root hair cell</b>. Like the Na⁺/K⁺ pump, root cells use <b>ATP-powered pumps</b> to haul K⁺ in from the soil, against a 100× gradient. Control the soil conditions, run experiments, and find out exactly why the field is starving.</p>
+
+  <div class="app-sim section" style="margin-top:20px">
+    <div>
+      <div class="canvas-box">
+        <canvas id="rootCanvas" aria-label="Root hair cell simulation"></canvas>
+        <div class="hudrow"><span class="pill" id="dayPill">Day 0.0</span><span class="pill" id="condPill">☀️ Well-drained soil</span></div>
+      </div>
+      <div class="chartbox">
+        <div class="legend" style="margin-bottom:6px"><span><i style="background:var(--atp)"></i>Root ATP</span><span><i style="background:var(--k)"></i>Root K⁺</span><span><i style="background:var(--green)"></i>Leaf health</span></div>
+        <canvas id="chart"></canvas>
+      </div>
+    </div>
+    <div class="ctrl">
+      <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+        <div>
+          <label><span>Soil oxygen</span><span id="o2Lbl">21%</span></label>
+          <input type="range" id="o2Sl" min="0" max="21" step="0.5" value="21">
+        </div>
+        <div class="row">
+          <button class="btn sm" id="floodBtn">🌧 Flood the field</button>
+          <button class="btn sm" id="drainBtn">☀️ Drain the field</button>
+        </div>
+        <div class="row">
+          <button class="btn sm off" id="poisonBtn">☠️ Respiration inhibitor: OFF</button>
+        </div>
+        <div class="row">
+          <button class="btn sm" id="playBtn">⏸ Pause</button>
+          <button class="btn sm" id="speedBtn">Speed 1×</button>
+          <button class="btn sm" id="simReset">↺ Reset</button>
+        </div>
+        <div class="plant-mini">
+          <svg id="miniPlant" viewBox="0 0 120 150"></svg>
+          <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+            <div class="ro"><div class="top-line"><span class="small">Root ATP</span><b id="aATP">100</b></div><div class="meter"><i id="aATPm" style="background:var(--atp)"></i></div></div>
+            <div class="ro"><div class="top-line"><span class="small">Root K⁺</span><b id="aK">100 mM</b></div><div class="meter"><i id="aKm" style="background:var(--k)"></i></div></div>
+            <div class="ro"><div class="top-line"><span class="small">Leaf health</span><b id="aH">100%</b></div><div class="meter"><i id="aHm" style="background:var(--green)"></i></div></div>
+          </div>
+        </div>
+      </div>
+      <ul class="missions" id="appMissions">
+        <li data-m="a-m1"><span class="chk">✓</span><div><b>1 · Baseline</b>Run healthy, well-drained conditions (O₂ ≥ 18%) for 2 days.</div></li>
+        <li data-m="a-m2"><span class="chk">✓</span><div><b>2 · Flood it</b>Drop soil O₂ below 3% and watch ATP crash below 25.</div></li>
+        <li data-m="a-m3"><span class="chk">✓</span><div><b>3 · Starvation</b>Keep it flooded until root K⁺ falls below 30 mM.</div></li>
+        <li data-m="a-m4"><span class="chk">✓</span><div><b>4 · Rescue</b>After flooding, drain the field and restore K⁺ above 80 mM.</div></li>
+        <li data-m="a-m5"><span class="chk">✓</span><div><b>5 · Control experiment</b>Plenty of O₂ but add the inhibitor. Is it the water, or the ATP?</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CER -->
+  <div class="section grid2">
+    <div class="card cer">
+      <span class="kicker">Explain the Phenomenon</span>
+      <h3 style="font-size:24px;margin-top:4px">Claim · Evidence · Reasoning</h3>
+      <div class="fb info show" id="yourPred" style="margin-top:12px"></div>
+      <label for="cerC">Claim <span>Why do flooded plants starve?</span></label>
+      <textarea id="cerC" placeholder="Flooded plants show nutrient deficiency because..."></textarea>
+      <label for="cerE">Evidence <span>Use data from the lab and the field.</span></label>
+      <textarea id="cerE" placeholder="When soil O₂ dropped below 3%, root ATP fell to... and root K⁺ fell from ... to ..."></textarea>
+      <label for="cerR">Reasoning <span>Connect it to active transport.</span></label>
+      <textarea id="cerR" placeholder="Root cells need active transport because K⁺ is more concentrated inside than outside, so..."></textarea>
+      <button class="btn primary" id="cerBtn" style="margin-top:14px">Submit & compare to an expert</button>
+      <span id="cerMsg" class="small muted" style="margin-left:8px"></span>
+    </div>
+    <div class="card">
+      <span class="kicker">The Causal Chain</span>
+      <h3 style="font-size:24px;margin-top:4px">From a flood to a yellow leaf</h3>
+      <p class="small muted" style="margin-top:6px">Submit your CER to unlock the expert explanation.</p>
+      <div class="expert" id="expert">
+        <div class="chain">
+          <span class="lnk">🌧 Flooding</span><span class="ar">→</span>
+          <span class="lnk">Water fills soil air pockets</span><span class="ar">→</span>
+          <span class="lnk">O₂ can't reach roots</span><span class="ar">→</span>
+          <span class="lnk">Cellular respiration stalls</span><span class="ar">→</span>
+          <span class="lnk" style="border-color:var(--atp)">⚡ ATP crashes</span><span class="ar">→</span>
+          <span class="lnk" style="border-color:var(--violet)">Pumps stop</span><span class="ar">→</span>
+          <span class="lnk" style="border-color:var(--k)">K⁺ can't move in against its gradient (and leaks out)</span><span class="ar">→</span>
+          <span class="lnk" style="border-color:#e8d046">🍂 Nutrient deficiency</span>
+        </div>
+        <p style="margin-top:16px;font-size:15px">Root cells hold about <b>100×</b> more K⁺ than soil water, so diffusion would actually carry K⁺ <i>out</i>. To take in nutrients, roots must use <b>active transport</b>: ATP-powered pumps (mainly H⁺ pumps that drive nutrient carriers) push nutrients <b>uphill</b>. Flooding cuts off O₂, cellular respiration makes far less ATP, and the pumps lose power. The nutrients are sitting right there in the soil, but the plant can't pull them in.</p>
+        <p class="small muted" style="margin-top:10px"><b>The inhibitor experiment is the key control:</b> with plenty of O₂ (no flood), blocking ATP production still starved the plant. That shows the problem is the <b>missing energy</b>, not the water itself.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cases -->
+  <div class="section">
+    <div class="sec-head"><div><span class="kicker">Transfer</span><h3>Case Files: active transport in <em>your</em> body</h3></div><p>Same principle, new situations. Solve all three.</p></div>
+    <div class="grid3" id="cases"></div>
+  </div>
+
+  <div class="nav-foot"><button class="btn" data-go="pump">← The Na⁺/K⁺ Pump</button><button class="btn primary" id="finishBtn">🏆 Check my progress</button></div>
+</section>
+</main>
+
+<div class="footer">Uphill · Active Transport Lab · Progress saves in this browser. <button id="resetAll">Reset all progress</button></div>
+
+<div class="toasts" id="toasts"></div>
+<div class="modal" id="modal"><div class="card" id="modalCard"></div></div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a);
+const DPR=()=>Math.min(window.devicePixelRatio||1,2);
+
+/* ================= State & XP ================= */
+const XP={'c-eq':40,'c-pump':40,'c-cards':30,'c-sort':100,
+ 'p-notice':30,'p-predict':30,'p-clue1':20,'p-clue2':20,'p-clue3':20,'p-dir':40,
+ 'k-cycle1':100,'k-cycle5':60,'k-q0':25,'k-q1':25,'k-q2':25,'k-q3':25,
+ 'a-m1':40,'a-m2':40,'a-m3':40,'a-m4':40,'a-m5':40,'a-cer':60,'a-case0':40,'a-case1':40,'a-case2':40};
+const TOTAL=Object.values(XP).reduce((a,b)=>a+b,0);
+const RANKS=[[0,'Passive Particle'],[200,'Gradient Rookie'],[450,'Pump Operator'],[750,'Transport Engineer'],[TOTAL,'Membrane Master']];
+const KEY='uphill-active-transport-v1';
+let S={xp:{},notes:{},pred:null,cer:{}};
+try{const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S,JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function xpTotal(){return Object.keys(S.xp).reduce((a,k)=>a+(XP[k]||0),0)}
+function hud(){
+  const t=xpTotal(); $('#xpNum').textContent=t; $('#xpFill').style.width=(t/TOTAL*100)+'%';
+  let r=RANKS[0][1]; RANKS.forEach(([n,name])=>{if(t>=n)r=name}); $('#rank').textContent=r;
+  [['c','ring-c'],['p','ring-p'],['k','ring-k'],['a','ring-a']].forEach(([p,id])=>{
+    const keys=Object.keys(XP).filter(k=>k[0]===p); const got=keys.filter(k=>S.xp[k]).length;
+    $('#'+id).style.setProperty('--p',Math.round(got/keys.length*100));
+  });
+  $$('.missions li').forEach(li=>li.classList.toggle('done',!!S.xp[li.dataset.m]));
+}
+function award(k,msg){
+  if(S.xp[k]) return; S.xp[k]=1; save(); hud();
+  toast(`+${XP[k]} XP`,msg);
+  if(Object.keys(XP).every(x=>S.xp[x])) setTimeout(finale,900);
+}
+function toast(big,msg){
+  const t=document.createElement('div'); t.className='toast'; t.innerHTML=`<b>${big}</b><span>${msg}</span>`;
+  $('#toasts').appendChild(t); setTimeout(()=>{t.style.transition='.4s';t.style.opacity=0;t.style.transform='translateY(10px)'},2600); setTimeout(()=>t.remove(),3100);
+}
+function confetti(n=90){
+  const cols=['#2ee6c5','#8b7bff','#ff5fa2','#ffb340','#5b8cff','#5ce087'];
+  for(let i=0;i<n;i++){const c=document.createElement('div');c.className='confetti';
+    c.style.left=rand(0,100)+'vw';c.style.background=cols[i%cols.length];c.style.animationDuration=rand(1.8,3.4)+'s';c.style.animationDelay=rand(0,.5)+'s';
+    c.style.borderRadius=Math.random()<.4?'50%':'2px';document.body.appendChild(c);setTimeout(()=>c.remove(),4200);}
+}
+function modal(html){$('#modalCard').innerHTML=html;$('#modal').classList.add('show');}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.close!==undefined)$('#modal').classList.remove('show')});
+function finale(){confetti(160);modal(`<div class="medal">🏆</div><span class="kicker">All missions complete</span><h2 style="font-size:30px;margin:8px 0">Membrane Master</h2><p class="muted">You explained a real-world phenomenon using active transport: gradients, pumps, and the ATP that powers them. Outstanding work.</p><p style="margin-top:12px;font-family:'Space Grotesk';font-size:22px">${xpTotal()} / ${TOTAL} XP</p><button class="btn primary" data-close style="margin-top:16px">Close</button>`)}
+$('#finishBtn').addEventListener('click',()=>{
+  const missing=Object.keys(XP).filter(k=>!S.xp[k]);
+  if(!missing.length){finale();return}
+  const names={c:'01 Concept',p:'02 Phenomenon',k:'03 Na⁺/K⁺ Pump',a:'04 Root Rescue Lab'}; const by={};
+  missing.forEach(k=>by[k[0]]=(by[k[0]]||0)+1);
+  modal(`<div class="medal">🧭</div><h2 style="font-size:26px;margin:8px 0">Almost there!</h2><p class="muted">You have <b>${xpTotal()}</b> of ${TOTAL} XP. Remaining tasks:</p><ul style="list-style:none;margin:14px 0;display:flex;flex-direction:column;gap:6px">${Object.entries(by).map(([p,n])=>`<li class="pill" style="justify-content:center">${names[p]}: ${n} left</li>`).join('')}</ul><button class="btn primary" data-close>Keep going</button>`);
+});
+$('#resetAll').addEventListener('click',()=>{if(confirm('Reset all progress and answers?')){S={xp:{},notes:{},pred:null,cer:{}};save();location.reload();}});
+
+/* ================= Tabs ================= */
+let current='concept'; const resizers=[];
+function showTab(t){
+  current=t;
+  $$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+t));
+  window.scrollTo({top:0,behavior:'smooth'});
+  requestAnimationFrame(()=>resizers.forEach(f=>f()));
+  if(t==='apply') renderPred();
+}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go)));
+window.addEventListener('resize',()=>resizers.forEach(f=>f()));
+function sliderFill(el){const v=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--v',v+'%')}
+$$('input[type=range]').forEach(el=>{sliderFill(el);el.addEventListener('input',()=>sliderFill(el))});
+
+/* ================= Generic MCQ ================= */
+function mcq(container,q,key,onRight){
+  const wrap=document.createElement('div');
+  wrap.innerHTML=`<p class="q" style="font-weight:600;margin-bottom:10px">${q.q}</p><div class="opts"></div><div class="fb"></div>`;
+  const opts=$('.opts',wrap), fb=$('.fb',wrap);
+  q.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<span class="lt">${'ABCD'[i]}</span><span>${o}</span>`;
+    b.addEventListener('click',()=>{
+      if(i===q.a){b.classList.add('correct');opts.classList.add('locked');fb.className='fb good show';fb.innerHTML='✅ <b>Correct.</b> '+q.why;award(key,'Correct answer!');onRight&&onRight();}
+      else{b.classList.remove('incorrect');void b.offsetWidth;b.classList.add('incorrect');fb.className='fb bad show';fb.innerHTML='❌ <b>Not quite.</b> '+(q.fb&&q.fb[i]?q.fb[i]:'Try again.');}
+    });opts.appendChild(b);});
+  if(S.xp[key]){const c=opts.children[q.a];c.classList.add('correct');opts.classList.add('locked');fb.className='fb good show';fb.innerHTML='✅ <b>Correct.</b> '+q.why;}
+  container.appendChild(wrap);
+}
+
+/* ================= TAB 1: Gradient sim ================= */
+(function(){
+  const cv=$('#gradCanvas'), ctx=cv.getContext('2d');
+  let W=600,H=360, parts=[], chanOpen=true, pumpOn=false, atp=40, regen=5, pumpT=0, pumpGlow=0, hadGap=false;
+  const R=5, N=60;
+  function size(){const w=cv.parentElement.clientWidth||600;H=w<520?320:380;W=w;cv.width=W*DPR();cv.height=H*DPR();cv.style.height=H+'px';ctx.setTransform(DPR(),0,0,DPR(),0,0);}
+  resizers.push(size); size();
+  const mx=()=>W/2, mh=14, chY=()=>H*.3, chH=24, pY=()=>H*.72, pH=28;
+  function reset(outN){parts=[];for(let i=0;i<N;i++){const out=i<outN;const a=rand(0,Math.PI*2),sp=rand(60,110);
+    parts.push({x:out?rand(R+4,mx()-mh-R-4):rand(mx()+mh+R+4,W-R-4),y:rand(R+4,H-R-4),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:-1});}
+    hadGap=Math.abs(outN-(N-outN))>=20;}
+  reset(50);
+  function setBtns(){const c=$('#gChan'),p=$('#gPump');c.textContent='🚪 Channel: '+(chanOpen?'OPEN':'CLOSED');c.className='btn sm '+(chanOpen?'on':'off');
+    p.textContent='⚡ Pump: '+(pumpOn?'ON':'OFF');p.className='btn sm '+(pumpOn?'on':'off');}
+  $('#gChan').onclick=()=>{chanOpen=!chanOpen;setBtns()}; $('#gPump').onclick=()=>{pumpOn=!pumpOn;setBtns()};
+  $('#gR1').onclick=()=>reset(50); $('#gR2').onclick=()=>reset(30);
+  const lbls=['None','Very low','Very low','Low','Low','Medium','Medium','High','High','Very high','Max'];
+  $('#gAtpSl').oninput=e=>{regen=+e.target.value;$('#gAtpLbl').textContent=lbls[regen];sliderFill(e.target)};
+  setBtns();
+  let last=performance.now();
+  function step(now){
+    const dt=Math.min(.04,(now-last)/1000); last=now;
+    if(current==='concept'){update(dt);draw();}
+    requestAnimationFrame(step);
+  }
+  function update(dt){
+    atp=Math.min(60,atp+regen*1.1*dt);
+    const M=mx(), cy=chY(), py=pY();
+    for(const p of parts){
+      if(p.t>=0){p.t+=dt/0.7;const k=clamp(p.t,0,1);
+        if(k<.5){const q=k/.5;p.x=p.sx+(M-mh-8-p.sx)*q;p.y=p.sy+(py-p.sy)*q;}else{const q=(k-.5)/.5;p.x=M-mh-8+(p.ex-(M-mh-8))*q;p.y=py+(p.ey-py)*q;}
+        if(p.t>=1)p.t=-1; continue;}
+      let nx=p.x+p.vx*dt, ny=p.y+p.vy*dt;
+      if(ny<R||ny>H-R){p.vy*=-1;ny=clamp(ny,R,H-R)}
+      if(nx<R||nx>W-R){p.vx*=-1;nx=clamp(nx,R,W-R)}
+      const inBand=x=>x>M-mh-R&&x<M+mh+R;
+      if(inBand(nx)){
+        const gap=chanOpen&&Math.abs(ny-cy)<chH-R;
+        if(!gap){ if(inBand(p.x)&&chanOpen&&Math.abs(p.y-cy)<chH-R){p.vy*=-1;ny=p.y}else{p.vx*=-1;nx=p.x} }
+      }
+      p.x=nx;p.y=ny;
+    }
+    // pump
+    pumpGlow=Math.max(0,pumpGlow-dt*2.5);
+    if(pumpOn){pumpT+=dt; if(pumpT>.32&&atp>=1){pumpT=0;
+      let best=null,bd=1e9; for(const p of parts){if(p.t>=0||p.x>M)continue;const d=Math.hypot(p.x-(M-mh),p.y-py);if(d<bd&&d<170){bd=d;best=p}}
+      if(best){atp-=1;best.t=0;best.sx=best.x;best.sy=best.y;best.ex=M+mh+rand(20,60);best.ey=py+rand(-40,40);const a=rand(-1,1);best.vx=Math.abs(Math.cos(a))*90;best.vy=Math.sin(a)*90;pumpGlow=1;}
+    }}
+    // stats
+    let o=0,i=0; for(const p of parts){(p.x<M?o++:i++)}
+    $('#gOut').textContent=o;$('#gIn').textContent=i;$('#gAtpNum').textContent=Math.floor(atp);$('#gAtpBar').style.width=(atp/60*100)+'%';
+    if(Math.abs(o-i)>=20)hadGap=true;
+    if(!pumpOn&&chanOpen&&hadGap&&Math.abs(o-i)<=4)award('c-eq','Equilibrium reached: diffusion evened things out!');
+    if(i>=48)award('c-pump','You built a gradient with active transport!');
+  }
+  function draw(){
+    const M=mx(),cy=chY(),py=pY();
+    ctx.clearRect(0,0,W,H);
+    let g=ctx.createLinearGradient(0,0,M,0);g.addColorStop(0,'rgba(46,230,197,.10)');g.addColorStop(1,'rgba(46,230,197,.02)');ctx.fillStyle=g;ctx.fillRect(0,0,M,H);
+    g=ctx.createLinearGradient(M,0,W,0);g.addColorStop(0,'rgba(139,123,255,.03)');g.addColorStop(1,'rgba(139,123,255,.12)');ctx.fillStyle=g;ctx.fillRect(M,0,W-M,H);
+    ctx.font='700 11px Inter';ctx.fillStyle='rgba(46,230,197,.75)';ctx.fillText('OUTSIDE CELL',14,22);
+    ctx.fillStyle='rgba(170,160,255,.85)';ctx.textAlign='right';ctx.fillText('INSIDE CELL',W-14,22);ctx.textAlign='left';
+    // membrane
+    for(let y=6;y<H;y+=11){
+      if(Math.abs(y-cy)<chH+10||Math.abs(y-py)<pH+12)continue;
+      ctx.strokeStyle='rgba(255,170,205,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(M-mh+4,y);ctx.lineTo(M-2,y);ctx.moveTo(M+2,y);ctx.lineTo(M+mh-4,y);ctx.stroke();
+      ctx.fillStyle='#ff9cc4';ctx.beginPath();ctx.arc(M-mh,y,4.2,0,7);ctx.arc(M+mh,y,4.2,0,7);ctx.fill();
+    }
+    // channel
+    ctx.fillStyle='#22c7aa';
+    rr(M-mh-4,cy-chH-16,mh*2+8,16,6);rr(M-mh-4,cy+chH,mh*2+8,16,6);
+    ctx.font='700 10px Inter';ctx.fillStyle='#7ff5df';ctx.textAlign='center';ctx.fillText('CHANNEL',M,cy-chH-22);
+    if(!chanOpen){ctx.fillStyle='rgba(255,93,108,.85)';rr(M-4,cy-chH,8,chH*2,3);}
+    // pump
+    ctx.save();ctx.shadowColor='rgba(255,95,162,'+(.3+pumpGlow*.7)+')';ctx.shadowBlur=10+pumpGlow*30;
+    const pg=ctx.createLinearGradient(0,py-pH,0,py+pH);pg.addColorStop(0,pumpOn?'#b39cff':'#5a5880');pg.addColorStop(1,pumpOn?'#ff5fa2':'#3d3b5e');
+    ctx.fillStyle=pg;rr(M-mh-8,py-pH-6,mh*2+16,pH*2+12,14);ctx.restore();
+    ctx.fillStyle='#fff';ctx.font='800 10px Inter';ctx.fillText('PUMP',M,py+4);
+    ctx.fillStyle=pumpOn?'#ffb3cc':'#8a8fb8';ctx.font='700 10px Inter';ctx.fillText(pumpOn?'⚡ ATP':'off',M,py+pH+22);ctx.textAlign='left';
+    // particles
+    for(const p of parts){ctx.beginPath();ctx.fillStyle=p.t>=0?'#ff9ec3':'#ffc54d';ctx.shadowColor=p.t>=0?'#ff5fa2':'#ffb340';ctx.shadowBlur=8;ctx.arc(p.x,p.y,R,0,7);ctx.fill();}
+    ctx.shadowBlur=0;
+  }
+  function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.fill();}
+  requestAnimationFrame(step);
+})();
+
+/* ================= Flip cards ================= */
+(function(){
+  const cards=[
+    ['📉','Concentration Gradient','A difference in concentration between two areas. Molecules naturally move "down" it, from high to low.','Ex: more Na⁺ outside a neuron than inside.'],
+    ['⚡','ATP','Adenosine triphosphate, the cell\'s energy currency. Cells make most ATP through cellular respiration, which needs O₂.','Breaking off a phosphate releases usable energy.'],
+    ['🚰','Pump (Carrier Protein)','A membrane protein that binds specific molecules and changes shape to move them across the membrane against their gradient.','Ex: Na⁺/K⁺ pump, H⁺ pump.'],
+    ['1️⃣','Primary Active Transport','ATP powers the pump <b>directly</b>. A phosphate from ATP attaches to the pump and changes its shape.','Ex: Na⁺/K⁺ pump in every animal cell.'],
+    ['2️⃣','Secondary Active Transport','Uses a gradient that a pump already built. One molecule flows downhill and drags another uphill with it (cotransport).','Ex: intestine cells pull in glucose using the Na⁺ gradient.'],
+    ['📦','Endocytosis & Exocytosis','Bulk transport. The membrane wraps large particles into vesicles to bring them in (endo) or release them (exo). Uses energy.','Ex: white blood cells engulfing bacteria.']
+  ];
+  const box=$('#flips'); const seen=new Set();
+  cards.forEach((c,i)=>{const d=document.createElement('div');d.className='flip';d.tabIndex=0;d.setAttribute('role','button');
+    d.innerHTML=`<div class="in"><div class="f"><div class="em">${c[0]}</div><div><h4>${c[1]}</h4><small>Tap to reveal ↻</small></div></div><div class="b"><b>${c[1]}</b><span>${c[2]}</span><span class="ex">${c[3]}</span></div></div>`;
+    const go=()=>{d.classList.toggle('flipped');seen.add(i);$('#flipCount').textContent=seen.size+' / 6 flipped';if(seen.size===6)award('c-cards','Vocabulary unlocked!')};
+    d.addEventListener('click',go);d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});box.appendChild(d);});
+})();
+
+/* ================= Sort game ================= */
+(function(){
+  const items=[
+    ['O₂ diffuses from the lungs into the blood','passive','O₂ moves from high (lungs) to low (blood). No energy needed.'],
+    ['Root cells absorb K⁺ from soil that has LESS K⁺ than the cell','active','Low → high = against the gradient. Needs ATP.'],
+    ['Water enters a cell by osmosis','passive','Osmosis is diffusion of water. It is passive.'],
+    ['A neuron moves 3 Na⁺ out to where Na⁺ is already concentrated','active','This is the Na⁺/K⁺ pump, powered by ATP.'],
+    ['Glucose enters a red blood cell through a carrier protein, from high to low','passive','Facilitated diffusion uses a protein but goes downhill, so no energy.'],
+    ['Stomach cells pump H⁺ into the stomach, making it very acidic','active','H⁺ is pumped into the stomach, which already has far more H⁺. Needs ATP.'],
+    ['A white blood cell engulfs a whole bacterium','active','Endocytosis is bulk transport and requires energy.'],
+    ['CO₂ leaves a body cell and enters the blood','passive','CO₂ is more concentrated in the cell, so it diffuses out.'],
+    ['Thyroid cells collect iodide that is already more concentrated inside','active','Moving iodide toward a higher concentration requires energy.']
+  ];
+  const pool=$('#pool'); let sel=null;
+  function build(){pool.innerHTML='';$$('.bin .chip').forEach(c=>c.remove());$('#sortMsg').textContent='';
+    items.map((x,i)=>i).sort(()=>Math.random()-.5).forEach(i=>{const c=document.createElement('div');c.className='chip';c.draggable=true;c.dataset.i=i;
+      c.innerHTML=`${items[i][0]}<div class="why">${items[i][2]}</div>`;
+      c.addEventListener('click',e=>{e.stopPropagation();if(sel===c){c.classList.remove('sel');sel=null;return}$$('.chip.sel').forEach(x=>x.classList.remove('sel'));sel=c;c.classList.add('sel');$$('.bin').forEach(b=>b.classList.add('target'));});
+      c.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',i);sel=c});
+      pool.appendChild(c);});}
+  function place(bin){if(!sel)return;sel.classList.remove('sel','right','wrong');bin.appendChild(sel);sel=null;$$('.bin').forEach(b=>b.classList.remove('target'));}
+  $$('.bin').forEach(b=>{b.addEventListener('click',()=>place(b));
+    b.addEventListener('dragover',e=>{e.preventDefault();b.classList.add('hover')});b.addEventListener('dragleave',()=>b.classList.remove('hover'));
+    b.addEventListener('drop',e=>{e.preventDefault();b.classList.remove('hover');place(b)});});
+  pool.addEventListener('click',()=>place(pool));
+  pool.addEventListener('dragover',e=>e.preventDefault());pool.addEventListener('drop',e=>{e.preventDefault();place(pool)});
+  $('#sortCheck').onclick=()=>{
+    let right=0,placed=0;$$('.bin').forEach(b=>$$('.chip',b).forEach(c=>{placed++;const ok=items[c.dataset.i][1]===b.dataset.bin;c.classList.toggle('right',ok);c.classList.toggle('wrong',!ok);if(ok)right++;}));
+    const m=$('#sortMsg');
+    if(placed<items.length){m.textContent=`${right} correct so far. Sort all ${items.length} cards.`;return}
+    if(right===items.length){m.innerHTML='<b style="color:var(--green)">Perfect sort! 🎉</b>';award('c-sort','Perfect Passive vs. Active sort!');confetti(60)}
+    else m.textContent=`${right} / ${items.length} correct. Read the red cards' hints, move them, and check again.`;
+  };
+  $('#sortReset').onclick=build; build();
+})();
+
+/* ================= TAB 2: Phenomenon ================= */
+const phen={o2:d=>d<=0?21:Math.max(.5,21*Math.exp(-1.6*d)),
+  atp(d){return 100*(.07+.93*Math.min(1,this.o2(d)/21))},
+  k:d=>100*(.22+.78*Math.exp(-.45*d)),
+  g:d=>100-60*(1-Math.exp(-.35*d))};
+function leafColor(h){h=clamp(h,0,100);const L=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+  const green=[63,207,106],yellow=[232,208,70],brown=[170,120,55];
+  const c=h>=50?L(yellow,green,(h-50)/50):L(brown,yellow,h/50);return `rgb(${c})`;}
+function plantMarkup(cx,ground,scale,cls){
+  const s=scale; const leaves=[[-1,.25],[1,.38],[-1,.52],[1,.64],[-1,.78],[1,.9]];
+  let m=`<path d="M${cx} ${ground} C ${cx-6*s} ${ground-60*s}, ${cx+6*s} ${ground-100*s}, ${cx} ${ground-140*s}" stroke="#4aa35e" stroke-width="${5*s}" fill="none" stroke-linecap="round"/>`;
+  leaves.forEach(([side,t])=>{const y=ground-140*s*t, x=cx+side*28*s, rot=side*-25;
+    m+=`<line x1="${cx}" y1="${y+6*s}" x2="${x-side*10*s}" y2="${y+2*s}" stroke="#4aa35e" stroke-width="${2.2*s}"/>`;
+    m+=`<ellipse class="${cls}" cx="${x}" cy="${y}" rx="${20*s}" ry="${9*s}" transform="rotate(${rot} ${x} ${y})" fill="#3fcf6a" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`;});
+  m+=`<ellipse class="${cls}" cx="${cx}" cy="${ground-150*s}" rx="${9*s}" ry="${16*s}" fill="#3fcf6a"/>`;
+  return m;
+}
+(function(){
+  const svg=$('#sceneSvg'), G=225;
+  let rain='';for(let i=0;i<46;i++){const x=rand(0,600),d=rand(.5,1.1),dl=rand(0,1.2);rain+=`<line x1="${x}" y1="-20" x2="${x-6}" y2="0" stroke="#9fd0ff" stroke-width="1.6" opacity=".7"><animateTransform attributeName="transform" type="translate" from="0 0" to="-40 260" dur="${d}s" begin="${dl}s" repeatCount="indefinite"/></line>`;}
+  let o2='';for(let i=0;i<18;i++){const x=rand(180,420),y=rand(250,360);o2+=`<g class="o2b"><circle cx="${x}" cy="${y}" r="${rand(5,8)}" fill="none" stroke="#bfe8ff" stroke-width="1.5"/><text x="${x}" y="${y+3}" font-size="7" fill="#bfe8ff" text-anchor="middle" font-family="Inter" font-weight="700">O₂</text></g>`;}
+  let kd='';for(let i=0;i<26;i++){kd+=`<circle cx="${rand(20,580)}" cy="${rand(240,370)}" r="3.2" fill="#ffaa33" opacity=".85"/>`;}
+  let roots='';[[-60,330],[-30,355],[0,365],[30,350],[60,328],[-90,300],[90,300]].forEach(([dx,y])=>{roots+=`<path d="M300 ${G} Q ${300+dx*.4} ${G+40} ${300+dx} ${y}" stroke="#d9b98a" stroke-width="2.4" fill="none"/>`;});
+  svg.innerHTML=`<defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sk1" offset="0" stop-color="#3d7cc9"/><stop id="sk2" offset="1" stop-color="#9cd2ff"/></linearGradient>
+    <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4528"/><stop offset="1" stop-color="#3b2414"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa9e6" stop-opacity=".75"/><stop offset="1" stop-color="#2b5e8f" stop-opacity=".85"/></linearGradient>
+    </defs>
+    <rect width="600" height="380" fill="url(#sky)"/>
+    <circle id="sun" cx="510" cy="60" r="30" fill="#ffe27a"/>
+    <g id="clouds" opacity="0"><ellipse cx="140" cy="50" rx="90" ry="30" fill="#5d6a86"/><ellipse cx="210" cy="40" rx="70" ry="28" fill="#6c7894"/><ellipse cx="420" cy="55" rx="110" ry="32" fill="#56627e"/><ellipse cx="520" cy="45" rx="70" ry="26" fill="#68748f"/></g>
+    <g id="rain" opacity="0">${rain}</g>
+    <path d="M0 ${G} Q 150 ${G-12} 300 ${G} T 600 ${G} V380 H0Z" fill="url(#soil)"/>
+    <rect id="satur" x="0" y="${G}" width="600" height="${380-G}" fill="#2b6aa8" opacity="0"/>
+    ${kd}
+    <g id="o2g">${o2}</g>
+    ${roots}
+    <g id="plantG">${plantMarkup(300,G,1,'leaf')}</g>
+    <rect id="water" x="0" y="${G}" width="600" height="0" fill="url(#water)"/>
+    <g font-family="Inter" font-size="11" font-weight="700"><text x="14" y="${G+20}" fill="rgba(255,255,255,.75)">SOIL</text><text id="rootLbl" x="372" y="${G+70}" fill="#ffe1b0">roots</text></g>`;
+  const body=$('#dataBody');[0,1,2,3,5,7].forEach(d=>{const tr=document.createElement('tr');tr.dataset.d=d;
+    tr.innerHTML=`<td><b>${d}</b></td><td>${phen.o2(d).toFixed(1)}</td><td>${Math.round(phen.atp(d))}</td><td>${Math.round(phen.k(d))}</td><td>1.0</td><td>${Math.round(phen.g(d))}</td>`;body.appendChild(tr);});
+  function upd(){const d=+$('#daySl').value;
+    $('#dayLbl').textContent=d===0?'Day 0 (dry)':'Day '+d.toFixed(1);
+    const o=phen.o2(d),a=phen.atp(d),k=phen.k(d),g=phen.g(d), wet=clamp(d/1.2,0,1);
+    $('#roO2').textContent=o.toFixed(1)+'%';$('#mO2').style.width=(o/21*100)+'%';
+    $('#roATP').textContent=Math.round(a)+'%';$('#mATP').style.width=a+'%';
+    $('#roK').textContent=Math.round(k)+' mM';$('#mK').style.width=k+'%';
+    $('#roG').textContent=Math.round(g)+'%';$('#mG').style.width=g+'%';
+    $('#water').setAttribute('y',225-28*wet);$('#water').setAttribute('height',28*wet+2);
+    $('#satur').setAttribute('opacity',.35*wet);$('#rain').setAttribute('opacity',d>0?1:0);$('#clouds').setAttribute('opacity',wet);
+    $('#sun').setAttribute('opacity',1-wet*.9);
+    $('#sk1').setAttribute('stop-color',d>0?'#2c3b5a':'#3d7cc9');$('#sk2').setAttribute('stop-color',d>0?'#56688a':'#9cd2ff');
+    $$('.o2b').forEach((b,i)=>b.setAttribute('opacity',(i/18)<o/21?1:.05));
+    const h=(g-40)/60*100; $$('.leaf').forEach(l=>l.setAttribute('fill',leafColor(h)));
+    $$('#dataBody tr').forEach(tr=>tr.classList.toggle('hl',Math.abs(+tr.dataset.d-d)<.5||(+tr.dataset.d===7&&d>=6)||(+tr.dataset.d===5&&d>=4&&d<6)));
+  }
+  $('#daySl').addEventListener('input',upd);upd();
+
+  // Notice & wonder
+  $('#nNotice').value=S.notes.notice||'';$('#nWonder').value=S.notes.wonder||'';
+  $('#saveNW').onclick=()=>{S.notes.notice=$('#nNotice').value;S.notes.wonder=$('#nWonder').value;save();
+    if(S.notes.notice.trim().length>=12&&S.notes.wonder.trim().length>=12){$('#nwMsg').textContent='Saved ✓';award('p-notice','Great observations!')}
+    else $('#nwMsg').textContent='Saved. Write at least a full sentence in each box to earn XP.';};
+
+  // Prediction
+  const P=['The extra water dilutes the nutrients, so there\'s not enough to absorb.','The flood washes the nutrients away from the roots.','Something inside the roots stops working when the soil fills with water.','The roots absorb so much water that there\'s no room left for nutrients.'];
+  const po=$('#predOpts');
+  P.forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<span class="lt">${'ABCD'[i]}</span><span>${t}</span>`;
+    b.onclick=()=>{S.pred=i;save();showPred();award('p-predict','Hypothesis locked in!')};po.appendChild(b);});
+  function showPred(){if(S.pred==null)return;$$('.opt',po).forEach((b,i)=>b.classList.toggle('picked',i===S.pred));po.classList.add('locked');
+    const f=$('#predFb');f.classList.add('show');f.innerHTML='🔐 <b>Locked in.</b> Notice the sensor data: the soil K⁺ test stays HIGH. Keep that in mind. You\'ll test your hypothesis in the Root Rescue Lab.';}
+  showPred();
+  window.__predText=()=>S.pred==null?null:P[S.pred];
+
+  // Clues
+  function openClue(n){$('#clue'+n).classList.add('open');}
+  $$('[data-clue]').forEach(b=>b.onclick=()=>{const n=b.dataset.clue;openClue(n);award('p-clue'+n,'Clue '+n+' unlocked')});
+  [1,2,3].forEach(n=>{if(S.xp['p-clue'+n])openClue(n)});
+  $$('[data-dir]').forEach(b=>b.onclick=()=>{const f=$('#dirFb');
+    if(b.dataset.dir==='out'){f.className='fb good show';f.innerHTML='✅ <b>Out!</b> Diffusion goes high → low, so it would make roots <i>lose</i> K⁺. Roots must be moving K⁺ in some other way, one that needs energy.';award('p-dir','Diffusion puzzle solved!')}
+    else{f.className='fb bad show';f.innerHTML='❌ Diffusion moves molecules from <b>high</b> to <b>low</b> concentration. Where is K⁺ higher?'}});
+})();
+
+/* ================= TAB 3: Pump ================= */
+(function(){
+  const layer=$('#ionLayer'), pump=$('#pump'), pdot=$('#pdot'), stage=$('#stage');
+  const NA_SITES=[{x:46.5,y:64},{x:53.5,y:64},{x:50,y:56}], K_SITES=[{x:47,y:40},{x:53,y:40}];
+  let st, naB, kB, cycles=0, busy=false, atpEl=null, auto=null, battery=0, timers=[];
+  const T=(f,ms)=>{const id=setTimeout(f,ms);timers.push(id);return id};
+  const NARR={
+    bindNa:['Step 1 · Load the sodium','The pump is open to the <b>inside</b> of the cell. Its binding sites fit <b style="color:var(--na)">Na⁺</b>. <b>Tap 3 glowing Na⁺ ions</b> in the cytoplasm to load them.'],
+    atp:['Step 2 · Power it up','All 3 Na⁺ seats are full. Now the pump needs energy. <b>Tap the <span style="color:var(--atp)">ATP</span></b> to transfer a phosphate to the pump.'],
+    flip:['Step 3 · Shape change!','The phosphate from ATP <b>changes the pump\'s shape</b>. It now opens to the <b>outside</b> and loses its grip on Na⁺, releasing it where Na⁺ is <i>already</i> concentrated. Uphill!'],
+    bindK:['Step 4 · Grab the potassium','In this new shape, the binding sites fit <b style="color:var(--k)">K⁺</b> instead. <b>Tap 2 glowing K⁺ ions</b> outside the cell.'],
+    reset:['Step 5–6 · Snap back','Binding K⁺ makes the <b>phosphate pop off</b>. The pump snaps back to its original shape and releases K⁺ <b>inside</b>, where K⁺ is already high. Uphill again!'],
+    done:['Cycle complete! 🎉','<b>1 ATP → 3 Na⁺ out + 2 K⁺ in.</b> Notice that 3 positive charges left and only 2 came in, so the inside becomes more negative. Neurons use this charge difference to fire. Run another cycle or try <b>Autopilot</b>.']
+  };
+  const STEPIDX={bindNa:0,atp:1,flip:2,bindK:3,reset:4,done:6};
+  function narr(k){$('#narr').innerHTML=`<div class="nt">${NARR[k][0]}</div><div class="small">${NARR[k][1]}</div>`;
+    const idx=STEPIDX[k];$$('#steps li').forEach((li,i)=>{li.classList.toggle('now',i===idx||(k==='reset'&&i===5));li.classList.toggle('past',i<idx);});}
+  function msg(t){const m=$('#stageMsg');m.textContent=t;m.classList.add('show');clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.remove('show'),2200);}
+  function pos(el,x,y){el.style.left=x+'%';el.style.top=y+'%';}
+  function ion(type,x,y,loc){const e=document.createElement('div');e.className='ion live '+type;e.textContent=type==='na'?'Na⁺':'K⁺';e.dataset.type=type;e.dataset.loc=loc;pos(e,x,y);
+    e.addEventListener('click',()=>clickIon(e));layer.appendChild(e);return e;}
+  function freeX(){let x;do{x=rand(6,94)}while(x>36&&x<64);return x}
+  function spawn(){
+    const liveNa=$$('.ion.na.live',layer).length, liveK=$$('.ion.k.live',layer).length;
+    for(let i=liveNa;i<4;i++)ion('na',freeX(),rand(72,90),'in');
+    for(let i=liveK;i<3;i++)ion('k',freeX(),rand(10,30),'out');
+  }
+  function newATP(){atpEl=document.createElement('div');atpEl.className='atp live';atpEl.innerHTML='<span class="bolt">⚡</span>ATP';pos(atpEl,70,84);atpEl.style.transform='translate(-50%,-50%) scale(0)';
+    atpEl.addEventListener('click',clickATP);layer.appendChild(atpEl);requestAnimationFrame(()=>requestAnimationFrame(()=>atpEl.style.transform='translate(-50%,-50%) scale(1)'));}
+  function decor(){for(let i=0;i<26;i++){const d=document.createElement('div');d.className='dot na';pos(d,rand(2,98),rand(4,34));layer.appendChild(d);}
+    for(let i=0;i<26;i++){const d=document.createElement('div');d.className='dot k';pos(d,rand(2,98),rand(66,97));layer.appendChild(d);}
+    for(let i=0;i<4;i++){const d=document.createElement('div');d.className='dot k';pos(d,rand(2,98),rand(4,34));layer.appendChild(d);const e=document.createElement('div');e.className='dot na';pos(e,rand(2,98),rand(66,97));layer.appendChild(e);}}
+  function reset(){timers.forEach(clearTimeout);timers=[];layer.innerHTML='';st='bindNa';naB=[];kB=[];busy=false;cycles=0;
+    pump.className='pump inward';pdot.classList.remove('on');decor();spawn();newATP();narr('bindNa');counters();}
+  function counters(){$('#cyc').textContent=cycles;$('#naOut').textContent=cycles*3;$('#kIn').textContent=cycles*2;$('#atpSp').textContent=cycles;}
+  function clickIon(e){
+    if(busy||!e.classList.contains('live'))return;
+    const t=e.dataset.type;
+    if(st==='bindNa'&&t==='na'){e.classList.remove('live');e.classList.add('bound');const s=NA_SITES[naB.length];pos(e,s.x,s.y);naB.push(e);
+      if(naB.length===3){st='atp';narr('atp');}return;}
+    if(st==='bindK'&&t==='k'){e.classList.remove('live');e.classList.add('bound');const s=K_SITES[kB.length];pos(e,s.x,s.y);kB.push(e);
+      if(kB.length===2)finish();return;}
+    e.classList.remove('bad');void e.offsetWidth;e.classList.add('bad');
+    if(st==='bindNa'&&t==='k')msg('Not yet! Facing inward, the pump\'s sites only fit Na⁺. Proteins are specific.');
+    else if(st==='atp')msg('The Na⁺ seats are full. Now the pump needs energy. Tap the ATP!');
+    else if(st==='bindK'&&t==='na')msg('Facing outward, the pump\'s new shape fits K⁺, not Na⁺.');
+  }
+  function clickATP(){
+    if(busy)return;
+    if(st!=='atp'){msg(st==='bindNa'?'Load 3 Na⁺ first. ATP only gets used once the pump is loaded.':'This pump already has its phosphate.');return}
+    busy=true;const a=atpEl;a.classList.remove('live');pos(a,57,72);narr('flip');
+    T(()=>{a.className='atp adp';a.textContent='ADP';pdot.classList.add('on');pump.classList.add('charged');$('#flash').classList.add('go');
+      T(()=>$('#flash').classList.remove('go'),350);
+      T(()=>{pos(a,84,92);a.style.opacity=0;},250);T(()=>a.remove(),1000);
+      T(()=>{pump.classList.remove('inward');pump.classList.add('outward');},400);
+      T(()=>{naB.forEach((e,i)=>T(()=>{e.classList.remove('bound');e.classList.add('spent');pos(e,rand(10,90),rand(6,32))},i*160));naB=[];},1300);
+      T(()=>{st='bindK';narr('bindK');busy=false;spawn();},2100);
+    },650);
+  }
+  function finish(){
+    busy=true;st='reset';narr('reset');
+    T(()=>{pdot.classList.remove('on');pump.classList.remove('charged');
+      const p=document.createElement('div');p.className='ion spent';p.style.background='#ff7a2f';p.style.opacity=.9;pos(p,58,60);layer.appendChild(p);
+      T(()=>{pos(p,rand(20,40),rand(80,94));p.style.opacity=.5},50);
+      pump.classList.remove('outward');pump.classList.add('inward');},500);
+    T(()=>{kB.forEach((e,i)=>T(()=>{e.classList.remove('bound');e.classList.add('spent');pos(e,freeX(),rand(70,94))},i*160));kB=[];},1500);
+    T(()=>{cycles++;counters();battery=Math.min(100,battery+14);st='bindNa';busy=false;narr(cycles===1&&!auto?'done':'bindNa');
+      if(cycles===1&&!auto)T(()=>{if(st==='bindNa'&&naB.length===0)narr('bindNa')},6000);
+      spawn();newATP();award('k-cycle1','First pump cycle complete!');if(cycles>=5)award('k-cycle5','5 cycles: you\'re a pump operator!');
+      // trim old spent ions
+      const sp=$$('.ion.spent',layer);if(sp.length>40)sp.slice(0,sp.length-40).forEach(x=>x.remove());
+    },2400);
+  }
+  $('#pumpReset').onclick=()=>{stopAuto();reset();};
+  function stopAuto(){if(auto){clearInterval(auto);auto=null;$('#autoBtn').textContent='▶ Autopilot';$('#autoBtn').classList.remove('on')}}
+  $('#autoBtn').onclick=()=>{if(auto){stopAuto();return}
+    $('#autoBtn').textContent='⏸ Stop autopilot';$('#autoBtn').classList.add('on');
+    auto=setInterval(()=>{if(current!=='pump'||busy)return;
+      if(st==='bindNa'){const e=$('.ion.na.live',layer);e&&clickIon(e)}
+      else if(st==='atp')clickATP();
+      else if(st==='bindK'){const e=$('.ion.k.live',layer);e&&clickIon(e)}},450);};
+  setInterval(()=>{if(current!=='pump')return;battery=Math.max(0,battery-1.2);$('#bat').style.width=battery+'%';$('#batPct').textContent=Math.round(battery)+'%';},400);
+  reset();
+
+  const Q=[
+    {q:'For each ATP used, the Na⁺/K⁺ pump moves…',opts:['3 Na⁺ out and 2 K⁺ in','2 Na⁺ out and 3 K⁺ in','3 Na⁺ in and 2 K⁺ out','1 Na⁺ out and 1 K⁺ in'],a:0,
+     why:'3 Na⁺ leave and 2 K⁺ enter, both against their gradients. The uneven trade also makes the inside more negative.',fb:[0,'Count again in the simulation. Which ion did you load first, and how many seats did it have?','Check the directions. Na⁺ is pumped toward the outside, where it is already concentrated.','The pump trades unevenly. Count the binding sites.']},
+    {q:'What actually causes the pump protein to change shape?',opts:['Na⁺ ions pushing on it','A phosphate group from ATP attaching to it','Water pressure from osmosis','K⁺ ions repelling Na⁺'],a:1,
+     why:'ATP transfers a phosphate to the pump (becoming ADP). That phosphate changes the protein\'s shape, which is how chemical energy becomes movement.',fb:['Na⁺ binding is necessary, but it isn\'t the energy source. What did you tap in Step 2?',0,'Osmosis moves water, not proteins.','Ion repulsion doesn\'t power the pump. Think about where the energy comes from.']},
+    {q:'A toxin stops a neuron from making ATP. What happens over time?',opts:['Na⁺ leaves the cell faster','Nothing. Diffusion keeps the gradients in place','Na⁺ leaks in, K⁺ leaks out, and the gradients run down','K⁺ piles up even more inside the cell'],a:2,
+     why:'Without ATP, pumping stops, but leaking keeps going. Ions diffuse down their gradients until the "battery" is dead. That\'s what your gradient meter showed!',fb:['With no ATP, Na⁺ can\'t be pumped out at all.','Diffusion moves ions DOWN gradients, which destroys them. Watch the gradient meter when you stop pumping.',0,'Moving K⁺ inward is the uphill direction, and that requires the pump.']},
+    {q:'Facilitated diffusion and the Na⁺/K⁺ pump both use proteins. What makes the pump ACTIVE transport?',opts:['It uses a protein','The ions are electrically charged','It moves ions against their concentration gradient, which requires energy','It works faster than diffusion'],a:2,
+     why:'The key test is direction. Moving low → high (uphill) requires energy input, so it is active transport.',fb:['Facilitated diffusion uses proteins too, so that can\'t be the difference.','Charged ions can also move passively through channels.',0,'Speed doesn\'t define active transport. Direction and energy do.']}
+  ];
+  const qz=$('#pumpQuiz');Q.forEach((q,i)=>{const c=document.createElement('div');c.className='card';qz.appendChild(c);mcq(c,q,'k-q'+i);});
+})();
+
+/* ================= TAB 4: Root Rescue ================= */
+function renderPred(){const t=window.__predText&&window.__predText();const f=$('#yourPred');
+  f.innerHTML=t?`🔐 <b>Your initial hypothesis (Tab 02):</b> "${t}"<br><span class="small muted">Does your lab evidence support it or refute it? Say so in your CER.</span>`:'💡 You haven\'t locked in a hypothesis yet. Visit Tab 02 to make one, or just explain using your lab evidence.';}
+(function(){
+  $('#miniPlant').innerHTML=`<rect x="0" y="118" width="120" height="32" rx="6" fill="#5a3a22"/>${plantMarkup(60,120,.62,'aleaf')}`;
+  const cv=$('#rootCanvas'),ctx=cv.getContext('2d'),ch=$('#chart'),cx=ch.getContext('2d');
+  let W=700,H=400,CW=600,CH=140;
+  function size(){W=cv.parentElement.clientWidth||700;H=W<560?340:400;cv.width=W*DPR();cv.height=H*DPR();cv.style.height=H+'px';ctx.setTransform(DPR(),0,0,DPR(),0,0);
+    CW=ch.parentElement.clientWidth-24||600;CH=130;ch.width=CW*DPR();ch.height=CH*DPR();ch.style.height=CH+'px';cx.setTransform(DPR(),0,0,DPR(),0,0);placeThings();}
+  resizers.push(size);
+  // model
+  let m, soilIons=[], inIons=[], moving=[], sparks=[], bubbles=[], hist=[], running=true, speed=1, histT=0, healthyT=0, flooded=false, o2Target=null;
+  const memX=()=>W*.44, pumpsY=()=>[H*.28,H*.52,H*.76];
+  function placeThings(){
+    soilIons=Array.from({length:22},()=>({x:rand(14,memX()-30),y:rand(50,H-14),vx:rand(-12,12),vy:rand(-12,12)}));
+    bubbles=Array.from({length:26},()=>({x:rand(10,memX()-24),y:rand(40,H),s:rand(10,26),r:rand(3,6)}));
+    inIons=inIons.map(()=>randIn());
+  }
+  function randIn(){return {x:rand(memX()+26,W-20),y:rand(46,H-16),vx:rand(-10,10),vy:rand(-10,10)}}
+  function resetSim(){m={day:0,o2:21,inhib:false,atp:100,k:100,h:100};hist=[];inIons=Array.from({length:20},randIn);moving=[];sparks=[];healthyT=0;flooded=false;o2Target=null;
+    $('#o2Sl').value=21;sliderFill($('#o2Sl'));setPoison(false);}
+  function setPoison(v){m.inhib=v;const b=$('#poisonBtn');b.textContent='☠️ Respiration inhibitor: '+(v?'ON':'OFF');b.className='btn sm '+(v?'on':'off');}
+  $('#poisonBtn').onclick=()=>setPoison(!m.inhib);
+  $('#o2Sl').oninput=e=>{o2Target=null;m.o2=+e.target.value;sliderFill(e.target)};
+  $('#floodBtn').onclick=()=>{o2Target=0.5};$('#drainBtn').onclick=()=>{o2Target=21};
+  $('#playBtn').onclick=()=>{running=!running;$('#playBtn').textContent=running?'⏸ Pause':'▶ Play'};
+  $('#speedBtn').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('#speedBtn').textContent='Speed '+speed+'×'};
+  $('#simReset').onclick=()=>{resetSim()};
+  resetSim();size();
+  let last=performance.now(),fireAcc=0,leakAcc=0;
+  function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(current==='apply'){ if(running)tick(dt*speed); draw(); }
+    requestAnimationFrame(loop);}
+  function tick(dt){
+    const dd=dt/2.5; // 2.5 s per day
+    m.day+=dd;
+    if(o2Target!=null){m.o2+=(o2Target-m.o2)*Math.min(1,dd*3.2);if(Math.abs(m.o2-o2Target)<.3){m.o2=o2Target;o2Target=null}$('#o2Sl').value=m.o2;sliderFill($('#o2Sl'));}
+    const aer=m.inhib?0:m.o2/21;
+    const target=100*(.06+.94*aer);
+    m.atp+=(target-m.atp)*Math.min(1,2.2*dd);
+    const pr=m.atp/100;
+    m.k+=(30*pr-.2*(m.k-1)-.1*m.k)*dd*1.6;m.k=clamp(m.k,1,140);
+    const ht=clamp((m.k-20)/60*100,0,100);m.h+=(ht-m.h)*Math.min(1,.5*dd);
+    // missions
+    if(m.o2>=18&&!m.inhib){healthyT+=dd;if(healthyT>=2)award('a-m1','Baseline established')}else healthyT=0;
+    if(m.o2<3&&m.atp<25){award('a-m2','ATP crashed in flooded soil');flooded=true;}
+    if(m.o2<3&&m.k<30)award('a-m3','Starvation observed: K⁺ uptake failed');
+    if(S.xp['a-m3']&&m.o2>=18&&!m.inhib&&m.k>80)award('a-m4','Field rescued: pumps back online!');
+    if(m.inhib&&m.o2>=18&&m.atp<25)award('a-m5','Control experiment: it\'s the ATP!');
+    // particles
+    const tgt=Math.round(m.k/5);
+    fireAcc+=dt*pr*5; leakAcc+=dt*2.2;
+    if(fireAcc>=1){fireAcc=0;if(inIons.length+moving.filter(x=>x.dir===1).length<tgt)pumpIn();}
+    if(leakAcc>=1){leakAcc=0;if(inIons.length>tgt+1)leakOut();}
+    if(fireAcc>1)fireAcc=1;
+    const mv=(p,x0,x1)=>{p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<x0||p.x>x1)p.vx*=-1;if(p.y<44||p.y>H-10)p.vy*=-1;p.x=clamp(p.x,x0,x1);p.y=clamp(p.y,44,H-10);if(Math.random()<.02){p.vx=rand(-14,14);p.vy=rand(-14,14)}};
+    soilIons.forEach(p=>mv(p,10,memX()-24));inIons.forEach(p=>mv(p,memX()+24,W-14));
+    moving.forEach(p=>{p.t+=dt/p.d;});moving=moving.filter(p=>{if(p.t>=1){if(p.dir===1)inIons.push({x:p.ex,y:p.ey,vx:rand(-10,10),vy:rand(-10,10)});else soilIons.push({x:p.ex,y:p.ey,vx:-10,vy:rand(-10,10)});return false}return true});
+    if(soilIons.length>26)soilIons.splice(0,soilIons.length-26);
+    sparks.forEach(s=>s.t+=dt/.55);sparks=sparks.filter(s=>s.t<1);
+    bubbles.forEach(b=>{b.y-=b.s*dt;if(b.y<36){b.y=H+rand(0,30);b.x=rand(10,memX()-24)}});
+    histT+=dd;if(histT>.08){histT=0;hist.push([m.atp,m.k/1.4,m.h]);if(hist.length>200)hist.shift();}
+    // UI
+    $('#dayPill').textContent='Day '+m.day.toFixed(1);
+    $('#condPill').textContent=m.inhib?'☠️ Inhibitor: respiration blocked':m.o2<3?'🌊 Flooded: no O₂ in soil':m.o2<12?'💧 Waterlogged: low O₂':'☀️ Well-drained soil';
+    $('#o2Lbl').textContent=m.o2.toFixed(1)+'%';
+    $('#aATP').textContent=Math.round(m.atp);$('#aATPm').style.width=m.atp+'%';
+    $('#aK').textContent=Math.round(m.k)+' mM';$('#aKm').style.width=(m.k/1.4)+'%';
+    $('#aH').textContent=Math.round(m.h)+'%';$('#aHm').style.width=m.h+'%';
+    $$('.aleaf').forEach(l=>l.setAttribute('fill',leafColor(m.h)));
+  }
+  function pumpIn(){const ys=pumpsY(),py=ys[Math.floor(Math.random()*3)];
+    let bi=-1,bd=1e9;soilIons.forEach((p,i)=>{const d=Math.hypot(p.x-memX(),p.y-py);if(d<bd){bd=d;bi=i}});if(bi<0)return;
+    const p=soilIons.splice(bi,1)[0];moving.push({dir:1,sx:p.x,sy:p.y,px:memX(),py,ex:rand(memX()+40,W-30),ey:clamp(py+rand(-60,60),50,H-20),t:0,d:.9});
+    soilIons.push({x:rand(10,40),y:rand(50,H-14),vx:rand(4,14),vy:rand(-10,10)});
+    const mt=mitos()[Math.floor(Math.random()*2)];sparks.push({sx:mt.x,sy:mt.y,ex:memX()+10,ey:py,t:0});
+    pumpFlash[ys.indexOf(py)]=1;}
+  const pumpFlash=[0,0,0];
+  function leakOut(){const i=Math.floor(Math.random()*inIons.length),p=inIons.splice(i,1)[0];const ly=H*.4+rand(-10,10);
+    moving.push({dir:-1,sx:p.x,sy:p.y,px:memX(),py:ly,ex:rand(30,memX()-50),ey:clamp(ly+rand(-60,60),50,H-20),t:0,d:1.2});}
+  const mitos=()=>[{x:W*.66,y:H*.3},{x:W*.78,y:H*.7}];
+  function draw(){
+    const M=memX(), aer=m.inhib?0:m.o2/21, wet=clamp(1-m.o2/14,0,1);
+    ctx.clearRect(0,0,W,H);
+    // soil
+    let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#4a3020');g.addColorStop(1,'#2a1a10');ctx.fillStyle=g;ctx.fillRect(0,0,M,H);
+    ctx.fillStyle='rgba(120,85,55,.55)';for(let i=0;i<30;i++){const x=(i*97)%Math.max(1,M-20)+6,y=((i*53)%Math.max(1,H-40))+30;ctx.beginPath();ctx.ellipse(x,y,14+(i%5)*3,9+(i%3)*3,i,0,7);ctx.fill();}
+    if(wet>0){ctx.fillStyle=`rgba(50,120,200,${.45*wet})`;ctx.fillRect(0,0,M,H);}
+    // bubbles O2
+    const nb=Math.round(bubbles.length*aer*(m.inhib?1:1));const showB=Math.round(bubbles.length*m.o2/21);
+    ctx.lineWidth=1.3;for(let i=0;i<showB;i++){const b=bubbles[i];ctx.strokeStyle='rgba(200,235,255,.8)';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.stroke();}
+    ctx.font='700 11px Inter';ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText('SOIL WATER · K⁺ ≈ 1 mM',12,H-12);
+    // cell
+    g=ctx.createLinearGradient(M,0,W,0);g.addColorStop(0,'#2a1d52');g.addColorStop(1,'#1a1438');ctx.fillStyle=g;ctx.fillRect(M,0,W-M,H);
+    // wall + membrane
+    ctx.fillStyle='rgba(120,200,120,.25)';ctx.fillRect(M-14,0,8,H);
+    ctx.strokeStyle='#ff9cc4';ctx.lineWidth=4;ctx.beginPath();for(let y=0;y<=H;y+=6){const x=M+Math.sin(y/22)*2;y?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.8)';ctx.textAlign='right';ctx.fillText('ROOT HAIR CELL · K⁺ ≈ '+Math.round(m.k)+' mM',W-12,H-12);ctx.textAlign='left';
+    // nucleus
+    ctx.fillStyle='rgba(139,123,255,.25)';ctx.beginPath();ctx.arc(W*.9,H*.42,Math.min(46,W*.06),0,7);ctx.fill();
+    // mitochondria
+    mitos().forEach(mt=>{ctx.save();ctx.translate(mt.x,mt.y);ctx.shadowColor='#ff5f7e';ctx.shadowBlur=6+aer*28;
+      ctx.fillStyle=`rgb(${Math.round(110+120*aer)},${Math.round(60+40*aer)},${Math.round(90+20*aer)})`;ctx.beginPath();ctx.ellipse(0,0,42,20,-.3,0,7);ctx.fill();ctx.shadowBlur=0;
+      ctx.strokeStyle='rgba(255,220,230,.6)';ctx.lineWidth=2;ctx.beginPath();for(let x=-30;x<=30;x+=4){ctx.lineTo(x,(x/4)%2?-10:10)}ctx.stroke();
+      if(m.inhib){ctx.strokeStyle='#ff5d6c';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-20,-20);ctx.lineTo(20,20);ctx.moveTo(20,-20);ctx.lineTo(-20,20);ctx.stroke();}
+      ctx.restore();});
+    ctx.font='700 10px Inter';ctx.fillStyle='rgba(255,200,215,.8)';ctx.fillText('MITOCHONDRIA (make ATP)',mitos()[0].x-60,mitos()[0].y-30);
+    // pumps
+    pumpsY().forEach((py,i)=>{pumpFlash[i]=Math.max(0,pumpFlash[i]-.05);ctx.save();ctx.shadowColor='#ff5fa2';ctx.shadowBlur=4+pumpFlash[i]*26;
+      const pg=ctx.createLinearGradient(0,py-24,0,py+24);const on=m.atp>25;pg.addColorStop(0,on?'#b39cff':'#4d4a70');pg.addColorStop(1,on?'#ff5fa2':'#353352');
+      ctx.fillStyle=pg;ctx.beginPath();ctx.roundRect?ctx.roundRect(M-14,py-24,28,48,10):ctx.rect(M-14,py-24,28,48);ctx.fill();ctx.restore();
+      ctx.fillStyle='#fff';ctx.font='800 9px Inter';ctx.textAlign='center';ctx.fillText('⚡',M,py+3);ctx.textAlign='left';});
+    // ions
+    const dotK=(x,y)=>{ctx.beginPath();ctx.fillStyle='#ffaa33';ctx.shadowColor='#ffaa33';ctx.shadowBlur=8;ctx.arc(x,y,5.5,0,7);ctx.fill();};
+    soilIons.forEach(p=>dotK(p.x,p.y));inIons.forEach(p=>dotK(p.x,p.y));
+    moving.forEach(p=>{const t=p.t;let x,y;if(t<.5){const q=t/.5;x=p.sx+(p.px-p.sx)*q;y=p.sy+(p.py-p.sy)*q}else{const q=(t-.5)/.5;x=p.px+(p.ex-p.px)*q;y=p.py+(p.ey-p.py)*q}dotK(x,y);});
+    ctx.shadowBlur=0;
+    sparks.forEach(s=>{const x=s.sx+(s.ex-s.sx)*s.t,y=s.sy+(s.ey-s.sy)*s.t;ctx.fillStyle='#ff5f7e';ctx.shadowColor='#ff5f7e';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();});
+    ctx.shadowBlur=0;
+    if(wet>.6){ctx.fillStyle='rgba(160,210,255,.9)';ctx.font='700 12px Inter';ctx.fillText('🌊 Pores filled with water: O₂ can\'t reach roots',12,64);}
+    drawChart();
+  }
+  function drawChart(){
+    cx.clearRect(0,0,CW,CH);cx.strokeStyle='rgba(150,175,255,.12)';cx.lineWidth=1;
+    for(let i=0;i<=4;i++){const y=6+(CH-12)*i/4;cx.beginPath();cx.moveTo(0,y);cx.lineTo(CW,y);cx.stroke();}
+    const cols=['#ff5f7e','#ffaa33','#5ce087'];
+    for(let s=0;s<3;s++){cx.strokeStyle=cols[s];cx.lineWidth=2.4;cx.beginPath();
+      hist.forEach((h,i)=>{const x=i/199*CW,y=6+(CH-12)*(1-h[s]/100);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();}
+    if(!hist.length){cx.fillStyle='rgba(155,167,212,.7)';cx.font='12px Inter';cx.fillText('Data will appear as the simulation runs…',10,CH/2);}
+  }
+  requestAnimationFrame(loop);
+
+  // CER
+  ['C','E','R'].forEach(k=>{const t=$('#cer'+k);t.value=S.cer[k]||'';t.addEventListener('input',()=>{S.cer[k]=t.value;save()})});
+  if(S.xp['a-cer'])$('#expert').classList.add('show');
+  $('#cerBtn').onclick=()=>{const ok=['C','E','R'].every(k=>($('#cer'+k).value||'').trim().length>=20);
+    if(!ok){$('#cerMsg').textContent='Write at least a full sentence in each box first.';return}
+    $('#cerMsg').textContent='Submitted ✓ Compare with the expert →';$('#expert').classList.add('show');award('a-cer','CER submitted, phenomenon explained!');};
+  renderPred();
+
+  // Cases
+  const C=[
+    {icon:'🔥',title:'The Heartburn Pill',body:'Cells lining your stomach use H⁺/K⁺ pumps to push H⁺ into the stomach, where it\'s roughly <b>a million times</b> more concentrated than in blood. Drugs like omeprazole are called <i>"proton pump inhibitors."</i>',
+     q:{q:'How do these pills reduce stomach acid?',opts:['They neutralize acid already in the stomach','They block the pump, so H⁺ can no longer be moved against its gradient','They make H⁺ diffuse into the stomach faster','They stop the stomach from making ATP entirely'],a:1,why:'With the pump blocked, H⁺ can\'t be pushed uphill into the stomach, so less acid builds up. (Antacids are the ones that neutralize acid.)',fb:['That\'s how antacids work. Look at the drug\'s name: what does it inhibit?',0,'Diffusion would carry H⁺ OUT of the stomach (high → low), not in.','The drug targets one specific protein, not the whole cell\'s energy supply.']}},
+    {icon:'🧠',title:'The Hungry Brain',body:'Your brain is about <b>2%</b> of your body mass but uses about <b>20%</b> of its energy, and a large share of that runs Na⁺/K⁺ pumps. During a stroke, blood flow to part of the brain is blocked.',
+     q:{q:'Why do neurons start failing within minutes of a stroke?',opts:['Neurons run out of Na⁺ to pump','Without blood, neurons fill with too much O₂','No O₂ → little ATP → pumps stop → ion gradients collapse, so neurons can\'t signal','K⁺ is pumped out too fast'],a:2,why:'This is the same causal chain as the drowning field! No O₂ means little ATP. Then the pumps stop, the gradients leak away, and neurons lose the "battery" they need to fire.',fb:['There\'s plenty of Na⁺ outside. The problem is the energy to pump it.','Blocked blood flow means LESS oxygen, not more.',0,'The pump moves K⁺ IN. Without ATP, K⁺ leaks out passively; it isn\'t pumped out.']}},
+    {icon:'🦋',title:'The Thyroid Trap',body:'Thyroid cells gather iodide (to make hormones) until it is <b>20–40×</b> more concentrated than in blood. A carrier called NIS brings iodide in <b>together with Na⁺</b>. Na⁺ flows downhill into the cell, and that downhill flow drags iodide uphill.',
+     q:{q:'NIS never uses ATP directly. Why is it still active transport?',opts:['It isn\'t. It\'s really passive diffusion','It depends on the Na⁺ gradient, which the Na⁺/K⁺ pump built using ATP (secondary active transport)','Iodide is moving downhill','It uses light energy'],a:1,why:'This is secondary active transport. The Na⁺/K⁺ pump spends ATP to build the Na⁺ gradient, and NIS "spends" that gradient to move iodide uphill. Turn off the Na⁺/K⁺ pump and iodide uptake stops too.',fb:['Iodide ends up MORE concentrated inside. Can diffusion do that?',0,'20–40× more concentrated inside means iodide is moving UPHILL.','Cells in your neck don\'t do photosynthesis!']}}
+  ];
+  const box=$('#cases');C.forEach((c,i)=>{const d=document.createElement('div');d.className='card case';
+    d.innerHTML=`<div class="cimg">${c.icon}</div><span class="kicker">Case ${i+1}</span><h4>${c.title}</h4><p class="small muted">${c.body}</p>`;box.appendChild(d);mcq(d,c.q,'a-case'+i);});
+})();
+
+hud();
+})();
+</script>
+</body>
+</html>

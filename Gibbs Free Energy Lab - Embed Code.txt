@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Free Energy Lab · Gibbs Free Energy for AP Biology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060914; --ink:#eef1ff; --muted:#a3acd6; --dim:#6f79a8;
+  --line:rgba(150,170,255,.14); --line2:rgba(150,170,255,.26);
+  --card:rgba(16,22,50,.66);
+  --g:#2ff3b3; --r:#ff5e7e; --h:#ffb547; --s:#b18cff; --t:#4cc9f0; --gold:#ffd166;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --display:'Space Grotesk','Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden;background:
+  radial-gradient(1100px 600px at 8% -8%,rgba(76,201,240,.13),transparent 60%),
+  radial-gradient(900px 600px at 100% 0%,rgba(177,140,255,.15),transparent 60%),
+  radial-gradient(900px 700px at 50% 115%,rgba(47,243,179,.08),transparent 60%),var(--bg);background-attachment:fixed}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.55}
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:22px 22px 70px}
+b,strong{font-weight:700}
+.cg{color:var(--g)}.cr{color:var(--r)}.ch{color:var(--h)}.cs{color:var(--s)}.ct{color:var(--t)}.cgold{color:var(--gold)}
+.mono{font-family:var(--mono)}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;position:relative}
+.brand{display:flex;align-items:center;gap:16px}
+.orb{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:22px;color:#061018;
+  background:conic-gradient(from 210deg,var(--g),var(--t),var(--s),var(--r),var(--h),var(--g));box-shadow:0 0 40px -6px rgba(76,201,240,.6);animation:orbspin 12s linear infinite;position:relative}
+.orb::after{content:"";position:absolute;inset:3px;border-radius:15px;background:linear-gradient(160deg,#0d1533,#060914)}
+.orb span{position:relative;z-index:1;background:linear-gradient(90deg,var(--g),var(--t));-webkit-background-clip:text;background-clip:text;color:transparent;animation:orbspin 12s linear infinite reverse}
+@keyframes orbspin{to{transform:rotate(360deg)}}
+.brand h1{margin:0;font-family:var(--display);font-size:26px;letter-spacing:-.02em}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+.mastery{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:9px 16px 9px 10px;color:var(--ink);cursor:pointer;font:inherit;transition:.25s}
+.mastery:hover{border-color:var(--line2);background:rgba(255,255,255,.07)}
+.mastery svg{width:44px;height:44px;transform:rotate(-90deg)}
+.m-label{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);text-align:left}
+.m-val{font-family:var(--display);font-weight:700;font-size:17px;text-align:left}
+.ach-pop{position:absolute;right:0;top:66px;width:min(400px,92vw);z-index:60;background:#0e1430;border:1px solid var(--line2);border-radius:18px;padding:16px;box-shadow:0 30px 80px rgba(0,0,0,.6);max-height:70vh;overflow:auto}
+.ach-pop h4{margin:2px 4px 10px;font-family:var(--display);font-size:16px}
+.ach{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px}
+.ach .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);font-size:14px;flex:none;color:var(--dim)}
+.ach.on .ic{background:linear-gradient(135deg,var(--gold),#ff9f43);color:#2a1600}
+.ach b{display:block;font-size:13.5px}.ach small{color:var(--muted);font-size:12px}
+.ach:not(.on) b{color:var(--muted)}
+
+/* ---------- tabs ---------- */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;position:sticky;top:0;z-index:40;padding:10px 0 14px;background:linear-gradient(#060914 72%,rgba(6,9,20,0))}
+.tab{--a:var(--t);display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;text-align:left;font:inherit;transition:.3s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden}
+.tab:hover{transform:translateY(-2px);border-color:var(--line2)}
+.tab-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.05);color:var(--a);transition:.3s}
+.tab-ic svg{width:22px;height:22px}
+.tab-tx{display:flex;flex-direction:column;min-width:0;flex:1}
+.tab-tx small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.tab-tx b{font-family:var(--display);font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab-pr{font-family:var(--mono);font-size:11px;color:var(--dim);padding:3px 7px;border-radius:99px;border:1px solid var(--line)}
+.tab.active{border-color:color-mix(in srgb,var(--a) 60%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--a) 18%,transparent),rgba(255,255,255,.02));box-shadow:0 10px 40px -12px color-mix(in srgb,var(--a) 55%,transparent)}
+.tab.active .tab-ic{background:var(--a);color:#061018}
+.tab.done .tab-pr{color:#2a1600;background:var(--gold);border-color:var(--gold)}
+
+/* ---------- panels & cards ---------- */
+.panel{display:none;animation:rise .55s cubic-bezier(.2,.8,.2,1)}
+.panel.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.05);margin-bottom:20px;position:relative}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--t);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:18px;height:2px;border-radius:2px;background:currentColor}
+h2.display{font-family:var(--display);font-size:clamp(30px,4.6vw,52px);line-height:1.04;letter-spacing:-.03em;margin:0 0 14px}
+h3{font-family:var(--display);font-size:24px;letter-spacing:-.02em;margin:0 0 6px}
+h4{font-family:var(--display);font-size:18px;margin:0 0 6px}
+.grad{background:linear-gradient(92deg,var(--g),var(--t) 45%,var(--s));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad-warm{background:linear-gradient(92deg,var(--t),#fff 50%,var(--t));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:17px;line-height:1.65;color:#c9d0f2;max-width:820px;margin:0}
+p{line-height:1.65;color:#c9d0f2}
+.sub{color:var(--muted);font-size:14.5px;margin:4px 0 0;line-height:1.6}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:20px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:12.5px;font-weight:600;border:1px solid var(--line2);background:rgba(255,255,255,.04)}
+.btn{font:inherit;font-weight:700;font-size:14px;border-radius:13px;padding:11px 18px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--ink);cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px;user-select:none}
+.btn:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{border:none;color:#04121a;background:linear-gradient(135deg,var(--g),var(--t));box-shadow:0 10px 30px -10px rgba(47,243,179,.7)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:7px 12px;font-size:12.5px;border-radius:10px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.warm{border:none;color:#2a1000;background:linear-gradient(135deg,var(--gold),var(--h))}
+.next-row{display:flex;justify-content:flex-end;margin-top:10px}
+.callout{border-radius:16px;padding:16px 18px;background:rgba(76,201,240,.08);border:1px solid rgba(76,201,240,.25);font-size:14.5px;line-height:1.6;color:#d6e9ff}
+.callout.g{background:rgba(47,243,179,.07);border-color:rgba(47,243,179,.28)}
+.callout.r{background:rgba(255,94,126,.08);border-color:rgba(255,94,126,.3)}
+.callout.v{background:rgba(177,140,255,.08);border-color:rgba(177,140,255,.3)}
+.callout.o{background:rgba(255,181,71,.08);border-color:rgba(255,181,71,.3)}
+canvas.stage,svg.stage{width:100%;height:auto;display:block;border-radius:18px}
+.stage-wrap{background:radial-gradient(circle at 30% 20%,rgba(76,201,240,.08),transparent 60%),rgba(3,6,16,.55);border:1px solid var(--line);border-radius:20px;overflow:hidden;position:relative}
+.foot{font-size:12px;color:var(--dim);line-height:1.5;margin-top:10px}
+textarea,input[type=text],input[type=number]{font:inherit;color:var(--ink);background:rgba(0,0,0,.28);border:1px solid var(--line2);border-radius:13px;padding:12px 14px;width:100%;outline:none;transition:.2s;resize:vertical}
+textarea:focus,input:focus{border-color:var(--t);box-shadow:0 0 0 4px rgba(76,201,240,.14)}
+label.fl{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 7px}
+
+/* sliders */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;outline:none;--c:var(--t);--p:50%;
+  background:linear-gradient(90deg,var(--c) var(--p),rgba(255,255,255,.1) var(--p));cursor:pointer;margin:10px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid var(--c);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 22%,transparent),0 4px 12px rgba(0,0,0,.5);transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:5px solid var(--c);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 22%,transparent)}
+.ctl{margin-bottom:14px}
+.ctl-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctl-top label{font-weight:700;font-size:14px}
+.ctl-top output{font-family:var(--mono);font-size:15px;font-weight:700}
+.ctl-top output span{color:var(--muted);font-weight:500;font-size:12.5px}
+.ctl small{color:var(--dim);font-size:12px}
+
+/* ---------- concept ---------- */
+.hero{padding:38px;overflow:hidden}
+.hero::before{content:"";position:absolute;width:520px;height:520px;right:-160px;top:-200px;border-radius:50%;background:radial-gradient(circle,rgba(177,140,255,.25),transparent 65%);pointer-events:none}
+.equation{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.6vw,18px);margin:30px 0 10px;flex-wrap:wrap}
+.term{font-family:var(--display);font-weight:700;font-size:clamp(38px,7vw,78px);letter-spacing:-.02em;background:rgba(255,255,255,.03);border:2px solid var(--line);border-radius:22px;padding:6px 22px;cursor:pointer;color:var(--c);transition:.3s cubic-bezier(.2,.8,.2,1);position:relative;line-height:1.15}
+.term:hover{transform:translateY(-4px) scale(1.04);border-color:var(--c);box-shadow:0 18px 40px -16px var(--c)}
+.term.sel{background:color-mix(in srgb,var(--c) 15%,transparent);border-color:var(--c);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 14%,transparent),0 20px 50px -18px var(--c)}
+.term.seen::after{content:"✓";position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#061018;font-size:12px;display:grid;place-items:center;font-family:var(--font)}
+.t-g{--c:var(--g)}.t-h{--c:var(--h)}.t-t{--c:var(--t)}.t-s{--c:var(--s)}
+.op{font-family:var(--display);font-size:clamp(30px,5vw,60px);color:var(--dim)}
+.tap-hint{text-align:center;color:var(--muted);font-size:14px}
+.tap-hint b{font-family:var(--mono);color:var(--ink)}
+.term-info{margin-top:22px;border-radius:20px;border:1px solid var(--line);background:rgba(0,0,0,.22);padding:22px 24px;min-height:120px;display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:start}
+.term-info.empty{display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:15px}
+.term-info h4{color:var(--c);font-size:21px}
+.unit{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.chips{display:flex;flex-direction:column;gap:8px}
+.chip{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:13.5px}
+.chip code{font-family:var(--mono);font-weight:700;min-width:62px}
+.chip.g code{color:var(--g)}.chip.r code{color:var(--r)}.chip.n code{color:var(--ink)}.chip.t code{color:var(--t)}.chip.h code{color:var(--h)}
+.analogy{margin-top:12px;font-size:14px;color:#d8dcf5;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.035);border-left:3px solid var(--c)}
+
+.sim-grid{display:grid;grid-template-columns:330px 1fr;gap:24px}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.live-eq{font-family:var(--mono);font-size:13.5px;padding:13px 14px;border-radius:13px;background:rgba(0,0,0,.3);border:1px solid var(--line);line-height:1.6;margin-top:6px}
+.verdict{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:16px;margin-top:14px;border:1px solid var(--line);transition:.4s;background:rgba(255,255,255,.03)}
+.verdict .big{font-family:var(--display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.verdict .tag{font-weight:800;font-size:12px;letter-spacing:.14em;padding:7px 12px;border-radius:99px}
+.verdict.go{border-color:rgba(47,243,179,.45);background:rgba(47,243,179,.08);box-shadow:0 0 40px -14px var(--g)}
+.verdict.go .big{color:var(--g)}.verdict.go .tag{background:var(--g);color:#04121a}
+.verdict.no{border-color:rgba(255,94,126,.45);background:rgba(255,94,126,.08);box-shadow:0 0 40px -14px var(--r)}
+.verdict.no .big{color:var(--r)}.verdict.no .tag{background:var(--r);color:#2a0010}
+.verdict.eq{border-color:rgba(255,209,102,.45);background:rgba(255,209,102,.08)}
+.verdict.eq .big{color:var(--gold)}.verdict.eq .tag{background:var(--gold);color:#2a1600}
+.story{font-size:14px;color:#cdd3f2;margin-top:12px;line-height:1.6;min-height:44px}
+.wf-tick{font-family:var(--mono);font-size:11px;fill:var(--dim)}
+.wf-val{font-family:var(--mono);font-size:14px;font-weight:700}
+.wf-cat{font-family:var(--display);font-size:18px;font-weight:700}
+.wf-catsub{font-size:11.5px;fill:var(--muted)}
+.wf-region{font-size:10.5px;font-weight:800;letter-spacing:.14em}
+
+.quad-wrap{display:grid;grid-template-columns:auto 1fr 1fr;gap:10px;margin-top:22px;align-items:stretch}
+.quad-wrap .ax{font-family:var(--mono);font-size:12.5px;color:var(--muted);display:flex;align-items:center;justify-content:center;font-weight:700}
+.quad{font:inherit;color:var(--ink);text-align:left;cursor:pointer;border-radius:16px;padding:14px 16px;border:1px solid var(--line);background:rgba(255,255,255,.03);transition:.3s;position:relative}
+.quad:hover{border-color:var(--line2);transform:translateY(-2px)}
+.quad b{display:block;font-family:var(--display);font-size:16px;margin-bottom:3px}
+.quad span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block}
+.quad em{font-style:normal;font-size:12px;color:var(--dim);display:block;margin-top:6px}
+.quad.qa b{color:var(--g)}.quad.qd b{color:var(--r)}.quad.qb b,.quad.qc b{color:var(--gold)}
+.quad.on{border-color:var(--gold);background:rgba(255,209,102,.08);box-shadow:0 0 0 4px rgba(255,209,102,.12)}
+.quad.on::after{content:"YOU ARE HERE";position:absolute;top:10px;right:12px;font-size:9.5px;font-weight:800;letter-spacing:.14em;color:var(--gold)}
+.quad.visited::before{content:"✓";position:absolute;bottom:10px;right:12px;font-size:12px;color:var(--gold)}
+
+.flips{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.flip{perspective:1100px;height:196px;cursor:pointer;border:none;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .75s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:20px;border:1px solid var(--line);display:flex;flex-direction:column}
+.front{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 22%,#0d1330),#0b1028);justify-content:space-between}
+.front .sym{font-family:var(--display);font-size:40px;font-weight:700;color:var(--c)}
+.front b{font-family:var(--display);font-size:21px}
+.front small{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:6px}
+.back{transform:rotateY(180deg);background:#0f1636;border-color:color-mix(in srgb,var(--c) 50%,transparent);font-size:14px;line-height:1.55;color:#d8ddf8;gap:8px}
+.back b{color:var(--c);font-family:var(--display);font-size:16px}
+.back .ex{margin-top:auto;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line2);padding-top:8px}
+
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;font-size:14px;user-select:none}
+.switch input{display:none}
+.switch .trk{width:50px;height:28px;border-radius:99px;background:rgba(255,255,255,.12);position:relative;transition:.3s;border:1px solid var(--line2)}
+.switch .trk::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:4px;transition:.3s cubic-bezier(.2,.8,.2,1)}
+.switch input:checked+.trk{background:var(--g)}
+.switch input:checked+.trk::after{left:25px}
+
+.quiz-q{border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:14px;background:rgba(0,0,0,.18)}
+.quiz-q .qn{font-family:var(--mono);font-size:12px;color:var(--s);font-weight:700}
+.quiz-q p{margin:6px 0 12px;color:var(--ink);font-weight:600;font-size:15.5px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.opt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);padding:12px 14px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.035);font-size:14px;transition:.2s;display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+.opt:hover:not([disabled]){border-color:var(--line2);background:rgba(255,255,255,.07)}
+.opt .l{font-family:var(--mono);font-weight:700;color:var(--muted)}
+.opt.right{border-color:var(--g);background:rgba(47,243,179,.12)}
+.opt.wrong{border-color:var(--r);background:rgba(255,94,126,.1)}
+.opt[disabled]{cursor:default}
+.explain{margin-top:12px;font-size:14px;line-height:1.6;padding:12px 14px;border-radius:12px;display:none}
+.explain.show{display:block;animation:rise .4s}
+.explain.ok{background:rgba(47,243,179,.08);border:1px solid rgba(47,243,179,.3)}
+.explain.bad{background:rgba(255,94,126,.08);border:1px solid rgba(255,94,126,.3)}
+.score{font-family:var(--display);font-size:20px;font-weight:700}
+
+/* ---------- phenomenon ---------- */
+.case{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:center}
+.story-text p{font-size:16.5px;margin:0 0 14px}
+.story-text p.hook{font-family:var(--display);font-size:22px;line-height:1.4;color:#fff;border-left:4px solid var(--t);padding-left:16px}
+.casefile{border-radius:20px;padding:20px;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.02) 0 10px,transparent 10px 20px),rgba(76,201,240,.06);border:1px dashed rgba(76,201,240,.45)}
+.casefile h4{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--t)}
+.casefile ul{margin:10px 0 0;padding:0;list-style:none}
+.casefile li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;color:#d8ddf8}
+.casefile li:last-child{border:none}
+.casefile li span:first-child{color:var(--t);font-weight:800}
+.lab-grid{display:grid;grid-template-columns:1fr 220px;gap:18px}
+.side-readouts{display:flex;flex-direction:column;gap:12px}
+.thermo-box{border-radius:18px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:14px;display:flex;gap:14px;align-items:center}
+.thermo-box svg{width:56px;height:200px;flex:none}
+.big-temp{font-family:var(--display);font-size:38px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.ro{border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.22);padding:12px 14px}
+.ro small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.ro b{font-family:var(--mono);font-size:15px}
+.meter{height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--s),var(--t));width:0;transition:width .3s}
+.steps{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.step-dot{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted);padding:7px 12px 7px 7px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.step-dot i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);font-family:var(--mono);font-size:12px}
+.step-dot.done{color:var(--ink);border-color:rgba(47,243,179,.4)}
+.step-dot.done i{background:var(--g);color:#04121a}
+.starters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.starter{font:inherit;font-size:12px;padding:5px 10px;border-radius:99px;border:1px dashed var(--line2);background:none;color:var(--muted);cursor:pointer}
+.starter:hover{color:var(--ink);border-color:var(--t)}
+.preds{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pred{font:inherit;color:var(--ink);text-align:left;cursor:pointer;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);transition:.25s;display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.5}
+.pred:hover:not([disabled]){border-color:var(--t);transform:translateY(-2px)}
+.pred .k{width:28px;height:28px;border-radius:9px;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.07);font-family:var(--mono);font-weight:700}
+.pred.sel{border-color:var(--t);background:rgba(76,201,240,.1);box-shadow:0 0 0 4px rgba(76,201,240,.12)}
+.pred.sel .k{background:var(--t);color:#04121a}
+.pred[disabled]{cursor:default}
+.pred.correct{border-color:var(--g);background:rgba(47,243,179,.09)}
+.locked{position:relative}
+.locked>.lock-veil{position:absolute;inset:0;border-radius:24px;z-index:5;background:rgba(6,9,20,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:var(--muted);font-weight:600}
+.locked>.lock-veil .lk{font-size:34px}
+.lock-veil[hidden]{display:none!important}
+.votes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.vote{border-radius:18px;padding:16px;border:1px solid var(--line);background:rgba(0,0,0,.25);text-align:center}
+.vote .who{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+.vote .v{font-family:var(--display);font-size:30px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.vote .say{font-size:13px;color:var(--muted)}
+.data-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.data-table td{padding:9px 10px;border-bottom:1px solid var(--line)}
+.data-table td:last-child{text-align:right;font-family:var(--mono);font-weight:700}
+
+/* ---------- example ---------- */
+.rxn-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+.rxn{font-family:var(--display);font-size:22px;font-weight:700;padding:10px 18px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line2)}
+.calc-steps{display:flex;flex-direction:column;gap:9px}
+.cs-row{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:10px 12px;border-radius:13px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-size:14px}
+.cs-row .n{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:12px;background:rgba(255,181,71,.15);color:var(--h)}
+.cs-row .lbl{color:var(--muted);font-size:12.5px}
+.cs-row .m{font-family:var(--mono);font-size:14px;margin-top:2px}
+.cs-row.final{border-color:var(--line2)}
+.big-T{font-family:var(--display);font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.challenge{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.inp-row{display:flex;gap:8px;align-items:center}
+.inp-row input{max-width:180px;font-family:var(--mono);font-size:16px}
+.fb{margin-top:12px;font-size:14px;line-height:1.6;min-height:22px}
+.problem{font-size:16px;line-height:1.7;color:var(--ink);padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);margin:10px 0}
+.streak{display:flex;gap:6px}
+.streak i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.1);display:block;transition:.3s}
+.streak i.on{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.sol{font-family:var(--mono);font-size:13px;line-height:1.8;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);margin-top:10px;display:none}
+.sol.show{display:block}
+
+/* ---------- application ---------- */
+.mission-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.mtab{font:inherit;color:var(--ink);cursor:pointer;text-align:left;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);transition:.25s;position:relative}
+.mtab:hover{transform:translateY(-2px);border-color:var(--line2)}
+.mtab small{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.mtab b{font-family:var(--display);font-size:15px}
+.mtab.sel{border-color:var(--g);background:rgba(47,243,179,.08)}
+.mtab.boss small{color:var(--gold)}
+.mtab.done::after{content:"✓";position:absolute;top:10px;right:12px;width:22px;height:22px;border-radius:50%;background:var(--g);color:#04121a;font-size:12px;display:grid;place-items:center;font-weight:800}
+.couple-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.mi-rxn{font-family:var(--display);font-size:20px;font-weight:700;margin:4px 0 8px}
+.tok{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.22);margin-bottom:10px}
+.tok b{font-family:var(--display);font-size:16px}
+.tok small{display:block;color:var(--muted);font-size:12px;font-family:var(--mono)}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:38px;height:38px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer;transition:.15s;touch-action:manipulation}
+.stepper button:hover{background:rgba(255,255,255,.14)}
+.stepper .cnt{min-width:42px;text-align:center;font-family:var(--display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.net-box{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;border:1px solid var(--line2);margin:6px 0 12px}
+.net-box .v{font-family:var(--display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.gears{width:100%;height:110px;display:block}
+.gears.jam{animation:jam .45s}
+@keyframes jam{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.msg{font-size:14px;line-height:1.6;margin-top:12px;min-height:20px}
+.budget{height:46px;border-radius:14px;overflow:hidden;display:flex;position:relative;border:1px solid var(--line2);margin:14px 0 8px;background:rgba(255,255,255,.04)}
+.budget .cap{background:linear-gradient(90deg,#16c995,var(--g));transition:width .35s;display:flex;align-items:center;padding-left:12px;color:#04121a;font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden}
+.budget .heat{flex:1;background:repeating-linear-gradient(-45deg,rgba(255,94,126,.55) 0 8px,rgba(255,140,90,.55) 8px 16px);display:flex;align-items:center;justify-content:flex-end;padding-right:12px;font-weight:800;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden}
+.budget .real{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--gold);box-shadow:0 0 14px var(--gold);border-radius:3px;transition:left .5s}
+.gauge{position:relative;height:16px;border-radius:99px;background:linear-gradient(90deg,var(--g),#9be15d 40%,var(--gold) 72%,var(--r));margin:30px 0 30px}
+.gauge .needle{position:absolute;top:-10px;width:4px;height:36px;border-radius:3px;background:#fff;box-shadow:0 0 12px #fff;transform:translateX(-2px);transition:left .2s}
+.gauge .mk{position:absolute;top:22px;font-size:11px;color:var(--muted);transform:translateX(-50%);white-space:nowrap;font-family:var(--mono)}
+.gauge .mk::before{content:"";position:absolute;left:50%;top:-8px;width:1px;height:6px;background:var(--muted)}
+details.beyond{border:1px solid rgba(255,209,102,.35);border-radius:24px;background:rgba(255,209,102,.04);padding:4px 28px;margin-bottom:20px}
+details.beyond summary{cursor:pointer;list-style:none;padding:20px 0;font-family:var(--display);font-size:20px;font-weight:700;display:flex;align-items:center;gap:12px}
+details.beyond summary::-webkit-details-marker{display:none}
+details.beyond summary .pill{border-color:var(--gold);color:var(--gold)}
+details.beyond[open] summary{border-bottom:1px solid var(--line)}
+details.beyond .inner{padding:18px 0 24px}
+.cer{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cer .box{border-radius:18px;padding:16px;border:1px solid var(--line);background:rgba(0,0,0,.2)}
+.cer .box h4{display:flex;align-items:center;gap:8px}
+.cer .box h4 i{font-style:normal;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;color:#04121a}
+.cer textarea{min-height:130px;margin-top:6px}
+.copy-out{display:none;margin-top:12px}
+.copy-out.show{display:block}
+.copy-out textarea{min-height:200px;font-family:var(--mono);font-size:12px}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);z-index:100;display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:18px;background:#121a3d;border:1px solid rgba(255,209,102,.5);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px -10px var(--gold);transition:transform .5s cubic-bezier(.2,1.3,.4,1);max-width:92vw}
+#toast.show{transform:translate(-50%,0)}
+#toast .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),#ff9f43);font-size:20px;color:#2a1600;flex:none}
+#toast small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:800}
+#toast b{font-family:var(--display);font-size:16px}
+.footer{text-align:center;color:var(--dim);font-size:12.5px;margin-top:30px;line-height:1.7}
+
+@media (max-width:980px){
+  .sim-grid,.case,.lab-grid,.couple-grid,.g2,.challenge{grid-template-columns:1fr}
+  .term-info{grid-template-columns:1fr}
+  .flips,.g3,.cer,.votes{grid-template-columns:1fr 1fr}
+  .mission-tabs{grid-template-columns:1fr 1fr}
+  .side-readouts{flex-direction:row;flex-wrap:wrap}.side-readouts>*{flex:1;min-width:180px}
+}
+@media (max-width:720px){
+  .wrap{padding:14px 12px 60px}
+  .tabs{grid-template-columns:1fr 1fr}
+  .tab-pr,.tab-tx small{display:none}
+  .tab{padding:10px;gap:9px;border-radius:14px}
+  .tab-ic{width:30px;height:30px;border-radius:9px}.tab-ic svg{width:17px;height:17px}
+  .tab-tx b{font-size:13.5px;white-space:normal;line-height:1.2}
+  .term{font-size:34px;padding:4px 12px;border-radius:16px}.op{font-size:26px}.equation{gap:5px;flex-wrap:nowrap}
+  .card{padding:20px;border-radius:20px}
+  .hero{padding:24px}
+  .flips,.g3,.cer,.votes,.opts,.preds,.mission-tabs{grid-template-columns:1fr}
+  .quad-wrap{grid-template-columns:auto 1fr}
+  .quad-wrap .ax.top{display:none}
+  .brand h1{font-size:20px}.brand p{display:none}
+  .m-label{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<canvas id="confetti"></canvas>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="orb"><span>ΔG</span></div>
+      <div>
+        <h1>The Free Energy Lab</h1>
+        <p>An interactive investigation of Gibbs free energy · AP Biology, Unit 3: Cellular Energetics</p>
+      </div>
+    </div>
+    <button class="mastery" id="masteryBtn" aria-expanded="false" aria-controls="achPop">
+      <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle id="ringFg" cx="22" cy="22" r="18" fill="none" stroke="url(#ringGrad)" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" style="transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)"/><defs><linearGradient id="ringGrad"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#ff9f43"/></linearGradient></defs></svg>
+      <div><div class="m-label">Energy Mastery</div><div class="m-val"><span id="mCount">0</span> / <span id="mTotal">0</span> badges</div></div>
+    </button>
+    <div class="ach-pop" id="achPop" hidden><h4>🏅 Your badges</h4><div id="achList"></div></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Lab sections">
+    <button class="tab active" role="tab" data-tab="concept" style="--a:var(--s)">
+      <span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg></span>
+      <span class="tab-tx"><small>01 · Concept</small><b>The Big Idea</b></span><span class="tab-pr" data-prog="concept">0/5</span>
+    </button>
+    <button class="tab" role="tab" data-tab="phenomenon" style="--a:var(--t)">
+      <span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M4 10.5l2.6-.5-.6-2.6M20 13.5l-2.6.5.6 2.6M4 13.5l2.6.5-.6 2.6M20 10.5l-2.6-.5.6-2.6"/></svg></span>
+      <span class="tab-tx"><small>02 · Phenomenon</small><b>Cold Pack Paradox</b></span><span class="tab-pr" data-prog="phenomenon">0/3</span>
+    </button>
+    <button class="tab" role="tab" data-tab="example" style="--a:var(--h)">
+      <span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></svg></span>
+      <span class="tab-tx"><small>03 · Basic Example</small><b>Ice ⇄ Water</b></span><span class="tab-pr" data-prog="example">0/2</span>
+    </button>
+    <button class="tab" role="tab" data-tab="application" style="--a:var(--g)">
+      <span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+      <span class="tab-tx"><small>04 · Application</small><b>Powering Life</b></span><span class="tab-pr" data-prog="application">0/7</span>
+    </button>
+  </nav>
+
+  <main>
+  <!-- =============================== TAB 1: CONCEPT =============================== -->
+  <section class="panel active" id="panel-concept" role="tabpanel">
+    <div class="card hero">
+      <div class="eyebrow" style="color:var(--s)">Tab 1 · The Big Idea</div>
+      <h2 class="display">Will it happen <span class="grad">on its own?</span></h2>
+      <p class="lead">Every chemical reaction — in a test tube, a cold pack, or one of your ~37 trillion cells — faces the same question. In the 1870s, physicist <b>J. Willard Gibbs</b> found a single number that answers it: the <b>change in free energy, ΔG</b>. It balances two competing tendencies of nature: to <span class="ch"><b>release heat</b></span> and to <span class="cs"><b>spread out</b></span>.</p>
+      <div class="equation" id="equation">
+        <button class="term t-g" data-term="G">ΔG</button><span class="op">=</span>
+        <button class="term t-h" data-term="H">ΔH</button><span class="op">−</span>
+        <button class="term t-t" data-term="T">T</button>
+        <button class="term t-s" data-term="S">ΔS</button>
+      </div>
+      <div class="tap-hint">👆 Tap each term to decode it · <b id="termCount">0/4</b> decoded</div>
+      <div class="term-info empty" id="termInfo">Each piece of the equation has a job. Tap one to begin.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow" style="color:var(--g)">Interactive Simulator</div>
+          <h3>The Energy Tug‑of‑War</h3>
+          <p class="sub">Enthalpy and entropy each pull on the final verdict. Drag the sliders and watch the bars: <b class="ch">ΔH</b> plus the <b class="cs">−TΔS</b> term lands exactly on <b class="cg">ΔG</b>.</p>
+        </div>
+        <div class="presets">
+          <button class="btn small" data-preset="ice">🧊 Ice melting</button>
+          <button class="btn small" data-preset="pack">❄️ Cold pack</button>
+          <button class="btn small" data-preset="freeze">💧 Water freezing</button>
+          <button class="btn small" data-preset="rand">🎲 Random</button>
+        </div>
+      </div>
+      <div class="sim-grid">
+        <div>
+          <div class="ctl">
+            <div class="ctl-top"><label for="sH" class="ch">ΔH · Enthalpy</label><output id="oH"></output></div>
+            <input type="range" id="sH" min="-100" max="100" step="0.5" value="-20" style="--c:var(--h)">
+            <small>← releases heat (exothermic) · absorbs heat (endothermic) →</small>
+          </div>
+          <div class="ctl">
+            <div class="ctl-top"><label for="sS" class="cs">ΔS · Entropy</label><output id="oS"></output></div>
+            <input type="range" id="sS" min="-300" max="300" step="1" value="-80" style="--c:var(--s)">
+            <small>← more ordered · more dispersed →</small>
+          </div>
+          <div class="ctl">
+            <div class="ctl-top"><label for="sT" class="ct">T · Temperature</label><output id="oT"></output></div>
+            <input type="range" id="sT" min="100" max="800" step="1" value="298" style="--c:var(--t)">
+            <small>← colder · hotter → (310 K = your body)</small>
+          </div>
+          <div class="live-eq" id="simEq"></div>
+        </div>
+        <div>
+          <div class="stage-wrap"><svg class="stage" id="wf1"></svg></div>
+          <div class="verdict" id="verdict"><div><div class="big" id="vG"></div></div><div class="tag" id="vTag"></div></div>
+          <div class="story" id="vStory"></div>
+        </div>
+      </div>
+      <div style="margin-top:24px"><h4>The Four Possibilities <span class="sub" style="font-size:13px">· click a box to jump there · visit all four</span></h4></div>
+      <div class="quad-wrap" id="quads">
+        <div></div><div class="ax top">ΔS &gt; 0 (more dispersed)</div><div class="ax top">ΔS &lt; 0 (more ordered)</div>
+        <div class="ax">ΔH &lt; 0</div>
+        <button class="quad qa" data-q="A"><b>Always spontaneous</b><span>Both forces agree: release heat <i>and</i> spread out. Downhill at every temperature.</span><em>e.g., burning glucose in cellular respiration</em></button>
+        <button class="quad qb" data-q="B"><b>Spontaneous at LOW T</b><span>Enthalpy says go, entropy says no. Cold temperatures quiet entropy, so enthalpy wins.</span><em>e.g., liquid water freezing</em></button>
+        <div class="ax">ΔH &gt; 0</div>
+        <button class="quad qc" data-q="C"><b>Spontaneous at HIGH T</b><span>Enthalpy says no, entropy says go. Turn up T and entropy wins.</span><em>e.g., ice melting, a cold pack activating</em></button>
+        <button class="quad qd" data-q="D"><b>Never spontaneous</b><span>Both forces oppose. Requires a constant input of energy.</span><em>e.g., photosynthesis building glucose (needs light!)</em></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow" style="color:var(--h)">Vocabulary Deck</div>
+      <h3>Flip the cards</h3>
+      <p class="sub" style="margin-bottom:18px">Tap each card to reveal its meaning and a biological example. Flip all six to earn a badge.</p>
+      <div class="flips" id="flips"></div>
+    </div>
+
+    <div class="card">
+      <div class="g2" style="align-items:center">
+        <div>
+          <div class="eyebrow" style="color:var(--r)">Misconception Buster</div>
+          <h3>“Spontaneous” does <u>not</u> mean “fast”</h3>
+          <p>The reaction of sugar with oxygen has a ΔG of <b class="cg">−2,870 kJ/mol</b> — wildly spontaneous! Yet the sugar bowl in your kitchen has sat there, unburned, for months. Why?</p>
+          <p>Reactions must first climb an <b>activation energy (Eₐ)</b> hill. ΔG tells you the <i>direction</i> a reaction can go; Eₐ controls the <i>speed</i>. Enzymes lower Eₐ — but they <b>never change ΔG</b>.</p>
+          <div class="row" style="margin-top:14px">
+            <label class="switch"><input type="checkbox" id="enzToggle"><span class="trk"></span>Add enzyme</label>
+            <button class="btn primary" id="kickBtn">⚡ Give it a thermal kick</button>
+          </div>
+          <div class="callout" id="mbMsg" style="margin-top:14px">Try a kick without the enzyme first. Then flip the switch.</div>
+        </div>
+        <div class="stage-wrap"><svg class="stage" id="mbSvg" viewBox="0 0 560 320"></svg></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div><div class="eyebrow" style="color:var(--s)">Quick Check</div><h3>Prove it</h3><p class="sub">Four questions. Instant feedback. Read the explanations — they're where the learning is.</p></div>
+        <div class="score" id="quizScore">0 / 4</div>
+      </div>
+      <div id="quiz"></div>
+    </div>
+    <div class="next-row"><button class="btn primary" data-goto="phenomenon">Next: The Cold Pack Paradox →</button></div>
+  </section>
+
+  <!-- =============================== TAB 2: PHENOMENON =============================== -->
+  <section class="panel" id="panel-phenomenon" role="tabpanel">
+    <div class="card hero">
+      <div class="case">
+        <div class="story-text">
+          <div class="eyebrow">Tab 2 · The Phenomenon</div>
+          <h2 class="display">The <span class="grad-warm">Cold Pack</span> Paradox</h2>
+          <p>It's the 80th minute of the championship. Your striker goes down hard — a rolled ankle. The athletic trainer sprints onto the field, grabs a white plastic pouch, and squeezes it once. <i>Snap.</i> Within seconds, the pack is so cold it almost hurts to hold.</p>
+          <p class="hook">No freezer. No batteries. No plug. So where does the “cold” come from — and why does it happen all by itself?</p>
+          <p>We usually think things happen on their own because they <b>release</b> energy — a fire, a ball rolling downhill. But this pack is <b>absorbing</b> heat from the ankle. It's running “uphill” in heat… spontaneously.</p>
+        </div>
+        <div class="casefile">
+          <h4>🗂 Case File #ΔG‑01</h4>
+          <ul>
+            <li><span>▸</span><span><b>Inside the pack:</b> solid ammonium nitrate (NH₄NO₃) crystals + a sealed pouch of water</span></li>
+            <li><span>▸</span><span><b>Trigger:</b> squeezing breaks the inner water pouch</span></li>
+            <li><span>▸</span><span><b>Observation:</b> temperature drops from ~22 °C to near 0 °C</span></li>
+            <li><span>▸</span><span><b>No external power source</b> — the process runs on its own once mixed</span></li>
+            <li><span>▸</span><span><b>Your mission:</b> explain it using ΔG = ΔH − TΔS</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div><div class="eyebrow">Investigation Station</div><h3>Activate the pack</h3><p class="sub">Click the pack (or the button) to squeeze it. Watch the thermometer — and zoom in on the molecules.</p></div>
+        <div class="row"><button class="btn primary" id="squeezeBtn">✊ Squeeze the pack</button><button class="btn" id="packReset">↺ Reset</button></div>
+      </div>
+      <div class="lab-grid">
+        <div class="stage-wrap"><canvas class="stage" id="packCv"></canvas></div>
+        <div class="side-readouts">
+          <div class="thermo-box">
+            <svg viewBox="0 0 56 200" id="thermo">
+              <rect x="20" y="8" width="16" height="150" rx="8" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.25)"/>
+              <g id="thermoTicks"></g>
+              <rect id="thermoFill" x="24" y="40" width="8" height="128" rx="4" fill="#4cc9f0"/>
+              <circle cx="28" cy="172" r="16" id="thermoBulb" fill="#4cc9f0" stroke="rgba(255,255,255,.25)"/>
+            </svg>
+            <div><small style="color:var(--muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700">Pack temp</small><div class="big-temp" id="packTemp">22.0°</div><small style="color:var(--dim)">Celsius</small></div>
+          </div>
+          <div class="ro"><small>Heat flow</small><b id="heatFlow">— none yet</b></div>
+          <div class="ro"><small>Particle dispersal (entropy)</small><div class="meter"><i id="entMeter"></i></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="steps" id="phenSteps">
+      <div class="step-dot" data-step="1"><i>1</i>Observe</div>
+      <div class="step-dot" data-step="2"><i>2</i>Predict</div>
+      <div class="step-dot" data-step="3"><i>3</i>Explain</div>
+      <div class="step-dot" data-step="4"><i>4</i>Connect to biology</div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Step 1 · Observe</div>
+      <h3>Notice &amp; Wonder</h3>
+      <p class="sub" style="margin-bottom:16px">Scientists start with careful observations. Write at least one of each (your answers are saved in your Exit Ticket on Tab 4).</p>
+      <div class="g2">
+        <div><label class="fl" for="notice">🔍 I notice…</label><textarea id="notice" rows="4" placeholder="e.g., The temperature dropped about 20 °C in under 10 seconds…"></textarea>
+          <div class="starters" data-for="notice"><button class="starter">The temperature…</button><button class="starter">In the molecular view, the ions…</button><button class="starter">Heat is moving from…</button></div></div>
+        <div><label class="fl" for="wonder">💭 I wonder…</label><textarea id="wonder" rows="4" placeholder="e.g., How can something absorb energy and still happen by itself?"></textarea>
+          <div class="starters" data-for="wonder"><button class="starter">How can a reaction…</button><button class="starter">What would happen if…</button><button class="starter">Does this happen in cells…</button></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Step 2 · Predict</div>
+      <h3>What drives the cold pack?</h3>
+      <p class="sub" style="margin-bottom:16px">Commit to a claim <i>before</i> you see the data. Being wrong is fine — that's how science works.</p>
+      <div class="preds" id="preds"></div>
+      <div class="row" style="margin-top:16px"><button class="btn primary" id="lockPred" disabled>🔒 Lock in my prediction</button><span class="sub" id="predNote"></span></div>
+    </div>
+
+    <div class="card locked" id="revealCard">
+      <div class="lock-veil" id="revealVeil"><div class="lk">🔒</div>Lock in a prediction to unlock the evidence.</div>
+      <div class="eyebrow">Step 3 · Explain</div>
+      <h3>The evidence: let Gibbs decide</h3>
+      <div id="predFeedback" class="callout" style="margin:10px 0 16px"></div>
+      <div class="g2">
+        <div>
+          <table class="data-table">
+            <tr><td>Reaction</td><td>NH₄NO₃(s) → NH₄⁺(aq) + NO₃⁻(aq)</td></tr>
+            <tr><td><span class="ch">ΔH</span> (enthalpy change)</td><td class="ch">+25.7 kJ/mol</td></tr>
+            <tr><td><span class="cs">ΔS</span> (entropy change)</td><td class="cs">+108.7 J/mol·K</td></tr>
+            <tr><td><span class="ct">T</span> (room temp, 25 °C)</td><td class="ct">298 K</td></tr>
+          </table>
+          <div class="live-eq" style="margin-top:14px">ΔG = ΔH − TΔS<br>ΔG = 25.7 − (298)(0.1087)<br>ΔG = 25.7 − 32.4 = <b class="cg">−6.7 kJ/mol</b></div>
+          <div class="votes">
+            <div class="vote"><div class="who ch">Enthalpy</div><div class="v ch">+25.7</div><div class="say">votes <b>NO</b> — it absorbs heat</div></div>
+            <div class="vote"><div class="who cs">Entropy (−TΔS)</div><div class="v cs">−32.4</div><div class="say">votes <b>YES</b> — ions spread out</div></div>
+            <div class="vote"><div class="who cg">Verdict ΔG</div><div class="v cg">−6.7</div><div class="say">Entropy wins → spontaneous</div></div>
+          </div>
+        </div>
+        <div><div class="stage-wrap"><svg class="stage" id="wf2"></svg></div></div>
+      </div>
+      <div class="callout v" style="margin-top:6px"><b>So where does the cold come from?</b> Dissolving is <b>endothermic</b> (ΔH &gt; 0): pulling the crystal lattice apart costs energy. The system “pays” that cost by absorbing thermal energy from its <b>surroundings</b> — the water, the plastic, and the injured ankle. That heat flow out of your skin is what you feel as cold. The process still runs on its own because the huge <b>increase in entropy</b> (an ordered crystal → ions scattered through water) makes ΔG negative.</div>
+      <div style="margin-top:22px" class="g2">
+        <div>
+          <h4>🧪 Thought experiment: a −40 °C day</h4>
+          <p class="sub">The −TΔS term depends on temperature. Drag T and find the point where the pack would stop working.</p>
+          <div class="ctl" style="margin-top:12px">
+            <div class="ctl-top"><label class="ct" for="packT">Starting temperature</label><output id="packTOut"></output></div>
+            <input type="range" id="packT" min="-60" max="60" step="0.5" value="25" style="--c:var(--t)">
+          </div>
+        </div>
+        <div><div class="verdict" id="packVerdict"><div class="big" id="packG"></div><div class="tag" id="packTag"></div></div><div class="story" id="packStory"></div></div>
+      </div>
+      <p class="foot">Model note: we assume ΔH and ΔS stay constant as T changes (a standard AP-level simplification). Real solutions would also start to freeze at very low temperatures.</p>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow" style="color:var(--g)">Step 4 · Connect to Biology</div>
+      <h3>Same rule, inside you: the hydrophobic effect</h3>
+      <div class="g2" style="align-items:start;margin-top:10px">
+        <div>
+          <p>Water molecules can't hydrogen-bond with oil, so they form rigid, ordered <b class="ct">“cages”</b> around every oily droplet. That's <b>low entropy</b> for the water.</p>
+          <p>When oily molecules cluster together, there's less surface area to cage. Water molecules are <b>set free</b>, entropy goes <b>up</b>, and ΔG goes <b>down</b>. Just like the cold pack, <b>entropy</b> drives it.</p>
+          <div class="callout g"><b>Why this matters:</b> it's why <b>phospholipids self-assemble into membranes</b>, and why <b>proteins fold</b> with their hydrophobic R-groups buried inside — no ATP required. Life's structures build themselves because ΔG &lt; 0.</div>
+          <div class="row" style="margin-top:14px"><button class="btn primary" id="hyGo">▶ Let time pass</button><button class="btn" id="hyReset">🌀 Shake it up</button></div>
+          <div class="g3" style="margin-top:14px">
+            <div class="ro"><small>Oil droplets</small><b id="hyDrops">8</b></div>
+            <div class="ro"><small>Caged water</small><b id="hyCaged">0</b></div>
+            <div class="ro"><small>Water entropy</small><div class="meter"><i id="hyMeter"></i></div></div>
+          </div>
+        </div>
+        <div class="stage-wrap"><canvas class="stage" id="hyCv"></canvas></div>
+      </div>
+    </div>
+    <div class="next-row"><button class="btn primary" data-goto="example">Next: A Basic Example →</button></div>
+  </section>
+
+  <!-- =============================== TAB 3: EXAMPLE =============================== -->
+  <section class="panel" id="panel-example" role="tabpanel">
+    <div class="card hero">
+      <div class="eyebrow" style="color:var(--h)">Tab 3 · Basic Example</div>
+      <h2 class="display">Ice ⇄ Water: <span class="grad">Gibbs in a Glass</span></h2>
+      <p class="lead">Why does ice melt on the counter but stay solid in the freezer? Same molecule, same reaction — only <b class="ct">T</b> changes. That makes melting ice the cleanest possible example of ΔG = ΔH − TΔS. Let's run the numbers.</p>
+      <div class="rxn-banner">
+        <div class="rxn">H₂O(s) → H₂O(l)</div>
+        <span class="pill"><span class="ch">ΔH = +6.01 kJ/mol</span></span>
+        <span class="pill"><span class="cs">ΔS = +22.0 J/mol·K</span></span>
+        <span class="pill">Quadrant: <b class="cgold">spontaneous at high T</b></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div><div class="eyebrow" style="color:var(--h)">Temperature Lab</div><h3>Set the temperature. Watch the glass.</h3><p class="sub">The ice melts when ΔG &lt; 0 and water freezes when ΔG &gt; 0. Drag the slider — or drag right on the graph below.</p></div>
+        <div><div class="big-T ct" id="exTbig">25.0 °C</div><div class="sub" id="exTK" style="text-align:right">298.2 K</div></div>
+      </div>
+      <input type="range" id="exT" min="-50" max="70" step="0.5" value="25" style="--c:var(--t)">
+      <div class="lab-grid" style="grid-template-columns:1.25fr 1fr;margin-top:12px">
+        <div class="stage-wrap"><canvas class="stage" id="iceCv"></canvas></div>
+        <div class="calc-steps" id="calcSteps"></div>
+      </div>
+      <div class="stage-wrap" style="margin-top:18px"><svg class="stage" id="exGraph" viewBox="0 0 640 300" style="cursor:crosshair;touch-action:none"></svg></div>
+      <div class="callout o" id="exInsight" style="margin-top:14px"></div>
+    </div>
+
+    <div class="challenge">
+      <div class="card">
+        <div class="eyebrow" style="color:var(--gold)">Challenge 1</div>
+        <h3>Find the tipping point</h3>
+        <p class="sub">At what temperature is ΔG exactly 0 — where ice and water exist in balance (equilibrium)? Set ΔG = 0 and solve for T. Answer in <b>Kelvin</b>.</p>
+        <div class="live-eq" style="margin:12px 0">0 = ΔH − TΔS &nbsp;→&nbsp; T = ΔH ÷ ΔS = ?</div>
+        <div class="inp-row"><input type="text" inputmode="decimal" id="tipIn" placeholder="T in K"><button class="btn warm" id="tipBtn">Check</button></div>
+        <div class="fb" id="tipFb"></div>
+      </div>
+      <div class="card">
+        <div class="card-head" style="margin-bottom:6px">
+          <div><div class="eyebrow" style="color:var(--gold)">Challenge 2</div><h3>Problem Generator</h3></div>
+          <div style="text-align:right"><div class="streak" id="streak"><i></i><i></i><i></i></div><small class="sub">3 correct = badge</small></div>
+        </div>
+        <div class="problem" id="probText"></div>
+        <div class="inp-row"><input type="text" inputmode="decimal" id="probIn" placeholder="ΔG in kJ/mol"><button class="btn warm" id="probBtn">Check</button><button class="btn small" id="probNew">New</button><button class="btn small" id="probSol">Solution</button></div>
+        <div class="fb" id="probFb"></div>
+        <div class="sol" id="probSolBox"></div>
+      </div>
+    </div>
+    <div class="next-row"><button class="btn primary" data-goto="application">Next: Apply it to living cells →</button></div>
+  </section>
+
+  <!-- =============================== TAB 4: APPLICATION =============================== -->
+  <section class="panel" id="panel-application" role="tabpanel">
+    <div class="card hero">
+      <div class="eyebrow" style="color:var(--g)">Tab 4 · Application</div>
+      <h2 class="display">Powering Life: <span class="grad">paying for uphill reactions</span></h2>
+      <p class="lead">Your cells build proteins, copy DNA, pump ions, and contract muscles — and many of those reactions are <b class="cr">endergonic</b> (ΔG &gt; 0). They will <i>never</i> happen on their own. So how does life do it? By <b>energy coupling</b>: linking an uphill reaction to a steeper downhill one, usually <b class="cg">ATP hydrolysis</b>. Because ΔG values add, the coupled process can be spontaneous overall.</p>
+      <div class="rxn-banner"><div class="rxn">ATP + H₂O → ADP + Pᵢ</div><span class="pill"><span class="cg">ΔG°′ = −30.5 kJ/mol</span></span><span class="pill">ΔG<sub>total</sub> = ΔG<sub>1</sub> + ΔG<sub>2</sub></span></div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow" style="color:var(--g)">The Coupling Lab</div>
+      <h3>Four missions. Power each reaction.</h3>
+      <p class="sub" style="margin-bottom:16px">Add energy “tokens” until the net ΔG is negative, then run the reaction. Bonus: use the <b>fewest</b> tokens — cells are thrifty.</p>
+      <div class="mission-tabs" id="missionTabs"></div>
+      <div class="couple-grid">
+        <div class="stage-wrap"><svg class="stage" id="coupleSvg" viewBox="0 0 560 380"></svg></div>
+        <div>
+          <small class="sub" id="miContext"></small>
+          <div class="mi-rxn" id="miRxn"></div>
+          <div class="row" style="margin-bottom:14px"><span class="pill"><span class="cr" id="miDG"></span></span></div>
+          <div id="tokRows"></div>
+          <div class="net-box" id="netBox"><div><small class="sub">Net ΔG of coupled reaction</small></div><div class="v" id="netVal"></div></div>
+          <svg class="gears" id="gears" viewBox="0 0 300 110"></svg>
+          <div class="row"><button class="btn primary" id="runRxn">▶ Run the coupled reaction</button></div>
+          <div class="msg" id="coupleMsg"></div>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:16px"><b>How coupling really works:</b> ATP doesn't just sit next to the reaction. An enzyme usually transfers ATP's terminal phosphate onto a reactant (<b>phosphorylation</b>), creating a less stable, higher‑energy intermediate. That intermediate then reacts downhill. Two linked steps, one negative total ΔG.</div>
+      <p class="foot">Values are standard free-energy changes at pH 7 (ΔG°′). The NADPH value (≈ −219 kJ/mol) reflects its reducing power relative to O₂. In a living cell, real concentrations make ATP hydrolysis closer to −50 kJ/mol (see “Beyond AP” below).</p>
+    </div>
+
+    <div class="card">
+      <div class="g2" style="align-items:start">
+        <div>
+          <div class="eyebrow" style="color:var(--h)">The Energy Budget</div>
+          <h3>Where does all that ATP come from?</h3>
+          <p>Cellular respiration oxidizes glucose: <b>C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O</b>, with <b class="cg">ΔG = −2,870 kJ/mol</b>. Part of that energy is captured by making ATP (each worth 30.5 kJ/mol). The rest escapes as heat.</p>
+          <p><b>Predict:</b> How many ATP does a cell actually make from one glucose? (The theoretical max would be 2,870 ÷ 30.5 ≈ 94.)</p>
+        </div>
+        <div>
+          <div class="ctl" style="margin-top:6px">
+            <div class="ctl-top"><label for="respGuess">My guess</label><output id="respOut"></output></div>
+            <input type="range" id="respGuess" min="0" max="94" step="1" value="60" style="--c:var(--g)">
+          </div>
+          <div class="budget"><div class="cap" id="bCap"></div><div class="heat" id="bHeat"></div><div class="real" id="bReal" hidden></div></div>
+          <div class="row" style="justify-content:space-between"><small class="sub">■ captured in ATP &nbsp; ▨ lost as heat</small><button class="btn warm" id="respLock">Reveal the real answer</button></div>
+          <div class="msg" id="respMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <details class="beyond" id="beyond">
+      <summary><span class="pill">★ Beyond AP</span>Why cells never reach ΔG = 0</summary>
+      <div class="inner">
+        <div class="g2" style="align-items:start">
+          <div>
+            <p>ΔG°′ is measured under standard conditions. In a real cell, the actual ΔG depends on concentrations: <b class="mono">ΔG = ΔG°′ + RT ln Q</b>, where <b class="mono">Q = [ADP][Pᵢ] / [ATP]</b>.</p>
+            <p>Cells keep ATP far more concentrated than ADP, which makes ATP hydrolysis <b>even more</b> downhill. If the ratio ever collapses to equilibrium, ΔG = 0 and no work can be done. <b>A cell at equilibrium is a dead cell.</b></p>
+          </div>
+          <div>
+            <div class="ctl">
+              <div class="ctl-top"><label for="ratio">[ATP] : [ADP] ratio</label><output id="ratioOut"></output></div>
+              <input type="range" id="ratio" min="-8" max="3" step="0.05" value="1" style="--c:var(--gold)">
+              <small>[Pᵢ] = 2.5 mM · T = 310 K (body temperature)</small>
+            </div>
+            <div class="gauge" id="gauge"><div class="needle" id="needle"></div></div>
+            <div class="verdict" id="cellVerdict"><div class="big" id="cellG"></div><div class="tag" id="cellTag"></div></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <div class="card">
+      <div class="eyebrow" style="color:var(--s)">Exit Ticket · Claim, Evidence, Reasoning</div>
+      <h3>Solve the paradox</h3>
+      <p class="sub" style="margin-bottom:16px"><b>Question:</b> How can the cold pack <i>absorb</i> heat and still be spontaneous, and how do your cells use the same rules to drive reactions that would never happen on their own? Use ΔG = ΔH − TΔS in your answer.</p>
+      <div class="cer">
+        <div class="box"><h4><i style="background:var(--t)">C</i>Claim</h4><small class="sub">One sentence that answers the question.</small><textarea id="cerC" placeholder="The cold pack is spontaneous because…"></textarea></div>
+        <div class="box"><h4><i style="background:var(--h)">E</i>Evidence</h4><small class="sub">Numbers from the lab (ΔH, ΔS, ΔG, couplings).</small><textarea id="cerE" placeholder="ΔH = +25.7 kJ/mol, but −TΔS = …"></textarea></div>
+        <div class="box"><h4><i style="background:var(--s)">R</i>Reasoning</h4><small class="sub">Connect the evidence to the science.</small><textarea id="cerR" placeholder="Because ΔG = ΔH − TΔS, a large positive ΔS…"></textarea></div>
+      </div>
+      <div class="row" style="margin-top:16px"><button class="btn primary" id="copyWork">📋 Copy all my work</button><span class="sub">Copies your observations, prediction, lab results &amp; CER so you can paste them into Google Classroom.</span></div>
+      <div class="copy-out" id="copyOut"><textarea id="copyText" readonly></textarea></div>
+    </div>
+  </section>
+  </main>
+
+  <div class="footer">The Free Energy Lab · Built for AP Biology (Unit 3: Cellular Energetics) · Values are standard textbook approximations.<br>Your progress saves in this browser when your school allows it.</div>
+</div>
+
+<div id="toast"><div class="ic">★</div><div><small>Badge unlocked</small><b id="toastTxt"></b></div></div>
+
+<script>
+(function(){
+'use strict';
+/* =============================== utilities =============================== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const rand=(a,b)=>a+Math.random()*(b-a), randInt=(a,b)=>Math.floor(rand(a,b+1));
+const M='−';
+const num=(v,d=1)=>{const s=Math.abs(v).toFixed(d);return(v<0&&+s!==0?M:'')+s};
+const sgn=(v,d=1)=>{const s=Math.abs(v).toFixed(d);if(+s===0)return s;return(v<0?M:'+')+s};
+const NS='http://www.w3.org/2000/svg';
+const svgEl=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const COL={g:'#2ff3b3',r:'#ff5e7e',h:'#ffb547',s:'#b18cff',t:'#4cc9f0',gold:'#ffd166',ink:'#eef1ff',muted:'#a3acd6',dim:'#6f79a8'};
+function setupCanvas(cv,w,h){const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return c}
+function cvPoint(cv,e,w,h){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*w,y:(e.clientY-r.top)/r.height*h}}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+const parseNum=s=>parseFloat(String(s).replace(/[−–—]/g,'-').replace(/[^0-9eE.+\-]/g,''));
+const store={get(k,d){try{const v=localStorage.getItem('gfeLab:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('gfeLab:'+k,JSON.stringify(v))}catch(e){}}};
+function paintRange(i){const p=(i.value-i.min)/(i.max-i.min)*100;i.style.setProperty('--p',p+'%')}
+$$('input[type=range]').forEach(i=>{paintRange(i);i.addEventListener('input',()=>paintRange(i))});
+function setRange(i,v){i.value=v;paintRange(i);i.dispatchEvent(new Event('input'))}
+
+/* =============================== animation loop =============================== */
+const loops=[];let currentTab='concept';
+const addLoop=(panel,fn)=>loops.push({panel,fn});
+let lastT=performance.now();
+function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  for(const l of loops){if(l.panel==='*'||l.panel===currentTab){try{l.fn(dt,now)}catch(err){console.error(err)}}}
+  requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+
+/* =============================== achievements =============================== */
+const ACH=[
+ {id:'terms',tab:'concept',ic:'🔤',name:'Equation Decoder',desc:'Decoded every term of ΔG = ΔH − TΔS'},
+ {id:'quads',tab:'concept',ic:'🧭',name:'Quadrant Explorer',desc:'Visited all four ΔH/ΔS combinations'},
+ {id:'cards',tab:'concept',ic:'🃏',name:'Vocab Master',desc:'Flipped all six vocabulary cards'},
+ {id:'enzyme',tab:'concept',ic:'⚗️',name:'Myth Buster',desc:'Showed enzymes change speed, not ΔG'},
+ {id:'quiz',tab:'concept',ic:'✅',name:'Quick Check',desc:'Answered all four Quick Check questions'},
+ {id:'squeeze',tab:'phenomenon',ic:'❄️',name:'Field Medic',desc:'Activated the instant cold pack'},
+ {id:'predict',tab:'phenomenon',ic:'🎯',name:'Bold Predictor',desc:'Committed to a prediction before the evidence'},
+ {id:'hydro',tab:'phenomenon',ic:'🫧',name:'Membrane Maker',desc:'Watched the hydrophobic effect finish'},
+ {id:'tip',tab:'example',ic:'⚖️',name:'Tipping Point',desc:'Calculated the temperature where ΔG = 0'},
+ {id:'practice',tab:'example',ic:'🧮',name:'Problem Solver',desc:'Solved 3 generated ΔG problems'},
+ {id:'m0',tab:'application',ic:'🧬',name:'Amino Acid Architect',desc:'Coupled glutamine synthesis to ATP'},
+ {id:'m1',tab:'application',ic:'🍬',name:'Glucose Trapper',desc:'Powered hexokinase’s first step of glycolysis'},
+ {id:'m2',tab:'application',ic:'🥑',name:'Fat Activator',desc:'Activated a fatty acid (2 phosphate bonds!)'},
+ {id:'m3',tab:'application',ic:'🌿',name:'Calvin Cycle Boss',desc:'Built glucose with ATP + NADPH'},
+ {id:'resp',tab:'application',ic:'🔥',name:'Budget Analyst',desc:'Predicted the ATP yield of respiration'},
+ {id:'cell',tab:'application',ic:'🔬',name:'Beyond AP',desc:'Explored ΔG under real cell conditions'},
+ {id:'cer',tab:'application',ic:'📝',name:'Paradox Solved',desc:'Completed and copied your CER exit ticket'}
+];
+const earned=new Set(store.get('ach',[]));
+$('#mTotal').textContent=ACH.length;
+function renderAch(){
+  const n=earned.size;$('#mCount').textContent=n;
+  $('#ringFg').setAttribute('stroke-dashoffset',113.1*(1-n/ACH.length));
+  $('#achList').innerHTML=ACH.map(a=>`<div class="ach ${earned.has(a.id)?'on':''}"><div class="ic">${earned.has(a.id)?a.ic:'🔒'}</div><div><b>${a.name}</b><small>${a.desc}</small></div></div>`).join('');
+  ['concept','phenomenon','example','application'].forEach(t=>{const all=ACH.filter(a=>a.tab===t),got=all.filter(a=>earned.has(a.id)).length;
+    const el=$(`[data-prog="${t}"]`);el.textContent=`${got}/${all.length}`;el.closest('.tab').classList.toggle('done',got===all.length)});
+}
+let toastTimer;
+function award(id){if(earned.has(id))return;earned.add(id);store.set('ach',[...earned]);renderAch();
+  const a=ACH.find(x=>x.id===id);$('#toastTxt').textContent=a.ic+'  '+a.name;const t=$('#toast');t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+  confetti(earned.size===ACH.length?260:70);
+  if(earned.size===ACH.length)setTimeout(()=>{$('#toastTxt').textContent='🏆 Full Energy Mastery!';t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),4500)},3400);
+}
+renderAch();
+$('#masteryBtn').addEventListener('click',e=>{e.stopPropagation();const p=$('#achPop');p.hidden=!p.hidden;$('#masteryBtn').setAttribute('aria-expanded',!p.hidden)});
+document.addEventListener('click',e=>{if(!e.target.closest('#achPop'))$('#achPop').hidden=true});
+
+/* =============================== confetti =============================== */
+const cf=$('#confetti'),cfx=cf.getContext('2d');let parts=[];
+function sizeCf(){cf.width=innerWidth;cf.height=innerHeight}sizeCf();addEventListener('resize',sizeCf);
+function confetti(n){const cols=[COL.g,COL.t,COL.s,COL.gold,COL.h,COL.r];for(let i=0;i<n;i++)parts.push({x:innerWidth/2+rand(-80,80),y:innerHeight*.75,vx:rand(-9,9),vy:rand(-17,-7),r:rand(4,8),c:cols[i%6],rot:rand(0,6),vr:rand(-.3,.3),life:1})}
+addLoop('*',dt=>{if(!parts.length)return;cfx.clearRect(0,0,cf.width,cf.height);
+  parts.forEach(p=>{p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life-=dt*.45;cfx.save();cfx.globalAlpha=clamp(p.life,0,1);cfx.translate(p.x,p.y);cfx.rotate(p.rot);cfx.fillStyle=p.c;cfx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cfx.restore()});
+  parts=parts.filter(p=>p.life>0&&p.y<cf.height+40);if(!parts.length)cfx.clearRect(0,0,cf.width,cf.height)});
+
+/* =============================== background =============================== */
+(function(){const cv=$('#bg'),c=cv.getContext('2d');let W,H,P=[];
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;P=[];const n=Math.round(clamp(W*H/26000,20,60));for(let i=0;i<n;i++)P.push({x:rand(0,W),y:rand(0,H),vx:rand(-.15,.15),vy:rand(-.15,.15),r:rand(1,2.6),c:[COL.t,COL.s,COL.g][i%3]})}
+  size();addEventListener('resize',size);
+  addLoop('*',()=>{c.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0}
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<130){c.strokeStyle=`rgba(140,160,255,${(1-d/130)*.13})`;c.lineWidth=1;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}}
+    for(const p of P){c.fillStyle=p.c;c.globalAlpha=.55;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill();c.globalAlpha=1}});
+})();
+
+/* =============================== tabs =============================== */
+const tabInit={};
+function showTab(id,scroll=true){currentTab=id;
+  $$('.tab').forEach(t=>{const on=t.dataset.tab===id;t.classList.toggle('active',on);t.setAttribute('aria-selected',on)});
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+id));
+  store.set('tab',id);if(tabInit[id])tabInit[id]();
+  if(scroll){const top=$('.tabs').getBoundingClientRect().top+scrollY-4;if(scrollY>top)scrollTo({top,behavior:'smooth'})}}
+$$('.tab').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
+$$('[data-goto]').forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.goto,false);scrollTo({top:0,behavior:'smooth'})}));
+
+/* =============================== waterfall chart (reusable) =============================== */
+function niceMax(v){const s=[5,10,15,20,30,40,50,75,100,150,200,250,300,400,500,750,1000];for(const x of s)if(v<=x)return x;return Math.ceil(v/500)*500}
+function createWaterfall(svg){
+  const W=560,H=340,y0=152,half=116,X=[160,305,450],BW=96,L=82,R=540;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML='';
+  svgEl('rect',{x:L,y:y0-half,width:R-L,height:half,fill:'rgba(255,94,126,.045)'},svg);
+  svgEl('rect',{x:L,y:y0,width:R-L,height:half,fill:'rgba(47,243,179,.045)'},svg);
+  const rt=svgEl('text',{x:R-8,y:y0-half+16,'text-anchor':'end',class:'wf-region',fill:'rgba(255,94,126,.75)'},svg);rt.textContent='▲ UPHILL · UNFAVORABLE';
+  const rb=svgEl('text',{x:R-8,y:y0+half-8,'text-anchor':'end',class:'wf-region',fill:'rgba(47,243,179,.75)'},svg);rb.textContent='▼ DOWNHILL · FAVORABLE';
+  const ticks=[];[1,.5,-.5,-1].forEach(f=>{const y=y0-f*half;svgEl('line',{x1:L,x2:R,y1:y,y2:y,stroke:'rgba(255,255,255,.06)','stroke-dasharray':'3 6'},svg);const t=svgEl('text',{x:L-8,y:y+4,'text-anchor':'end',class:'wf-tick'},svg);ticks.push({t,f})});
+  svgEl('line',{x1:L,x2:R,y1:y0,y2:y0,stroke:'rgba(255,255,255,.35)','stroke-width':1.5},svg);
+  const z=svgEl('text',{x:L-8,y:y0+4,'text-anchor':'end',class:'wf-tick'},svg);z.textContent='0';
+  const unit=svgEl('text',{x:14,y:y0,class:'wf-tick',transform:`rotate(-90 14 ${y0})`,'text-anchor':'middle'},svg);unit.textContent='kJ/mol';
+  const bars=[0,1,2].map(i=>svgEl('rect',{x:X[i]-BW/2,width:BW,rx:9},svg));
+  bars[0].setAttribute('fill',COL.h);bars[1].setAttribute('fill',COL.s);
+  const con=[0,1].map(()=>svgEl('line',{stroke:'rgba(255,255,255,.45)','stroke-dasharray':'4 4','stroke-width':1.5},svg));
+  const vals=[0,1,2].map(()=>svgEl('text',{'text-anchor':'middle',class:'wf-val'},svg));
+  vals[0].setAttribute('fill',COL.h);vals[1].setAttribute('fill',COL.s);
+  [['ΔH','enthalpy',COL.h],['−TΔS','entropy term',COL.s],['ΔG','free energy',COL.g]].forEach((d,i)=>{const a=svgEl('text',{x:X[i],y:H-30,'text-anchor':'middle',class:'wf-cat',fill:d[2]},svg);a.textContent=d[0];const b=svgEl('text',{x:X[i],y:H-12,'text-anchor':'middle',class:'wf-catsub'},svg);b.textContent=d[1];if(i===2)vals.cat=a});
+  const cur={h:0,ts:0,max:20},tgt={h:0,ts:0,max:20};let dirty=true;
+  function y(v){return y0-v/cur.max*half}
+  function bar(el,a,b){const ya=y(a),yb=y(b);el.setAttribute('y',Math.min(ya,yb));el.setAttribute('height',Math.max(2,Math.abs(ya-yb)))}
+  function label(el,x,end,v,base){const ye=y(end);const up=end>=base;el.setAttribute('x',x);el.setAttribute('y',up?ye-9:ye+19);el.textContent=sgn(v,1)}
+  function render(){const g=cur.h+cur.ts;
+    ticks.forEach(k=>k.t.textContent=num(k.f*cur.max,0));
+    bar(bars[0],0,cur.h);bar(bars[1],cur.h,g);bar(bars[2],0,g);
+    const gc=Math.abs(g)<.05*cur.max&&Math.abs(g)<1?COL.gold:(g<0?COL.g:COL.r);bars[2].setAttribute('fill',gc);vals[2].setAttribute('fill',gc);vals.cat.setAttribute('fill',gc);
+    con[0].setAttribute('x1',X[0]+BW/2);con[0].setAttribute('x2',X[1]-BW/2);con[0].setAttribute('y1',y(cur.h));con[0].setAttribute('y2',y(cur.h));
+    con[1].setAttribute('x1',X[1]+BW/2);con[1].setAttribute('x2',X[2]-BW/2);con[1].setAttribute('y1',y(g));con[1].setAttribute('y2',y(g));
+    label(vals[0],X[0],cur.h,cur.h,0);label(vals[1],X[1],g,cur.ts,cur.h);label(vals[2],X[2],g,g,0)}
+  return{
+    set(h,ts){tgt.h=h;tgt.ts=ts;tgt.max=niceMax(Math.max(Math.abs(h),Math.abs(ts),Math.abs(h+ts),2)*1.12);dirty=true},
+    snap(){Object.assign(cur,tgt);render()},
+    frame(){if(!dirty)return;let done=true;for(const k of['h','ts','max']){cur[k]=lerp(cur[k],tgt[k],.2);if(Math.abs(cur[k]-tgt[k])>1e-3*Math.max(1,Math.abs(tgt[k])))done=false;else cur[k]=tgt[k]}render();if(done)dirty=false}
+  };
+}
+
+/* =============================== TAB 1: CONCEPT =============================== */
+const TERMS={
+ G:{c:'var(--g)',title:'ΔG · Gibbs Free Energy Change',unit:'units: kJ/mol',
+   body:'The energy a reaction makes <b>available to do useful work</b>. It is the final verdict, combining heat and disorder into one number that predicts the <b>direction</b> a reaction will go on its own.',
+   chips:[['ΔG < 0','Spontaneous · exergonic · releases free energy','g'],['ΔG > 0','Non‑spontaneous · endergonic · needs energy input','r'],['ΔG = 0','Equilibrium · no net change, no work possible','n']],
+   an:'🎢 Picture a ball on a hill. Negative ΔG means the products sit <i>downhill</i> from the reactants, so the reaction can “roll” there on its own.'},
+ H:{c:'var(--h)',title:'ΔH · Enthalpy Change',unit:'units: kJ/mol',
+   body:'The change in a system\'s <b>heat content</b>. Breaking bonds <b>costs</b> energy; forming bonds <b>releases</b> energy. ΔH is the net result.',
+   chips:[['ΔH < 0','Exothermic · releases heat · favors spontaneity','g'],['ΔH > 0','Endothermic · absorbs heat · opposes spontaneity','r']],
+   an:'🔥 A hand warmer is exothermic (it feels hot). A cold pack is endothermic. It feels cold because it\'s pulling heat out of your skin.'},
+ T:{c:'var(--t)',title:'T · Absolute Temperature',unit:'units: Kelvin (K = °C + 273)',
+   body:'Temperature in <b>Kelvin</b>. It multiplies ΔS, so it controls <b>how loudly entropy gets to speak</b>. Always use Kelvin, never °C!',
+   chips:[['T > 0','Kelvin is never negative','n'],['310 K','Your body temperature (37 °C)','t'],['↑ T','Entropy’s influence grows','t']],
+   an:'🎚️ T is a volume knob for entropy. Crank up the heat and the entropy term can drown out enthalpy.'},
+ S:{c:'var(--s)',title:'ΔS · Entropy Change',unit:'units: J/mol·K (note: joules!)',
+   body:'A measure of how <b>dispersed</b> energy and matter are: the number of ways particles can be arranged. Because of the <b>minus sign</b> in the equation, a positive ΔS pushes ΔG negative.',
+   chips:[['ΔS > 0','More dispersed · favors spontaneity','g'],['ΔS < 0','More ordered · opposes spontaneity','r'],['÷ 1000','Convert J → kJ before combining with ΔH!','h']],
+   an:'🫧 Drop food coloring in water. It spreads out on its own and never un-spreads. That\'s entropy at work.'}
+};
+const seenTerms=new Set();
+$$('.term').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.term,d=TERMS[k];
+  $$('.term').forEach(x=>x.classList.toggle('sel',x===b));b.classList.add('seen');seenTerms.add(k);
+  const ti=$('#termInfo');ti.classList.remove('empty');ti.style.setProperty('--c',d.c);
+  ti.innerHTML=`<div><h4>${d.title}</h4><div class="unit">${d.unit}</div><p style="margin:10px 0 0">${d.body}</p><div class="analogy">${d.an}</div></div><div class="chips">${d.chips.map(c=>`<div class="chip ${c[2]}"><code>${c[0]}</code><span>${c[1]}</span></div>`).join('')}</div>`;
+  ti.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'});
+  $('#termCount').textContent=seenTerms.size+'/4';if(seenTerms.size===4)award('terms')}));
+
+/* tug-of-war sim */
+const sH=$('#sH'),sS=$('#sS'),sT=$('#sT');
+const wf1=createWaterfall($('#wf1'));addLoop('concept',()=>wf1.frame());
+const visitedQ=new Set();
+const QNAME={A:'always',B:'low',C:'high',D:'never'};
+function quadOf(H,S){return H<0?(S>0?'A':'B'):(S>0?'C':'D')}
+function updSim(){
+  const H=+sH.value,S=+sS.value,T=+sT.value,ts=-T*S/1000,G=H+ts;
+  $('#oH').textContent=sgn(H,1)+' kJ/mol';$('#oS').textContent=sgn(S,0)+' J/mol·K';$('#oT').innerHTML=`${T} K <span>(${num(T-273.15,0)} °C)</span>`;
+  wf1.set(H,ts);
+  $('#simEq').innerHTML=`ΔG = ΔH − TΔS<br>ΔG = <span class="ch">${num(H,1)}</span> − (<span class="ct">${T}</span>)(<span class="cs">${num(S/1000,3)}</span>)<br>ΔG = <span class="ch">${num(H,1)}</span> ${ts<=0?'−':'+'} <span class="cs">${Math.abs(ts).toFixed(1)}</span> = <b class="${G<0?'cg':'cr'}">${num(G,1)} kJ/mol</b>`;
+  const v=$('#verdict');const eq=Math.abs(G)<0.5;v.className='verdict '+(eq?'eq':G<0?'go':'no');
+  $('#vG').textContent=`ΔG = ${num(G,1)} kJ/mol`;$('#vTag').textContent=eq?'≈ EQUILIBRIUM':G<0?'SPONTANEOUS · EXERGONIC':'NON‑SPONTANEOUS · ENDERGONIC';
+  const hF=H<0,sF=S>0,Tx=S!==0?H*1000/S:Infinity;let st='';
+  const tStr=x=>`${Math.round(x)} K (${Math.round(x-273.15)} °C)`;
+  if(H===0&&S===0)st='No heat change and no change in dispersal: nothing pushes this reaction either way.';
+  else if(hF&&sF)st='<b class="cg">Both forces pull toward “go.”</b> The reaction releases heat <i>and</i> spreads out. It is spontaneous at every temperature.';
+  else if(!hF&&!sF)st='<b class="cr">Both forces pull against.</b> The reaction absorbs heat <i>and</i> becomes more ordered. No temperature will make it spontaneous. It needs coupled energy (like ATP).';
+  else if(hF&&!sF)st=G<0?`<b class="ch">Enthalpy is winning</b> at this temperature. Heat it above ≈ ${tStr(Tx)} and entropy's penalty will take over.`:`<b class="cs">Entropy's penalty is winning</b> at this temperature. Cool it below ≈ ${tStr(Tx)} and enthalpy will win.`;
+  else st=G<0?`<b class="cs">Entropy is winning</b> at this temperature, outweighing the heat cost. Cool it below ≈ ${tStr(Tx)} and enthalpy will win.`:`<b class="ch">Enthalpy's heat cost is winning.</b> Heat it above ≈ ${tStr(Tx)} and entropy will take over.`;
+  $('#vStory').innerHTML=st;
+  const q=quadOf(H,S);visitedQ.add(q);
+  $$('.quad').forEach(b=>{b.classList.toggle('on',b.dataset.q===q);b.classList.toggle('visited',visitedQ.has(b.dataset.q))});
+  if(visitedQ.size===4)award('quads');
+}
+[sH,sS,sT].forEach(i=>i.addEventListener('input',updSim));
+const QSET={A:[-60,150],B:[-80,-200],C:[40,200],D:[50,-150]};
+$$('.quad').forEach(b=>b.addEventListener('click',()=>{const [h,s]=QSET[b.dataset.q];setRange(sH,h);setRange(sS,s)}));
+const PRESETS={ice:[6,22,298],pack:[25.5,109,298],freeze:[-6,-22,263]};
+$$('[data-preset]').forEach(b=>b.addEventListener('click',()=>{let p=PRESETS[b.dataset.preset];if(!p)p=[randInt(-180,180)/2,randInt(-300,300),randInt(150,700)];setRange(sH,p[0]);setRange(sS,p[1]);setRange(sT,p[2])}));
+updSim();visitedQ.clear();visitedQ.add(quadOf(+sH.value,+sS.value));updSim();wf1.snap();
+
+/* flip cards */
+const CARDS=[
+ {sym:'ΔG<0',name:'Exergonic',c:'var(--g)',def:'A reaction with a <b>net release</b> of free energy. It proceeds spontaneously (though not necessarily quickly).',ex:'🧬 Cellular respiration; ATP → ADP + Pᵢ'},
+ {sym:'ΔG>0',name:'Endergonic',c:'var(--r)',def:'A reaction that <b>absorbs</b> free energy from its surroundings. It is non-spontaneous unless coupled to an energy source.',ex:'🧬 Photosynthesis; building a protein from amino acids'},
+ {sym:'S',name:'Entropy',c:'var(--s)',def:'A measure of disorder or energy dispersal. The <b>2nd Law</b>: every energy transfer increases the entropy of the universe.',ex:'🧬 Why cells release heat and why membranes self-assemble'},
+ {sym:'H',name:'Enthalpy',c:'var(--h)',def:'The total heat content of a system. ΔH reflects the energy of bonds broken vs. bonds formed.',ex:'🧬 Breaking glucose’s bonds into CO₂ + H₂O releases heat (ΔH < 0)'},
+ {sym:'⇌',name:'Equilibrium',c:'var(--gold)',def:'ΔG = 0. Forward and reverse rates are equal, so <b>no work can be done</b>. Cells stay far from equilibrium to stay alive.',ex:'🧬 A cell at metabolic equilibrium is a dead cell'},
+ {sym:'⚙',name:'Energy Coupling',c:'var(--t)',def:'Using an exergonic process to drive an endergonic one. Because ΔG values <b>add</b>, the overall process can be spontaneous.',ex:'🧬 ATP hydrolysis (−30.5 kJ/mol) powers the Na⁺/K⁺ pump'}
+];
+const flipped=new Set();
+$('#flips').innerHTML=CARDS.map((c,i)=>`<button class="flip" data-i="${i}" style="--c:${c.c}" aria-label="Flip card: ${c.name}"><div class="flip-in"><div class="face front"><div class="sym">${c.sym}</div><div><b>${c.name}</b><small>↻ tap to flip</small></div></div><div class="face back"><b>${c.name}</b><div>${c.def}</div><div class="ex">${c.ex}</div></div></div></button>`).join('');
+$$('.flip').forEach(f=>f.addEventListener('click',()=>{f.classList.toggle('on');flipped.add(f.dataset.i);if(flipped.size===CARDS.length)award('cards')}));
+
+/* misconception buster */
+const mb={svg:$('#mbSvg'),ea:110,eaT:110,P:-60,u:.06,anim:null};
+(function buildMB(){const s=mb.svg;
+  s.innerHTML=`<defs><linearGradient id="mbFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(76,201,240,.25)"/><stop offset="1" stop-color="rgba(76,201,240,0)"/></linearGradient><radialGradient id="ballG" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffd166"/></radialGradient></defs>`;
+  svgEl('line',{x1:40,y1:20,x2:40,y2:292,stroke:'rgba(255,255,255,.3)'},s);svgEl('line',{x1:40,y1:292,x2:540,y2:292,stroke:'rgba(255,255,255,.3)'},s);
+  const ya=svgEl('text',{x:22,y:160,class:'wf-tick',transform:'rotate(-90 22 160)','text-anchor':'middle'},s);ya.textContent='Free energy (G) →';
+  const xa=svgEl('text',{x:290,y:310,class:'wf-tick','text-anchor':'middle'},s);xa.textContent='Reaction progress →';
+  mb.fill=svgEl('path',{fill:'url(#mbFill)'},s);mb.path=svgEl('path',{fill:'none',stroke:COL.t,'stroke-width':4,'stroke-linecap':'round'},s);
+  mb.ref=svgEl('line',{stroke:'rgba(255,255,255,.3)','stroke-dasharray':'5 5'},s);
+  mb.eaLine=svgEl('line',{stroke:COL.r,'stroke-width':2.5},s);mb.eaHead=svgEl('path',{fill:COL.r},s);mb.eaTxt=svgEl('text',{fill:COL.r,'font-weight':800,'font-size':15,'text-anchor':'end'},s);
+  mb.gLine=svgEl('line',{stroke:COL.g,'stroke-width':2.5},s);mb.gHead=svgEl('path',{fill:COL.g},s);mb.gTxt=svgEl('text',{fill:COL.g,'font-weight':800,'font-size':14,'text-anchor':'end'},s);
+  const r=svgEl('text',{x:72,y:0,fill:COL.ink,'font-size':13,'font-weight':700},s);r.textContent='Sugar + O₂';mb.rLbl=r;
+  const p=svgEl('text',{x:420,y:0,fill:COL.ink,'font-size':13,'font-weight':700},s);p.textContent='CO₂ + H₂O';mb.pLbl=p;
+  mb.ball=svgEl('circle',{r:11,fill:'url(#ballG)',stroke:'#fff','stroke-width':1.5},s);
+  mb.enzTxt=svgEl('text',{x:530,y:36,'text-anchor':'end',fill:COL.g,'font-size':13,'font-weight':800},s);
+})();
+const logistic=u=>1/(1+Math.exp(-(u-.5)*14));
+const mbE=u=>mb.P*logistic(u)+(mb.ea-mb.P*.5)*Math.exp(-Math.pow((u-.5)/.13,2));
+const mbX=u=>50+u*480,mbY=E=>210-E*1.2;
+function drawMB(){let d='',peak=-1e9,pu=.5;for(let i=0;i<=120;i++){const u=i/120,E=mbE(u);if(E>peak){peak=E;pu=u}d+=(i?'L':'M')+mbX(u).toFixed(1)+','+mbY(E).toFixed(1)}
+  mb.path.setAttribute('d',d);mb.fill.setAttribute('d',d+`L${mbX(1)},292L${mbX(0)},292Z`);
+  const y0=mbY(0),xp=mbX(pu),yp=mbY(peak);
+  mb.ref.setAttribute('x1',mbX(0));mb.ref.setAttribute('x2',mbX(1));mb.ref.setAttribute('y1',y0);mb.ref.setAttribute('y2',y0);
+  mb.eaLine.setAttribute('x1',xp);mb.eaLine.setAttribute('x2',xp);mb.eaLine.setAttribute('y1',y0);mb.eaLine.setAttribute('y2',yp+10);
+  mb.eaHead.setAttribute('d',`M${xp-6},${yp+12}L${xp},${yp+1}L${xp+6},${yp+12}Z`);mb.eaTxt.setAttribute('x',xp-10);mb.eaTxt.setAttribute('y',(y0+yp)/2+5);mb.eaTxt.textContent='Eₐ';
+  const xg=mbX(.95),yg=mbY(mb.P);mb.gLine.setAttribute('x1',xg);mb.gLine.setAttribute('x2',xg);mb.gLine.setAttribute('y1',y0);mb.gLine.setAttribute('y2',yg-10);
+  mb.gHead.setAttribute('d',`M${xg-6},${yg-12}L${xg},${yg-1}L${xg+6},${yg-12}Z`);mb.gTxt.setAttribute('x',xg-10);mb.gTxt.setAttribute('y',(y0+yg)/2+5);mb.gTxt.textContent='ΔG (unchanged)';
+  mb.rLbl.setAttribute('y',y0-14);mb.pLbl.setAttribute('y',yg+26);
+  const bu=mb.u,bx=mbX(bu),by=mbY(mbE(bu))-13;mb.ball.setAttribute('cx',bx);mb.ball.setAttribute('cy',by);
+  mb.enzTxt.textContent=mb.eaT<100?'⚗ ENZYME PRESENT':'';}
+addLoop('concept',(dt,now)=>{mb.ea=lerp(mb.ea,mb.eaT,.1);
+  if(mb.anim){const a=mb.anim,t=clamp((now-a.t0)/a.dur,0,1);
+    if(a.ok){const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;mb.u=.06+.88*e}else{mb.u=.06+.3*Math.sin(Math.PI*t)}
+    if(t>=1){mb.anim=null;a.done()}}
+  drawMB()});
+$('#enzToggle').addEventListener('change',e=>{mb.eaT=e.target.checked?42:110;mb.u=.06;mb.anim=null;
+  $('#mbMsg').innerHTML=e.target.checked?'The enzyme lowered the activation-energy hill. Notice the <b class="cg">ΔG arrow didn\'t move at all</b>. Now give it a kick!':'No enzyme: the hill is tall again. ΔG is still exactly the same.'});
+$('#kickBtn').addEventListener('click',()=>{if(mb.anim)return;const ok=$('#enzToggle').checked;mb.u=.06;
+  mb.anim={t0:performance.now(),dur:ok?2000:1500,ok,done(){
+    const m=$('#mbMsg');if(ok){m.className='callout g';m.innerHTML='🎉 <b>Over the hill!</b> With the enzyme, a normal thermal “kick” is enough to reach the products. The reaction got <b>faster</b>, but ΔG was identical. Enzymes change the <b>rate</b>, never the <b>ΔG</b>.';award('enzyme')}
+    else{m.className='callout r';m.innerHTML='😬 <b>Rolled back.</b> The reaction is spontaneous (ΔG &lt; 0), but random thermal motion rarely has enough energy to clear Eₐ. That\'s why sugar can sit in a bowl for years. Now flip on the enzyme.';mb.u=.06}}}});
+
+/* quiz */
+const QUIZ=[
+ {q:'A reaction has ΔH = −40 kJ/mol and ΔS = +120 J/mol·K. Which statement is true?',o:['It is spontaneous at all temperatures','It is spontaneous only at high temperatures','It is spontaneous only at low temperatures','It is never spontaneous'],a:0,
+  e:'Negative ΔH and positive ΔS both make ΔG more negative. ΔG = ΔH − TΔS = (negative) − (positive) is negative at every temperature.'},
+ {q:'An enzyme is added to an endergonic reaction. What happens to ΔG?',o:['ΔG becomes negative','ΔG stays exactly the same','ΔG becomes more positive','ΔG becomes zero'],a:1,
+  e:'Enzymes lower activation energy and speed up reactions in <i>both</i> directions, but they do not change the free energy of reactants or products. ΔG is unchanged. An endergonic reaction still needs energy coupling.'},
+ {q:'Why does ice melt at 25 °C but not at −10 °C?',o:['ΔH changes from positive to negative as T increases','At higher T, the TΔS term grows larger than ΔH, making ΔG negative','Entropy decreases when ice melts at high temperatures','Melting releases heat only at high temperatures'],a:1,
+  e:'For melting, ΔH = +6.01 and ΔS = +22.0 J/mol·K are roughly constant. Only T changes. Above 273 K, TΔS exceeds ΔH, so ΔG = ΔH − TΔS becomes negative.'},
+ {q:'Which cellular process is endergonic?',o:['ATP hydrolysis','Oxidizing glucose in cellular respiration','Linking amino acids into a polypeptide','Glucose diffusing down its concentration gradient'],a:2,
+  e:'Building a polymer from monomers creates order and new bonds that require energy input (ΔG &gt; 0). Cells couple it to ATP/GTP hydrolysis. The other three are all exergonic.'}
+];
+const qAns={};
+$('#quiz').innerHTML=QUIZ.map((x,i)=>`<div class="quiz-q" data-i="${i}"><span class="qn">QUESTION ${i+1}</span><p>${x.q}</p><div class="opts">${x.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="l">${'ABCD'[j]}</span><span>${o}</span></button>`).join('')}</div><div class="explain"></div></div>`).join('');
+$$('.quiz-q').forEach(qe=>{const i=+qe.dataset.i,Q=QUIZ[i];$$('.opt',qe).forEach(b=>b.addEventListener('click',()=>{if(i in qAns)return;const j=+b.dataset.j,ok=j===Q.a;qAns[i]=ok;
+  $$('.opt',qe).forEach(x=>{x.disabled=true;if(+x.dataset.j===Q.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+  const ex=$('.explain',qe);ex.className='explain show '+(ok?'ok':'bad');ex.innerHTML=(ok?'<b class="cg">✓ Correct.</b> ':'<b class="cr">✗ Not quite.</b> ')+Q.e;
+  const sc=Object.values(qAns).filter(Boolean).length;$('#quizScore').textContent=`${sc} / ${QUIZ.length}`;
+  if(Object.keys(qAns).length===QUIZ.length){award('quiz');if(sc===QUIZ.length)confetti(120)}}))});
+
+/* =============================== TAB 2: PHENOMENON =============================== */
+const PW=680,PH=420;const pcv=$('#packCv');const pc=setupCanvas(pcv,PW,PH);
+const pk={state:'idle',t0:0,p:0,temp:22,ions:[],water:[],crystals:[],frost:[],vapor:[],snap:0};
+const LENS={x:520,y:210,r:142};
+function packInit(){pk.state='idle';pk.p=0;pk.temp=22;pk.snap=0;pk.ions=[];pk.water=[];pk.crystals=[];pk.frost=[];pk.vapor=[];
+  const cols=8,rows=7,sp=24;
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const lx=LENS.x+(i-(cols-1)/2)*sp,ly=LENS.y+(j-(rows-1)/2)*sp;
+    pk.ions.push({lx,ly,x:lx,y:ly,vx:0,vy:0,type:(i+j)%2,free:false,ord:Math.hypot(i-(cols-1)/2,j-(rows-1)/2)+Math.random()*1.4})}
+  pk.ions.sort((a,b)=>b.ord-a.ord).forEach((o,k)=>o.rel=.04+k/pk.ions.length*.82);
+  for(let i=0;i<70;i++){const a=rand(0,6.283),d=Math.sqrt(Math.random())*(LENS.r-12);pk.water.push({x:LENS.x+Math.cos(a)*d,y:LENS.y+Math.sin(a)*d,vx:rand(-30,30),vy:rand(-30,30)})}
+  for(let i=0;i<110;i++)pk.crystals.push({x:rand(84,296),y:rand(268,338),s:rand(2,4.5),th:Math.random()*.95,rot:rand(0,3)});
+  for(let i=0;i<160;i++){const side=randInt(0,3);let x,y;if(side===0){x=rand(62,318);y=rand(92,104)}else if(side===1){x=rand(62,318);y=rand(338,350)}else if(side===2){x=rand(62,74);y=rand(92,350)}else{x=rand(306,318);y=rand(92,350)}pk.frost.push({x,y,s:rand(1,2.8),th:Math.random()})}
+  updPackUI();}
+function squeeze(){if(pk.state!=='idle')return;pk.state='run';pk.t0=performance.now();pk.snap=1;award('squeeze');$('#squeezeBtn').disabled=true}
+$('#squeezeBtn').addEventListener('click',squeeze);$('#packReset').addEventListener('click',()=>{packInit();$('#squeezeBtn').disabled=false});
+pcv.addEventListener('click',e=>{const p=cvPoint(pcv,e,PW,PH);if(p.x>50&&p.x<330&&p.y>60&&p.y<370)squeeze()});
+pcv.style.cursor='pointer';
+// thermometer ticks
+(function(){const g=$('#thermoTicks');[30,20,10,0,-10].forEach(t=>{const y=tY(t);svgEl('line',{x1:38,x2:44,y1:y,y2:y,stroke:'rgba(255,255,255,.35)'},g);const tx=svgEl('text',{x:46,y:y+3,'font-size':8,fill:'#a3acd6'},g);tx.textContent=t})})();
+function tY(t){return 150-(t+10)/40*130}
+function updPackUI(){const T=pk.temp;$('#packTemp').textContent=T.toFixed(1)+'°';
+  const y=tY(T);$('#thermoFill').setAttribute('y',y);$('#thermoFill').setAttribute('height',172-y);
+  const col=T>15?'#ffb547':T>8?'#9fd8ff':'#4cc9f0';$('#thermoFill').setAttribute('fill',col);$('#thermoBulb').setAttribute('fill',col);
+  $('#packTemp').style.color=col;
+  $('#heatFlow').innerHTML=pk.state==='idle'?'— none yet':pk.p<1?'<span class="ct">ankle → pack ⟶</span> (absorbing)':'<span class="ct">still absorbing heat</span>';
+  $('#entMeter').style.width=(15+pk.p*85)+'%'}
+function drawPack(now){const c=pc,p=pk.p;c.clearRect(0,0,PW,PH);
+  // link lens
+  c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1.5;c.setLineDash([4,5]);c.beginPath();c.moveTo(252,282);c.lineTo(LENS.x-LENS.r*.86,LENS.y-LENS.r*.5);c.moveTo(252,322);c.lineTo(LENS.x-LENS.r*.86,LENS.y+LENS.r*.5);c.stroke();c.setLineDash([]);
+  // pack body
+  const sq=pk.snap>0?Math.sin(pk.snap*Math.PI)*.06:0;
+  c.save();c.translate(190,221);c.scale(1+sq,1-sq);c.translate(-190,-221);
+  if(pk.state==='idle'){const pul=(Math.sin(now/400)+1)/2;c.strokeStyle=`rgba(76,201,240,${.15+pul*.35})`;c.lineWidth=3;rr(c,52-pul*6,82-pul*6,276+pul*12,278+pul*12,30);c.stroke()}
+  const g=c.createLinearGradient(60,90,320,360);g.addColorStop(0,`rgb(${lerp(244,214,p)|0},${lerp(246,236,p)|0},255)`);g.addColorStop(1,`rgb(${lerp(205,150,p)|0},${lerp(214,205,p)|0},${lerp(235,250,p)|0})`);
+  c.fillStyle=g;rr(c,60,90,260,262,24);c.fill();
+  // crimps
+  c.fillStyle='rgba(0,0,0,.06)';for(let x=70;x<312;x+=8){c.fillRect(x,92,3,14);c.fillRect(x,336,3,14)}
+  // water spreading
+  if(p>0){c.save();rr(c,60,90,260,262,24);c.clip();const lvl=lerp(250,110,clamp(p*2.2,0,1));const wg=c.createLinearGradient(0,lvl,0,352);wg.addColorStop(0,'rgba(76,170,240,.25)');wg.addColorStop(1,'rgba(40,120,220,.45)');c.fillStyle=wg;c.beginPath();c.moveTo(60,352);for(let x=60;x<=320;x+=10)c.lineTo(x,lvl+Math.sin(x/18+now/300)*4);c.lineTo(320,352);c.fill();c.restore()}
+  // inner pouch
+  const pa=1-clamp(p*3,0,1);
+  if(pa>0){c.globalAlpha=pa;const ig=c.createLinearGradient(0,140,0,250);ig.addColorStop(0,'#8fd3ff');ig.addColorStop(1,'#3c8fe0');c.fillStyle=ig;rr(c,100,140,180,96,18);c.fill();c.fillStyle='rgba(255,255,255,.5)';rr(c,112,148,70,10,5);c.fill();
+    c.fillStyle='#0b2a52';c.font='700 16px Space Grotesk, sans-serif';c.textAlign='center';c.fillText('H₂O pouch',190,196);
+    if(pk.state!=='idle'){c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(150,140);c.lineTo(165,170);c.lineTo(152,188);c.lineTo(170,214);c.lineTo(160,236);c.stroke()}
+    c.globalAlpha=1}
+  // crystals
+  for(const k of pk.crystals){if(p>k.th)continue;c.save();c.translate(k.x,k.y);c.rotate(k.rot);c.fillStyle='rgba(255,255,255,.95)';c.strokeStyle='rgba(120,130,170,.6)';c.lineWidth=.8;c.fillRect(-k.s,-k.s,k.s*2,k.s*2);c.strokeRect(-k.s,-k.s,k.s*2,k.s*2);c.restore()}
+  // label
+  c.textAlign='center';c.fillStyle='#16306b';c.font='800 15px Space Grotesk, sans-serif';c.fillText('INSTANT COLD PACK',190,128);
+  c.font='600 11px Inter, sans-serif';c.fillStyle='rgba(22,48,107,.7)';c.fillText(pk.state==='idle'?'NH₄NO₃ · squeeze to activate':'ACTIVATED',190,262-140+22);
+  // frost
+  for(const f of pk.frost){if(p<f.th*.9+.1)continue;c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(f.x,f.y,f.s,0,7);c.fill()}
+  // lens spot
+  c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2;c.beginPath();c.arc(230,302,22,0,7);c.stroke();
+  c.restore();
+  // vapor
+  if(pk.state==='run'&&p>.25&&Math.random()<.35)pk.vapor.push({x:rand(70,310),y:rand(330,355),a:.0,life:1,r:rand(8,18)});
+  pk.vapor.forEach(v=>{v.y+=.5;v.x+=Math.sin(v.y/10)*.4;v.life-=.012;v.r+=.15;c.fillStyle=`rgba(220,240,255,${v.life*.16})`;c.beginPath();c.arc(v.x,v.y,v.r,0,7);c.fill()});pk.vapor=pk.vapor.filter(v=>v.life>0);
+  // SNAP!
+  if(pk.snap>0){const s=pk.snap;c.save();c.globalAlpha=clamp(s*1.5,0,1);c.translate(190,70);c.scale(1+(1-s)*.6,1+(1-s)*.6);c.fillStyle=COL.gold;c.font='900 34px Space Grotesk, sans-serif';c.textAlign='center';c.fillText('SNAP!',0,0);c.restore()}
+  // lens
+  c.save();c.beginPath();c.arc(LENS.x,LENS.y,LENS.r,0,7);c.clip();
+  const lg=c.createRadialGradient(LENS.x-40,LENS.y-50,10,LENS.x,LENS.y,LENS.r);lg.addColorStop(0,'#14204a');lg.addColorStop(1,'#070b1c');c.fillStyle=lg;c.fillRect(LENS.x-LENS.r,LENS.y-LENS.r,LENS.r*2,LENS.r*2);
+  const wa=clamp(p*4,0,1);
+  if(wa>0)for(const w of pk.water){c.globalAlpha=wa*.85;c.fillStyle='#3a8ee8';c.beginPath();c.arc(w.x,w.y,4.2,0,7);c.fill();c.fillStyle='#bfe2ff';c.beginPath();c.arc(w.x-1.3,w.y-1.3,1.4,0,7);c.fill()}
+  c.globalAlpha=1;
+  for(const o of pk.ions){const col=o.type?COL.h:COL.s;const rad=o.type?9:8;
+    if(!o.free){// lattice bonds
+      c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=1}
+    const gg=c.createRadialGradient(o.x-2,o.y-2,1,o.x,o.y,rad);gg.addColorStop(0,'#fff');gg.addColorStop(.35,col);gg.addColorStop(1,col);c.fillStyle=gg;c.beginPath();c.arc(o.x,o.y,rad,0,7);c.fill();
+    c.fillStyle='#120a24';c.font='800 10px Inter, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(o.type?'−':'+',o.x,o.y+.5)}
+  c.textBaseline='alphabetic';c.restore();
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=3;c.beginPath();c.arc(LENS.x,LENS.y,LENS.r,0,7);c.stroke();
+  c.fillStyle='rgba(255,255,255,.85)';c.font='800 11px Inter, sans-serif';c.textAlign='center';c.fillText('MOLECULAR VIEW',LENS.x,LENS.y-LENS.r-12);
+  c.font='600 12.5px Inter, sans-serif';c.fillStyle=p<.5?COL.s:COL.t;c.fillText(p<.05?'Ordered crystal lattice · low entropy':p<.9?'Ions breaking free…':'Ions dispersed in water · high entropy',LENS.x,LENS.y+LENS.r+22);
+  // legend
+  c.textAlign='left';c.font='600 11px Inter, sans-serif';
+  [[COL.s,'NH₄⁺'],[COL.h,'NO₃⁻'],['#3a8ee8','H₂O']].forEach((l,i)=>{c.fillStyle=l[0];c.beginPath();c.arc(398+i*70,30,6,0,7);c.fill();c.fillStyle='#c9d0f2';c.fillText(l[1],408+i*70,34)});
+}
+addLoop('phenomenon',(dt,now)=>{
+  if(pk.state==='run'){pk.p=clamp((now-pk.t0)/8000,0,1);pk.temp=22-20.5*(1-Math.pow(1-pk.p,2.2));if(pk.p>=1)pk.state='done'}
+  if(pk.snap>0)pk.snap=Math.max(0,pk.snap-dt*1.6);
+  for(const o of pk.ions){if(!o.free&&pk.p>o.rel){o.free=true;const a=Math.atan2(o.y-LENS.y,o.x-LENS.x);o.vx=Math.cos(a)*40+rand(-20,20);o.vy=Math.sin(a)*40+rand(-20,20)}
+    if(o.free){o.vx+=rand(-90,90)*dt;o.vy+=rand(-90,90)*dt;o.vx*=.99;o.vy*=.99;o.x+=o.vx*dt;o.y+=o.vy*dt;const d=Math.hypot(o.x-LENS.x,o.y-LENS.y),m=LENS.r-11;if(d>m){const nx=(o.x-LENS.x)/d,ny=(o.y-LENS.y)/d;o.x=LENS.x+nx*m;o.y=LENS.y+ny*m;const dot=o.vx*nx+o.vy*ny;o.vx-=2*dot*nx;o.vy-=2*dot*ny}}
+    else{o.x=o.lx+Math.sin(now/90+o.lx)*.8;o.y=o.ly+Math.cos(now/110+o.ly)*.8}}
+  if(pk.p>0)for(const w of pk.water){w.vx+=rand(-120,120)*dt;w.vy+=rand(-120,120)*dt;w.vx*=.98;w.vy*=.98;w.x+=w.vx*dt;w.y+=w.vy*dt;const d=Math.hypot(w.x-LENS.x,w.y-LENS.y),m=LENS.r-6;if(d>m){const nx=(w.x-LENS.x)/d,ny=(w.y-LENS.y)/d;w.x=LENS.x+nx*m;w.y=LENS.y+ny*m;w.vx*=-.8;w.vy*=-.8}}
+  drawPack(now);updPackUI()});
+packInit();
+
+/* notice / wonder */
+['notice','wonder'].forEach(id=>{const t=$('#'+id);t.value=store.get(id,'');t.addEventListener('input',()=>{store.set(id,t.value);updSteps()})});
+$$('.starters').forEach(s=>$$('.starter',s).forEach(b=>b.addEventListener('click',()=>{const t=$('#'+s.dataset.for);t.value=(t.value?t.value.trimEnd()+'\n':'')+b.textContent.replace('…',' ');t.focus();t.dispatchEvent(new Event('input'))})));
+
+/* predictions */
+const PRED=[
+ {t:'It releases stored energy, like a tiny fire. The reaction gives off energy (ΔH < 0).',why:'If the reaction released heat, the pack would get <b>hot</b>, like a hand warmer. It gets cold, so ΔH is actually <b>positive</b>. Something else must drive it.'},
+ {t:'The ions spreading out into the water (a big increase in disorder) outweighs the heat it absorbs.',ok:true,why:'Exactly right. The entropy increase is large enough that −TΔS outweighs the positive ΔH.'},
+ {t:'The “cold” was stored inside the chemicals at the factory.',why:'“Cold” isn\'t a substance that can be stored. It\'s the absence of thermal energy. The pack gets cold by pulling heat <i>in</i> from its surroundings.'},
+ {t:'It isn\'t really spontaneous. Squeezing the pack provides the energy.',why:'Squeezing only breaks the inner pouch so the chemicals can touch. Once mixed, dissolving continues on its own, with no further input.'}
+];
+let predSel=store.get('pred',null),predLocked=store.get('predLocked',false);
+$('#preds').innerHTML=PRED.map((p,i)=>`<button class="pred" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${p.t}</span></button>`).join('');
+function renderPred(){$$('.pred').forEach(b=>{const i=+b.dataset.i;b.classList.toggle('sel',i===predSel);b.disabled=predLocked;b.classList.toggle('correct',predLocked&&PRED[i].ok)});
+  $('#lockPred').disabled=predSel==null||predLocked;$('#lockPred').textContent=predLocked?'🔒 Prediction locked':'🔒 Lock in my prediction';
+  $('#predNote').textContent=predLocked?'Evidence unlocked below ↓':'';
+  $('#revealVeil').hidden=predLocked;
+  if(predLocked){const P=PRED[predSel];const f=$('#predFeedback');f.className='callout '+(P.ok?'g':'o');f.innerHTML=`<b>You predicted (${'ABCD'[predSel]}):</b> “${P.t}”<br>${P.ok?'✓ ':'↺ '}${P.why}`}
+  updSteps()}
+$$('.pred').forEach(b=>b.addEventListener('click',()=>{if(predLocked)return;predSel=+b.dataset.i;store.set('pred',predSel);renderPred()}));
+$('#lockPred').addEventListener('click',()=>{if(predSel==null)return;predLocked=true;store.set('predLocked',true);award('predict');renderPred();wf2.snap();setTimeout(()=>$('#revealCard').scrollIntoView({behavior:'smooth',block:'start'}),200)});
+const wf2=createWaterfall($('#wf2'));wf2.set(25.7,-298.15*.1087);wf2.snap();
+addLoop('phenomenon',()=>wf2.frame());
+function updPackT(){const Tc=+$('#packT').value,T=Tc+273.15,ts=-T*.1087,G=25.7+ts;
+  $('#packTOut').innerHTML=`${Tc.toFixed(1)} °C <span>(${T.toFixed(0)} K)</span>`;wf2.set(25.7,ts);
+  const v=$('#packVerdict'),eq=Math.abs(G)<.3;v.className='verdict '+(eq?'eq':G<0?'go':'no');
+  $('#packG').textContent=`ΔG = ${num(G,1)} kJ/mol`;$('#packTag').textContent=eq?'TIPPING POINT':G<0?'PACK WORKS':'PACK FAILS';
+  $('#packStory').innerHTML=eq?'Right at ≈ −37 °C (236 K): ΔH exactly equals TΔS, so ΔG ≈ 0. Below this, the pack stops working.':G<0?`At ${T.toFixed(0)} K, −TΔS (${num(ts,1)}) outweighs ΔH (+25.7). <b class="cs">Entropy wins.</b>`:`At ${T.toFixed(0)} K, TΔS is only ${(-ts).toFixed(1)} kJ/mol, not enough to beat ΔH = +25.7. <b class="ch">Enthalpy wins</b> and the crystals won't dissolve spontaneously.`}
+$('#packT').addEventListener('input',updPackT);updPackT();wf2.snap();
+
+/* hydrophobic effect */
+const HW=640,HH=440;const hcv=$('#hyCv');const hc=setupCanvas(hcv,HW,HH);
+const hy={drops:[],water:[],mode:'mixed',N:250,done:false};
+function hyReset(){hy.mode='mixed';hy.done=false;hy.drops=[];let tries=0;
+  while(hy.drops.length<8&&tries<2000){tries++;const r=rand(15,22),x=rand(50+r,HW-50-r),y=rand(50+r,HH-50-r);if(hy.drops.every(d=>Math.hypot(d.x-x,d.y-y)>d.r+r+40))hy.drops.push({x,y,r,vx:0,vy:0,rot:rand(0,6)})}
+  if(!hy.water.length)for(let i=0;i<hy.N;i++)hy.water.push({x:rand(10,HW-10),y:rand(10,HH-10),vx:rand(-30,30),vy:rand(-30,30)});
+  $('#hyGo').disabled=false}
+$('#hyGo').addEventListener('click',()=>{hy.mode='cluster';$('#hyGo').disabled=true});$('#hyReset').addEventListener('click',hyReset);
+addLoop('phenomenon',(dt,now)=>{const c=hc;
+  if(hy.mode==='cluster'){for(const d of hy.drops){d.vx+=(HW/2-d.x)*.9*dt;d.vy+=(HH/2-d.y)*.9*dt;d.vx*=.95;d.vy*=.95;d.x+=d.vx*dt*8;d.y+=d.vy*dt*8}
+    for(let i=0;i<hy.drops.length;i++)for(let j=i+1;j<hy.drops.length;j++){const a=hy.drops[i],b=hy.drops[j];if(Math.hypot(a.x-b.x,a.y-b.y)<(a.r+b.r)*.9){const A=a.r*a.r,B=b.r*b.r;a.x=(a.x*A+b.x*B)/(A+B);a.y=(a.y*A+b.y*B)/(A+B);a.r=Math.sqrt(A+B);a.vx=(a.vx+b.vx)/2;a.vy=(a.vy+b.vy)/2;hy.drops.splice(j,1);j--}}
+    if(hy.drops.length===1&&!hy.done){hy.done=true;award('hydro')}}
+  const slots=[];for(const d of hy.drops){d.rot+=dt*.15;const R=d.r+9,n=Math.floor(2*Math.PI*R/11);for(let k=0;k<n;k++){const a=d.rot+k/n*6.283;slots.push({x:d.x+Math.cos(a)*R,y:d.y+Math.sin(a)*R,d,k,n})}}
+  const caged=Math.min(slots.length,hy.N);
+  hy.water.forEach((w,i)=>{if(i<caged){const s=slots[i];w.x=lerp(w.x,s.x,.15);w.y=lerp(w.y,s.y,.15);w.vx=rand(-40,40);w.vy=rand(-40,40)}
+    else{w.vx+=rand(-150,150)*dt;w.vy+=rand(-150,150)*dt;w.vx*=.97;w.vy*=.97;w.x+=w.vx*dt;w.y+=w.vy*dt;if(w.x<6||w.x>HW-6)w.vx*=-1;if(w.y<6||w.y>HH-6)w.vy*=-1;w.x=clamp(w.x,6,HW-6);w.y=clamp(w.y,6,HH-6);
+      for(const d of hy.drops){const dx=w.x-d.x,dy=w.y-d.y,dd=Math.hypot(dx,dy);if(dd<d.r+16){w.x=d.x+dx/dd*(d.r+16);w.y=d.y+dy/dd*(d.r+16)}}}});
+  c.clearRect(0,0,HW,HH);const bg=c.createLinearGradient(0,0,0,HH);bg.addColorStop(0,'#0b1c3d');bg.addColorStop(1,'#071229');c.fillStyle=bg;c.fillRect(0,0,HW,HH);
+  for(let i=caged;i<hy.N;i++){const w=hy.water[i];c.fillStyle='rgba(90,160,240,.75)';c.beginPath();c.arc(w.x,w.y,3.6,0,7);c.fill()}
+  // cages
+  c.strokeStyle='rgba(76,201,240,.55)';c.lineWidth=1.2;
+  for(const d of hy.drops){c.beginPath();c.arc(d.x,d.y,d.r+9,0,7);c.stroke()}
+  for(let i=0;i<caged;i++){const w=hy.water[i];c.fillStyle=COL.t;c.shadowColor=COL.t;c.shadowBlur=8;c.beginPath();c.arc(w.x,w.y,3.8,0,7);c.fill()}c.shadowBlur=0;
+  for(const d of hy.drops){const g=c.createRadialGradient(d.x-d.r*.35,d.y-d.r*.35,2,d.x,d.y,d.r);g.addColorStop(0,'#fff5c4');g.addColorStop(.4,'#ffd166');g.addColorStop(1,'#e09a1a');c.fillStyle=g;c.beginPath();c.arc(d.x,d.y,d.r,0,7);c.fill()}
+  c.font='700 13px Inter, sans-serif';c.fillStyle='rgba(255,255,255,.75)';c.textAlign='left';c.fillText(hy.mode==='mixed'?'Oil just mixed in: lots of ordered water “cages”':hy.done?'One big droplet: fewest caged waters → max water entropy':'Droplets clustering… freeing water molecules',16,26);
+  c.textAlign='right';c.font='600 11.5px Inter, sans-serif';c.fillStyle=COL.t;c.fillText('● caged (ordered) water',HW-16,HH-36);c.fillStyle='rgba(120,180,250,.95)';c.fillText('● free water',HW-16,HH-18);
+  $('#hyDrops').textContent=hy.drops.length;$('#hyCaged').textContent=caged;$('#hyMeter').style.width=((hy.N-caged)/hy.N*100).toFixed(0)+'%'});
+hyReset();
+
+function updSteps(){const s1=($('#notice').value.trim().length>3&&$('#wonder').value.trim().length>3)||earned.has('squeeze')&&$('#notice').value.trim().length>3;
+  const st={1:s1,2:predLocked,3:predLocked,4:earned.has('hydro')};
+  $$('#phenSteps .step-dot').forEach(d=>d.classList.toggle('done',!!st[d.dataset.step]))}
+renderPred();
+setInterval(updSteps,1500);
+
+/* =============================== TAB 3: EXAMPLE =============================== */
+const ICE={H:6.01,S:22.0};
+const exT=$('#exT');const IW=640,IH=400;const icv=$('#iceCv');const ic=setupCanvas(icv,IW,IH);
+const ice={f:.65,mols:[],drips:[]};
+const ILENS={x:480,y:200,r:140};
+(function(){const sp=33;const pts=[];for(let r=-6;r<=6;r++)for(let q=-6;q<=6;q++){const x=ILENS.x+(q+r/2)*sp,y=ILENS.y+r*sp*.866;if(Math.hypot(x-ILENS.x,y-ILENS.y)<ILENS.r-18)pts.push({x,y})}
+  pts.sort((a,b)=>Math.hypot(a.x-ILENS.x,a.y-ILENS.y)-Math.hypot(b.x-ILENS.x,b.y-ILENS.y));
+  ice.mols=pts.map((p,i)=>({lx:p.x,ly:p.y,x:p.x,y:p.y,vx:rand(-30,30),vy:rand(-30,30),a:(i%2)*Math.PI+rand(-.2,.2),la:(i%3)*2.094,va:rand(-2,2)}))})();
+function exG(Tc){return ICE.H-(Tc+273.15)*ICE.S/1000}
+function updEx(){const Tc=+exT.value,T=Tc+273.15,TS=T*ICE.S/1000,G=ICE.H-TS;
+  $('#exTbig').textContent=Tc.toFixed(1)+' °C';$('#exTK').textContent=T.toFixed(1)+' K';
+  const eq=Math.abs(G)<.012;
+  $('#calcSteps').innerHTML=`
+   <div class="cs-row"><div class="n">1</div><div><div class="lbl">Convert T to Kelvin</div><div class="m">T = ${Tc.toFixed(1)} + 273.15 = <span class="ct">${T.toFixed(1)} K</span></div></div></div>
+   <div class="cs-row"><div class="n">2</div><div><div class="lbl">Convert ΔS from J to kJ</div><div class="m">ΔS = 22.0 ÷ 1000 = <span class="cs">0.0220 kJ/mol·K</span></div></div></div>
+   <div class="cs-row"><div class="n">3</div><div><div class="lbl">Calculate the entropy term</div><div class="m">TΔS = ${T.toFixed(1)} × 0.0220 = <span class="cs">${TS.toFixed(2)} kJ/mol</span></div></div></div>
+   <div class="cs-row"><div class="n">4</div><div><div class="lbl">Plug into Gibbs</div><div class="m">ΔG = <span class="ch">6.01</span> − <span class="cs">${TS.toFixed(2)}</span> = <b class="${eq?'cgold':G<0?'cg':'cr'}">${num(G,2)} kJ/mol</b></div></div></div>
+   <div class="cs-row final"><div class="n" style="background:${eq?'rgba(255,209,102,.2)':G<0?'rgba(47,243,179,.15)':'rgba(255,94,126,.15)'};color:${eq?COL.gold:G<0?COL.g:COL.r}">✓</div><div><div class="lbl">Verdict</div><div class="m" style="font-family:var(--font);font-weight:700">${eq?'<span class="cgold">ΔG ≈ 0 → equilibrium: ice and water coexist</span>':G<0?'<span class="cg">ΔG &lt; 0 → melting is spontaneous 🫗</span>':'<span class="cr">ΔG &gt; 0 → melting is NOT spontaneous; the reverse (freezing) is 🧊</span>'}</div></div></div>`;
+  $('#exInsight').innerHTML=eq?'⚖️ <b>You found it!</b> At 0 °C (273 K), ΔH and TΔS are equal, so ΔG = 0. This is the <b>melting point</b>: the temperature where solid and liquid are in equilibrium.':
+   G<0?`🔥 <b>Above 0 °C</b>, TΔS (${TS.toFixed(2)}) is bigger than ΔH (6.01). The energy cost of breaking hydrogen bonds is outweighed by the entropy gained when molecules become free to move. <b>Entropy wins → ice melts.</b>`:
+   `❄️ <b>Below 0 °C</b>, TΔS (${TS.toFixed(2)}) is smaller than ΔH (6.01). Temperature is too low for entropy to pay the energy cost. <b>Enthalpy wins → water freezes</b> (the reverse reaction, with ΔG = ${num(-G,2)}, is spontaneous).`;
+  drawGraph(Tc,G)}
+exT.addEventListener('input',updEx);
+// graph
+const GR={L:62,R:620,T:20,B:250,t0:-50,t1:70,g0:-1.8,g1:1.4};
+const gx=Tc=>GR.L+(Tc-GR.t0)/(GR.t1-GR.t0)*(GR.R-GR.L),gy=G=>GR.T+(GR.g1-G)/(GR.g1-GR.g0)*(GR.B-GR.T);
+const gsvg=$('#exGraph');
+(function(){const s=gsvg;const y0=gy(0);
+  svgEl('rect',{x:GR.L,y:GR.T,width:GR.R-GR.L,height:y0-GR.T,fill:'rgba(255,94,126,.06)'},s);svgEl('rect',{x:GR.L,y:y0,width:GR.R-GR.L,height:GR.B-y0,fill:'rgba(47,243,179,.06)'},s);
+  for(let t=-40;t<=60;t+=20){svgEl('line',{x1:gx(t),x2:gx(t),y1:GR.T,y2:GR.B,stroke:'rgba(255,255,255,.06)'},s);const tx=svgEl('text',{x:gx(t),y:GR.B+18,'text-anchor':'middle',class:'wf-tick'},s);tx.textContent=t+'°'}
+  for(let g=-1.5;g<=1.01;g+=.5){if(Math.abs(g)<.01)continue;svgEl('line',{x1:GR.L,x2:GR.R,y1:gy(g),y2:gy(g),stroke:'rgba(255,255,255,.06)'},s);const tx=svgEl('text',{x:GR.L-8,y:gy(g)+4,'text-anchor':'end',class:'wf-tick'},s);tx.textContent=num(g,1)}
+  svgEl('line',{x1:GR.L,x2:GR.R,y1:y0,y2:y0,stroke:'rgba(255,255,255,.45)','stroke-width':1.5},s);const z=svgEl('text',{x:GR.L-8,y:y0+4,'text-anchor':'end',class:'wf-tick'},s);z.textContent='0';
+  const xl=svgEl('text',{x:(GR.L+GR.R)/2,y:GR.B+40,'text-anchor':'middle',class:'wf-tick'},s);xl.textContent='Temperature (°C)';
+  const yl=svgEl('text',{x:16,y:(GR.T+GR.B)/2,'text-anchor':'middle',class:'wf-tick',transform:`rotate(-90 16 ${(GR.T+GR.B)/2})`},s);yl.textContent='ΔG melting (kJ/mol)';
+  const a=svgEl('text',{x:GR.R-8,y:GR.T+16,'text-anchor':'end',class:'wf-region',fill:'rgba(255,94,126,.8)'},s);a.textContent='ΔG > 0 · WATER FREEZES';
+  const b=svgEl('text',{x:GR.R-8,y:GR.B-8,'text-anchor':'end',class:'wf-region',fill:'rgba(47,243,179,.8)'},s);b.textContent='ΔG < 0 · ICE MELTS';
+  svgEl('line',{x1:gx(GR.t0),y1:gy(exG(GR.t0)),x2:gx(GR.t1),y2:gy(exG(GR.t1)),stroke:COL.h,'stroke-width':3.5,'stroke-linecap':'round'},s);
+  svgEl('circle',{cx:gx(0),cy:y0,r:6,fill:'none',stroke:COL.gold,'stroke-width':2},s);
+  const mp=svgEl('text',{x:gx(0)+10,y:y0-10,fill:COL.gold,'font-size':12,'font-weight':800},s);mp.textContent='ΔG = 0 at 273 K (melting point)';
+  gsvg.gv=svgEl('line',{stroke:'rgba(255,255,255,.4)','stroke-dasharray':'3 4'},s);gsvg.gh=svgEl('line',{stroke:'rgba(255,255,255,.4)','stroke-dasharray':'3 4'},s);
+  gsvg.dot=svgEl('circle',{r:9,stroke:'#fff','stroke-width':3},s);gsvg.lbl=svgEl('text',{'font-size':13,'font-weight':800,'font-family':'JetBrains Mono, monospace'},s);
+})();
+function drawGraph(Tc,G){const x=gx(Tc),y=gy(G),c=Math.abs(G)<.012?COL.gold:G<0?COL.g:COL.r;
+  gsvg.dot.setAttribute('cx',x);gsvg.dot.setAttribute('cy',y);gsvg.dot.setAttribute('fill',c);
+  gsvg.gv.setAttribute('x1',x);gsvg.gv.setAttribute('x2',x);gsvg.gv.setAttribute('y1',y);gsvg.gv.setAttribute('y2',GR.B);
+  gsvg.gh.setAttribute('x1',GR.L);gsvg.gh.setAttribute('x2',x);gsvg.gh.setAttribute('y1',y);gsvg.gh.setAttribute('y2',y);
+  const right=x<GR.R-150;gsvg.lbl.setAttribute('x',right?x+14:x-14);gsvg.lbl.setAttribute('text-anchor',right?'start':'end');gsvg.lbl.setAttribute('y',G<0?y-14:y+24);gsvg.lbl.setAttribute('fill',c);gsvg.lbl.textContent=`${num(G,2)} kJ/mol`}
+let gDrag=false;
+function gPick(e){const r=gsvg.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*640;const Tc=clamp(GR.t0+(x-GR.L)/(GR.R-GR.L)*(GR.t1-GR.t0),-50,70);setRange(exT,Math.round(Tc*2)/2)}
+gsvg.addEventListener('pointerdown',e=>{gDrag=true;gsvg.setPointerCapture(e.pointerId);gPick(e)});gsvg.addEventListener('pointermove',e=>{if(gDrag)gPick(e)});gsvg.addEventListener('pointerup',()=>gDrag=false);
+// beaker + molecules
+addLoop('example',(dt,now)=>{const Tc=+exT.value,G=exG(Tc);ice.f=clamp(ice.f+G*.22*dt,0,1);const c=ic;c.clearRect(0,0,IW,IH);
+  // beaker
+  const bx=50,by=70,bw=250,bh=290;
+  const wy=170;const wg=c.createLinearGradient(0,wy,0,by+bh);const fz=ice.f;
+  wg.addColorStop(0,`rgba(${lerp(70,190,fz*fz)|0},${lerp(160,225,fz*fz)|0},255,.55)`);wg.addColorStop(1,`rgba(${lerp(30,150,fz*fz)|0},${lerp(100,200,fz*fz)|0},230,.7)`);
+  c.fillStyle=wg;c.beginPath();c.moveTo(bx+4,wy);for(let x=bx+4;x<=bx+bw-4;x+=8)c.lineTo(x,wy+Math.sin(x/20+now/500)*(2*(1-fz)));c.lineTo(bx+bw-4,by+bh-14);c.quadraticCurveTo(bx+bw-4,by+bh-2,bx+bw-16,by+bh-2);c.lineTo(bx+16,by+bh-2);c.quadraticCurveTo(bx+4,by+bh-2,bx+4,by+bh-14);c.closePath();c.fill();
+  // ice cubes
+  const cubes=[[110,1,0],[175,.9,1.3],[235,.8,2.4]];
+  for(const [cx,sc,ph] of cubes){const s=78*sc*Math.cbrt(ice.f);if(s<3)continue;const bob=Math.sin(now/700+ph)*2;const y=wy-s*.25+bob;
+    c.save();c.translate(cx,y);c.rotate(Math.sin(ph)*.12);const g=c.createLinearGradient(-s/2,-s/2,s/2,s/2);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(170,215,255,.75)');c.fillStyle=g;rr(c,-s/2,-s/2,s,s,s*.18);c.fill();
+    c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.5;c.stroke();c.fillStyle='rgba(255,255,255,.7)';rr(c,-s/2+s*.12,-s/2+s*.1,s*.4,s*.12,s*.05);c.fill();c.restore();
+    if(G<0&&ice.f>0&&Math.random()<.06)ice.drips.push({x:cx+rand(-s/3,s/3),y:y+s/2,v:0,l:1})}
+  ice.drips.forEach(d=>{d.v+=200*dt;d.y+=d.v*dt;d.l-=dt;c.fillStyle=`rgba(150,210,255,${d.l})`;c.beginPath();c.arc(d.x,d.y,2.5,0,7);c.fill()});ice.drips=ice.drips.filter(d=>d.l>0&&d.y<by+bh);
+  // glass
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=3;c.beginPath();c.moveTo(bx-6,by);c.lineTo(bx,by);c.lineTo(bx,by+bh-16);c.quadraticCurveTo(bx,by+bh,bx+16,by+bh);c.lineTo(bx+bw-16,by+bh);c.quadraticCurveTo(bx+bw,by+bh,bx+bw,by+bh-16);c.lineTo(bx+bw,by);c.lineTo(bx+bw+6,by);c.stroke();
+  c.fillStyle='rgba(255,255,255,.07)';c.fillRect(bx+12,by+10,10,bh-40);
+  // labels
+  c.fillStyle='#c9d0f2';c.font='700 13px Inter, sans-serif';c.textAlign='center';c.fillText(`Ice remaining: ${(ice.f*100).toFixed(0)}%`,bx+bw/2,by+bh+28);
+  c.font='800 12px Inter, sans-serif';c.fillStyle=Math.abs(G)<.012?COL.gold:G<0?COL.g:COL.r;c.fillText(Math.abs(G)<.012?'⚖ EQUILIBRIUM':G<0?'▼ MELTING':'▲ FREEZING',bx+bw/2,by-22);
+  // link
+  c.strokeStyle='rgba(255,255,255,.2)';c.setLineDash([4,5]);c.lineWidth=1.5;c.beginPath();c.moveTo(200,175);c.lineTo(ILENS.x-ILENS.r*.9,ILENS.y-ILENS.r*.4);c.stroke();c.setLineDash([]);
+  c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.beginPath();c.arc(185,180,16,0,7);c.stroke();
+  // lens
+  c.save();c.beginPath();c.arc(ILENS.x,ILENS.y,ILENS.r,0,7);c.clip();const lg=c.createRadialGradient(ILENS.x-40,ILENS.y-50,10,ILENS.x,ILENS.y,ILENS.r);lg.addColorStop(0,'#13224d');lg.addColorStop(1,'#070b1c');c.fillStyle=lg;c.fillRect(ILENS.x-ILENS.r,ILENS.y-ILENS.r,ILENS.r*2,ILENS.r*2);
+  const N=ice.mols.length,locked=Math.round(ice.f*N),spd=40+(Tc+50)*1.6;
+  ice.mols.forEach((m,i)=>{if(i<locked){m.x=lerp(m.x,m.lx+Math.sin(now/80+i)*(.5+(Tc+50)/40),.2);m.y=lerp(m.y,m.ly+Math.cos(now/95+i)*(.5+(Tc+50)/40),.2);m.a=lerp(m.a,m.la,.1)}
+    else{m.vx+=rand(-1,1)*spd*dt*6;m.vy+=rand(-1,1)*spd*dt*6;const sp=Math.hypot(m.vx,m.vy);if(sp>spd){m.vx*=spd/sp;m.vy*=spd/sp}m.x+=m.vx*dt;m.y+=m.vy*dt;m.a+=m.va*dt;
+      const d=Math.hypot(m.x-ILENS.x,m.y-ILENS.y),mx=ILENS.r-12;if(d>mx){const nx=(m.x-ILENS.x)/d,ny=(m.y-ILENS.y)/d;m.x=ILENS.x+nx*mx;m.y=ILENS.y+ny*mx;const dot=m.vx*nx+m.vy*ny;m.vx-=2*dot*nx;m.vy-=2*dot*ny}}});
+  c.strokeStyle='rgba(76,201,240,.45)';c.setLineDash([3,3]);c.lineWidth=1.3;
+  for(let i=0;i<locked;i++)for(let j=i+1;j<locked;j++){const a=ice.mols[i],b=ice.mols[j];if(Math.hypot(a.lx-b.lx,a.ly-b.ly)<36){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}}
+  c.setLineDash([]);
+  ice.mols.forEach(m=>{for(const s of[-1,1]){const ha=m.a+s*.92;c.fillStyle='#f4f6ff';c.beginPath();c.arc(m.x+Math.cos(ha)*8,m.y+Math.sin(ha)*8,4,0,7);c.fill()}
+    const g=c.createRadialGradient(m.x-2,m.y-2,1,m.x,m.y,8);g.addColorStop(0,'#ffb3c0');g.addColorStop(1,'#ff4d6d');c.fillStyle=g;c.beginPath();c.arc(m.x,m.y,7.5,0,7);c.fill()});
+  c.restore();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=3;c.beginPath();c.arc(ILENS.x,ILENS.y,ILENS.r,0,7);c.stroke();
+  c.fillStyle='rgba(255,255,255,.85)';c.font='800 11px Inter, sans-serif';c.textAlign='center';c.fillText('MOLECULAR VIEW',ILENS.x,ILENS.y-ILENS.r-12);
+  c.font='600 12px Inter, sans-serif';c.fillStyle=COL.t;c.fillText('- - - hydrogen bonds (ice lattice)',ILENS.x,ILENS.y+ILENS.r+22);
+});
+updEx();
+
+/* tipping challenge */
+$('#tipBtn').addEventListener('click',checkTip);$('#tipIn').addEventListener('keydown',e=>{if(e.key==='Enter')checkTip()});
+function checkTip(){const v=parseNum($('#tipIn').value),fb=$('#tipFb');if(isNaN(v)){fb.innerHTML='<span class="cr">Enter a number.</span>';return}
+  if(Math.abs(v-273.2)<=1.5){fb.innerHTML='<b class="cg">✓ Nailed it.</b> T = 6.01 kJ/mol ÷ 0.0220 kJ/mol·K = <b>273 K = 0 °C</b>. The melting point of ice isn\'t a coincidence; it\'s exactly where ΔG = 0!';award('tip')}
+  else if(Math.abs(v)<=1.5)fb.innerHTML='<b class="ch">So close!</b> 0 is right in °C, but the Gibbs equation needs <b>Kelvin</b>. Convert it.';
+  else if(Math.abs(v-0.273)<.01||Math.abs(v-0.2732)<.01)fb.innerHTML='<b class="ch">Check your units.</b> Did you divide ΔS by 1000? ΔH is in kJ, so ΔS must be in kJ too: 22.0 J → 0.0220 kJ.';
+  else if(Math.abs(v-273200)<2000)fb.innerHTML='<b class="ch">Unit mix-up!</b> ΔH is in kJ but ΔS is in J. Convert ΔS to 0.0220 kJ/mol·K first.';
+  else fb.innerHTML='<b class="cr">Not quite.</b> Set 0 = ΔH − TΔS, so T = ΔH ÷ ΔS. Use ΔH = 6.01 kJ/mol and ΔS = 0.0220 kJ/mol·K.'}
+
+/* problem generator */
+const RXNS=['Reaction X','An enzyme-catalyzed step','A protein-folding step','A membrane transport process','A metabolic reaction'];
+let prob=null,streakN=store.get('streak',0);
+function newProb(){const H=randInt(-90,90)||15,S=randInt(-25,25)*10||60,Tc=randInt(-2,10)*10+randInt(0,1)*5;prob={H,S,Tc,T:Tc+273.15,ans:H-(Tc+273.15)*S/1000,name:RXNS[randInt(0,RXNS.length-1)]};
+  $('#probText').innerHTML=`${prob.name} has <b class="ch">ΔH = ${sgn(H,0)} kJ/mol</b> and <b class="cs">ΔS = ${sgn(S,0)} J/mol·K</b>.<br>Calculate <b class="cg">ΔG</b> at <b class="ct">${Tc} °C</b>. Is it spontaneous?`;
+  $('#probIn').value='';$('#probFb').innerHTML='';$('#probSolBox').classList.remove('show')}
+function showSol(){const p=prob;$('#probSolBox').innerHTML=`T = ${p.Tc} + 273.15 = ${p.T.toFixed(2)} K<br>ΔS = ${num(p.S,0)} ÷ 1000 = ${num(p.S/1000,3)} kJ/mol·K<br>TΔS = ${p.T.toFixed(2)} × ${num(p.S/1000,3)} = ${num(p.T*p.S/1000,2)} kJ/mol<br>ΔG = ${num(p.H,0)} − (${num(p.T*p.S/1000,2)}) = <b class="${p.ans<0?'cg':'cr'}">${num(p.ans,1)} kJ/mol</b> → ${p.ans<0?'spontaneous (exergonic)':'non-spontaneous (endergonic)'}`;$('#probSolBox').classList.add('show')}
+function renderStreak(){$$('#streak i').forEach((d,i)=>d.classList.toggle('on',i<Math.min(streakN,3)))}
+function checkProb(){const v=parseNum($('#probIn').value),fb=$('#probFb'),p=prob;if(isNaN(v)){fb.innerHTML='<span class="cr">Enter a number (use a minus sign for negatives).</span>';return}
+  const tol=Math.max(.6,Math.abs(p.ans)*.02);
+  if(Math.abs(v-p.ans)<=tol){streakN++;store.set('streak',streakN);renderStreak();fb.innerHTML=`<b class="cg">✓ Correct!</b> ΔG = ${num(p.ans,1)} kJ/mol, so the reaction is <b>${p.ans<0?'spontaneous (exergonic)':'non‑spontaneous (endergonic)'}</b>. ${streakN<3?`${3-streakN} more for the badge.`:''}`;if(streakN>=3)award('practice');setTimeout(newProb,2600);return}
+  const noK=p.H-p.Tc*p.S/1000,noKJ=p.H-p.T*p.S,flip=p.H+p.T*p.S/1000;let hint='Check each step. Tap “Solution” to see the work.';
+  if(Math.abs(v-noK)<=Math.max(.6,Math.abs(noK)*.02))hint='Looks like you used °C. <b>T must be in Kelvin</b> (add 273.15).';
+  else if(Math.abs(v-noKJ)<=Math.max(5,Math.abs(noKJ)*.02))hint='Looks like you forgot to convert <b>ΔS from J to kJ</b> (÷ 1000).';
+  else if(Math.abs(v-flip)<=Math.max(.6,Math.abs(flip)*.02))hint='Sign error. It\'s ΔH <b>minus</b> TΔS. Watch the negative signs.';
+  else if(Math.abs(v+p.ans)<=tol)hint='Right size, wrong sign. Double-check your subtraction.';
+  streakN=0;store.set('streak',0);renderStreak();fb.innerHTML=`<b class="cr">✗ Not quite.</b> ${hint}`}
+$('#probBtn').addEventListener('click',checkProb);$('#probIn').addEventListener('keydown',e=>{if(e.key==='Enter')checkProb()});
+$('#probNew').addEventListener('click',newProb);$('#probSol').addEventListener('click',showSol);
+newProb();renderStreak();
+
+/* =============================== TAB 4: APPLICATION =============================== */
+const TOK={ATP:{name:'ATP',full:'ATP → ADP + Pᵢ',dG:-30.5,col:COL.g},NADPH:{name:'NADPH',full:'NADPH → NADP⁺ (reducing power)',dG:-219,col:COL.t}};
+const MISSIONS=[
+ {name:'Build an Amino Acid',tag:'Mission 1',rxn:'Glutamate + NH₃ → Glutamine',dG:14.2,tokens:['ATP'],opt:{ATP:1},ctx:'🧬 Cells need glutamine to build proteins and to carry nitrogen safely through the blood.'},
+ {name:'Trap the Glucose',tag:'Mission 2',rxn:'Glucose + Pᵢ → Glucose‑6‑phosphate',dG:13.8,tokens:['ATP'],opt:{ATP:1},ctx:'🍬 Step 1 of glycolysis (enzyme: hexokinase). The phosphate traps glucose inside the cell.'},
+ {name:'Activate a Fatty Acid',tag:'Mission 3',rxn:'Fatty acid + CoA → Fatty acyl‑CoA',dG:31.4,tokens:['ATP'],opt:{ATP:2},ctx:'🥑 First step of burning fat (β‑oxidation). Watch out, this hill is steeper than one ATP.'},
+ {name:'Build Glucose from CO₂',tag:'Boss Level',boss:true,rxn:'6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂',dG:2870,tokens:['ATP','NADPH'],ctx:'🌿 The Calvin cycle. Photosynthesis makes ATP and NADPH using light, then spends them here. Hold the + buttons!'}
+];
+let mi=0;const counts=MISSIONS.map(m=>Object.fromEntries(m.tokens.map(t=>[t,0])));
+const mDone=new Set(MISSIONS.map((m,i)=>earned.has('m'+i)?i:-1).filter(i=>i>=0));
+function renderMTabs(){$('#missionTabs').innerHTML=MISSIONS.map((m,i)=>`<button class="mtab ${i===mi?'sel':''} ${m.boss?'boss':''} ${mDone.has(i)?'done':''}" data-i="${i}"><small>${m.tag}</small><b>${m.name}</b></button>`).join('');
+  $$('.mtab').forEach(b=>b.addEventListener('click',()=>{mi=+b.dataset.i;loadMission()}))}
+function holdRepeat(btn,fn){let to,iv;const stop=()=>{clearTimeout(to);clearInterval(iv)};
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();fn();to=setTimeout(()=>iv=setInterval(fn,70),380)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,stop));
+  btn.addEventListener('click',e=>{if(e.detail===0)fn()})}
+const cpl={up:0,drops:[0,0],tUp:0,tDrops:[0,0],gearSpeed:0,ga:0,running:false};
+function loadMission(){const m=MISSIONS[mi];renderMTabs();
+  $('#miContext').textContent=m.ctx;$('#miRxn').textContent=m.rxn;$('#miDG').textContent=`ΔG°′ = +${m.dG.toLocaleString()} kJ/mol (endergonic)`;
+  $('#tokRows').innerHTML=m.tokens.map(t=>`<div class="tok"><div><b style="color:${TOK[t].col}">${TOK[t].name}</b><small>${TOK[t].full} · ${num(TOK[t].dG,1)} kJ/mol each</small></div><div class="stepper"><button data-t="${t}" data-d="-1" aria-label="Remove ${t}">−</button><span class="cnt" id="cnt-${t}">0</span><button data-t="${t}" data-d="1" aria-label="Add ${t}">+</button></div></div>`).join('');
+  $$('#tokRows .stepper button').forEach(b=>holdRepeat(b,()=>{const t=b.dataset.t;counts[mi][t]=clamp(counts[mi][t]+ +b.dataset.d,0,40);cpl.running=false;updCouple()}));
+  $('#coupleMsg').innerHTML='';cpl.running=false;updCouple()}
+function netOf(i){const m=MISSIONS[i];return m.dG+m.tokens.reduce((s,t)=>s+counts[i][t]*TOK[t].dG,0)}
+function updCouple(){const m=MISSIONS[mi];m.tokens.forEach(t=>$('#cnt-'+t).textContent=counts[mi][t]);
+  const net=netOf(mi);$('#netVal').textContent=sgn(net,1)+' kJ/mol';$('#netVal').style.color=net<0?COL.g:COL.r;
+  $('#netBox').style.borderColor=net<0?'rgba(47,243,179,.5)':'rgba(255,94,126,.45)';$('#netBox').style.background=net<0?'rgba(47,243,179,.07)':'rgba(255,94,126,.06)';
+  cpl.tUp=m.dG;cpl.tDrops=[0,1].map(k=>m.tokens[k]?counts[mi][m.tokens[k]]*TOK[m.tokens[k]].dG:0)}
+function arrowPath(x,y1,y2,w){const len=Math.abs(y2-y1);if(len<2)return`M${x-w/2},${y1-1}h${w}v2h${-w}Z`;const dir=y2<y1?-1:1,hh=Math.min(16,len*.5),yb=y2-dir*hh;
+  return`M${x-w/2},${y1}L${x+w/2},${y1}L${x+w/2},${yb}L${x+w/2+8},${yb}L${x},${y2}L${x-w/2-8},${yb}L${x-w/2},${yb}Z`}
+const csvg=$('#coupleSvg');
+function drawCouple(){const m=MISSIONS[mi];const up=cpl.up,dr=cpl.drops;const net=up+dr[0]+dr[1];
+  const top=Math.max(up,0),bot=Math.min(net,0,up+dr[0]);const range=Math.max(top-bot,1);const Y=v=>50+(top-v)/range*250;
+  const nCols=m.tokens.length+2;const xs=[];for(let i=0;i<nCols;i++)xs.push(125+i*(375/(nCols-1)));
+  let h=`<defs><filter id="cglow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  h+=`<line x1="40" x2="540" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.4)" stroke-dasharray="6 5"/><text x="36" y="${Y(0)-7}" class="wf-tick">start</text><text x="36" y="${Y(0)+14}" class="wf-tick">(ΔG = 0)</text>`;
+  h+=`<text x="16" y="175" class="wf-tick" transform="rotate(-90 16 175)" text-anchor="middle">Free energy (G) →</text>`;
+  // uphill
+  h+=`<path d="${arrowPath(xs[0],Y(0),Y(up),46)}" fill="${COL.r}" opacity=".9"/>`;
+  h+=`<text x="${xs[0]}" y="${Y(up)-10}" text-anchor="middle" class="wf-val" fill="${COL.r}">${sgn(up,1)}</text>`;
+  let level=up;
+  m.tokens.forEach((t,k)=>{const x=xs[k+1],d=dr[k];
+    h+=`<line x1="${xs[k]+28}" x2="${x-28}" y1="${Y(level)}" y2="${Y(level)}" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/>`;
+    if(Math.abs(d)>.5){h+=`<path d="${arrowPath(x,Y(level),Y(level+d),46)}" fill="${TOK[t].col}" opacity=".9" filter="url(#cglow)"/>`;
+      const n=counts[mi][t];if(n>1&&n<=40){for(let s=1;s<n;s++){const yy=Y(level+TOK[t].dG*s*(d/(n*TOK[t].dG)));h+=`<line x1="${x-23}" x2="${x+23}" y1="${yy}" y2="${yy}" stroke="rgba(6,9,20,.55)" stroke-width="1.5"/>`}}
+      h+=`<text x="${x}" y="${Y(level+d)+22}" text-anchor="middle" class="wf-val" fill="${TOK[t].col}">${num(d,1)}</text>`}
+    else h+=`<text x="${x}" y="${Y(level)+22}" text-anchor="middle" class="wf-tick">add ${t}</text>`;
+    level+=d});
+  const xn=xs[nCols-1],nc=net<0?COL.g:COL.r;
+  h+=`<line x1="${xs[nCols-2]+28}" x2="${xn-28}" y1="${Y(net)}" y2="${Y(net)}" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/>`;
+  h+=`<path d="${arrowPath(xn,Y(0),Y(net),46)}" fill="${nc}" opacity=".95"/><text x="${xn}" y="${net<0?Y(net)+22:Y(net)-10}" text-anchor="middle" class="wf-val" fill="${nc}">${sgn(net,1)}</text>`;
+  const labs=['Uphill reaction',...m.tokens.map(t=>`${counts[mi][t]} × ${t}`),'NET ΔG'];
+  labs.forEach((l,i)=>h+=`<text x="${xs[i]}" y="345" text-anchor="middle" class="wf-cat" style="font-size:15px" fill="${i===0?COL.r:i===nCols-1?nc:TOK[m.tokens[i-1]].col}">${l}</text>`);
+  h+=`<text x="${xs[0]}" y="364" text-anchor="middle" class="wf-catsub">ΔG > 0</text><text x="${xn}" y="364" text-anchor="middle" class="wf-catsub">${net<0?'spontaneous ✓':'still uphill ✗'}</text>`;
+  csvg.innerHTML=h}
+function gearPath(r,teeth,depth){let d='';const st=Math.PI*2/teeth;for(let i=0;i<teeth;i++){const a=i*st;const p=[[r-depth,a],[r,a+st*.15],[r,a+st*.45],[r-depth,a+st*.6]];p.forEach(([R,A],j)=>{d+=(i===0&&j===0?'M':'L')+(Math.cos(A)*R).toFixed(1)+','+(Math.sin(A)*R).toFixed(1)})}return d+'Z'}
+const gsv=$('#gears');gsv.innerHTML=`<g transform="translate(100 55)"><g id="g1"><path d="${gearPath(44,12,9)}" fill="${COL.r}" opacity=".85"/><circle r="14" fill="#0b1028"/></g></g><g transform="translate(184 55)"><g id="g2"><path d="${gearPath(44,12,9)}" fill="${COL.g}" opacity=".85"/><circle r="14" fill="#0b1028"/></g></g><text x="100" y="59" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">UPHILL</text><text x="184" y="59" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">ATP</text><text id="gearTxt" x="250" y="60" font-size="11" font-weight="700" fill="${COL.muted}"></text>`;
+addLoop('application',(dt)=>{const before=cpl.up+','+cpl.drops.join(',');
+  const step=(v,t)=>Math.abs(v-t)>.05?lerp(v,t,.18):t;
+  cpl.up=step(cpl.up,cpl.tUp);for(let k=0;k<2;k++)cpl.drops[k]=step(cpl.drops[k],cpl.tDrops[k]);
+  if(before!==cpl.up+','+cpl.drops.join(',')||csvg.dataset.mi!=mi){drawCouple();csvg.dataset.mi=mi}
+  cpl.gearSpeed=lerp(cpl.gearSpeed,cpl.running?2.4:0,.05);cpl.ga+=cpl.gearSpeed*dt;
+  $('#g1').setAttribute('transform',`rotate(${cpl.ga*57.3})`);$('#g2').setAttribute('transform',`rotate(${-cpl.ga*57.3+15})`);
+  $('#gearTxt').textContent=cpl.running?'⚙ coupled & running':'';});
+$('#runRxn').addEventListener('click',()=>{const m=MISSIONS[mi],net=netOf(mi),msg=$('#coupleMsg');const used=m.tokens.reduce((s,t)=>s+counts[mi][t],0);
+  if(net>=0){cpl.running=false;gsv.classList.remove('jam');requestAnimationFrame(()=>gsv.classList.add('jam'));setTimeout(()=>gsv.classList.remove('jam'),500);
+    msg.innerHTML=used===0?'<b class="cr">⛔ Jammed.</b> The reaction is endergonic (ΔG &gt; 0). It won\'t go on its own. Couple it to something downhill.':`<b class="cr">⛔ Jammed.</b> Net ΔG = ${sgn(net,1)} kJ/mol is still uphill. ${mi===2&&counts[mi].ATP===1?'One ATP isn\'t quite enough here! In real cells, this step breaks <b>two</b> phosphate bonds (ATP → AMP + PPᵢ, then PPᵢ → 2Pᵢ).':'Add more energy.'}`;return}
+  cpl.running=true;let txt;
+  if(m.boss){const a=counts[mi].ATP,n=counts[mi].NADPH;txt=`<b class="cg">🌿 Glucose built!</b> Net ΔG = ${num(net,0)} kJ/mol. Real plants spend <b>18 ATP + 12 NADPH</b> per glucose in the Calvin cycle (net ≈ −307 kJ/mol). You used ${a} ATP + ${n} NADPH. ${a===18&&n===12?'<b class="cgold">That\'s exactly what a chloroplast does! 🏆</b>':'Try matching the real recipe!'} Notice that NADPH carries far more energy than ATP: it provides the high-energy electrons that reduce CO₂.`}
+  else{const extra=used-m.opt.ATP;txt=extra===0?`<b class="cg">✓ Coupled!</b> ${m.dG} + (${num(-30.5*used,1)}) = <b>${num(net,1)} kJ/mol</b>. Spontaneous, and efficient! This is exactly what the cell does. 🏆`:`<b class="cg">✓ It works</b> (net ${num(net,1)} kJ/mol), but you burned <b>${extra} extra ATP</b>. Cells are thrifty: you recycle roughly your own body weight in ATP every day! Try the minimum.`;
+    if(mi===2&&used===2)txt+=' Cells really do spend <b>two</b> phosphate bonds here.'}
+  msg.innerHTML=txt;mDone.add(mi);award('m'+mi);renderMTabs();confetti(40)});
+loadMission();
+
+/* respiration budget */
+const rg=$('#respGuess');let respLocked=false;
+function updResp(){const n=+rg.value,cap=n*30.5,pct=cap/2870*100;$('#respOut').innerHTML=`${n} ATP <span>(${pct.toFixed(0)}% captured)</span>`;
+  $('#bCap').style.width=pct+'%';$('#bCap').textContent=pct>14?`${cap.toFixed(0)} kJ in ATP`:'';$('#bHeat').textContent=pct<80?`${(2870-cap).toFixed(0)} kJ as heat`:''}
+rg.addEventListener('input',updResp);updResp();
+$('#respLock').addEventListener('click',()=>{if(respLocked)return;respLocked=true;const n=+rg.value;const r=$('#bReal');r.hidden=false;r.style.left=(32*30.5/2870*100)+'%';
+  $('#respLock').disabled=true;const diff=Math.abs(n-31);
+  $('#respMsg').innerHTML=`<b>Reality:</b> about <b class="cg">30–32 ATP</b> per glucose (gold line) → ~976 kJ captured, or roughly <b>34% efficiency</b>. Your guess of ${n} was ${diff<=4?'<b class="cg">spot on! 🎯</b>':diff<=15?'in the ballpark.':'pretty far off. Most students are surprised too!'}<br>For comparison, a car engine is ~25–30% efficient. The other <b>~66% leaves as heat</b>, and that's why your body stays at <b>37 °C</b>. The 2nd Law in action: every energy transfer increases the entropy of the universe.`;award('resp')});
+
+/* beyond AP */
+const ratio=$('#ratio');const RT=8.314*310/1000;
+function updCell(){const lr=+ratio.value,R=Math.pow(10,lr),Q=.0025/R,G=-30.5+RT*Math.log(Q);
+  const fmtR=R>=1?`${R>=100?Math.round(R).toLocaleString():R.toFixed(1)} : 1`:`1 : ${1/R>=100?Math.round(1/R).toLocaleString():(1/R).toFixed(1)}`;
+  $('#ratioOut').textContent=fmtR;
+  const p=clamp((G+75)/85,0,1)*100;$('#needle').style.left=p+'%';
+  const v=$('#cellVerdict');let tag,cls;
+  if(G>-0.5){tag='EQUILIBRIUM · CELL DEATH ☠';cls='eq'}else if(G<-45){tag='HEALTHY · ENERGIZED';cls='go'}else if(G<-20){tag='WORKING HARD';cls='go'}else{tag='RUNNING DOWN';cls='no'}
+  v.className='verdict '+cls;$('#cellG').textContent=`ΔG = ${num(G,1)} kJ/mol`;$('#cellTag').textContent=tag}
+(function(){const g=$('#gauge');[[-70,'−70'],[-50,'−50'],[-30.5,'ΔG°′ −30.5'],[-10,'−10'],[0,'0']].forEach(([v,l])=>{const d=document.createElement('div');d.className='mk';d.style.left=((v+75)/85*100)+'%';d.textContent=l;g.appendChild(d)})})();
+ratio.addEventListener('input',()=>{updCell();award('cell')});updCell();
+
+/* CER + copy */
+['cerC','cerE','cerR'].forEach(id=>{const t=$('#'+id);t.value=store.get(id,'');t.addEventListener('input',()=>store.set(id,t.value))});
+$('#copyWork').addEventListener('click',async()=>{
+  const lines=['THE FREE ENERGY LAB · My Work','================================','',
+   'PHENOMENON: The Cold Pack Paradox','I notice: '+($('#notice').value.trim()||'(blank)'),'I wonder: '+($('#wonder').value.trim()||'(blank)'),
+   'My prediction: '+(predSel!=null?`(${'ABCD'[predSel]}) ${PRED[predSel].t}`:'(none)'),'',
+   'COUPLING LAB',...MISSIONS.map((m,i)=>`  ${m.name}: ${mDone.has(i)?'completed':'not completed'} · tokens ${m.tokens.map(t=>counts[i][t]+' '+t).join(', ')} · net ΔG ${num(netOf(i),1)} kJ/mol`),
+   respLocked?`  ATP yield guess: ${rg.value} ATP per glucose`:'','',
+   'QUICK CHECK: '+$('#quizScore').textContent,'','EXIT TICKET (CER)','Claim: '+($('#cerC').value.trim()||'(blank)'),'Evidence: '+($('#cerE').value.trim()||'(blank)'),'Reasoning: '+($('#cerR').value.trim()||'(blank)'),'',
+   `Badges earned: ${earned.size}/${ACH.length}`];
+  const text=lines.filter((l,i,a)=>!(l===''&&a[i-1]==='')).join('\n');
+  const box=$('#copyText');box.value=text;$('#copyOut').classList.add('show');let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}catch(e){try{box.select();ok=document.execCommand('copy')}catch(e2){}}
+  $('#copyWork').textContent=ok?'✓ Copied! Paste it into your assignment':'Select the text below & copy it (Ctrl/⌘+C)';
+  setTimeout(()=>$('#copyWork').textContent='📋 Copy all my work',3500);
+  if($('#cerC').value.trim().length>10&&$('#cerE').value.trim().length>10&&$('#cerR').value.trim().length>10)award('cer');
+  else box.value='⚠ Tip: fill in all three CER boxes (a few sentences each) to earn the “Paradox Solved” badge.\n\n'+text;
+});
+
+/* =============================== init =============================== */
+const startTab=store.get('tab','concept');if(['concept','phenomenon','example','application'].includes(startTab))showTab(startTab,false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy Quest: Photosynthesis &amp; Respiration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04110d; --ink:#e8f3ef; --muted:#9db5ad; --faint:#6b8a80;
+  --card:rgba(16,32,28,.72); --card2:rgba(255,255,255,.045); --line:rgba(255,255,255,.11);
+  --green:#34d399; --green2:#10b981; --leaf:#4ade80; --amber:#fbbf24; --orange:#fb923c;
+  --rose:#fb7185; --sky:#38bdf8; --violet:#a78bfa;
+  --ok:#22c55e; --bad:#f43f5e;
+  --r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.5;
+}
+h1,h2,h3,.disp{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+button:disabled{cursor:not-allowed}
+sub,sup{font-size:.7em}
+
+/* ---------- ambient background ---------- */
+#bg{position:fixed;inset:0;z-index:-2;overflow:hidden;
+  background:
+    radial-gradient(1200px 700px at 10% -10%, rgba(16,185,129,.22), transparent 60%),
+    radial-gradient(900px 600px at 110% 20%, rgba(251,146,60,.16), transparent 60%),
+    radial-gradient(900px 700px at 50% 120%, rgba(56,189,248,.12), transparent 60%),
+    linear-gradient(180deg,#04130e,#050d14 60%,#060a12);}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;animation:drift 22s ease-in-out infinite alternate}
+.b1{width:420px;height:420px;background:#059669;top:-120px;left:-80px}
+.b2{width:360px;height:360px;background:#ea580c;top:30%;right:-120px;animation-delay:-8s}
+.b3{width:300px;height:300px;background:#0ea5e9;bottom:-120px;left:30%;animation-delay:-14s;opacity:.22}
+@keyframes drift{to{transform:translate(60px,40px) scale(1.15)}}
+.mote{position:absolute;bottom:-20px;border-radius:50%;background:rgba(167,243,208,.55);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-110vh) translateX(30px);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px clamp(14px,3vw,28px);background:rgba(4,17,13,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand .logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:19px;
+  background:linear-gradient(135deg,#10b981,#f59e0b);box-shadow:0 6px 22px rgba(16,185,129,.35)}
+.brand small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.brand b{font-family:"Space Grotesk";font-size:18px}
+.hud{display:flex;align-items:center;gap:8px}
+.pill{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);
+  font-weight:700;font-size:14px;white-space:nowrap}
+.pill .lbl{color:var(--muted);font-weight:600;font-size:12px}
+#scorePill{min-width:92px;justify-content:center}
+#scorePill.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.18)}}
+#streakPill.hot{background:linear-gradient(135deg,rgba(251,146,60,.3),rgba(244,63,94,.25));border-color:rgba(251,146,60,.6);box-shadow:0 0 18px rgba(251,146,60,.35)}
+.iconbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);font-size:16px}
+.iconbtn:hover{background:rgba(255,255,255,.1)}
+
+/* ---------- layout ---------- */
+main{max-width:920px;margin:0 auto;padding:24px clamp(14px,3vw,24px) 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 20px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06)}
+.enter{animation:enter .55s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes enter{from{opacity:0;transform:translateY(18px) scale(.985)}}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+/* ---------- intro ---------- */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:center;padding:clamp(22px,4vw,40px)}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green);
+  padding:6px 12px;border-radius:999px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3)}
+.hero h1{font-size:clamp(38px,6.4vw,64px);line-height:1;margin:16px 0 12px;font-weight:700}
+.grad{background:linear-gradient(100deg,#6ee7b7 0%,#a3e635 35%,#fbbf24 65%,#fb923c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:16.5px;max-width:46ch}
+.hero svg{width:100%;height:auto;filter:drop-shadow(0 10px 30px rgba(16,185,129,.25))}
+.section-t{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:26px 0 12px}
+.wager{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.wcard{padding:16px 14px;border-radius:16px;background:var(--card2);border:1px solid var(--line);text-align:center;position:relative;overflow:hidden}
+.wcard::before{content:"";position:absolute;inset:0;background:radial-gradient(120px 80px at 50% 0%,var(--c),transparent 70%);opacity:.22}
+.wcard .em{font-size:30px}
+.wcard h4{font-family:"Space Grotesk";font-size:16px;margin:4px 0 8px}
+.wcard .pts{display:flex;justify-content:center;gap:8px;font-weight:800;font-size:15px}
+.gain{color:#4ade80}.loss{color:#fb7185}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.rule{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.rule b{color:var(--ink);display:block;font-size:14.5px}
+.rule .ri{font-size:22px;line-height:1}
+.topics{display:flex;flex-wrap:wrap;gap:10px}
+.topic{padding:12px 18px;border-radius:14px;background:var(--card2);border:1.5px solid var(--line);font-weight:700;display:flex;gap:8px;align-items:center;transition:.2s}
+.topic small{color:var(--muted);font-weight:600}
+.topic:hover{border-color:rgba(255,255,255,.3)}
+.topic.on{border-color:var(--green);background:rgba(52,211,153,.12);box-shadow:0 0 0 4px rgba(52,211,153,.12)}
+.startrow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.best{color:var(--muted);font-size:14px}
+.best b{color:var(--amber)}
+.cta{position:relative;padding:16px 30px;border-radius:16px;font-weight:800;font-size:17px;color:#04130e;
+  background:linear-gradient(135deg,#6ee7b7,#34d399 40%,#fbbf24);box-shadow:0 10px 30px rgba(52,211,153,.35);transition:transform .15s, box-shadow .2s, filter .2s}
+.cta:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 16px 40px rgba(52,211,153,.45)}
+.cta:active:not(:disabled){transform:translateY(0)}
+.cta:disabled{filter:grayscale(1) brightness(.6);box-shadow:none}
+.cta.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.kbd{font-size:12.5px;color:var(--faint);margin-top:14px}
+kbd{font-family:inherit;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--muted)}
+
+/* ---------- question ---------- */
+.qcard{padding:clamp(18px,3.4vw,32px)}
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
+.qnum{font-family:"Space Grotesk";font-weight:700;font-size:14px;color:var(--muted);margin-right:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--card2);border:1px solid var(--line)}
+.chip.dok1{color:#7dd3fc;border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.1)}
+.chip.dok2{color:#c4b5fd;border-color:rgba(167,139,250,.45);background:rgba(167,139,250,.1)}
+.chip.dok3{color:#fcd34d;border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.1)}
+.chip .x{opacity:.75;font-weight:600}
+.stem{font-size:clamp(17px,2.2vw,19.5px);font-weight:600;line-height:1.55}
+.stem .ctx{display:block;font-weight:500;font-size:15.5px;color:#c9dbd5;margin-bottom:10px}
+.figwrap{margin:18px 0 6px;padding:14px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.figwrap svg{display:block;width:100%;height:auto;max-height:380px}
+.figcap{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:8px;font-size:13px;color:#cfe0da;font-weight:600}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.fig .grid{stroke:rgba(255,255,255,.07)}
+.fig .axis{stroke:rgba(255,255,255,.45);stroke-width:1.5}
+.fig .tick{fill:#9fb3ad;font-size:13px;font-family:Inter}
+.fig .alabel{fill:#dbe7e3;font-size:14px;font-weight:700;font-family:Inter}
+.fig .lab{fill:#e8f3ef;font-size:14px;font-weight:700;font-family:Inter}
+.fig .sm{fill:#b7cbc4;font-size:12.5px;font-family:Inter;font-weight:600}
+.drawline{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.dtable{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;overflow:hidden;border-radius:12px}
+.dtable th{background:linear-gradient(135deg,rgba(16,185,129,.28),rgba(56,189,248,.18));text-align:center;padding:11px 10px;font-weight:700;font-size:13.5px}
+.dtable td{text-align:center;padding:10px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.dtable tr:nth-child(even) td{background:rgba(255,255,255,.03)}
+.dtable tbody tr:hover td{background:rgba(52,211,153,.08)}
+.tablewrap{overflow-x:auto}
+
+.choices{display:grid;gap:10px;margin-top:20px}
+.choice{display:flex;align-items:flex-start;gap:14px;text-align:left;padding:14px 16px;border-radius:14px;background:var(--card2);border:1.5px solid var(--line);
+  font-size:15.5px;font-weight:500;transition:transform .15s,border-color .2s,background .2s}
+.choice:hover:not(:disabled){border-color:rgba(255,255,255,.32);transform:translateX(3px)}
+.choice .let{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:14px;background:rgba(255,255,255,.08);transition:.2s}
+.choice .txt{padding-top:3px}
+.choice.sel{border-color:var(--sky);background:rgba(56,189,248,.12);box-shadow:0 0 0 4px rgba(56,189,248,.12)}
+.choice.sel .let{background:var(--sky);color:#04131c}
+.choice.right{border-color:var(--ok);background:rgba(34,197,94,.14)}
+.choice.right .let{background:var(--ok);color:#03140a}
+.choice.wrong{border-color:var(--bad);background:rgba(244,63,94,.13)}
+.choice.wrong .let{background:var(--bad);color:#fff}
+.choice.dim{opacity:.5}
+.choice:disabled{cursor:default}
+
+.confbox{margin-top:22px;padding:18px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line)}
+.confbox h3{font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.confbox h3 span{font-family:Inter;font-weight:500;font-size:13px;color:var(--muted)}
+.conf{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.cbtn{position:relative;padding:12px 8px;border-radius:14px;background:rgba(0,0,0,.25);border:1.5px solid var(--line);text-align:center;transition:.2s}
+.cbtn:hover:not(:disabled){transform:translateY(-2px);border-color:var(--c)}
+.cbtn .em{font-size:24px;display:block}
+.cbtn .nm{font-weight:700;font-size:14px;display:block;margin:2px 0 4px}
+.cbtn .pp{font-size:12.5px;font-weight:800;display:flex;justify-content:center;gap:8px}
+.cbtn.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent),0 8px 24px color-mix(in srgb,var(--c) 25%,transparent);transform:translateY(-2px)}
+.cbtn .k{position:absolute;top:6px;right:8px;font-size:10px;color:var(--faint);font-weight:700}
+.meter{margin-top:14px;height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#94a3b8,#38bdf8,#a78bfa,#f97316);transition:width .45s cubic-bezier(.2,.9,.3,1.2)}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:14px}
+
+.fb{margin-top:20px;border-radius:18px;padding:20px;border:1px solid;animation:enter .5s cubic-bezier(.2,.9,.3,1.2) both}
+.fb.good{background:linear-gradient(135deg,rgba(34,197,94,.16),rgba(16,185,129,.06));border-color:rgba(34,197,94,.45)}
+.fb.bad{background:linear-gradient(135deg,rgba(244,63,94,.16),rgba(244,63,94,.04));border-color:rgba(244,63,94,.45)}
+.fbtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fbtop h3{font-size:21px}
+.delta{font-family:"Space Grotesk";font-weight:700;font-size:30px}
+.fb .msg{color:#d6e6e0;margin-top:4px;font-size:15px}
+.fb .why{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:15px;color:#d9e8e3}
+.fb .why b.t{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.breakdown{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.breakdown span{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+
+.pop{position:fixed;z-index:60;font-family:"Space Grotesk";font-weight:700;font-size:34px;pointer-events:none;text-shadow:0 4px 20px rgba(0,0,0,.5);animation:pop 1.3s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,-10px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-90px) scale(1)}}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:60;padding:10px 18px;border-radius:999px;font-weight:800;
+  background:linear-gradient(135deg,#f97316,#f43f5e);box-shadow:0 10px 30px rgba(244,63,94,.4);animation:toast 2.2s ease forwards;white-space:nowrap}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-14px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
+
+/* ---------- summary ---------- */
+.sum{padding:clamp(22px,4vw,40px);text-align:center}
+.trophy{font-size:64px;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.rank{font-size:clamp(28px,4.6vw,42px);margin:6px 0 4px}
+.bigscore{font-family:"Space Grotesk";font-size:clamp(54px,9vw,84px);font-weight:700;line-height:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
+.stat{padding:16px 10px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
+.stat b{display:block;font-family:"Space Grotesk";font-size:26px}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+.panel{margin-top:20px;padding:22px;text-align:left}
+.panel h3{font-size:18px;margin-bottom:4px}
+.panel .sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+.cal{display:grid;gap:12px}
+.calrow{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:12px;font-size:14px}
+.calrow .nm{font-weight:700}
+.bar{position:relative;height:26px;border-radius:9px;background:rgba(255,255,255,.06);overflow:visible}
+.bar i{display:block;height:100%;border-radius:9px;width:0;transition:width 1.1s cubic-bezier(.2,.9,.3,1)}
+.bar .ideal{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:#fff;opacity:.75}
+.calrow .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.insight{margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.3);font-size:14.5px}
+.review details{border:1px solid var(--line);border-radius:14px;background:var(--card2);margin-top:10px;overflow:hidden}
+.review summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 14px;font-size:14.5px;font-weight:600}
+.review summary::-webkit-details-marker{display:none}
+.review summary .mk{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800}
+.review summary .st{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.review summary .d{font-weight:800;font-variant-numeric:tabular-nums}
+.review .body{padding:2px 16px 16px 54px;font-size:14.5px;color:#d3e3dd}
+.review .body p+p{margin-top:8px}
+.btnrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+
+/* ---------- progress footer ---------- */
+#pbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(4,15,12,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.pb-inner{max-width:920px;margin:0 auto;padding:10px clamp(14px,3vw,24px) 12px}
+.pb-meta{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:7px;gap:10px}
+.pb-meta .r{display:flex;gap:14px}
+.pb-meta .r b{color:var(--ink)}
+.pb-track{display:flex;gap:3px;height:12px}
+.seg{flex:1;border-radius:4px;background:rgba(255,255,255,.09);position:relative;transition:background .4s, transform .3s}
+.seg.cur{background:linear-gradient(90deg,#38bdf8,#a78bfa);animation:pulse 1.4s ease-in-out infinite}
+.seg.ok{background:linear-gradient(180deg,#4ade80,#16a34a)}
+.seg.no{background:linear-gradient(180deg,#fb7185,#e11d48)}
+.seg.done{transform:scaleY(1.25)}
+@keyframes pulse{50%{opacity:.55}}
+.pb-empty{height:12px;border-radius:6px;background:rgba(255,255,255,.08)}
+
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr}
+  .hero svg{max-width:340px;margin:0 auto}
+  .wager{grid-template-columns:repeat(2,1fr)}
+  .rules{grid-template-columns:1fr}
+  .conf{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .calrow{grid-template-columns:110px 1fr 56px}
+  .brand small{display:none}
+  .pill .lbl{display:none}
+  .review .body{padding-left:16px}
+}
+@media (max-width:420px){
+  .brand b{font-size:15px}
+  .hud{gap:5px}.pill{padding:6px 9px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<canvas id="fx"></canvas>
+
+<header class="top">
+  <div class="brand"><div class="logo">⚡</div><div><small>Honors Biology · Review</small><b>Energy Quest</b></div></div>
+  <div class="hud">
+    <div class="pill" id="scorePill"><span class="lbl">Score</span><span id="scoreVal">0</span></div>
+    <div class="pill" id="streakPill" title="Correct answers in a row">🔥 <span id="streakVal">0</span></div>
+    <button class="iconbtn" id="soundBtn" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+  </div>
+</header>
+
+<main id="app" aria-live="polite"></main>
+
+<footer id="pbar">
+  <div class="pb-inner">
+    <div class="pb-meta"><span id="pbLabel">Ready when you are</span><span class="r"><span>Correct <b id="pbOk">0</b></span><span><b id="pbPct">0%</b></span></span></div>
+    <div class="pb-track" id="pbTrack"><div class="pb-empty" style="flex:1"></div></div>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   SCORING
+   ========================================================= */
+const CONF = [
+  {name:'Guessing',     em:'🎲', gain:5,  loss:1,  c:'#94a3b8', ideal:25},
+  {name:'Kinda know',   em:'🤔', gain:10, loss:4,  c:'#38bdf8', ideal:50},
+  {name:'Pretty sure',  em:'😎', gain:15, loss:8,  c:'#a78bfa', ideal:75},
+  {name:'Certain',      em:'🔥', gain:20, loss:15, c:'#f97316', ideal:95}
+];
+const DOK = {
+  1:{name:'Recall', mult:1},
+  2:{name:'Skill / Concept', mult:1.25},
+  3:{name:'Strategic Thinking', mult:1.5}
+};
+const STREAK_BONUS = 5;
+const TYPES = {recall:['💡','Concept'],scenario:['🧪','Scenario'],graph:['📈','Graph'],table:['📋','Data Table'],figure:['🔬','Figure']};
+const TOPICS = {P:['🌿','Photosynthesis'],R:['⚡','Respiration'],B:['🔄','Both processes']};
+const gainFor = (q,c) => Math.round(CONF[c].gain * DOK[q.dok].mult);
+
+/* =========================================================
+   FIGURE HELPERS
+   ========================================================= */
+let uid = 0;
+function marker(color){
+  const id = 'ah' + (++uid);
+  return {id, def:`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${color}"/></marker>`};
+}
+function badge(n,x,y,tx,ty){
+  return `<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="rgba(255,255,255,.8)" stroke-width="2"/>
+  <circle cx="${tx}" cy="${ty}" r="4.5" fill="#fff"/>
+  <circle cx="${x}" cy="${y}" r="15" fill="#0b1220" stroke="#fff" stroke-width="2"/>
+  <text x="${x}" y="${y+5}" text-anchor="middle" class="lab" style="font-size:15px">${n}</text>`;
+}
+function chart(o){
+  const W=600,H=o.h||330,m={l:66,r:20,t:18,b:62};
+  const pw=W-m.l-m.r, ph=H-m.t-m.b;
+  const [x0,x1]=o.xd,[y0,y1]=o.yd;
+  const X=v=>m.l+(v-x0)/(x1-x0)*pw, Y=v=>m.t+ph-(v-y0)/(y1-y0)*ph;
+  let g='';
+  if(o.bg) g+=o.bg(X,Y,m,pw,ph);
+  o.xt.forEach(t=>{g+=`<line x1="${X(t)}" y1="${m.t}" x2="${X(t)}" y2="${m.t+ph}" class="grid"/><text x="${X(t)}" y="${m.t+ph+28}" class="tick" text-anchor="middle">${o.xf?o.xf(t):t}</text>`});
+  o.yt.forEach(t=>{g+=`<line x1="${m.l}" y1="${Y(t)}" x2="${m.l+pw}" y2="${Y(t)}" class="grid"/><text x="${m.l-9}" y="${Y(t)+4.5}" class="tick" text-anchor="end">${t}</text>`});
+  g+=`<line x1="${m.l}" y1="${m.t+ph}" x2="${m.l+pw}" y2="${m.t+ph}" class="axis"/><line x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${m.t+ph}" class="axis"/>`;
+  g+=`<text x="${m.l+pw/2}" y="${H-10}" class="alabel" text-anchor="middle">${o.xl}</text>`;
+  g+=`<text transform="translate(17 ${m.t+ph/2}) rotate(-90)" class="alabel" text-anchor="middle">${o.yl}</text>`;
+  o.series.forEach(s=>{
+    const pts=s.pts.filter(p=>p[1]<=y1+1e-9 && p[1]>=y0-1e-9);
+    const d=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+    if(s.fill) g+=`<path d="${d} L${X(pts[pts.length-1][0]).toFixed(1)} ${Y(y0)} L${X(pts[0][0]).toFixed(1)} ${Y(y0)} Z" fill="${s.c}" opacity=".12"/>`;
+    g+= s.dash
+      ? `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${s.dash}"/>`
+      : `<path d="${d}" pathLength="1" class="drawline" fill="none" stroke="${s.c}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(s.dots) pts.forEach(p=>{g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="${s.c}" stroke="#04110d" stroke-width="2"/>`});
+  });
+  if(o.extra) g+=o.extra(X,Y,m,pw,ph);
+  const legend=o.series.length>1?`<div class="legend">${o.series.map(s=>`<span><i style="background:${s.c}"></i>${s.name}</span>`).join('')}</div>`:'';
+  return `<div class="figwrap"><svg viewBox="0 0 ${W} ${H}" class="fig" role="img" aria-label="${o.aria}">${o.defs||''}${g}</svg>${legend}${o.cap?`<div class="figcap">${o.cap}</div>`:''}</div>`;
+}
+const range=(a,b,s)=>{const r=[];for(let v=a;v<=b+1e-9;v+=s)r.push(+v.toFixed(4));return r};
+const gauss=(x,mu,sd)=>Math.exp(-((x-mu)**2)/(2*sd*sd));
+function table(head,rows,cap){
+  return `<div class="figwrap"><div class="tablewrap"><table class="dtable"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${cap?`<div class="figcap">${cap}</div>`:''}</div>`;
+}
+
+/* ---- specific figures ---- */
+function figChloroplast(){
+  const cx=280,cy=140;
+  let grana='';
+  [170,270,370].forEach((x,k)=>{
+    const n=[5,6,5][k], top=cy-(n*13)/2;
+    for(let i=0;i<n;i++) grana+=`<rect x="${x-26}" y="${top+i*13}" width="52" height="11" rx="5.5" fill="#22c55e" stroke="#bbf7d0" stroke-width="1"/>`;
+  });
+  const lam=`<path d="M196 134 L244 128 M296 128 L344 134 M196 150 L244 156 M296 156 L344 150" stroke="#4ade80" stroke-width="3.5" opacity=".75"/>`;
+  const dots=[[120,190],[230,205],[330,96],[420,175],[150,100],[390,205],[240,80]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#86efac" opacity=".45"/>`).join('');
+  return `<div class="figwrap"><svg viewBox="0 0 600 280" class="fig" role="img" aria-label="Diagram of a chloroplast with three labeled structures">
+  <defs><radialGradient id="strG" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#166534"/><stop offset="1" stop-color="#0f3d24"/></radialGradient></defs>
+  <ellipse cx="${cx}" cy="${cy}" rx="220" ry="105" fill="#0a2e1c" stroke="#86efac" stroke-width="3"/>
+  <ellipse cx="${cx}" cy="${cy}" rx="208" ry="94" fill="url(#strG)" stroke="#4ade80" stroke-width="2"/>
+  ${dots}${lam}${grana}
+  ${badge(1,562,128,396,128)}${badge(2,562,222,300,205)}${badge(3,562,48,436,66)}
+  </svg><div class="figcap">Figure: A chloroplast (cross-section). Labels 1–3 identify three structures.</div></div>`;
+}
+function figMito(){
+  const cx=280,cy=140,rx=200,ry=87;
+  const yAt=(x,s)=>cy+s*ry*Math.sqrt(1-((x-cx)/rx)**2);
+  let cr='';
+  [160,270,380].forEach(x=>{const y=yAt(x,-1)-2;cr+=`<path d="M${x} ${y} L${x} ${y+46}" stroke="#fb923c" stroke-width="13" stroke-linecap="round"/><path d="M${x} ${y-5} L${x} ${y+42}" stroke="#4a1a08" stroke-width="4" stroke-linecap="round"/>`});
+  [215,325,430].forEach(x=>{const y=yAt(x,1)+2;cr+=`<path d="M${x} ${y} L${x} ${y-46}" stroke="#fb923c" stroke-width="13" stroke-linecap="round"/><path d="M${x} ${y+5} L${x} ${y-42}" stroke="#4a1a08" stroke-width="4" stroke-linecap="round"/>`});
+  const dots=[[300,140],[230,120],[360,160],[180,150],[400,128],[250,170]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fde68a" opacity=".5"/>`).join('');
+  return `<div class="figwrap"><svg viewBox="0 0 600 280" class="fig" role="img" aria-label="Diagram of a mitochondrion with four labeled regions">
+  <ellipse cx="${cx}" cy="${cy}" rx="220" ry="105" fill="#4a1a08" stroke="#fdba74" stroke-width="3"/>
+  <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#9a3412" stroke="#fb923c" stroke-width="6"/>
+  ${dots}${cr}
+  ${badge(1,562,40,448,72)}${badge(2,562,100,380,96)}${badge(3,562,150,330,140)}${badge(4,562,222,462,188)}
+  </svg><div class="figcap">Figure: A mitochondrion (cross-section). Labels 1–4 identify four regions.</div></div>`;
+}
+function figCycle(){
+  const a=marker('#e2e8f0'), s=marker('#fde047'), t=marker('#fbbf24');
+  return `<div class="figwrap"><svg viewBox="0 0 600 280" class="fig" role="img" aria-label="Cycle diagram linking chloroplast and mitochondrion with arrows X and Y">
+  <defs>${a.def}${s.def}${t.def}
+   <linearGradient id="cg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#166534"/><stop offset="1" stop-color="#0d3b22"/></linearGradient>
+   <linearGradient id="cg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a3412"/><stop offset="1" stop-color="#5a1d0b"/></linearGradient></defs>
+  <text x="120" y="26" text-anchor="middle" class="lab">☀️ Light energy</text>
+  <path d="M120 36 L120 76" stroke="#fde047" stroke-width="3" marker-end="url(#${s.id})"/>
+  <rect x="30" y="84" width="180" height="104" rx="52" fill="url(#cg1)" stroke="#4ade80" stroke-width="2.5"/>
+  <text x="120" y="130" text-anchor="middle" class="lab" style="font-size:17px">Chloroplast</text>
+  <text x="120" y="152" text-anchor="middle" class="sm">photosynthesis</text>
+  <rect x="390" y="84" width="180" height="104" rx="52" fill="url(#cg2)" stroke="#fb923c" stroke-width="2.5"/>
+  <text x="480" y="130" text-anchor="middle" class="lab" style="font-size:17px">Mitochondrion</text>
+  <text x="480" y="152" text-anchor="middle" class="sm">cellular respiration</text>
+  <path d="M212 108 Q300 28 388 108" fill="none" stroke="#e2e8f0" stroke-width="3" marker-end="url(#${a.id})"/>
+  <path d="M388 166 Q300 246 212 166" fill="none" stroke="#e2e8f0" stroke-width="3" marker-end="url(#${a.id})"/>
+  <circle cx="300" cy="68" r="17" fill="#0b1220" stroke="#38bdf8" stroke-width="2.5"/><text x="300" y="74" text-anchor="middle" class="lab" style="font-size:17px;fill:#7dd3fc">X</text>
+  <circle cx="300" cy="206" r="17" fill="#0b1220" stroke="#a78bfa" stroke-width="2.5"/><text x="300" y="212" text-anchor="middle" class="lab" style="font-size:17px;fill:#c4b5fd">Y</text>
+  <path d="M480 190 L480 236" stroke="#fbbf24" stroke-width="3" marker-end="url(#${t.id})"/>
+  <text x="480" y="262" text-anchor="middle" class="lab" style="fill:#fcd34d">ATP (usable energy)</text>
+  </svg><div class="figcap">Figure: Matter and energy flow between two organelles. X and Y represent substances.</div></div>`;
+}
+function figATP(){
+  const a=marker('#e2e8f0');
+  const P=(x,y)=>`<circle cx="${x}" cy="${y}" r="16" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" class="lab" style="fill:#3b2302">P</text>`;
+  const bond=(x1,x2,y)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#fde68a" stroke-width="3"/>`;
+  const aden=(x,y)=>`<rect x="${x}" y="${y-22}" width="84" height="44" rx="11" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2"/><text x="${x+42}" y="${y+5}" text-anchor="middle" class="lab" style="font-size:13px">Adenosine</text>`;
+  const y=150;
+  return `<div class="figwrap"><svg viewBox="0 0 640 300" class="fig" role="img" aria-label="ATP and ADP cycle with Process 1 and Process 2">
+  <defs>${a.def}</defs>
+  <text x="118" y="112" text-anchor="middle" class="lab" style="font-size:20px">ATP</text>
+  ${bond(104,128,y)}${bond(144,164,y)}${bond(180,200,y)}${aden(20,y)}${P(128,y)}${P(164,y)}${P(200,y)}
+  <text x="515" y="112" text-anchor="middle" class="lab" style="font-size:20px">ADP + Pᵢ</text>
+  ${bond(494,518,y)}${bond(534,554,y)}${aden(410,y)}${P(518,y)}${P(554,y)}
+  <text x="582" y="${y+6}" text-anchor="middle" class="lab" style="font-size:20px">+</text>${P(612,y)}
+  <path d="M232 126 C262 30, 372 30, 402 126" fill="none" stroke="#e2e8f0" stroke-width="3" marker-end="url(#${a.id})"/>
+  <text x="317" y="40" text-anchor="middle" class="lab" style="fill:#7dd3fc">Process 1</text>
+  <text x="317" y="98" text-anchor="middle" class="sm" style="fill:#fde047">⚡ energy released</text>
+  <path d="M402 174 C372 272, 262 272, 232 174" fill="none" stroke="#e2e8f0" stroke-width="3" marker-end="url(#${a.id})"/>
+  <text x="317" y="210" text-anchor="middle" class="sm" style="fill:#fde047">⚡ energy required</text>
+  <text x="317" y="290" text-anchor="middle" class="lab" style="fill:#c4b5fd">Process 2</text>
+  </svg><div class="figcap">Figure: The ATP–ADP cycle. Pᵢ = inorganic phosphate.</div></div>`;
+}
+function figBTB(){
+  const tubes=[
+    {L:'A',col:'#facc15',org:['🐌'],light:true, tag:'Snail · Light'},
+    {L:'B',col:'#3b82f6',org:['🌿'],light:true, tag:'Elodea · Light'},
+    {L:'C',col:'#22c55e',org:['🐌','🌿'],light:true, tag:'Both · Light'},
+    {L:'D',col:'#facc15',org:['🌿'],light:false,tag:'Elodea · Dark'},
+    {L:'E',col:'#22c55e',org:[],light:true, tag:'Nothing · Light'}
+  ];
+  let g='';
+  tubes.forEach((t,i)=>{
+    const cx=70+i*115,x=cx-28;
+    g+=`<text x="${cx}" y="40" text-anchor="middle" style="font-size:24px">${t.light?'☀️':'🌑'}</text>
+    <path d="M${x} 104 L${x} 228 A28 28 0 0 0 ${x+56} 228 L${x+56} 104 Z" fill="${t.col}" opacity=".85"/>
+    <path d="M${x} 104 L${x} 228 A28 28 0 0 0 ${x+56} 228 L${x+56} 104 Z" fill="url(#gl)"/>
+    <path d="M${x} 66 L${x} 228 A28 28 0 0 0 ${x+56} 228 L${x+56} 66" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.7)" stroke-width="3"/>
+    <rect x="${x-5}" y="56" width="66" height="16" rx="5" fill="#78716c" stroke="#a8a29e"/>
+    ${t.org.map((o,k)=>`<text x="${cx}" y="${t.org.length>1?165+k*44:190}" text-anchor="middle" style="font-size:26px">${o}</text>`).join('')}
+    <text x="${cx}" y="284" text-anchor="middle" class="lab" style="font-size:18px">${t.L}</text>
+    <text x="${cx}" y="304" text-anchor="middle" class="sm">${t.tag}</text>`;
+  });
+  return `<div class="figwrap"><svg viewBox="0 0 600 316" class="fig" role="img" aria-label="Five sealed test tubes of bromothymol blue after 24 hours">
+  <defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+  ${g}</svg>
+  <div class="legend"><span><i style="background:#3b82f6"></i>Blue = low CO₂</span><span><i style="background:#22c55e"></i>Green = starting level</span><span><i style="background:#facc15"></i>Yellow = high CO₂</span></div>
+  <div class="figcap">Results after 24 hours. All tubes were sealed and started green.</div></div>`;
+}
+
+/* =========================================================
+   QUESTION BANK  (choices[0] is always the correct answer; order is shuffled at runtime)
+   ========================================================= */
+const BANK = [
+/* ---------------- DOK 1 ---------------- */
+{dok:1,topic:'P',type:'recall',
+ stem:`Which choice lists the <u>reactants</u> of photosynthesis?`,
+ choices:['6CO₂ + 6H₂O (with light energy)','C₆H₁₂O₆ + 6O₂','6O₂ + 6H₂O','C₆H₁₂O₆ + 6CO₂'],
+ explain:`Photosynthesis: <b>6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂</b>. Carbon dioxide and water go in; glucose and oxygen come out. Notice that the products of photosynthesis are exactly the reactants of cellular respiration.`},
+{dok:1,topic:'P',type:'recall',
+ stem:`In which part of the chloroplast does the Calvin cycle (light-independent reactions) take place?`,
+ choices:['The stroma','The thylakoid membrane','The mitochondrial matrix','The cytoplasm outside the chloroplast'],
+ explain:`The Calvin cycle runs in the <b>stroma</b>, the fluid around the thylakoids. There, enzymes (like RuBisCO) fix CO₂ into sugar using the ATP and NADPH made by the light reactions in the thylakoid membranes.`},
+{dok:1,topic:'P',type:'figure',fig:figChloroplast,
+ stem:`Use the figure. In which labeled structure do the <u>light-dependent reactions</u> occur?`,
+ choices:['Structure 1, because its thylakoid membranes hold chlorophyll and electron transport chains','Structure 2, because it is the fluid where sugar is assembled','Structure 3, because it is where sunlight first strikes the chloroplast','Structure 2, because the stroma is where most chlorophyll is stored'],
+ explain:`Structure 1 is a <b>granum</b>, a stack of thylakoids. Thylakoid membranes contain chlorophyll, the photosystems, and the electron transport chain, so that is where light energy is captured. Structure 2 is the stroma (Calvin cycle), and Structure 3 is the outer membrane.`},
+{dok:1,topic:'R',type:'recall',
+ stem:`What is the <u>final electron acceptor</u> at the end of the electron transport chain in aerobic respiration?`,
+ choices:['Oxygen (O₂)','NAD⁺','Carbon dioxide (CO₂)','Pyruvate'],
+ explain:`<b>Oxygen</b> accepts electrons at the end of the chain and combines with H⁺ to form <b>water</b>. That is why we need to breathe: without O₂, electrons back up and the chain stops.`},
+{dok:1,topic:'R',type:'recall',
+ stem:`Where does glycolysis occur, and what does it produce from one glucose molecule?`,
+ choices:['Cytoplasm: 2 pyruvate, a net of 2 ATP, and 2 NADH','Mitochondrial matrix: 2 pyruvate and about 36 ATP','Cytoplasm: glucose, 2 ATP, and O₂','Inner mitochondrial membrane: CO₂ and H₂O'],
+ explain:`Glycolysis ("sugar splitting") happens in the <b>cytoplasm</b> and does not need oxygen. It splits glucose (6 carbons) into <b>2 pyruvate</b> (3 carbons each), with a net gain of <b>2 ATP</b> and <b>2 NADH</b>.`},
+{dok:1,topic:'R',type:'figure',fig:figMito,
+ stem:`Use the figure. The electron transport chain and ATP synthase are built into which labeled structure?`,
+ choices:['2: the folded inner membrane (cristae)','3: the matrix','1: the outer membrane','4: the intermembrane space'],
+ explain:`The ETC proteins and ATP synthase sit in the <b>inner membrane</b> (2). Its folds, called cristae, add surface area so more ATP can be made. The pumps move H⁺ into the intermembrane space (4), and the Krebs cycle runs in the matrix (3).`},
+{dok:1,topic:'R',type:'recall',
+ stem:`During which stage of cellular respiration is most of the CO₂ released, as the carbon atoms from pyruvate are fully broken down?`,
+ choices:['The Krebs (citric acid) cycle','Glycolysis','The electron transport chain','The Calvin cycle'],
+ explain:`In the <b>Krebs cycle</b> (in the matrix), carbons from pyruvate are released as <b>CO₂</b>, which is the CO₂ you exhale. Glycolysis releases no CO₂, the ETC makes water, and the Calvin cycle belongs to photosynthesis (it <i>uses</i> CO₂).`},
+{dok:1,topic:'R',type:'recall',
+ stem:`Which stage of aerobic cellular respiration produces the <u>most</u> ATP?`,
+ choices:['Electron transport chain (with chemiosmosis)','Glycolysis','Krebs cycle','Fermentation'],
+ explain:`The <b>electron transport chain</b> makes about 32–34 of the ~36–38 ATP per glucose. NADH and FADH₂ deliver electrons, the chain pumps H⁺, and the flow of H⁺ back through ATP synthase powers ATP production.`},
+
+/* ---------------- DOK 2 ---------------- */
+{dok:2,topic:'P',type:'graph',
+ fig:()=>{
+   const xs=range(400,700,3);
+   const a=xs.map(x=>[x,0.03+0.82*gauss(x,430,14)+0.12*gauss(x,410,10)+0.62*gauss(x,662,10)+0.1*gauss(x,615,16)]);
+   const b=xs.map(x=>[x,0.03+0.86*gauss(x,455,13)+0.15*gauss(x,430,14)+0.5*gauss(x,643,10)]);
+   return chart({xd:[400,700],yd:[0,1],xt:[400,450,500,550,600,650,700],yt:[0,0.2,0.4,0.6,0.8,1],xl:'Wavelength of light (nm)',yl:'Relative absorbance',
+     aria:'Absorption spectrum for chlorophyll a and b',
+     defs:`<defs><linearGradient id="spec" x1="0" x2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset=".17" stop-color="#2563eb"/><stop offset=".3" stop-color="#06b6d4"/><stop offset=".43" stop-color="#22c55e"/><stop offset=".57" stop-color="#eab308"/><stop offset=".67" stop-color="#f97316"/><stop offset=".83" stop-color="#dc2626"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient></defs>`,
+     extra:(X,Y,m,pw,ph)=>`<rect x="${m.l}" y="${m.t+ph+3}" width="${pw}" height="8" rx="3" fill="url(#spec)"/>`,
+     series:[{name:'Chlorophyll a',c:'#4ade80',pts:a,fill:1},{name:'Chlorophyll b',c:'#38bdf8',pts:b,fill:1}],
+     cap:'Absorption spectrum of chlorophyll a and chlorophyll b. The bar below the axis shows the color of each wavelength.'});
+ },
+ stem:`A plant contains only chlorophyll a and chlorophyll b. Based on the graph, which color of light would be <u>least</u> effective at driving photosynthesis?`,
+ choices:['Green light (about 520–570 nm)','Blue-violet light (about 430–460 nm)','Red light (about 640–670 nm)','All visible colors would be equally effective'],
+ explain:`Both pigments absorb strongly in the <b>blue-violet</b> and <b>red</b> ranges but barely absorb <b>green</b> (the curves drop to nearly zero around 520–570 nm). Light that isn't absorbed can't power photosynthesis. It gets reflected instead, which is why leaves look green.`},
+{dok:2,topic:'P',type:'table',
+ fig:()=>table(['Distance from lamp (cm)','Water temp (°C)','O₂ bubbles per minute<br><span style="font-weight:500;opacity:.8">(avg of 3 trials)</span>'],
+   [[10,22,42],[20,22,30],[30,22,19],[40,22,10],[50,22,4]],'Elodea (a pond plant) under a lamp at different distances.'),
+ stem:`<span class="ctx">A student places a sprig of Elodea in water and counts the oxygen bubbles it releases with a lamp at different distances.</span>Which conclusion is best supported by the data?`,
+ choices:['As light intensity decreases, the rate of photosynthesis decreases','As distance increases, the plant switches from photosynthesis to respiration','Water temperature is the main factor controlling bubble production','The bubbles are CO₂, showing respiration increases with distance'],
+ explain:`Moving the lamp farther away <b>lowers light intensity</b>, and bubble production (O₂, a product of photosynthesis) drops steadily from 42 to 4 per minute. Temperature was held constant at 22 °C, so it was a controlled variable, not the cause. The plant keeps respiring at every distance.`},
+{dok:2,topic:'R',type:'recall',
+ stem:`Aerobic respiration yields about 36 ATP per glucose, while fermentation yields only 2. What best explains this difference?`,
+ choices:['Fermentation stops after glycolysis, so pyruvate never enters the Krebs cycle and electron transport chain','Fermentation uses a different sugar that stores less energy','Fermentation happens in the mitochondria, which are less efficient without oxygen','Fermentation produces ATP only during the Krebs cycle'],
+ explain:`Fermentation's only ATP comes from <b>glycolysis</b> (2 ATP). Its job is to recycle NADH back to NAD⁺ so glycolysis can keep going. Most of glucose's energy stays locked in the end products (lactic acid or ethanol) instead of being harvested by the Krebs cycle and ETC.`},
+{dok:2,topic:'P',type:'graph',
+ fig:()=>{
+   const xs=range(0,1000,20);
+   return chart({xd:[0,1000],yd:[0,30],xt:[0,200,400,600,800,1000],yt:[0,5,10,15,20,25,30],
+     xl:'Light intensity (µmol photons/m²/s)',yl:'Rate of photosynthesis',aria:'Rate of photosynthesis versus light intensity at two CO2 levels',
+     series:[{name:'0.10% CO₂',c:'#fbbf24',pts:xs.map(x=>[x,26*(1-Math.exp(-x/230))])},{name:'0.04% CO₂ (normal air)',c:'#34d399',pts:xs.map(x=>[x,14*(1-Math.exp(-x/170))])}],
+     cap:'Rate measured as µmol O₂ released per m² per second.'});
+ },
+ stem:`Above about 600 units of light, the plant in normal air (0.04% CO₂) levels off, but the plant given 0.10% CO₂ reaches a much higher rate. What does this suggest?`,
+ choices:['At high light, CO₂ concentration, not light, is limiting the rate for the normal-air plant','Extra light damages chlorophyll, so the rate stops increasing','The plant with more CO₂ is doing cellular respiration instead of photosynthesis','Light intensity has no effect on the rate of photosynthesis'],
+ explain:`When a curve plateaus, adding more of that factor (light) no longer helps, so <b>something else is limiting</b>. Raising CO₂ raises the plateau, which shows CO₂ supply to the Calvin cycle was the limiting factor. This is the idea of <b>limiting factors</b>.`},
+{dok:2,topic:'R',type:'scenario',
+ stem:`<span class="ctx">Cyanide is a poison that blocks the last protein complex of the electron transport chain, so electrons cannot be passed to oxygen.</span>What is the most immediate effect on a cell exposed to cyanide?`,
+ choices:['ATP production by the electron transport chain drops sharply, leaving only the small yield from glycolysis','The cell makes more ATP because electrons build up in the chain','Glycolysis stops immediately because it requires oxygen','The cell switches to photosynthesis to make its ATP'],
+ explain:`If electrons can't reach O₂, the chain jams. H⁺ pumping stops and ATP synthase stops making ATP. The cell loses about 90% of its ATP supply. Glycolysis can continue (it doesn't need O₂), but 2 ATP per glucose isn't enough for energy-hungry cells like heart and brain cells.`},
+{dok:2,topic:'B',type:'figure',fig:figCycle,
+ stem:`Use the figure. Which choice correctly identifies X and Y?`,
+ choices:['X = glucose + O₂;  Y = CO₂ + H₂O','X = CO₂ + H₂O;  Y = glucose + O₂','X = ATP;  Y = ADP + Pᵢ','X = light energy;  Y = chemical energy'],
+ explain:`The chloroplast's <b>products</b> (glucose + O₂) are the mitochondrion's <b>reactants</b>, and the mitochondrion's products (CO₂ + H₂O) return as photosynthesis reactants. <b>Matter cycles</b> between the two, while <b>energy flows</b> one way: from light, to glucose, to ATP (and heat).`},
+{dok:2,topic:'R',type:'table',
+ fig:()=>table(['Flask','Sugar added','Temperature (°C)','Balloon circumference<br>after 30 min (cm)'],
+   [[1,'Glucose',25,12],[2,'Glucose',37,21],[3,'Glucose',60,3],[4,'None',37,0.5]],'Yeast + water in each flask; a balloon over each opening traps the gas produced.'),
+ stem:`<span class="ctx">Yeast were mixed with water in four flasks, and a balloon was stretched over each flask.</span>What is the best explanation for the small balloon on Flask 3 compared with Flask 2?`,
+ choices:['The high temperature denatured the yeast\'s enzymes, so fermentation slowed and less CO₂ was produced','At 60 °C the yeast switched to aerobic respiration, which does not produce any gas','The balloon traps oxygen, which yeast use up faster at high temperatures','Glucose cannot dissolve in water at 60 °C'],
+ explain:`Yeast fermentation (glucose → ethanol + <b>CO₂</b>) is run by <b>enzymes</b>. 37 °C is near the optimum, so Flask 2 made the most gas. At 60 °C the enzymes <b>denature</b> (lose their shape), and the reaction nearly stops. Flask 4 is the control: no sugar means no fuel and no gas.`},
+{dok:2,topic:'R',type:'figure',fig:figATP,
+ stem:`Use the figure. Which statement correctly describes <u>Process 2</u>?`,
+ choices:['Energy from breaking down glucose in cellular respiration is used to attach a phosphate to ADP','Process 2 releases energy that cells use for muscle contraction and active transport','Process 2 breaks the bond to the third phosphate, which stores energy','Process 2 happens only in plant cells during photosynthesis'],
+ explain:`Process 2 <b>rebuilds ATP</b> (ADP + Pᵢ → ATP). This takes an energy input, which in all eukaryotes comes from <b>cellular respiration</b> (and in plants also from the light reactions). Process 1, breaking off a phosphate, is the step that releases energy for cell work.`},
+{dok:2,topic:'R',type:'scenario',
+ stem:`<span class="ctx">During a 400-meter sprint, your leg muscles start to burn, and you keep breathing hard for several minutes after you stop.</span>Which explanation is best?`,
+ choices:['Muscles needed ATP faster than O₂ could be delivered, so they used lactic acid fermentation; the extra breathing afterward supplies O₂ to recover','Muscles stopped making ATP completely, and the heavy breathing removes lactic acid through the lungs','Muscle cells began photosynthesizing, which produces lactic acid','The burning comes from CO₂ made during glycolysis'],
+ explain:`During intense effort, O₂ delivery can't keep up, so muscle cells rely on <b>glycolysis + lactic acid fermentation</b> to keep producing a little ATP. Afterward, the extra O₂ you breathe in (the "oxygen debt") supports aerobic respiration to restore ATP and clear lactate.`},
+{dok:2,topic:'P',type:'scenario',
+ stem:`<span class="ctx">Scientists give a plant water (H₂O) in which the oxygen atoms are a heavy, traceable isotope (¹⁸O). Everything else is normal.</span>Where will the ¹⁸O first show up?`,
+ choices:['In the O₂ gas the plant releases','In the glucose the plant produces','In the CO₂ the plant releases','In the ATP made in the thylakoids'],
+ explain:`In the light reactions, water is <b>split</b> (photolysis) to replace electrons lost by chlorophyll. Its oxygen atoms are released as <b>O₂ gas</b>. The oxygen in glucose comes from CO₂, not water. This classic experiment proved that the O₂ from photosynthesis comes from water.`},
+
+/* ---------------- DOK 3 ---------------- */
+{dok:3,topic:'B',type:'figure',fig:figBTB,
+ stem:`<span class="ctx">Bromothymol blue (BTB) is an indicator that changes color with the amount of CO₂ in water. Five sealed tubes were set up and left for 24 hours.</span>Tube D turned yellow, while Tube B turned blue. Which explanation is best supported by <u>all</u> of the results?`,
+ choices:['In the dark, Elodea only respires and adds CO₂; in the light, its photosynthesis removes CO₂ faster than its respiration adds it','Elodea performs only photosynthesis in the light and only respiration in the dark','The lamp warmed Tube B, and heat turns BTB blue','The Elodea in Tube D released O₂, which turned the BTB yellow'],
+ explain:`Plants respire <b>all the time</b>. In the dark (D) there is no photosynthesis, so respiration adds CO₂ and the tube turns yellow. In the light (B), photosynthesis uses CO₂ <b>faster</b> than respiration makes it, so the tube turns blue. Tube C (snail + plant) stays green because the two balance out, and Tube E is the control showing the BTB doesn't change by itself.`},
+{dok:3,topic:'P',type:'scenario',
+ stem:`<span class="ctx">Maya tests whether light color affects photosynthesis. She places Elodea sprig A under a red bulb 10 cm away, sprig B under a green bulb 30 cm away, and sprig C under a blue bulb 10 cm away, then counts O₂ bubbles for 5 minutes. Sprig B made the fewest bubbles, and she concludes green light is least effective.</span>What is the biggest flaw in her investigation?`,
+ choices:['Distance from the bulb (light intensity) was not kept the same, so the green result could be caused by distance rather than color','She should have measured glucose instead of counting O₂ bubbles','She should have used a different plant species for each color','Five minutes is too long to observe photosynthesis'],
+ explain:`A fair test changes <b>only one</b> independent variable (light color). Sprig B was 3× farther away, which means much dimmer light, so <b>distance is a confounding variable</b>. Her conclusion may even be correct (see the absorption spectrum), but this design can't prove it. She should keep all bulbs at the same distance and wattage and run repeated trials.`},
+{dok:3,topic:'B',type:'graph',
+ fig:()=>{
+   const xs=range(0,24,0.25);
+   return chart({xd:[0,24],yd:[300,500],xt:[0,4,8,12,16,20,24],yt:[300,350,400,450,500],xf:t=>t+':00',
+     xl:'Time of day (hours)',yl:'CO₂ in greenhouse air (ppm)',aria:'Greenhouse CO2 over 24 hours',
+     bg:(X,Y,m,pw,ph)=>`<rect x="${X(0)}" y="${m.t}" width="${X(6)-X(0)}" height="${ph}" fill="rgba(30,41,90,.45)"/><rect x="${X(20)}" y="${m.t}" width="${X(24)-X(20)}" height="${ph}" fill="rgba(30,41,90,.45)"/>
+       <text x="${(X(0)+X(6))/2}" y="${m.t+22}" text-anchor="middle" class="sm">🌙 Night</text><text x="${(X(6)+X(20))/2}" y="${m.t+22}" text-anchor="middle" class="sm">☀️ Day</text><text x="${(X(20)+X(24))/2}" y="${m.t+22}" text-anchor="middle" class="sm">🌙</text>`,
+     series:[{name:'CO₂',c:'#fbbf24',pts:xs.map(t=>[t,410+70*Math.cos(2*Math.PI*(t-5)/24)])}],
+     cap:'CO₂ concentration inside a sealed greenhouse full of tomato plants over one day.'});
+ },
+ stem:`CO₂ in the greenhouse falls from about 6:00 to 17:00 and then rises overnight. Which explanation best accounts for the decrease during the day?`,
+ choices:['The plants\' rate of photosynthesis is greater than their rate of cellular respiration, so they take in more CO₂ than they release','The plants stop cellular respiration during the day, so no CO₂ is released','Cellular respiration speeds up during the day and uses up CO₂','Photosynthesis releases CO₂, but the greenhouse vents remove it'],
+ explain:`Plants carry out cellular respiration <b>24/7</b>, releasing CO₂. During the day, photosynthesis consumes CO₂ <b>faster</b> than respiration produces it, so the net level drops. At night photosynthesis stops, respiration continues, and CO₂ builds back up. A common misconception is that plants only respire at night.`},
+{dok:3,topic:'P',type:'scenario',
+ stem:`<span class="ctx">The herbicide DCMU blocks the flow of electrons out of Photosystem II in the thylakoid membrane. A plant is sprayed with DCMU and kept in bright light with plenty of CO₂ and water.</span>What will most likely happen to the Calvin cycle, and why?`,
+ choices:['It will slow and stop, because the light reactions can no longer supply the ATP and NADPH it needs','It will be unaffected, because the Calvin cycle happens in the stroma, not the thylakoid','It will speed up, because unused light energy moves into the stroma','It will continue normally, because it only needs CO₂ to make glucose'],
+ explain:`The two stages are <b>linked</b>. With electron flow blocked, the thylakoids can't make <b>ATP</b> or <b>NADPH</b>. The Calvin cycle needs both to turn CO₂ into sugar, so it runs out of "fuel" and stops, even with plenty of CO₂ and light. The plant starves.`},
+{dok:3,topic:'R',type:'graph',
+ fig:()=>{
+   const xs=range(8,20,0.1);
+   return chart({xd:[8,20],yd:[0,12],xt:[8,10,12,14,16,18,20],yt:[0,2,4,6,8,10,12],
+     xl:'Running speed (km/h)',yl:'Blood lactate (mmol/L)',aria:'Blood lactate versus running speed for two runners',
+     series:[{name:'Runner A (trained)',c:'#34d399',pts:xs.map(v=>[v,1+0.4*Math.exp(0.6*(v-14))])},{name:'Runner B (untrained)',c:'#fb7185',pts:xs.map(v=>[v,1+0.4*Math.exp(0.6*(v-11))])}],
+     extra:(X,Y,m,pw)=>`<line x1="${m.l}" y1="${Y(4)}" x2="${m.l+pw}" y2="${Y(4)}" stroke="#fde047" stroke-width="2" stroke-dasharray="7 6"/><text x="${m.l+10}" y="${Y(4)-8}" class="sm" style="fill:#fde047">Lactate threshold ≈ 4 mmol/L</text>`,
+     cap:'Blood lactate measured as each runner\'s treadmill speed increases.'});
+ },
+ stem:`Runner A doesn't reach the lactate threshold until a much faster speed than Runner B. Which explanation is best supported by the graph and your knowledge of cellular respiration?`,
+ choices:['Runner A\'s muscles can make more ATP aerobically (for example, more mitochondria and better O₂ delivery), so they rely on lactic acid fermentation only at higher speeds','Runner A\'s muscles never use fermentation at any speed','Runner B\'s muscles produce more ATP per glucose, so they make more lactate','Lactate is produced only when there is no oxygen anywhere in the body'],
+ explain:`Lactate builds up when ATP demand outpaces <b>aerobic respiration</b>. Training increases mitochondria, capillaries, and O₂ delivery, so Runner A can meet demand aerobically until a faster speed. Runner A's line <i>does</i> rise eventually, so trained athletes still ferment at high intensity.`},
+{dok:3,topic:'R',type:'table',
+ fig:()=>table(['Cell type','Approx. mitochondria per cell','Main job'],
+   [['Heart muscle','5,000','Contracts nonstop for a lifetime'],['Liver','2,000','Builds and breaks down molecules'],['Skin (epidermis)','~200','Forms a protective barrier'],['Mature red blood cell','0','Carries O₂ in hemoglobin']],'Data for human cells.'),
+ stem:`Mature human red blood cells have <u>no mitochondria</u>, yet they still need ATP to survive. Which claim is most reasonable?`,
+ choices:['They make ATP by glycolysis in the cytoplasm (with fermentation), getting only about 2 ATP per glucose','They make ATP by photosynthesis using light that passes through the skin','They absorb all the ATP they need directly from the blood plasma','They use the O₂ they carry to run the Krebs cycle in their cytoplasm'],
+ explain:`Without mitochondria there is no Krebs cycle and no ETC. Those happen only <i>in</i> mitochondria. <b>Glycolysis</b> happens in the cytoplasm, so RBCs rely on it (plus lactic acid fermentation). That's enough for a cell that doesn't do much work. The table also shows the pattern that cells with high energy demand (heart) have the most mitochondria. Bonus: RBCs don't use up the O₂ they're delivering!`},
+{dok:3,topic:'R',type:'graph',
+ fig:()=>{
+   const xs=[0,5,10,15,20];
+   return chart({xd:[0,20],yd:[0,2],xt:xs,yt:[0,0.5,1,1.5,2],
+     xl:'Time (minutes)',yl:'O₂ consumed (mL)',aria:'Respirometer oxygen consumption for seeds and glass beads',
+     series:[
+       {name:'Germinating seeds 25 °C',c:'#fb923c',dots:1,pts:xs.map(t=>[t,0.09*t])},
+       {name:'Germinating seeds 10 °C',c:'#38bdf8',dots:1,pts:xs.map(t=>[t,0.04*t])},
+       {name:'Dry seeds 25 °C',c:'#a78bfa',dots:1,pts:xs.map(t=>[t,0.008*t])},
+       {name:'Glass beads 25 °C',c:'#94a3b8',dots:1,dash:'6 6',pts:xs.map(t=>[t,0])}],
+     cap:'Respirometer results: O₂ consumed by pea seeds (and glass beads) over 20 minutes.'});
+ },
+ stem:`<span class="ctx">Students measured how much O₂ pea seeds consumed using respirometers. Glass beads were used in place of seeds in one setup.</span>Which conclusion is best supported by the data?`,
+ choices:['Germinating seeds carry out cellular respiration much faster than dry seeds, and their rate increases with temperature','Dry seeds are dead because they consumed no oxygen at all','The glass beads show that seeds perform photosynthesis in the dark','Cold temperature completely stops cellular respiration in seeds'],
+ explain:`Germinating seeds at 25 °C used the most O₂, and the same seeds at 10 °C used less, so <b>temperature affects the respiration rate</b> (enzymes work slower in the cold, but don't stop). Dry seeds used a <i>small</i> amount: they are dormant, not dead. Glass beads are the <b>control</b>, showing that changes in the setup alone (like temperature or pressure) don't cause the readings.`}
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const S = {screen:'intro',topic:'all',queue:[],i:0,score:0,streak:0,bestStreak:0,results:[],sel:null,conf:null,locked:false,sound:true,displayScore:0};
+const $ = s => document.querySelector(s);
+const app = $('#app');
+let best = 0;
+try{ best = +localStorage.getItem('energyQuestBest') || 0; }catch(e){}
+BANK.forEach((q,i)=>q.id=i);
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function poolFor(t){return BANK.filter(q=>t==='all'||q.topic===t||q.topic==='B')}
+
+/* =========================================================
+   SOUND
+   ========================================================= */
+let ac=null;
+function tone(f,d=.12,type='sine',vol=.08,delay=0){
+  if(!S.sound) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+delay;
+    o.type=type;o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);
+  }catch(e){}
+}
+const sfx={
+  tick:()=>tone(660,.06,'triangle',.05),
+  conf:c=>tone(380+c*110,.09,'triangle',.06),
+  good:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.07,i*.07)),
+  bad:()=>{tone(220,.25,'sawtooth',.04);tone(165,.35,'sawtooth',.04,.12)},
+  win:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.25,'triangle',.07,i*.09))
+};
+$('#soundBtn').onclick=()=>{S.sound=!S.sound;$('#soundBtn').textContent=S.sound?'🔊':'🔇';if(S.sound)sfx.tick()};
+
+/* =========================================================
+   FX: confetti, pops, motes
+   ========================================================= */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=null;
+function sizeCanvas(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener('resize',sizeCanvas);sizeCanvas();
+function confetti(n=80,x=innerWidth/2,y=innerHeight/2.6){
+  const cols=['#34d399','#a3e635','#fbbf24','#fb923c','#38bdf8','#a78bfa','#f472b6'];
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=4+Math.random()*9;
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-5,g:.28,r:4+Math.random()*5,c:cols[i%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.3,life:90+Math.random()*50,sq:Math.random()<.5})}
+  if(!raf) loop();
+}
+function loop(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.life-->0);
+  parts.forEach(p=>{p.vy+=p.g;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+    cx.save();cx.globalAlpha=Math.min(1,p.life/40);cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;
+    if(p.sq)cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);else{cx.beginPath();cx.arc(0,0,p.r/2,0,7);cx.fill()}cx.restore()});
+  raf=parts.length?requestAnimationFrame(loop):(cx.clearRect(0,0,innerWidth,innerHeight),null);
+}
+function pop(text,color,el){
+  const r=el.getBoundingClientRect(),d=document.createElement('div');
+  d.className='pop';d.textContent=text;d.style.color=color;d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top-10)+'px';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),1400);
+}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2300)}
+(function motes(){const bg=$('#bg');for(let i=0;i<18;i++){const m=document.createElement('div');m.className='mote';const s=2+Math.random()*4;
+  m.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${14+Math.random()*18}s;animation-delay:${-Math.random()*30}s;opacity:${.3+Math.random()*.5}`;bg.appendChild(m)}})();
+
+/* =========================================================
+   HUD + PROGRESS
+   ========================================================= */
+function setScore(v){
+  const from=S.displayScore,to=v,t0=performance.now(),dur=700;
+  S.displayScore=v;
+  (function step(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);$('#scoreVal').textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step)})(t0);
+  const p=$('#scorePill');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');
+}
+function setStreak(){$('#streakVal').textContent=S.streak;$('#streakPill').classList.toggle('hot',S.streak>=3)}
+function buildProgress(){
+  $('#pbTrack').innerHTML=S.queue.map((_,i)=>`<div class="seg" data-i="${i}" title="Question ${i+1}"></div>`).join('');
+  updateProgress();
+}
+function updateProgress(){
+  const n=S.queue.length,done=S.results.length;
+  document.querySelectorAll('.seg').forEach((s,i)=>{
+    const r=S.results[i];
+    s.className='seg'+(r?(r.correct?' ok done':' no done'):(i===S.i&&S.screen==='quiz'?' cur':''));
+  });
+  const pct=n?Math.round(done/n*100):0;
+  $('#pbPct').textContent=pct+'%';
+  $('#pbOk').textContent=S.results.filter(r=>r.correct).length;
+  $('#pbLabel').textContent=S.screen==='summary'?`Complete! ${n} of ${n} answered`:S.screen==='quiz'?`Question ${Math.min(S.i+1,n)} of ${n}`:'Ready when you are';
+}
+
+/* =========================================================
+   INTRO
+   ========================================================= */
+function heroSVG(){
+  return `<svg viewBox="0 0 340 230" aria-hidden="true">
+  <defs>
+    <radialGradient id="hg1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#065f46"/></radialGradient>
+    <radialGradient id="hg2"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#9a3412"/></radialGradient>
+    <radialGradient id="sun"><stop offset="0" stop-color="#fef08a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient>
+    <path id="orb" d="M80,125 A90,58 0 1,1 260,125 A90,58 0 1,1 80,125"/>
+  </defs>
+  <g opacity=".9"><circle cx="40" cy="34" r="20" fill="url(#sun)"><animate attributeName="r" values="18;22;18" dur="3s" repeatCount="indefinite"/></circle>
+  ${[0,45,90,135,180,225,270,315].map(a=>`<line x1="${40+Math.cos(a*Math.PI/180)*27}" y1="${34+Math.sin(a*Math.PI/180)*27}" x2="${40+Math.cos(a*Math.PI/180)*35}" y2="${34+Math.sin(a*Math.PI/180)*35}" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>`).join('')}</g>
+  <use href="#orb" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="4 7"/>
+  <g><ellipse cx="80" cy="125" rx="44" ry="30" fill="url(#hg1)" stroke="#bbf7d0" stroke-width="2"/>
+    ${[62,80,98].map(x=>[0,1,2].map(k=>`<rect x="${x-8}" y="${116+k*7}" width="16" height="5" rx="2.5" fill="#bbf7d0" opacity=".8"/>`).join('')).join('')}
+  </g>
+  <g><ellipse cx="260" cy="125" rx="44" ry="30" fill="url(#hg2)" stroke="#fed7aa" stroke-width="2"/>
+    <path d="M232 112 v14 M246 140 v-14 M260 110 v16 M274 140 v-14 M288 112 v14" stroke="#fed7aa" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  ${[0,1,2,3,4,5,6,7].map(i=>`<circle r="${i%2?5:6}" fill="${i%2?'#38bdf8':'#a3e635'}"><animateMotion dur="8s" repeatCount="indefinite" begin="-${i}s"><mpath href="#orb"/></animateMotion></circle>`).join('')}
+  <text x="170" y="50" text-anchor="middle" fill="#bef264" font-family="Inter" font-weight="700" font-size="13">C₆H₁₂O₆ + O₂ →</text>
+  <text x="170" y="210" text-anchor="middle" fill="#7dd3fc" font-family="Inter" font-weight="700" font-size="13">← CO₂ + H₂O</text>
+  <text x="80" y="176" text-anchor="middle" fill="#d1fae5" font-family="Inter" font-weight="700" font-size="12">Chloroplast</text>
+  <text x="260" y="176" text-anchor="middle" fill="#ffedd5" font-family="Inter" font-weight="700" font-size="12">Mitochondrion</text>
+  <text x="304" y="88" text-anchor="middle" fill="#fcd34d" font-family="Inter" font-weight="800" font-size="13">ATP ⚡</text>
+  </svg>`;
+}
+function renderIntro(){
+  S.screen='intro';
+  const counts={all:poolFor('all').length,P:poolFor('P').length,R:poolFor('R').length};
+  app.innerHTML=`
+  <section class="card enter">
+    <div class="hero">
+      <div>
+        <span class="eyebrow">🧬 Honors Biology · Unit Review</span>
+        <h1><span class="grad">Energy Quest</span></h1>
+        <p>Photosynthesis and cellular respiration, with a twist: before you lock in each answer, <b style="color:var(--ink)">bet on how well you really know it.</b> Confidence pays off when you're right, and it costs you when you're wrong.</p>
+      </div>
+      ${heroSVG()}
+    </div>
+  </section>
+
+  <div class="section-t">① Place your confidence wager</div>
+  <div class="wager">
+    ${CONF.map((c,i)=>`<div class="wcard enter" style="--c:${c.c};animation-delay:${i*.07}s"><div class="em">${c.em}</div><h4>${c.name}</h4><div class="pts"><span class="gain">+${c.gain}</span><span class="loss">−${c.loss}</span></div></div>`).join('')}
+  </div>
+  <div class="rules">
+    <div class="rule"><span class="ri">🧠</span><div><b>DOK bonus</b>Correct answers on DOK 2 pay ×1.25, and DOK 3 pay ×1.5.</div></div>
+    <div class="rule"><span class="ri">🔥</span><div><b>Streaks</b>3+ correct in a row earns a +${STREAK_BONUS} streak bonus on every answer.</div></div>
+    <div class="rule"><span class="ri">🎯</span><div><b>Be honest</b>Smart wagering beats bluffing. Your calibration report shows how well you know what you know.</div></div>
+  </div>
+
+  <div class="section-t">② Choose your focus</div>
+  <div class="topics">
+    <button class="topic ${S.topic==='all'?'on':''}" data-topic="all">🔄 Full Review <small>${counts.all} Qs</small></button>
+    <button class="topic ${S.topic==='P'?'on':''}" data-topic="P">🌿 Photosynthesis <small>${counts.P} Qs</small></button>
+    <button class="topic ${S.topic==='R'?'on':''}" data-topic="R">⚡ Cellular Respiration <small>${counts.R} Qs</small></button>
+  </div>
+
+  <div class="startrow">
+    <div><div class="best">${best?`🏆 Your best score: <b>${best}</b>`:'Mix of recall, scenario, graph, data-table and figure questions at DOK 1–3.'}</div>
+    <div class="kbd">Shortcuts: <kbd>A</kbd>–<kbd>D</kbd> pick an answer · <kbd>1</kbd>–<kbd>4</kbd> confidence · <kbd>Enter</kbd> lock in / next</div></div>
+    <button class="cta" id="startBtn">Start the Quest →</button>
+  </div>`;
+  app.querySelectorAll('.topic').forEach(b=>b.onclick=()=>{S.topic=b.dataset.topic;sfx.tick();renderIntro()});
+  $('#startBtn').onclick=()=>start(poolFor(S.topic));
+  updateProgress();
+}
+
+/* =========================================================
+   QUIZ
+   ========================================================= */
+function start(pool){
+  // gentle difficulty ramp: sort by DOK with random jitter so levels interleave
+  S.queue=pool.map(q=>({q,k:q.dok+Math.random()*1.7})).sort((a,b)=>a.k-b.k).map(o=>({...o.q,order:shuffle([0,1,2,3])}));
+  Object.assign(S,{i:0,score:0,streak:0,bestStreak:0,results:[],screen:'quiz'});
+  S.displayScore=0;$('#scoreVal').textContent='0';setStreak();
+  sfx.good();buildProgress();renderQuestion();
+}
+function renderQuestion(){
+  const q=S.queue[S.i];S.sel=null;S.conf=null;S.locked=false;S.screen='quiz';
+  const [ti,tn]=TYPES[q.type],[pi,pn]=TOPICS[q.topic];
+  app.innerHTML=`
+  <article class="card qcard enter" id="qcard">
+    <div class="qhead">
+      <span class="qnum">Q${S.i+1} / ${S.queue.length}</span>
+      <span class="chip dok${q.dok}">DOK ${q.dok} <span class="x">· ${DOK[q.dok].name}${q.dok>1?` · ×${DOK[q.dok].mult}`:''}</span></span>
+      <span class="chip">${ti} ${tn}</span>
+      <span class="chip">${pi} ${pn}</span>
+    </div>
+    <div class="stem">${q.stem}</div>
+    ${q.fig?q.fig():''}
+    <div class="choices" role="radiogroup" aria-label="Answer choices">
+      ${q.order.map((oi,di)=>`<button class="choice" role="radio" aria-checked="false" data-oi="${oi}"><span class="let">${'ABCD'[di]}</span><span class="txt">${q.choices[oi]}</span></button>`).join('')}
+    </div>
+    <div class="confbox">
+      <h3>How well do you know this? <span>Your wager decides the points at stake.</span></h3>
+      <div class="conf" role="radiogroup" aria-label="Confidence">
+        ${CONF.map((c,i)=>`<button class="cbtn" style="--c:${c.c}" data-c="${i}" aria-label="${c.name}"><span class="k">${i+1}</span><span class="em">${c.em}</span><span class="nm">${c.name}</span><span class="pp"><span class="gain">+${gainFor(q,i)}</span><span class="loss">−${c.loss}</span></span></button>`).join('')}
+      </div>
+      <div class="meter"><i id="meter"></i></div>
+    </div>
+    <div class="actions">
+      <span class="hint" id="hint">Pick an answer <b>and</b> a confidence level.</span>
+      <button class="cta" id="lockBtn" disabled>Lock it in 🔒</button>
+    </div>
+    <div id="fbSlot"></div>
+  </article>`;
+  app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>pickAnswer(+b.dataset.oi));
+  app.querySelectorAll('.cbtn').forEach(b=>b.onclick=()=>pickConf(+b.dataset.c));
+  $('#lockBtn').onclick=submit;
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function pickAnswer(oi){
+  if(S.locked) return; S.sel=oi; sfx.tick();
+  app.querySelectorAll('.choice').forEach(b=>{const on=+b.dataset.oi===oi;b.classList.toggle('sel',on);b.setAttribute('aria-checked',on)});
+  readyCheck();
+}
+function pickConf(c){
+  if(S.locked) return; S.conf=c; sfx.conf(c);
+  app.querySelectorAll('.cbtn').forEach(b=>b.classList.toggle('on',+b.dataset.c===c));
+  $('#meter').style.width=((c+1)/4*100)+'%';
+  readyCheck();
+}
+function readyCheck(){
+  const ok=S.sel!==null&&S.conf!==null; $('#lockBtn').disabled=!ok;
+  const q=S.queue[S.i];
+  $('#hint').innerHTML=ok?`At stake: <b class="gain">+${gainFor(q,S.conf)}</b> or <b class="loss">−${CONF[S.conf].loss}</b>`
+    :S.sel===null?'Now pick an answer.':'Now choose how confident you are.';
+}
+function submit(){
+  if(S.locked||S.sel===null||S.conf===null) return;
+  S.locked=true;
+  const q=S.queue[S.i],c=S.conf,correct=S.sel===0;
+  let delta,bonus=0;
+  if(correct){S.streak++;S.bestStreak=Math.max(S.bestStreak,S.streak);delta=gainFor(q,c);if(S.streak>=3)bonus=STREAK_BONUS}
+  else{S.streak=0;delta=-CONF[c].loss}
+  const total=delta+bonus;
+  S.score+=total;
+  S.results.push({q,correct,conf:c,delta:total,chosen:S.sel});
+
+  app.querySelectorAll('.choice').forEach(b=>{
+    const oi=+b.dataset.oi;b.disabled=true;
+    if(oi===0)b.classList.add('right');else if(oi===S.sel)b.classList.add('wrong');else b.classList.add('dim');
+    b.classList.remove('sel');
+  });
+  app.querySelectorAll('.cbtn').forEach(b=>b.disabled=true);
+  const lock=$('#lockBtn');
+  pop((total>=0?'+':'−')+Math.abs(total),correct?'#4ade80':'#fb7185',lock);
+  setScore(S.score);setStreak();
+
+  if(correct){sfx.good();confetti(c>=2?110:50,innerWidth/2,innerHeight*.45);if(S.streak===3||S.streak===5||S.streak===8||S.streak===12)toast(`🔥 ${S.streak} in a row! Streak bonus active`)}
+  else{sfx.bad();$('#qcard').classList.add('shake')}
+
+  const msgs=correct
+    ?[`Lucky guess? It still counts. Read the "why" so next time you can bet big.`,`Nice! You knew more than you thought. Trust yourself a bit more.`,`Solid! Your confidence was well placed.`,`Nailed it, and you knew it. 🎯`]
+    :[`Smart wager: being cautious cost you only 1 point.`,`Close. Your hedge kept the loss small.`,`Not quite. Check whether a misconception is hiding here.`,`Ouch. Confident <i>and</i> incorrect is the signal of a misconception. This one is worth fixing.`];
+  const titles=correct?['Correct!','Correct!','Correct!','Correct!']:['Not quite','Not quite','Incorrect','Incorrect'];
+  $('#fbSlot').innerHTML=`
+  <div class="fb ${correct?'good':'bad'}">
+    <div class="fbtop">
+      <div><h3>${correct?'✅':'❌'} ${titles[c]}</h3><div class="msg">${msgs[c]}</div></div>
+      <div class="delta" style="color:${correct?'#4ade80':'#fb7185'}">${total>=0?'+':'−'}${Math.abs(total)}</div>
+    </div>
+    <div class="breakdown">
+      <span>${CONF[c].em} ${CONF[c].name}</span>
+      ${correct?`<span>Base +${CONF[c].gain}${q.dok>1?` × ${DOK[q.dok].mult} (DOK ${q.dok})`:''} = +${delta}</span>`:`<span>Wager loss −${CONF[c].loss}</span>`}
+      ${bonus?`<span style="color:#fdba74">🔥 Streak +${bonus}</span>`:''}
+    </div>
+    ${correct?'':`<div class="why"><b class="t">Correct answer</b>${q.choices[0]}</div>`}
+    <div class="why"><b class="t">Why</b>${q.explain}</div>
+    <div class="actions" style="margin-top:16px"><span class="hint">Press <kbd>Enter</kbd> to continue</span>
+      <button class="cta" id="nextBtn">${S.i+1<S.queue.length?'Next question →':'See my results 🏁'}</button></div>
+  </div>`;
+  lock.style.display='none';$('#hint').style.display='none';
+  $('#nextBtn').onclick=next;
+  updateProgress();
+  setTimeout(()=>$('#fbSlot')?.scrollIntoView({behavior:'smooth',block:'nearest'}),120);
+}
+function next(){
+  sfx.tick();
+  if(S.i+1<S.queue.length){S.i++;renderQuestion()}else renderSummary();
+}
+
+/* =========================================================
+   SUMMARY
+   ========================================================= */
+function renderSummary(){
+  S.screen='summary';
+  const R=S.results,n=R.length,ok=R.filter(r=>r.correct).length,acc=Math.round(ok/n*100);
+  const maxPts=S.queue.reduce((s,q)=>s+gainFor(q,3),0);
+  const ratio=S.score/maxPts;
+  const rank=ratio>=.85?['🏆','Mitochondrial Master']:ratio>=.7?['🥇','Chloroplast Champion']:ratio>=.5?['🥈','ATP Architect']:ratio>=.3?['🥉','Glucose Grinder']:ratio>=.1?['🌱','Sprouting Scientist']:['🔋','Recharging…'];
+  const isBest=S.score>best&&S.queue.length>=BANK.length*0.3;
+  if(isBest){best=S.score;try{localStorage.setItem('energyQuestBest',best)}catch(e){}}
+  const cal=CONF.map((c,i)=>{const rs=R.filter(r=>r.conf===i);return{...c,n:rs.length,ok:rs.filter(r=>r.correct).length,acc:rs.length?Math.round(rs.filter(r=>r.correct).length/rs.length*100):null}});
+  const hi=R.filter(r=>r.conf>=2),lo=R.filter(r=>r.conf<=1);
+  const hiAcc=hi.length?hi.filter(r=>r.correct).length/hi.length:null,loAcc=lo.length?lo.filter(r=>r.correct).length/lo.length:null;
+  const calHits=R.filter(r=>(r.conf>=2)===r.correct).length,calPct=Math.round(calHits/n*100);
+  let insight;
+  if(hiAcc!==null&&hiAcc<.6) insight=`⚠️ <b>Overconfidence alert:</b> when you felt sure, you were right only ${Math.round(hiAcc*100)}% of the time. Re-check the questions you bet big on and missed; those are hidden misconceptions.`;
+  else if(loAcc!==null&&loAcc>=.75&&lo.length>=3) insight=`💡 <b>You know more than you think!</b> You got ${Math.round(loAcc*100)}% right when you wagered low. Trust your reasoning and bet bigger next time.`;
+  else insight=`🎯 <b>Well calibrated!</b> Your confidence mostly matched your accuracy. That self-awareness is a real study superpower.`;
+  const dokRows=[1,2,3].map(d=>{const rs=R.filter(r=>r.q.dok===d);return{d,n:rs.length,ok:rs.filter(r=>r.correct).length}}).filter(x=>x.n);
+  const missed=R.filter(r=>!r.correct);
+  const ordered=[...missed,...R.filter(r=>r.correct)];
+  app.innerHTML=`
+  <section class="card sum enter">
+    <div class="trophy">${rank[0]}</div>
+    <div class="eyebrow" style="margin-top:6px">Quest complete${isBest?' · 🎉 New personal best!':''}</div>
+    <h2 class="rank grad">${rank[1]}</h2>
+    <div class="bigscore" id="bigScore">0</div>
+    <div style="color:var(--muted);font-weight:600">points out of a possible ${maxPts} (all correct at "Certain", before streak bonuses)</div>
+    <div class="stats">
+      <div class="stat"><b>${acc}%</b><span>Accuracy (${ok}/${n})</span></div>
+      <div class="stat"><b>🔥 ${S.bestStreak}</b><span>Best streak</span></div>
+      <div class="stat"><b>${calPct}%</b><span>Calibration match</span></div>
+      <div class="stat"><b>${missed.length}</b><span>To review</span></div>
+    </div>
+  </section>
+
+  <section class="card panel enter" style="animation-delay:.1s">
+    <h3>🎯 Confidence calibration</h3>
+    <p class="sub">How often you were right at each wager level. The white tick marks roughly where a well-calibrated learner would land.</p>
+    <div class="cal">${cal.map(c=>`<div class="calrow"><span class="nm">${c.em} ${c.name}</span>
+      <div class="bar"><i style="background:${c.c}" data-w="${c.acc??0}"></i><span class="ideal" style="left:calc(${c.ideal}% - 1px)"></span></div>
+      <span class="v">${c.n?`${c.acc}% <span style="color:var(--muted);font-weight:500">(${c.ok}/${c.n})</span>`:'—'}</span></div>`).join('')}</div>
+    <div class="insight">${insight}</div>
+  </section>
+
+  <section class="card panel enter" style="animation-delay:.2s">
+    <h3>🧠 Depth of Knowledge</h3>
+    <p class="sub">Accuracy by question complexity.</p>
+    <div class="cal">${dokRows.map(x=>`<div class="calrow"><span class="nm">DOK ${x.d} · ${DOK[x.d].name.split(' ')[0]}</span>
+      <div class="bar"><i style="background:${['','#38bdf8','#a78bfa','#fbbf24'][x.d]}" data-w="${Math.round(x.ok/x.n*100)}"></i></div>
+      <span class="v">${x.ok}/${x.n}</span></div>`).join('')}</div>
+  </section>
+
+  <section class="card panel review enter" style="animation-delay:.3s">
+    <h3>📚 Review your answers</h3>
+    <p class="sub">${missed.length?'Missed questions are listed first. Tap any question to see the explanation.':'Perfect run! Tap any question to revisit the explanation.'}</p>
+    ${ordered.map(r=>`<details><summary>
+      <span class="mk" style="background:${r.correct?'rgba(34,197,94,.2);color:#4ade80':'rgba(244,63,94,.2);color:#fb7185'}">${r.correct?'✓':'✗'}</span>
+      <span class="st">${r.q.stem.replace(/<span class="ctx">.*?<\/span>/,'').replace(/<[^>]+>/g,'')}</span>
+      <span title="${CONF[r.conf].name}">${CONF[r.conf].em}</span>
+      <span class="d" style="color:${r.delta>=0?'#4ade80':'#fb7185'}">${r.delta>=0?'+':'−'}${Math.abs(r.delta)}</span></summary>
+      <div class="body">${r.correct?'':`<p><b style="color:#fb7185">Your answer:</b> ${r.q.choices[r.chosen]}</p>`}<p><b style="color:#4ade80">Correct:</b> ${r.q.choices[0]}</p><p>${r.q.explain}</p></div></details>`).join('')}
+  </section>
+
+  <div class="btnrow">
+    ${missed.length?`<button class="cta" id="retryBtn">🔁 Retry the ${missed.length} I missed</button>`:''}
+    <button class="cta ${missed.length?'ghost':''}" id="againBtn">🚀 New quest</button>
+  </div>`;
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+  sfx.win();confetti(160,innerWidth/2,innerHeight*.3);setTimeout(()=>confetti(100,innerWidth*.25,innerHeight*.4),400);setTimeout(()=>confetti(100,innerWidth*.75,innerHeight*.4),700);
+  const t0=performance.now(),el=$('#bigScore');
+  (function step(t){const k=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-k,3);el.textContent=Math.round(S.score*e);if(k<1)requestAnimationFrame(step)})(t0);
+  setTimeout(()=>app.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%'),200);
+  if(missed.length) $('#retryBtn').onclick=()=>start(missed.map(r=>BANK[r.q.id]));
+  $('#againBtn').onclick=()=>{S.score=0;S.results=[];S.queue=[];setScore(0);S.streak=0;setStreak();$('#pbTrack').innerHTML='<div class="pb-empty" style="flex:1"></div>';renderIntro()};
+}
+
+/* =========================================================
+   KEYBOARD
+   ========================================================= */
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  const k=e.key.toLowerCase();
+  if(k==='enter'&&e.target.tagName==='BUTTON') return; // native click already handles it
+  if(S.screen==='intro'&&k==='enter'){e.preventDefault();$('#startBtn').click();return}
+  if(S.screen!=='quiz') return;
+  if(!S.locked){
+    const li='abcd'.indexOf(k);
+    if(li>=0&&k.length===1){const b=app.querySelectorAll('.choice')[li];if(b)pickAnswer(+b.dataset.oi)}
+    if('1234'.includes(k)&&k.length===1)pickConf(+k-1);
+    if(k==='enter'&&S.sel!==null&&S.conf!==null){e.preventDefault();submit()}
+  }else if(k==='enter'){e.preventDefault();next()}
+});
+
+renderIntro();
+</script>
+</body>
+</html>

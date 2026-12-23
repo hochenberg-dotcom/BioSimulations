@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protein Lab: Shape Is Everything</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050816; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.08);
+  --line:rgba(160,180,255,.14); --line2:rgba(160,180,255,.28);
+  --text:#eaf0ff; --muted:#a3acd1; --dim:#6f79a6;
+  --cyan:#22d3ee; --violet:#a78bfa; --pink:#f472b6; --amber:#fbbf24; --green:#34d399;
+  --red:#fb7185; --blue:#60a5fa; --orange:#fb923c; --yellow:#facc15;
+  --grad:linear-gradient(135deg,#22d3ee 0%,#a78bfa 55%,#f472b6 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--text);background:var(--bg);min-height:100vh;overflow-x:hidden;line-height:1.55;-webkit-font-smoothing:antialiased}
+.bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(900px 520px at 8% -8%,rgba(34,211,238,.16),transparent 60%),
+  radial-gradient(800px 560px at 100% 4%,rgba(167,139,250,.16),transparent 60%),
+  radial-gradient(800px 500px at 50% 108%,rgba(244,114,182,.10),transparent 60%),var(--bg)}
+.bgfx::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+b,strong{font-weight:650}
+sub,sup{font-size:.7em}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:60;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(5,8,22,.72);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1220px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:40px;height:40px;flex:none;border-radius:12px;background:var(--grad);display:grid;place-items:center;box-shadow:0 0 24px rgba(34,211,238,.35)}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.brand p{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;letter-spacing:.04em;white-space:nowrap}
+.xpwrap{margin-left:auto;display:flex;align-items:center;gap:12px}
+.rank{text-align:right;line-height:1.15}
+.rank small{display:block;font-size:10.5px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+.rank b{font-size:14px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xpbar{width:150px;height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;position:relative;border:1px solid var(--line)}
+.xpbar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--grad);border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 12px rgba(34,211,238,.6)}
+.xpnum{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--cyan);min-width:62px}
+.iconbtn{height:38px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--text);display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;transition:.2s}
+.iconbtn:hover{background:var(--panel2);border-color:var(--line2)}
+.iconbtn .cnt{background:var(--grad);color:#0a0f24;border-radius:99px;padding:0 7px;font-size:11px;font-weight:800}
+
+/* ---------- Tabs ---------- */
+.tabs{max-width:1220px;margin:18px auto 0;padding:0 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tab{position:relative;text-align:left;padding:14px 16px 16px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:var(--text);display:flex;gap:12px;align-items:center;transition:.25s;overflow:hidden}
+.tab:hover{background:var(--panel2);transform:translateY(-2px)}
+.tab .tn{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:800;font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted);transition:.25s}
+.tab .tt{font-weight:700;font-size:15px;line-height:1.15}
+.tab .ts{font-size:12px;color:var(--muted);line-height:1.25;margin-top:2px}
+.tab .tp{position:absolute;left:16px;right:16px;bottom:7px;height:3px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}
+.tab .tp i{display:block;height:100%;width:0;background:var(--grad);transition:width .6s}
+.tab.active{border-color:transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--grad) border-box;border:1.5px solid transparent;box-shadow:0 10px 40px -12px rgba(167,139,250,.55)}
+.tab.active .tn{background:var(--grad);color:#0a0f24;border-color:transparent}
+
+/* ---------- Layout ---------- */
+main{max-width:1220px;margin:0 auto;padding:22px 20px 90px}
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+section{margin-top:26px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 24px 60px -34px rgba(0,0,0,.9);position:relative}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.eyebrow::before{content:"";width:18px;height:2px;background:var(--cyan);border-radius:2px}
+h2{font-size:clamp(24px,3.2vw,34px);line-height:1.1;letter-spacing:-.025em;font-weight:800;margin-bottom:10px}
+h3{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
+.lead{color:var(--muted);font-size:16.5px;max-width:780px}
+.gtext{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.split{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}
+
+/* ---------- Buttons ---------- */
+.btn{padding:10px 18px;border-radius:12px;font-weight:650;font-size:14.5px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);transition:.2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:rgba(255,255,255,.13);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.primary{background:var(--grad);color:#07102a;border:none;box-shadow:0 10px 26px -10px rgba(34,211,238,.7)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:12.5px;border:1px solid var(--line);background:var(--panel);color:var(--muted)}
+.chip.on{border-color:var(--cyan);color:var(--text);background:rgba(34,211,238,.12)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+
+/* ---------- Hero ---------- */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:stretch}
+.hero h2{font-size:clamp(32px,5vw,56px);line-height:1.02;letter-spacing:-.035em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.stat{padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.stat span{font-size:12.5px;color:var(--muted);line-height:1.3;display:block}
+.flow{display:flex;align-items:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+.flow .f{padding:9px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);font-weight:650;font-size:14px}
+.flow .ar{color:var(--dim)}
+.teaser{background:radial-gradient(500px 300px at 80% 0%,rgba(244,114,182,.25),transparent 70%),linear-gradient(160deg,rgba(244,114,182,.10),rgba(167,139,250,.06));border:1px solid rgba(244,114,182,.35);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.teaser .stamp{position:absolute;right:18px;top:16px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--pink);border:1.5px solid var(--pink);padding:3px 8px;border-radius:6px;transform:rotate(4deg);opacity:.9}
+.teaser h3{font-size:24px;line-height:1.15;margin:8px 0 10px;max-width:90%}
+
+/* ---------- Amino acid ---------- */
+.aa-svg{width:100%;height:auto;display:block}
+.aa-part{cursor:pointer;transition:.25s}
+.aa-part rect{transition:.25s}
+.aa-part:hover rect,.aa-part.on rect{stroke-width:2.5;filter:drop-shadow(0 0 8px currentColor)}
+.partinfo{min-height:66px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-size:14.5px;color:var(--muted)}
+.partinfo b{color:var(--text)}
+.aagrid{display:grid;grid-template-columns:repeat(10,1fr);gap:7px}
+.aa{aspect-ratio:1;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:.18s;position:relative}
+.aa b{font-size:18px;line-height:1;font-family:'JetBrains Mono',monospace}
+.aa small{font-size:9.5px;color:var(--muted);line-height:1.2}
+.aa::after{content:"";position:absolute;left:22%;right:22%;bottom:5px;height:3px;border-radius:3px;background:var(--c)}
+.aa:hover,.aa.sel{transform:translateY(-3px);border-color:var(--c);box-shadow:0 8px 20px -8px var(--c)}
+.aa.seen{background:rgba(255,255,255,.08)}
+.aadetail{margin-top:14px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.22);min-height:92px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+
+/* bond builder */
+.bondstage{border-radius:16px;background:radial-gradient(400px 200px at 50% 50%,rgba(34,211,238,.08),transparent 70%),rgba(0,0,0,.25);border:1px solid var(--line);padding:6px}
+.bondstage svg{width:100%;height:auto;display:block}
+.mov{transition:transform 1s cubic-bezier(.6,0,.2,1),opacity .6s}
+#aa2g{transform:translateX(0)}
+.bonded #aa2g{transform:translateX(-110px)}
+.bonded #oh1,.bonded #h2{opacity:0}
+.hl #oh1 text,.hl #h2 text{fill:#fb7185}
+#water{opacity:0;transition:opacity .4s, transform 2.2s ease-out}
+.bonded #water{opacity:1;transform:translateY(-70px)}
+.bonded.wgone #water{opacity:0}
+#pbond{opacity:0;transition:opacity .6s .9s}
+.bonded #pbond{opacity:1}
+
+/* ---------- Fold stage ---------- */
+.foldstage{position:relative;height:440px;border-radius:18px;overflow:hidden;background:radial-gradient(600px 300px at 50% 50%,rgba(167,139,250,.10),transparent 70%),rgba(0,0,0,.28);border:1px solid var(--line)}
+.foldstage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tip{position:absolute;pointer-events:none;padding:7px 10px;border-radius:10px;background:rgba(8,12,32,.92);border:1px solid var(--line2);font-size:12.5px;white-space:nowrap;transform:translate(-50%,-130%);opacity:0;transition:opacity .15s;z-index:3}
+.lvlbar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.lvl{padding:10px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:600;font-size:13.5px;transition:.2s;line-height:1.15}
+.lvl b{display:block;font-size:20px;color:var(--text);font-family:'JetBrains Mono',monospace}
+.lvl.on{background:rgba(167,139,250,.16);border-color:var(--violet);color:var(--text);box-shadow:0 0 0 3px rgba(167,139,250,.15)}
+.lvl.seen:not(.on){border-color:rgba(167,139,250,.4)}
+.info h3{font-size:22px}
+.kv{margin-top:12px;display:grid;gap:10px}
+.kv div{padding:11px 13px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.kv div b{display:block;color:var(--text);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:2px}
+.kv div:nth-child(1) b{color:var(--cyan)}.kv div:nth-child(2) b{color:var(--violet)}.kv div:nth-child(3) b{color:var(--pink)}
+.stage-legend{position:absolute;left:14px;bottom:12px;z-index:2}
+
+/* forces */
+.force{padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--panel);transition:.25s}
+.force:hover{transform:translateY(-3px);border-color:var(--line2)}
+.force svg{width:100%;height:70px;display:block;margin-bottom:10px}
+.force h4{font-size:15.5px;margin-bottom:4px}
+.force p{font-size:13.5px;color:var(--muted)}
+.force .str{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;margin-top:8px;color:var(--dim)}
+.denat{background:linear-gradient(135deg,rgba(251,113,133,.12),rgba(251,191,36,.06));border-color:rgba(251,113,133,.35)}
+
+/* ---------- Quiz ---------- */
+.q{padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--panel);margin-top:12px}
+.q-head{display:flex;gap:12px;align-items:flex-start}
+.q-head p{font-weight:600;font-size:16px}
+.q-num{width:28px;height:28px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--grad);color:#07102a;font-weight:800;font-size:13px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.opt{text-align:left;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--text);display:flex;gap:10px;align-items:flex-start;font-size:14.5px;transition:.18s}
+.opt:hover:not(:disabled){border-color:var(--cyan);background:rgba(34,211,238,.08)}
+.opt:disabled{cursor:default}
+.opt-l{width:22px;height:22px;flex:none;border-radius:7px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.opt.right{border-color:var(--green);background:rgba(52,211,153,.12)}
+.opt.right .opt-l{background:var(--green);color:#052}
+.opt.wrong{border-color:var(--red);background:rgba(251,113,133,.12)}
+.opt.wrong .opt-l{background:var(--red);color:#300}
+.opt.dimmed{opacity:.5}
+.why{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.25);border-left:3px solid var(--violet);font-size:14.5px;color:var(--muted)}
+.why.show{display:block;animation:fadeUp .4s}
+.ok{color:var(--green)}.no{color:var(--red)}
+
+/* ---------- Phenomenon ---------- */
+.case{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.casefile{background:radial-gradient(600px 300px at 0% 0%,rgba(244,114,182,.16),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border-color:rgba(244,114,182,.3)}
+.casefile .stamp{position:absolute;right:20px;top:18px;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.14em;color:var(--pink);border:1.5px solid var(--pink);padding:4px 9px;border-radius:6px;transform:rotate(5deg)}
+.story p{color:#cdd4f2;font-size:16.5px;margin-top:10px}
+.story p em{color:var(--pink);font-style:normal;font-weight:600}
+.vitals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vital{padding:14px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line);position:relative;overflow:hidden}
+.vital small{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.vital b{display:block;font-size:26px;font-weight:800;font-family:'JetBrains Mono',monospace;letter-spacing:-.02em}
+.vital span{font-size:12px;color:var(--muted)}
+.vital.bad b{color:var(--red)}
+.vital.bad::after{content:"";position:absolute;right:12px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 1.1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.ekg{height:46px;margin-top:10px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line);overflow:hidden}
+.ekg path{stroke-dasharray:600;animation:ekg 2.2s linear infinite}
+@keyframes ekg{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.dq{margin-top:26px;padding:22px 26px;border-radius:22px;background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(167,139,250,.12) 50%,rgba(244,114,182,.12));border:1px solid var(--line2);display:flex;gap:18px;align-items:center}
+.dq .qm{font-size:54px;font-weight:800;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;flex:none}
+.dq small{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+.dq p{font-size:clamp(17px,2.2vw,22px);font-weight:700;line-height:1.3}
+.scopewrap{position:relative;height:380px;border-radius:18px;overflow:hidden;border:1px solid rgba(244,114,182,.3);background:#14060c}
+.scopewrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.scopewrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(3,2,8,.85) 100%)}
+.scopehud{position:absolute;z-index:2;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;color:rgba(255,220,230,.75);text-transform:uppercase}
+.scale{position:absolute;left:18px;bottom:16px;z-index:2;font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,230,235,.8)}
+.scale i{display:block;width:60px;height:3px;background:rgba(255,230,235,.8);margin-bottom:4px;border-radius:2px}
+.alert{position:absolute;right:16px;top:14px;z-index:3;padding:7px 12px;border-radius:10px;background:rgba(251,113,133,.2);border:1px solid var(--red);color:#ffd3da;font-size:12.5px;font-weight:700;letter-spacing:.04em;opacity:0;transition:.3s;font-family:'JetBrains Mono',monospace}
+.alert.show{opacity:1;animation:blink 1s infinite}
+.ctrl{padding:16px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.ctrl label{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:8px}
+.ctrl label span{font-family:'JetBrains Mono',monospace;color:var(--cyan)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:13px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.seg button{padding:9px;border-radius:10px;border:none;background:transparent;color:var(--muted);font-weight:650;font-size:13.5px;transition:.2s}
+.seg button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--c1,#fb7185),var(--c2,#22d3ee));outline:none;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid #0b1030;box-shadow:0 0 0 2px rgba(255,255,255,.6),0 0 16px rgba(34,211,238,.8);cursor:grab}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid #0b1030;box-shadow:0 0 0 2px rgba(255,255,255,.6),0 0 16px rgba(34,211,238,.8);cursor:grab}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);font-family:'JetBrains Mono',monospace}
+.meter{margin-top:12px}
+.meter .mh{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.meter .mh b{color:var(--text);font-family:'JetBrains Mono',monospace}
+.meter .mb{height:9px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:5px}
+.meter .mb i{display:block;height:100%;width:50%;border-radius:99px;transition:width .3s}
+.clues{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.clue{perspective:1000px;height:220px;border:none;background:none;padding:0;color:var(--text);text-align:left}
+.clue .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,.8,.2,1);transform-style:preserve-3d}
+.clue.flip .in{transform:rotateY(180deg)}
+.clue .fc,.clue .bc{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:18px;display:flex;flex-direction:column;border:1px solid var(--line2)}
+.clue .fc{background:repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 10px,transparent 10px 20px),linear-gradient(160deg,rgba(167,139,250,.22),rgba(34,211,238,.08));align-items:center;justify-content:center;text-align:center}
+.clue .fc .n{font-size:44px;font-weight:800;font-family:'JetBrains Mono',monospace;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.clue .fc small{font-family:'JetBrains Mono',monospace;letter-spacing:.16em;font-size:11px;color:var(--muted);margin-top:8px}
+.clue .bc{transform:rotateY(180deg);background:linear-gradient(180deg,#121a3e,#0b1130);font-size:14.5px;color:#d6dcf7}
+.clue .bc b{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.clue:hover .in{box-shadow:0 18px 40px -20px rgba(167,139,250,.6);border-radius:18px}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{padding:16px;border-radius:18px;background:rgba(0,0,0,.2);border:1px solid var(--line);min-height:240px}
+.col h4{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:10px}
+.addrow{display:flex;gap:8px}
+.addrow input{flex:1;min-width:0;padding:10px 12px;border-radius:11px;border:1px solid var(--line2);background:rgba(0,0,0,.3);color:var(--text);font-size:14px;outline:none}
+.addrow input:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+.notes{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.note{position:relative;padding:12px 30px 12px 13px;border-radius:4px 14px 14px 14px;font-size:14px;color:#0c1024;font-weight:500;max-width:100%;animation:pop .35s cubic-bezier(.2,1.4,.4,1);box-shadow:0 8px 18px -8px rgba(0,0,0,.6)}
+.note.n{background:#a7f3d0}.note.w{background:#fde68a}
+.note button{position:absolute;right:6px;top:6px;border:none;background:rgba(0,0,0,.12);width:18px;height:18px;border-radius:5px;font-size:11px;line-height:1;color:#222}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.starters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.starters button{font-size:12px;padding:4px 9px;border-radius:99px;border:1px dashed var(--line2);background:transparent;color:var(--muted)}
+.starters button:hover{color:var(--text);border-color:var(--cyan)}
+textarea{width:100%;min-height:96px;padding:12px 14px;border-radius:13px;border:1px solid var(--line2);background:rgba(0,0,0,.3);color:var(--text);font-size:15px;resize:vertical;outline:none;line-height:1.5}
+.poll{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.poll button{padding:13px;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--text);font-weight:600;font-size:14.5px;text-align:left;transition:.2s}
+.poll button:hover{border-color:var(--violet)}
+.poll button.on{border-color:var(--violet);background:rgba(167,139,250,.18);box-shadow:0 0 0 3px rgba(167,139,250,.15)}
+.saved{font-size:13px;color:var(--green);opacity:0;transition:.3s}
+.saved.show{opacity:1}
+
+/* ---------- Enzyme lab ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.step{padding:16px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.step svg{width:100%;height:84px;display:block}
+.step b{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:12px}
+.step p{font-size:14px;color:var(--muted);margin-top:4px}
+.enzpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.enz{padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--text);text-align:left;transition:.2s}
+.enz b{display:block;font-size:14.5px}
+.enz small{font-size:12px;color:var(--muted);line-height:1.3;display:block;margin-top:2px}
+.enz.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.labstage{position:relative;height:430px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(500px 300px at 50% 50%,rgba(34,211,238,.07),transparent 70%),rgba(0,0,0,.3)}
+.labstage canvas{position:absolute;inset:0;width:100%;height:100%}
+.labhud{position:absolute;left:14px;top:12px;z-index:2;display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:6px 10px;border-radius:10px;background:rgba(5,8,22,.75);border:1px solid var(--line);font-size:12.5px;font-family:'JetBrains Mono',monospace}
+.pill b{color:var(--cyan)}
+.status{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;padding:8px 14px;border-radius:12px;font-weight:700;font-size:13.5px;background:rgba(5,8,22,.8);border:1px solid var(--line2);white-space:nowrap;transition:.3s}
+.missions{display:grid;gap:9px}
+.mission{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.2);transition:.3s}
+.mission .ck{width:24px;height:24px;flex:none;border-radius:8px;border:2px solid var(--line2);display:grid;place-items:center;font-size:14px;color:transparent;transition:.3s}
+.mission.done{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.08)}
+.mission.done .ck{background:var(--green);border-color:var(--green);color:#042}
+.mission p{font-size:14px;color:var(--muted)}
+.mission b{color:var(--text);font-size:14.5px;display:block}
+.graphwrap{position:relative;height:250px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.graphwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- Apply ---------- */
+.stepnav{display:flex;gap:8px;flex-wrap:wrap}
+.stephead{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.stephead .sn{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:18px;background:var(--grad);color:#07102a;font-family:'JetBrains Mono',monospace}
+.genes{display:grid;gap:14px}
+.gene{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center}
+.gene .lab{font-weight:700;font-size:14px}
+.gene .lab small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.codons{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.codon{position:relative;padding:10px 4px 8px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text);text-align:center;font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;letter-spacing:.08em;transition:.25s}
+.codon small{display:block;font-size:10px;color:var(--dim);letter-spacing:0;font-weight:400}
+.codons.pick .codon:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.codon.diff{border-color:var(--pink);background:rgba(244,114,182,.15);box-shadow:0 0 18px -4px var(--pink)}
+.codon.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.codon .bs{transition:color .4s}
+.codon .bs.u{color:var(--amber)}
+.aminos .codon{font-size:14px;padding:12px 4px}
+.aminos .codon.reveal{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.chart{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.chart div{padding:7px;border-radius:9px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:13px;text-align:center}
+.chart div b{color:var(--amber)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin-top:16px}
+.vs .side{padding:16px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.22);text-align:center}
+.vs .side .big{font-size:30px;font-weight:800;font-family:'JetBrains Mono',monospace}
+.vs .arrow{font-size:28px;color:var(--dim)}
+.hidden{display:none!important}
+.cellstage{position:relative;height:420px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(500px 300px at 50% 50%,rgba(251,113,133,.10),transparent 70%),rgba(0,0,0,.3)}
+.cellstage canvas{position:absolute;inset:0;width:100%;height:100%}
+.varpick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.var{padding:10px 8px;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--text);transition:.2s;text-align:center;position:relative}
+.var b{display:block;font-family:'JetBrains Mono',monospace;font-size:18px}
+.var small{font-size:11px;color:var(--muted);line-height:1.2;display:block}
+.var.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 20%,transparent)}
+.var .tested{position:absolute;right:6px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--green);color:#042;font-size:10px;display:none;place-items:center;font-weight:800}
+.var.done .tested{display:grid}
+.result{margin-top:12px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-size:14.5px;color:var(--muted);display:none}
+.result.show{display:block;animation:fadeUp .4s}
+.result b.t{display:block;color:var(--text);font-size:15.5px;margin-bottom:4px}
+.chainlist{display:grid;gap:8px;counter-reset:c}
+.link{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.22);transition:background .2s,border-color .2s,transform .2s;cursor:grab;user-select:none}
+.link.drag{opacity:.4}
+.link.over{border-color:var(--cyan);transform:scale(1.01)}
+.link .num{width:28px;height:28px;flex:none;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-weight:800;font-family:'JetBrains Mono',monospace;font-size:13px}
+.link p{flex:1;font-size:14.5px}
+.link .mv{display:flex;flex-direction:column;gap:3px}
+.link .mv button{width:28px;height:20px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:10px;line-height:1}
+.link .mv button:hover{color:var(--text);border-color:var(--cyan)}
+.link.good{border-color:var(--green);background:rgba(52,211,153,.10)}
+.link.good .num{background:var(--green);color:#042}
+.link.bad{border-color:var(--red);background:rgba(251,113,133,.08)}
+.cer{display:grid;gap:14px}
+.cerbox label{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:7px}
+.cerbox label .tag{padding:3px 9px;border-radius:8px;font-size:12px;font-family:'JetBrains Mono',monospace;color:#07102a}
+.cerbox label .wc{margin-left:auto;font-size:12px;color:var(--dim);font-weight:400;font-family:'JetBrains Mono',monospace}
+.evbank{display:flex;flex-wrap:wrap;gap:7px}
+.evbank button{padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--muted);font-size:13px;text-align:left;transition:.2s}
+.evbank button:hover{color:var(--text);border-color:var(--cyan)}
+.evbank button.used{border-color:var(--green);color:var(--green)}
+.quote{padding:14px 16px;border-radius:14px;border-left:3px solid var(--pink);background:rgba(244,114,182,.08);font-style:italic;color:#e8d6e4}
+.tq{position:relative}
+.tqprog{display:flex;gap:6px;margin-bottom:14px}
+.tqprog i{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.08);transition:.3s}
+.tqprog i.cur{background:var(--violet)}
+.tqprog i.r{background:var(--green)}
+.tqprog i.w{background:var(--red)}
+.scen{display:flex;gap:16px;align-items:flex-start}
+.scen .ic{width:64px;height:64px;flex:none;border-radius:18px;display:grid;place-items:center;background:var(--grad);color:#07102a;font-weight:800;font-size:22px;font-family:'JetBrains Mono',monospace}
+.scen h3{font-size:20px}
+.cert{margin-top:18px;padding:34px;border-radius:24px;text-align:center;position:relative;overflow:hidden;background:radial-gradient(500px 250px at 50% 0%,rgba(167,139,250,.35),transparent 70%),linear-gradient(180deg,#121a40,#0a0f28);border:2px solid transparent;background-clip:padding-box}
+.cert::before{content:"";position:absolute;inset:-2px;border-radius:24px;padding:2px;background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.cert small{font-family:'JetBrains Mono',monospace;letter-spacing:.2em;font-size:11px;color:var(--cyan);text-transform:uppercase}
+.cert .nm{font-size:clamp(28px,4.5vw,46px);font-weight:800;letter-spacing:-.02em;margin:10px 0;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cert .meta{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted)}
+.cert .meta b{color:var(--text)}
+.bigidea{display:grid;grid-template-columns:repeat(5,auto);align-items:center;justify-content:center;gap:10px;margin-top:16px}
+.bigidea div{padding:14px 18px;border-radius:16px;border:1px solid var(--line2);background:var(--panel);text-align:center;font-weight:700}
+.bigidea div small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.bigidea span{color:var(--dim);font-size:22px}
+input.text{padding:11px 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.3);color:var(--text);font-size:15px;outline:none;min-width:0}
+
+/* ---------- Overlays ---------- */
+#toasts{position:fixed;right:18px;bottom:18px;z-index:100;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast{padding:11px 16px;border-radius:14px;background:rgba(10,15,40,.95);border:1px solid var(--line2);box-shadow:0 14px 40px -10px rgba(0,0,0,.8),0 0 0 1px rgba(34,211,238,.15);font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;animation:toastIn .45s cubic-bezier(.2,1.3,.4,1)}
+.toast .x{font-family:'JetBrains Mono',monospace;color:#07102a;background:var(--grad);border-radius:8px;padding:2px 8px;font-size:12.5px;font-weight:800}
+.toast.out{animation:toastOut .35s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px) scale(.9)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(30px)}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99}
+.modal{position:fixed;inset:0;z-index:120;background:rgba(2,4,14,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex;animation:fadeUp .3s}
+.modal .card{max-width:760px;width:100%;max-height:88vh;overflow:auto}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.badge{text-align:center;padding:12px 6px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.2)}
+.badge .hex{width:68px;height:76px;margin:0 auto 8px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;background:rgba(255,255,255,.06);font-family:'JetBrains Mono',monospace;font-weight:800;font-size:15px;color:var(--dim)}
+.badge.got .hex{background:var(--grad);color:#07102a;filter:drop-shadow(0 0 12px rgba(167,139,250,.6))}
+.badge b{display:block;font-size:13.5px}
+.badge small{font-size:11.5px;color:var(--muted);line-height:1.25;display:block}
+.badge:not(.got){opacity:.55}
+footer{max-width:1220px;margin:0 auto;padding:0 20px 40px;color:var(--dim);font-size:13px}
+details.teach{border:1px solid var(--line);border-radius:16px;padding:14px 18px;background:var(--panel)}
+details.teach summary{cursor:pointer;font-weight:650;color:var(--muted)}
+details.teach p,details.teach li{margin-top:8px;color:var(--muted)}
+details.teach ul{padding-left:20px}
+.nextbar{display:flex;justify-content:flex-end;margin-top:28px}
+
+@media (max-width:980px){
+  .hero,.split,.case,.grid2{grid-template-columns:1fr}
+  .clues{grid-template-columns:repeat(2,1fr)}
+  .grid4{grid-template-columns:repeat(2,1fr)}
+  .grid3,.steps{grid-template-columns:1fr}
+  .badges{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:720px){
+  .tabs{grid-template-columns:repeat(2,1fr);gap:8px}
+  .tab{padding:11px 12px 14px}
+  .tab .ts{display:none}
+  .xpbar{width:80px}
+  .rank small{display:none}
+  .brand p{display:none}
+  .opts,.poll,.board{grid-template-columns:1fr}
+  .aagrid{grid-template-columns:repeat(5,1fr)}
+  .stats{grid-template-columns:1fr}
+  .foldstage{height:340px}
+  .gene{grid-template-columns:1fr}
+  .codon{font-size:13px;letter-spacing:0;padding:8px 2px}
+  .varpick,.enzpick{grid-template-columns:repeat(2,1fr)}
+  .bigidea{grid-template-columns:1fr}
+  .bigidea span{transform:rotate(90deg)}
+  .badges{grid-template-columns:repeat(2,1fr)}
+  .dq{flex-direction:column;align-items:flex-start}
+  .vs{grid-template-columns:1fr}
+  .vs .arrow{transform:rotate(90deg);text-align:center}
+  .chart{grid-template-columns:repeat(2,1fr)}
+  .card{padding:18px}
+}
+@media (max-width:460px){
+  .xpbar,.rank{display:none}
+  .brand h1{font-size:16px}
+  .clues{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="bgfx"></div>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#07102a" stroke-width="2.2" stroke-linecap="round"><path d="M5 3c0 6 14 6 14 12s-14 0-14 6"/><path d="M19 3c0 6-14 6-14 12s14 0 14 6" opacity=".55"/><circle cx="12" cy="6" r="1.4" fill="#07102a"/><circle cx="12" cy="18" r="1.4" fill="#07102a"/></svg>
+      </div>
+      <div><h1>Protein Lab</h1><p>SEQUENCE → SHAPE → FUNCTION</p></div>
+    </div>
+    <div class="xpwrap">
+      <div class="rank"><small>Rank</small><b id="rankName">Amino Acid</b></div>
+      <div class="xpbar"><i id="xpFill"></i></div>
+      <div class="xpnum" id="xpNum">0 XP</div>
+      <button class="iconbtn" id="badgeBtn" title="Badges">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M12 8l1.5 3 3 .4-2.2 2.1.6 3-2.9-1.6-2.9 1.6.6-3L7.5 11.4l3-.4z"/></svg>
+        <span class="cnt" id="badgeCnt">0</span>
+      </button>
+      <button class="iconbtn" id="soundBtn" title="Sound on/off">
+        <svg id="sndIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= TABS ================= -->
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="concept"><span class="tn">01</span><span><div class="tt">The Concept</div><div class="ts">How proteins get their shape</div></span><span class="tp"><i></i></span></button>
+  <button class="tab" data-tab="phenomenon"><span class="tn">02</span><span><div class="tt">The Phenomenon</div><div class="ts">Case file: the collapsed runner</div></span><span class="tp"><i></i></span></button>
+  <button class="tab" data-tab="example"><span class="tn">03</span><span><div class="tt">Basic Example</div><div class="ts">Enzyme Lab: shape = function</div></span><span class="tp"><i></i></span></button>
+  <button class="tab" data-tab="apply"><span class="tn">04</span><span><div class="tt">Apply It</div><div class="ts">Crack the case</div></span><span class="tp"><i></i></span></button>
+</nav>
+
+<main>
+<!-- =====================================================================
+     TAB 1 — CONCEPT
+===================================================================== -->
+<div class="panel active" id="p-concept">
+  <div class="hero">
+    <div class="card">
+      <div class="eyebrow">Tab 01 · The Concept</div>
+      <h2>Every living thing runs on <span class="gtext">folded chains.</span></h2>
+      <p class="lead">Proteins are the molecular machines of life. They carry oxygen, digest food, fight infection, and build your hair and muscles. What a protein <b>does</b> depends on its <b>shape</b>, and its shape depends on the <b>order of its amino acids</b>.</p>
+      <div class="flow">
+        <span class="f" style="color:var(--cyan)">DNA gene</span><span class="ar">→</span>
+        <span class="f" style="color:var(--violet)">Amino acid sequence</span><span class="ar">→</span>
+        <span class="f" style="color:var(--pink)">3‑D shape</span><span class="ar">→</span>
+        <span class="f" style="color:var(--amber)">Function</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><b class="gtext">20</b><span>kinds of amino acids build every protein you have</span></div>
+        <div class="stat"><b class="gtext">~20,000</b><span>protein‑coding genes in the human genome</span></div>
+        <div class="stat"><b class="gtext">1</b><span>wrong amino acid can be enough to cause a disease</span></div>
+      </div>
+    </div>
+    <div class="card teaser">
+      <span class="stamp">CASE FILE</span>
+      <div>
+        <div class="eyebrow" style="color:var(--pink)">Coming up</div>
+        <h3>One letter of DNA changed. A star runner collapsed. <span style="color:var(--pink)">Why?</span></h3>
+        <p class="muted">Learn the basics here, then open the case file in Tab 02. By Tab 04 you'll have the tools to solve it.</p>
+      </div>
+      <svg viewBox="0 0 300 110" style="width:100%;margin-top:14px">
+        <defs><radialGradient id="rbcg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff9aa6"/><stop offset=".45" stop-color="#e0253f"/><stop offset="1" stop-color="#7d0c20"/></radialGradient></defs>
+        <ellipse cx="60" cy="55" rx="38" ry="36" fill="url(#rbcg)"/>
+        <ellipse cx="60" cy="55" rx="14" ry="13" fill="#ff8f9c" opacity=".35"/>
+        <text x="60" y="106" fill="#a3acd1" font-size="11" text-anchor="middle" font-family="JetBrains Mono">typical</text>
+        <path d="M130 55 h40" stroke="#6f79a6" stroke-width="2" stroke-dasharray="4 4"/><path d="M168 49 l8 6 -8 6" fill="none" stroke="#6f79a6" stroke-width="2"/>
+        <path d="M200 70 Q240 10 285 70 Q240 40 200 70Z" fill="url(#rbcg)" stroke="#7d0c20"/>
+        <text x="243" y="106" fill="#f472b6" font-size="11" text-anchor="middle" font-family="JetBrains Mono">Jordan's cell</text>
+      </svg>
+      <button class="btn mt12" data-goto="phenomenon" style="align-self:flex-start">Peek at the case file →</button>
+    </div>
+  </div>
+
+  <!-- Amino acids -->
+  <section>
+    <div class="eyebrow">Part 1 · The building blocks</div>
+    <h2>Amino acids: same skeleton, different personalities</h2>
+    <p class="lead">All 20 amino acids share the same backbone. The only difference is the <b style="color:var(--amber)">R group</b> (side chain). Whether the R group loves water, avoids water, or carries a charge decides how the chain will fold.</p>
+    <div class="grid2 mt16">
+      <div class="card">
+        <h3>Anatomy of an amino acid</h3>
+        <p class="muted small">Tap each part.</p>
+        <svg class="aa-svg mt12" viewBox="0 0 420 250" id="aaSvg">
+          <g font-family="JetBrains Mono" font-weight="700" font-size="22" text-anchor="middle">
+            <g class="aa-part" data-part="amine" style="color:#60a5fa">
+              <rect x="18" y="72" width="112" height="116" rx="16" fill="rgba(96,165,250,.12)" stroke="#60a5fa" stroke-width="1.5"/>
+              <text x="48" y="138" fill="#eaf0ff">H</text><line x1="60" y1="131" x2="80" y2="131" stroke="#a3acd1" stroke-width="2.5"/>
+              <text x="96" y="138" fill="#60a5fa">N</text><line x1="96" y1="112" x2="96" y2="96" stroke="#a3acd1" stroke-width="2.5"/>
+              <text x="96" y="92" fill="#eaf0ff">H</text>
+            </g>
+            <line x1="110" y1="131" x2="168" y2="131" stroke="#a3acd1" stroke-width="2.5"/>
+            <g class="aa-part" data-part="alpha" style="color:#eaf0ff">
+              <rect x="150" y="60" width="74" height="104" rx="16" fill="rgba(255,255,255,.06)" stroke="#eaf0ff" stroke-width="1.2" stroke-opacity=".6"/>
+              <text x="187" y="138" fill="#eaf0ff">C</text><line x1="187" y1="112" x2="187" y2="96" stroke="#a3acd1" stroke-width="2.5"/>
+              <text x="187" y="92" fill="#eaf0ff">H</text>
+            </g>
+            <line x1="200" y1="131" x2="258" y2="131" stroke="#a3acd1" stroke-width="2.5"/>
+            <g class="aa-part" data-part="carboxyl" style="color:#f472b6">
+              <rect x="244" y="22" width="160" height="150" rx="16" fill="rgba(244,114,182,.10)" stroke="#f472b6" stroke-width="1.5"/>
+              <text x="272" y="138" fill="#eaf0ff">C</text>
+              <line x1="267" y1="112" x2="267" y2="70" stroke="#a3acd1" stroke-width="2.5"/><line x1="277" y1="112" x2="277" y2="70" stroke="#a3acd1" stroke-width="2.5"/>
+              <text x="272" y="62" fill="#f472b6">O</text>
+              <line x1="287" y1="131" x2="320" y2="131" stroke="#a3acd1" stroke-width="2.5"/>
+              <text x="350" y="138" fill="#f472b6">OH</text>
+            </g>
+            <line x1="187" y1="144" x2="187" y2="180" stroke="#a3acd1" stroke-width="2.5"/>
+            <g class="aa-part" data-part="r" style="color:#fbbf24">
+              <rect x="146" y="180" width="82" height="58" rx="16" fill="rgba(251,191,36,.14)" stroke="#fbbf24" stroke-width="1.5"/>
+              <text x="187" y="218" fill="#fbbf24" font-size="26">R</text>
+            </g>
+          </g>
+        </svg>
+        <div class="partinfo" id="partInfo"><b>Tap a part</b> to learn what it does.</div>
+      </div>
+      <div class="card">
+        <h3>The 20 amino acids</h3>
+        <div class="legend mt8" id="aaLegend"></div>
+        <div class="aagrid mt12" id="aaGrid"></div>
+        <div class="aadetail" id="aaDetail"><span class="muted">Tap any amino acid to meet it. <b style="color:var(--text)">Explore 5</b> to earn XP.</span></div>
+      </div>
+    </div>
+
+    <div class="card mt20">
+      <div class="row" style="justify-content:space-between">
+        <div><h3>Build a peptide bond</h3><p class="muted small">Amino acids link by <b>dehydration synthesis</b>: an –OH and an –H leave as water, and a strong covalent <b>peptide bond</b> forms between C and N.</p></div>
+        <div class="row"><button class="btn primary" id="bondBtn">⚡ Link them</button><button class="btn sm" id="bondReset">Reset</button></div>
+      </div>
+      <div class="bondstage mt12" id="bondStage">
+        <svg viewBox="0 0 640 210">
+          <g font-family="JetBrains Mono" font-weight="700" font-size="20" text-anchor="middle">
+            <g id="aa1">
+              <text x="20" y="117" fill="#eaf0ff">H</text><line x1="30" y1="110" x2="48" y2="110" stroke="#a3acd1" stroke-width="2.5"/>
+              <text x="60" y="117" fill="#60a5fa">N</text><line x1="60" y1="94" x2="60" y2="78" stroke="#a3acd1" stroke-width="2.5"/><text x="60" y="74" fill="#eaf0ff">H</text>
+              <line x1="72" y1="110" x2="118" y2="110" stroke="#a3acd1" stroke-width="2.5"/>
+              <text x="130" y="117" fill="#eaf0ff">C</text><line x1="130" y1="94" x2="130" y2="78" stroke="#a3acd1" stroke-width="2.5"/><text x="130" y="74" fill="#eaf0ff">H</text>
+              <line x1="130" y1="122" x2="130" y2="140" stroke="#a3acd1" stroke-width="2.5"/>
+              <rect x="106" y="142" width="48" height="36" rx="10" fill="rgba(251,191,36,.16)" stroke="#fbbf24"/><text x="130" y="167" fill="#fbbf24" font-size="17">R₁</text>
+              <line x1="142" y1="110" x2="188" y2="110" stroke="#a3acd1" stroke-width="2.5"/>
+              <text x="200" y="117" fill="#eaf0ff">C</text>
+              <line x1="195" y1="94" x2="195" y2="62" stroke="#a3acd1" stroke-width="2.5"/><line x1="205" y1="94" x2="205" y2="62" stroke="#a3acd1" stroke-width="2.5"/><text x="200" y="56" fill="#f472b6">O</text>
+            </g>
+            <g id="oh1" class="mov"><line x1="212" y1="110" x2="238" y2="110" stroke="#a3acd1" stroke-width="2.5"/><text x="258" y="117" fill="#f472b6">OH</text></g>
+            <g id="aa2" class="mov">
+              <g id="aa2g" class="mov">
+                <g id="h2" class="mov"><text x="340" y="117" fill="#eaf0ff">H</text><line x1="350" y1="110" x2="368" y2="110" stroke="#a3acd1" stroke-width="2.5"/></g>
+                <text x="380" y="117" fill="#60a5fa">N</text><line x1="380" y1="94" x2="380" y2="78" stroke="#a3acd1" stroke-width="2.5"/><text x="380" y="74" fill="#eaf0ff">H</text>
+                <line x1="392" y1="110" x2="438" y2="110" stroke="#a3acd1" stroke-width="2.5"/>
+                <text x="450" y="117" fill="#eaf0ff">C</text><line x1="450" y1="94" x2="450" y2="78" stroke="#a3acd1" stroke-width="2.5"/><text x="450" y="74" fill="#eaf0ff">H</text>
+                <line x1="450" y1="122" x2="450" y2="140" stroke="#a3acd1" stroke-width="2.5"/>
+                <rect x="426" y="142" width="48" height="36" rx="10" fill="rgba(52,211,153,.16)" stroke="#34d399"/><text x="450" y="167" fill="#34d399" font-size="17">R₂</text>
+                <line x1="462" y1="110" x2="508" y2="110" stroke="#a3acd1" stroke-width="2.5"/>
+                <text x="520" y="117" fill="#eaf0ff">C</text>
+                <line x1="515" y1="94" x2="515" y2="62" stroke="#a3acd1" stroke-width="2.5"/><line x1="525" y1="94" x2="525" y2="62" stroke="#a3acd1" stroke-width="2.5"/><text x="520" y="56" fill="#f472b6">O</text>
+                <line x1="532" y1="110" x2="558" y2="110" stroke="#a3acd1" stroke-width="2.5"/><text x="580" y="117" fill="#f472b6">OH</text>
+              </g>
+            </g>
+            <g id="pbond">
+              <line x1="212" y1="110" x2="258" y2="110" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #22d3ee)"/>
+              <text x="235" y="200" fill="#22d3ee" font-size="13">peptide bond</text>
+              <line x1="235" y1="186" x2="235" y2="122" stroke="#22d3ee" stroke-width="1" stroke-dasharray="3 3"/>
+            </g>
+            <g id="water"><circle cx="300" cy="60" r="24" fill="rgba(96,165,250,.18)" stroke="#60a5fa"/><text x="300" y="67" fill="#93c5fd" font-size="16">H₂O</text></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Four levels -->
+  <section>
+    <div class="eyebrow">Part 2 · From chain to machine</div>
+    <h2>The four levels of protein structure</h2>
+    <p class="lead">Watch one chain of 40 amino acids fold. Each level builds on the one before it. <b>Hover over a bead</b> to see which amino acid it is.</p>
+    <div class="split mt16">
+      <div class="foldstage" id="foldStage">
+        <canvas id="foldCanvas"></canvas>
+        <div class="tip" id="foldTip"></div>
+        <div class="legend stage-legend" id="foldLegend"></div>
+      </div>
+      <div class="card info">
+        <div class="lvlbar" id="lvlBar">
+          <button class="lvl on" data-l="1"><b>1°</b>Primary</button>
+          <button class="lvl" data-l="2"><b>2°</b>Secondary</button>
+          <button class="lvl" data-l="3"><b>3°</b>Tertiary</button>
+          <button class="lvl" data-l="4"><b>4°</b>Quaternary</button>
+        </div>
+        <div id="lvlInfo"></div>
+        <div class="row mt16"><button class="btn primary" id="autoFold">▶ Fold it!</button><span class="small muted">Explore all 4 levels for a badge.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Forces -->
+  <section>
+    <div class="eyebrow">Part 3 · What holds the shape</div>
+    <h2>The bonds behind the fold</h2>
+    <div class="grid4 mt16">
+      <div class="force">
+        <svg viewBox="0 0 200 70"><circle cx="50" cy="35" r="16" fill="#34d399" opacity=".85"/><circle cx="150" cy="35" r="16" fill="#34d399" opacity=".85"/><line x1="68" y1="35" x2="132" y2="35" stroke="#eaf0ff" stroke-width="2.5" stroke-dasharray="5 5"/><text x="50" y="40" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="#052">O</text><text x="150" y="40" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="#052">H</text></svg>
+        <h4>Hydrogen bonds</h4><p>Weak attractions between partial charges. They hold helices and sheets together (2°) and link polar R groups (3°).</p><div class="str">Weak · but many</div>
+      </div>
+      <div class="force">
+        <svg viewBox="0 0 200 70"><g fill="#60a5fa" opacity=".5"><circle cx="20" cy="15" r="5"/><circle cx="180" cy="20" r="5"/><circle cx="25" cy="58" r="5"/><circle cx="175" cy="55" r="5"/><circle cx="100" cy="8" r="5"/><circle cx="100" cy="64" r="5"/></g><circle cx="85" cy="35" r="15" fill="#fb923c"/><circle cx="112" cy="30" r="13" fill="#fb923c"/><circle cx="104" cy="48" r="11" fill="#fb923c"/></svg>
+        <h4>Hydrophobic interactions</h4><p>Nonpolar R groups cluster together in the protein's core, hiding from the surrounding water, like oil droplets.</p><div class="str">The main driver of folding</div>
+      </div>
+      <div class="force">
+        <svg viewBox="0 0 200 70"><circle cx="55" cy="35" r="18" fill="#60a5fa"/><text x="55" y="42" text-anchor="middle" font-size="22" font-weight="800" fill="#06204a">+</text><circle cx="145" cy="35" r="18" fill="#f472b6"/><text x="145" y="42" text-anchor="middle" font-size="22" font-weight="800" fill="#4a0626">−</text><path d="M78 35 H122" stroke="#eaf0ff" stroke-width="2"/><path d="M116 29 l7 6 -7 6 M84 29 l-7 6 7 6" fill="none" stroke="#eaf0ff" stroke-width="2"/></svg>
+        <h4>Ionic bonds</h4><p>Positively charged R groups (Lys, Arg) attract negatively charged ones (Asp, Glu). Sensitive to pH!</p><div class="str">Medium · pH sensitive</div>
+      </div>
+      <div class="force">
+        <svg viewBox="0 0 200 70"><circle cx="60" cy="35" r="17" fill="#facc15"/><circle cx="140" cy="35" r="17" fill="#facc15"/><text x="60" y="41" text-anchor="middle" font-size="15" font-weight="800" fill="#422">S</text><text x="140" y="41" text-anchor="middle" font-size="15" font-weight="800" fill="#422">S</text><line x1="77" y1="35" x2="123" y2="35" stroke="#facc15" stroke-width="6" style="filter:drop-shadow(0 0 5px #facc15)"/></svg>
+        <h4>Disulfide bridges</h4><p>Covalent S–S bonds between two cysteines. These "staples" lock the fold in place. Common in hair and skin.</p><div class="str">Strong · covalent</div>
+      </div>
+    </div>
+    <div class="card denat mt16">
+      <div class="grid2" style="align-items:center">
+        <div>
+          <div class="eyebrow" style="color:var(--red)">Danger zone</div>
+          <h3>Denaturation: when proteins lose their shape</h3>
+          <p class="muted">High heat, extreme pH, or certain chemicals break the <b>weak bonds</b> (H‑bonds, ionic, hydrophobic). The protein unravels and <b>stops working</b>. The amino acid sequence (1°) stays intact, but the shape (2°, 3°, 4°) is lost. Usually it can't be undone. Think of a fried egg.</p>
+        </div>
+        <svg viewBox="0 0 360 120" style="width:100%">
+          <path d="M40 60 c0 -30 50 -40 60 -10 s-40 30 -20 40 s40 -30 50 -10 s-30 30 -60 10" fill="none" stroke="#a78bfa" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="70" cy="58" r="40" fill="none" stroke="rgba(167,139,250,.25)" stroke-dasharray="4 5"/>
+          <text x="80" y="115" fill="#a3acd1" font-size="12" font-family="JetBrains Mono" text-anchor="middle">folded · working</text>
+          <text x="180" y="55" fill="#fb7185" font-size="13" font-family="JetBrains Mono" text-anchor="middle">heat / pH</text>
+          <path d="M150 64 h60" stroke="#fb7185" stroke-width="2.5"/><path d="M204 57 l8 7 -8 7" fill="none" stroke="#fb7185" stroke-width="2.5"/>
+          <path d="M230 60 q10 -15 20 0 t20 0 t20 -5 t20 8 t20 -3 t20 4" fill="none" stroke="#a78bfa" stroke-width="5" stroke-linecap="round"/>
+          <text x="290" y="115" fill="#a3acd1" font-size="12" font-family="JetBrains Mono" text-anchor="middle">unfolded · broken</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Check your understanding</div>
+    <h2>Concept check</h2>
+    <p class="lead">+20 XP for each correct answer. Read the explanations, because they'll help you crack the case!</p>
+    <div id="quizConcept"></div>
+  </section>
+  <div class="nextbar"><button class="btn primary" data-goto="phenomenon">Open the case file →</button></div>
+</div>
+
+<!-- =====================================================================
+     TAB 2 — PHENOMENON
+===================================================================== -->
+<div class="panel" id="p-phenomenon">
+  <div class="case">
+    <div class="card casefile story">
+      <span class="stamp">CASE #HB‑06</span>
+      <div class="eyebrow" style="color:var(--pink)">Tab 02 · The Phenomenon</div>
+      <h2>The runner who couldn't catch a breath</h2>
+      <p><b>Jordan, 15</b>, is the fastest runner on the cross‑country team. At sea level, Jordan trains hard and feels fine.</p>
+      <p>Then the team travels to a championship meet in the Colorado mountains, <em>9,000 feet up</em>, where every breath carries about 30% less oxygen.</p>
+      <p>Halfway through the race, Jordan collapses with <em>stabbing pain in the chest and joints</em>, gasping for air. In the ER, a doctor puts a drop of Jordan's blood under a microscope and sees something strange: many red blood cells are no longer round. They're <em>long, stiff crescents</em>, shaped like a farm tool called a sickle.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">ER vitals · Jordan</div>
+      <div class="vitals mt8">
+        <div class="vital bad"><small>Heart rate</small><b>128</b><span>bpm (resting ~60–100)</span></div>
+        <div class="vital bad"><small>Blood O₂ sat.</small><b>86%</b><span>healthy: 95–100%</span></div>
+        <div class="vital bad"><small>Hemoglobin</small><b>8.1</b><span>g/dL (healthy: 12–16)</span></div>
+        <div class="vital bad"><small>Pain</small><b>9/10</b><span>chest, knees, hips</span></div>
+      </div>
+      <div class="ekg"><svg viewBox="0 0 600 46" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 26 H90 l8 -4 6 4 H130 l6 -20 8 36 6 -16 H230 l8 -4 6 4 H270 l6 -20 8 36 6 -16 H370 l8 -4 6 4 H410 l6 -20 8 36 6 -16 H510 l8 -4 6 4 H550 l6 -20 8 36 6 -16 H600" fill="none" stroke="#fb7185" stroke-width="2"/></svg></div>
+      <p class="small muted mt12">Jordan's doctor orders two more tests: a <b>live blood‑flow scan</b> and a <b>genetic test</b>. Your job is to examine the evidence.</p>
+    </div>
+  </div>
+
+  <div class="dq">
+    <div class="qm">?</div>
+    <div><small>Driving question</small><p>How can a change in a single letter of DNA change the shape of an entire cell and make someone this sick?</p></div>
+  </div>
+
+  <section>
+    <div class="eyebrow">Evidence 1 · Live capillary view (simulated)</div>
+    <h2>Look through the microscope</h2>
+    <p class="lead">Compare typical blood with Jordan's blood as you <b>lower the oxygen level</b>. Watch the narrow part of the vessel. What happens to the cells and to the blood flow?</p>
+    <div class="split mt16">
+      <div class="scopewrap">
+        <canvas id="scopeCanvas"></canvas>
+        <div class="scopehud" style="left:18px;top:14px">400× · Capillary bed</div>
+        <div class="alert" id="scopeAlert">⚠ BLOCKAGE FORMING</div>
+        <div class="scale"><i></i>10 µm</div>
+      </div>
+      <div class="card" style="padding:18px">
+        <div class="seg" id="sampleSeg"><button data-s="typical">Typical blood</button><button class="on" data-s="jordan">Jordan's blood</button></div>
+        <div class="ctrl mt12">
+          <label>Oxygen level <span id="o2Val">100%</span></label>
+          <input type="range" id="o2" min="20" max="100" value="100" style="--c1:#7c3aed;--c2:#fb7185">
+          <div class="ticks"><span>20%</span><span>Mountain race</span><span>Sea level</span></div>
+        </div>
+        <div class="meter"><div class="mh"><span>Sickled cells</span><b id="mSick">0%</b></div><div class="mb"><i id="bSick" style="background:var(--pink)"></i></div></div>
+        <div class="meter"><div class="mh"><span>Blood flow</span><b id="mFlow">–</b></div><div class="mb"><i id="bFlow" style="background:var(--cyan)"></i></div></div>
+        <div class="meter"><div class="mh"><span>Oxygen reaching tissues</span><b id="mDel">–</b></div><div class="mb"><i id="bDel" style="background:var(--green)"></i></div></div>
+        <p class="small muted mt12" id="scopeMsg">Tip: slide the oxygen down to "Mountain race" levels and watch the narrow section.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Evidence 2 · Clue cards</div>
+    <h2>Flip the clues</h2>
+    <p class="lead">Lab results from Jordan's doctor. Tap each card.</p>
+    <div class="clues mt16" id="clues">
+      <button class="clue"><div class="in"><div class="fc"><div class="n">01</div><small>BLOOD CHEMISTRY</small></div><div class="bc"><b>Clue 01</b>Each red blood cell is packed with about <b>270 million</b> molecules of a protein called <b style="color:var(--pink);font-family:inherit;font-size:inherit;letter-spacing:0;text-transform:none">hemoglobin</b>. Its job: grab O₂ in the lungs and release it in the tissues.</div></div></button>
+      <button class="clue"><div class="in"><div class="fc"><div class="n">02</div><small>CONDITIONS</small></div><div class="bc"><b>Clue 02</b>At sea level, Jordan's cells look mostly normal. They change shape when <b style="color:var(--amber);font-family:inherit;font-size:inherit;letter-spacing:0;text-transform:none">oxygen is low</b>, for example during hard exercise at high altitude.</div></div></button>
+      <button class="clue"><div class="in"><div class="fc"><div class="n">03</div><small>GENETIC TEST</small></div><div class="bc"><b>Clue 03</b>Jordan's gene for the <b style="color:var(--cyan);font-family:inherit;font-size:inherit;letter-spacing:0;text-transform:none">β‑globin</b> chain of hemoglobin differs from the typical gene by exactly <b style="color:var(--cyan);font-family:inherit;font-size:inherit;letter-spacing:0;text-transform:none">one DNA letter</b>. Every other letter matches.</div></div></button>
+      <button class="clue"><div class="in"><div class="fc"><div class="n">04</div><small>FAMILY HISTORY</small></div><div class="bc"><b>Clue 04</b>Jordan's parents are healthy, but each carries <b style="color:var(--violet);font-family:inherit;font-size:inherit;letter-spacing:0;text-transform:none">one copy</b> of the changed gene. Jordan inherited a changed copy from <b style="color:var(--violet);font-family:inherit;font-size:inherit;letter-spacing:0;text-transform:none">both</b> of them.</div></div></button>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Think like a scientist</div>
+    <h2>Notice &amp; Wonder board</h2>
+    <p class="lead">Record at least <b>2 observations</b> and <b>2 questions</b>. Your board is saved on this device.</p>
+    <div class="board mt16">
+      <div class="col">
+        <h4><span class="dot" style="background:#a7f3d0"></span>I notice…</h4>
+        <div class="addrow"><input id="nIn" placeholder="e.g., The sickled cells get stuck…" maxlength="160"><button class="btn sm" id="nAdd">Add</button></div>
+        <div class="starters" data-for="nIn"><button>Jordan's cells only…</button><button>When oxygen drops…</button><button>Typical blood…</button></div>
+        <div class="notes" id="nList"></div>
+      </div>
+      <div class="col">
+        <h4><span class="dot" style="background:#fde68a"></span>I wonder…</h4>
+        <div class="addrow"><input id="wIn" placeholder="e.g., Why does low oxygen…" maxlength="160"><button class="btn sm" id="wAdd">Add</button></div>
+        <div class="starters" data-for="wIn"><button>Why does…</button><button>How can one DNA letter…</button><button>What is different about…</button></div>
+        <div class="notes" id="wList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="eyebrow">Quick poll</div>
+      <h3>Where do you think the problem starts?</h3>
+      <div class="poll" id="poll">
+        <button data-v="In the lungs">In the lungs</button>
+        <button data-v="In the blood vessel walls">In the blood vessel walls</button>
+        <button data-v="In the cell's outer membrane">In the cell's outer membrane</button>
+        <button data-v="In a protein inside the cell">In a protein inside the cell</button>
+      </div>
+      <p class="small muted mt12" id="pollMsg">No wrong answers yet. We'll check back in Tab 04.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Your initial hypothesis</div>
+      <h3>What's your best explanation right now?</h3>
+      <textarea id="hypIn" placeholder="I think Jordan's cells change shape because…"></textarea>
+      <div class="row mt12"><button class="btn primary" id="hypSave">🔒 Lock in hypothesis</button><span class="saved" id="hypSaved">Saved ✓</span></div>
+    </div>
+  </section>
+  <div class="nextbar"><button class="btn primary" data-goto="example">Next: see shape = function in action →</button></div>
+</div>
+
+<!-- =====================================================================
+     TAB 3 — BASIC EXAMPLE: ENZYME LAB
+===================================================================== -->
+<div class="panel" id="p-example">
+  <div class="card">
+    <div class="eyebrow">Tab 03 · Basic Example</div>
+    <h2>Enzymes: when <span class="gtext">shape is the job</span></h2>
+    <p class="lead">Enzymes are proteins that speed up chemical reactions. Each one folds so that a pocket on its surface, called the <b>active site</b>, fits one specific molecule (its <b>substrate</b>), like a key in a lock. Change the shape of the pocket, and the enzyme stops working.</p>
+    <div class="steps mt16">
+      <div class="step">
+        <svg viewBox="0 0 200 84"><path d="M30 20 h90 v18 h-22 a10 10 0 0 0 0 20 h22 v18 h-90z" fill="rgba(34,211,238,.18)" stroke="#22d3ee" stroke-width="2"/><g transform="translate(160 48)"><circle r="10" fill="#fbbf24"/><circle cx="-14" r="7" fill="#fbbf24" opacity=".7"/></g><path d="M140 48 h-8" stroke="#a3acd1" stroke-dasharray="3 3"/></svg>
+        <b>01 · FIT</b><p>The substrate drifts into the active site. Only the right shape fits.</p>
+      </div>
+      <div class="step">
+        <svg viewBox="0 0 200 84"><path d="M30 20 h90 v18 h-22 a10 10 0 0 0 0 20 h22 v18 h-90z" fill="rgba(34,211,238,.18)" stroke="#22d3ee" stroke-width="2"/><circle cx="106" cy="48" r="10" fill="#fbbf24"/><circle cx="125" cy="48" r="7" fill="#fbbf24" opacity=".7"/><circle cx="106" cy="48" r="17" fill="none" stroke="#fbbf24" stroke-dasharray="3 4" opacity=".7"/></svg>
+        <b>02 · GRIP</b><p>The enzyme grips the substrate and strains its bonds.</p>
+      </div>
+      <div class="step">
+        <svg viewBox="0 0 200 84"><path d="M30 20 h90 v18 h-22 a10 10 0 0 0 0 20 h22 v18 h-90z" fill="rgba(34,211,238,.18)" stroke="#22d3ee" stroke-width="2"/><circle cx="160" cy="30" r="8" fill="#34d399"/><circle cx="168" cy="64" r="8" fill="#34d399"/><path d="M135 40 l14 -6 M135 56 l16 6" stroke="#a3acd1" stroke-dasharray="3 3"/></svg>
+        <b>03 · RELEASE</b><p>The products are released. The enzyme is unchanged and ready to go again.</p>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="eyebrow">Interactive lab</div>
+    <h2>The Enzyme Lab</h2>
+    <p class="lead">Choose an enzyme, change its environment, and record data. Your goal is to complete the four missions on the right.</p>
+    <div class="enzpick mt16" id="enzPick"></div>
+    <div class="split mt16">
+      <div>
+        <div class="labstage">
+          <canvas id="labCanvas"></canvas>
+          <div class="labhud"><span class="pill">Shape <b id="lShape">100%</b></span><span class="pill">Rate <b id="lRate">–</b></span><span class="pill">Products <b id="lProd">0</b></span></div>
+          <div class="status" id="lStatus">Working</div>
+        </div>
+        <div class="grid2 mt12">
+          <div class="ctrl">
+            <label>Temperature <span id="tVal">37°C</span></label>
+            <input type="range" id="tIn" min="0" max="100" value="37" style="--c1:#60a5fa;--c2:#fb7185">
+            <div class="ticks"><span>0°C ice</span><span>37°C body</span><span>100°C boil</span></div>
+          </div>
+          <div class="ctrl">
+            <label>pH <span id="phVal">7.0</span></label>
+            <input type="range" id="phIn" min="0" max="14" step="0.5" value="7" style="--c1:#fb7185;--c2:#a78bfa">
+            <div class="ticks"><span>0 acid</span><span>7 neutral</span><span>14 base</span></div>
+          </div>
+        </div>
+        <div class="row mt12">
+          <button class="btn primary" id="recBtn">● Record data point</button>
+          <button class="btn" id="freshBtn">↻ Fresh enzyme</button>
+          <span class="small muted" id="recMsg"></span>
+        </div>
+      </div>
+      <div class="card" style="padding:18px">
+        <h3>Missions</h3>
+        <div class="missions mt8" id="missions"></div>
+      </div>
+    </div>
+    <div class="card mt16">
+      <div class="row" style="justify-content:space-between">
+        <div><h3>Your data</h3><p class="small muted">Each dot is one recorded trial. Plot against:</p></div>
+        <div class="row">
+          <div class="seg" id="axisSeg" style="min-width:220px"><button class="on" data-a="T">Temperature</button><button data-a="pH">pH</button></div>
+          <button class="btn sm" id="modelBtn">Show model curve</button>
+          <button class="btn sm" id="clearBtn">Clear</button>
+        </div>
+      </div>
+      <div class="graphwrap mt12"><canvas id="graphCanvas"></canvas></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Make the connection</div>
+    <h2>Lab reflection</h2>
+    <div id="quizLab"></div>
+  </section>
+  <div class="nextbar"><button class="btn primary" data-goto="apply">Now crack Jordan's case →</button></div>
+</div>
+
+<!-- =====================================================================
+     TAB 4 — APPLY
+===================================================================== -->
+<div class="panel" id="p-apply">
+  <div class="card">
+    <div class="eyebrow">Tab 04 · Apply It</div>
+    <h2>Crack the case: <span class="gtext">from one DNA letter to a sickled cell</span></h2>
+    <p class="lead">You know that sequence determines shape, and shape determines function. Now trace Jordan's illness all the way from the gene to the symptoms.</p>
+    <div class="grid2 mt16" id="revisit"></div>
+  </div>
+
+  <!-- STEP 1 decoder -->
+  <section class="card">
+    <div class="stephead"><div class="sn">1</div><div><h3>Decode the gene</h3><p class="small muted">These are the first 7 codons of the β‑globin gene (DNA template shown as the coding strand).</p></div></div>
+    <div class="genes">
+      <div class="gene"><div class="lab">Typical gene<small>β‑globin (HbA)</small></div><div class="codons" id="geneA"></div></div>
+      <div class="gene"><div class="lab" style="color:var(--pink)">Jordan's gene<small>β‑globin</small></div><div class="codons pick" id="geneB"></div></div>
+      <div class="gene hidden" id="aminoRowA"><div class="lab">Typical protein<small>amino acids</small></div><div class="codons aminos" id="aminoA"></div></div>
+      <div class="gene hidden" id="aminoRowB"><div class="lab" style="color:var(--pink)">Jordan's protein<small>amino acids</small></div><div class="codons aminos" id="aminoB"></div></div>
+    </div>
+    <p class="mt16" id="decMsg"><b>Task A:</b> Spot the difference. Click the codon in <span style="color:var(--pink)">Jordan's gene</span> that doesn't match.</p>
+    <div class="row mt12">
+      <button class="btn primary" id="transBtn" disabled>Transcribe → mRNA</button>
+      <button class="btn primary" id="xlateBtn" disabled>Translate → amino acids</button>
+    </div>
+    <div id="codonQ" class="hidden mt16">
+      <div class="chart">
+        <div><b>GUG</b> → Val</div><div><b>GAG</b> → Glu</div><div><b>CAC</b> → His</div><div><b>CUG</b> → Leu</div>
+        <div><b>ACU</b> → Thr</div><div><b>CCU</b> → Pro</div><div><b>AAG</b> → Lys</div><div><b>GAU</b> → Asp</div>
+      </div>
+      <div id="quizCodon"></div>
+    </div>
+    <div id="vsBox" class="hidden">
+      <div class="vs">
+        <div class="side" style="border-color:rgba(244,114,182,.5)"><div class="big" style="color:var(--pink)">Glu</div><b>Glutamic acid</b><p class="small muted">Negatively charged · <b style="color:var(--text)">hydrophilic</b>. It's happy facing the watery inside of the cell.</p></div>
+        <div class="arrow">→</div>
+        <div class="side" style="border-color:rgba(251,146,60,.6)"><div class="big" style="color:var(--orange)">Val</div><b>Valine</b><p class="small muted">Nonpolar · <b style="color:var(--text)">hydrophobic</b>. It avoids water. And position 6 sits on the <b style="color:var(--text)">outside surface</b> of hemoglobin.</p></div>
+      </div>
+      <p class="mt12 muted">One amino acid out of 146 in the β chain. Everything else is identical. Can such a tiny change really matter? Test it in Step 2.</p>
+    </div>
+  </section>
+
+  <!-- STEP 2 mutation lab -->
+  <section class="card">
+    <div class="stephead"><div class="sn">2</div><div><h3>Mutation Lab: inside a red blood cell</h3><p class="small muted">Choose the amino acid at position 6, <b>make a prediction</b>, then run the low‑oxygen test.</p></div></div>
+    <div class="split">
+      <div>
+        <div class="cellstage"><canvas id="cellCanvas"></canvas>
+          <div class="labhud"><span class="pill">O₂ <b id="cO2">100%</b></span><span class="pill">Hb linked <b id="cPoly">0%</b></span><span class="pill">Cell <b id="cShape">Round</b></span></div>
+        </div>
+        <div class="ctrl mt12">
+          <label>Oxygen level <span id="cO2Val">100%</span></label>
+          <input type="range" id="cO2In" min="20" max="100" value="100" style="--c1:#7c3aed;--c2:#fb7185">
+        </div>
+      </div>
+      <div>
+        <div class="varpick" id="varPick"></div>
+        <div class="ctrl mt12">
+          <b style="font-size:14px">Your prediction at low O₂:</b>
+          <div class="poll" id="predPick" style="grid-template-columns:1fr 1fr 1fr;margin-top:8px">
+            <button data-p="round">Stays round</button><button data-p="crystal">Clumps, stays round</button><button data-p="sickle">Sickles</button>
+          </div>
+          <button class="btn primary mt12" id="runTest" disabled style="width:100%;justify-content:center">▶ Run low‑oxygen test</button>
+        </div>
+        <div class="result" id="varResult"></div>
+        <div class="legend mt12"><span><span class="dot" style="background:#22d3ee"></span>α subunit</span><span><span class="dot" style="background:#a78bfa"></span>β subunit</span><span><span class="dot" style="background:#ef4444"></span>O₂ on heme</span><span><span class="dot" style="background:#fb923c"></span>sticky Val patch</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 chain -->
+  <section class="card">
+    <div class="stephead"><div class="sn">3</div><div><h3>Build the chain of causation</h3><p class="small muted">Drag the cards (or use the arrows) to put the events in order from cause to effect, then check.</p></div></div>
+    <div class="chainlist" id="chainList"></div>
+    <div class="row mt12"><button class="btn primary" id="chainCheck">Check my chain</button><button class="btn sm" id="chainShuffle">Shuffle</button><span class="small muted" id="chainMsg"></span></div>
+  </section>
+
+  <!-- STEP 4 CER -->
+  <section class="card">
+    <div class="stephead"><div class="sn">4</div><div><h3>Explain it: Claim · Evidence · Reasoning</h3><p class="small muted">Answer the driving question. Tap evidence chips to add them. Your work saves automatically.</p></div></div>
+    <div class="dq" style="margin-top:0;margin-bottom:16px"><div class="qm">?</div><div><small>Driving question</small><p style="font-size:17px">How can a change in a single letter of DNA change the shape of an entire cell and make someone this sick?</p></div></div>
+    <div class="cer">
+      <div class="cerbox"><label><span class="tag" style="background:var(--cyan)">CLAIM</span>Answer the question in one sentence.<span class="wc" id="wcC">0 words</span></label><textarea id="cerC" placeholder="Jordan's symptoms are caused by…"></textarea></div>
+      <div class="cerbox"><label><span class="tag" style="background:var(--violet)">EVIDENCE</span>What data supports your claim?<span class="wc" id="wcE">0 words</span></label>
+        <div class="evbank" id="evBank"></div>
+        <textarea id="cerE" class="mt8" placeholder="• The microscope showed…"></textarea></div>
+      <div class="cerbox"><label><span class="tag" style="background:var(--pink)">REASONING</span>Connect the evidence to the science: sequence → shape → function.<span class="wc" id="wcR">0 words</span></label><textarea id="cerR" placeholder="This evidence shows that… because a protein's shape depends on…"></textarea></div>
+    </div>
+    <div class="row mt12"><button class="btn primary" id="cerCopy">⧉ Copy my CER</button><span class="saved" id="cerSaved">Copied ✓</span><span class="small muted">Paste it into Google Classroom or your lab notebook.</span></div>
+  </section>
+
+  <!-- STEP 5 transfer -->
+  <section class="card">
+    <div class="stephead"><div class="sn">5</div><div><h3>Beyond Jordan: transfer challenges</h3><p class="small muted">The same rule explains things you see every day. +20 XP each.</p></div></div>
+    <div class="tq" id="tq"></div>
+  </section>
+
+  <!-- Finale -->
+  <section class="card" id="finale">
+    <div class="eyebrow">The big idea</div>
+    <h2>Sequence → Shape → Function</h2>
+    <div class="bigidea">
+      <div style="color:var(--cyan)">DNA<small>GAG → GTG</small></div><span>→</span>
+      <div style="color:var(--violet)">Sequence<small>Glu → Val</small></div><span>→</span>
+      <div style="color:var(--pink)">Shape / Function<small>Hb forms fibers · cells sickle · flow blocked</small></div>
+    </div>
+    <div class="row mt20" style="justify-content:center">
+      <input class="text" id="certName" placeholder="Your name for the certificate" maxlength="40">
+      <button class="btn primary" id="certBtn">Generate certificate</button>
+    </div>
+    <div id="certOut"></div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <details class="teach">
+    <summary>For teachers: standards, flow, and tips</summary>
+    <p><b>NGSS HS‑LS1‑1:</b> Construct an explanation based on evidence for how the structure of DNA determines the structure of proteins, which carry out the essential functions of life. Also touches on HS‑LS3‑1/3‑2 (inherited variation) and the crosscutting concept <i>Structure and Function</i>.</p>
+    <ul>
+      <li><b>Suggested flow:</b> Tab 01 (≈20 min) → Tab 02 anchoring phenomenon + Notice/Wonder (≈15 min) → Tab 03 Enzyme Lab (≈20 min) → Tab 04 case resolution + CER (≈30 min).</li>
+      <li>Students can start with Tab 02 for a phenomenon-first launch. The hypothesis they lock in shows up again in Tab 04 so they can revise it.</li>
+      <li>Progress, notes, and CER drafts are saved in the student's browser on that device. The certificate (with XP and badges) works as a screenshot exit ticket.</li>
+      <li>Simulations are simplified models. A good discussion question: "What does this model get right, and what does it leave out?"</li>
+    </ul>
+    <p><button class="btn sm" id="resetAll">Reset all progress on this device</button></p>
+  </details>
+</footer>
+
+<!-- Overlays -->
+<div id="toasts"></div>
+<canvas id="confetti"></canvas>
+<div class="modal" id="badgeModal">
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><div><div class="eyebrow">Your collection</div><h2 style="margin:0">Badges</h2></div><button class="btn sm" id="closeBadges">Close ✕</button></div>
+    <div class="badges" id="badgeGrid"></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   CORE: state, XP, badges, toasts, sound, confetti
+===================================================================== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const KEY='proteinLab.v1';
+const S={xp:0,done:{},badges:{},ans:{},notes:[],hyp:'',poll:'',cer:{c:'',e:'',r:''},aaSeen:[],levelsSeen:[],clues:[],sound:true,name:''};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d) Object.assign(S,d);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+const RANKS=[[0,'Amino Acid'],[120,'Dipeptide'],[300,'Polypeptide'],[500,'Folded Protein'],[700,'Functional Protein'],[880,'Protein Master']];
+const TASKS={
+  concept:['bond','levels','aa5','cq0','cq1','cq2','cq3','cq4'],
+  phenomenon:['scope','compare','clues','nw','hyp','poll'],
+  example:['m1','m2','m3','m4','data5','lq0','lq1'],
+  apply:['spot','transcribe','codon0','varE','varV','varK','varD','chain','cer','tq0','tq1','tq2','tq3','tq4','tq5','tq6','tq7']
+};
+const BADGES={
+  bond:{n:'Bond Builder',d:'Formed a peptide bond',g:'C–N'},
+  shapes:{n:'Shape Shifter',d:'Explored all 4 levels',g:'4°'},
+  scout:{n:'R‑Group Scout',d:'Met 5 amino acids',g:'R'},
+  scholar:{n:'Concept Scholar',d:'Aced the concept check',g:'1°'},
+  scope:{n:'Microscopist',d:'Observed a blockage',g:'400×'},
+  detective:{n:'Case Detective',d:'Flipped every clue',g:'?!'},
+  denature:{n:'Denaturer',d:'Cooked an enzyme',g:'°C'},
+  enzyme:{n:'Enzyme Whisperer',d:'Finished every lab mission',g:'E'},
+  decoder:{n:'Gene Decoder',d:'Translated the mutation',g:'DNA'},
+  mutant:{n:'Mutation Master',d:'Tested all 4 variants',g:'Val'},
+  chain:{n:'Chain of Causation',d:'Ordered gene → symptoms',g:'→'},
+  master:{n:'Protein Master',d:'Finished the transfer challenges',g:'★'}
+};
+
+let actx=null;
+function sfx(type){
+  if(!S.sound) return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const t=actx.currentTime, notes={good:[523,659,784],bad:[220,180],badge:[523,659,784,1047],tick:[880],rank:[392,523,659,784,1047]}[type]||[660];
+    notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type==='bad'?'sawtooth':'triangle';o.frequency.value=f;
+      const st=t+i*(type==='tick'?0:.08);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(type==='bad'?.04:.09,st+.015);g.gain.exponentialRampToValueAtTime(.0001,st+.28);
+      o.connect(g);g.connect(actx.destination);o.start(st);o.stop(st+.3);});
+  }catch(e){}
+}
+function toast(html,x){
+  const el=document.createElement('div');el.className='toast';el.innerHTML=(x?`<span class="x">${x}</span>`:'')+`<span>${html}</span>`;
+  $('#toasts').appendChild(el);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400);},3200);
+}
+function rankOf(xp){let r=RANKS[0];for(const k of RANKS) if(xp>=k[0]) r=k;return r;}
+function updateXP(){
+  const r=rankOf(S.xp), i=RANKS.indexOf(r), next=RANKS[i+1];
+  $('#rankName').textContent=r[1];
+  $('#xpNum').textContent=S.xp+' XP';
+  $('#xpFill').style.width=(next?((S.xp-r[0])/(next[0]-r[0])*100):100)+'%';
+  $('#badgeCnt').textContent=Object.keys(S.badges).length;
+  for(const t in TASKS){const n=TASKS[t].filter(id=>S.done[id]).length;const b=$(`.tab[data-tab="${t}"] .tp i`);if(b)b.style.width=(n/TASKS[t].length*100)+'%';}
+}
+function award(id,xp,label){
+  if(S.done[id]) return false;
+  const before=rankOf(S.xp);
+  S.done[id]=true;S.xp+=xp;save();updateXP();
+  toast(label,'+'+xp+' XP');sfx('good');
+  Confetti.burst(innerWidth-120,60,24);
+  const after=rankOf(S.xp);
+  if(after!==before){setTimeout(()=>{toast('Rank up! You are now a <b>'+after[1]+'</b>','★');sfx('rank');Confetti.burst(innerWidth/2,innerHeight/3,140);},700);}
+  checkBadges();
+  return true;
+}
+function badge(id){
+  if(S.badges[id]) return;
+  S.badges[id]=Date.now();save();updateXP();
+  setTimeout(()=>{toast('Badge unlocked: <b>'+BADGES[id].n+'</b>','⬢');sfx('badge');Confetti.burst(innerWidth/2,innerHeight/2,90);},400);
+}
+function checkBadges(){
+  const d=S.done;
+  if(['cq0','cq1','cq2','cq3','cq4'].every(k=>d[k])) badge('scholar');
+  if(['m1','m2','m3','m4'].every(k=>d[k])) badge('enzyme');
+  if(['varE','varV','varK','varD'].every(k=>d[k])) badge('mutant');
+  if(['tq0','tq1','tq2','tq3','tq4','tq5','tq6','tq7'].filter(k=>d[k]).length>=6) badge('master');
+}
+function renderBadges(){
+  $('#badgeGrid').innerHTML=Object.entries(BADGES).map(([k,b])=>`<div class="badge ${S.badges[k]?'got':''}"><div class="hex">${b.g}</div><b>${b.n}</b><small>${b.d}</small></div>`).join('');
+}
+$('#badgeBtn').onclick=()=>{renderBadges();$('#badgeModal').classList.add('show');};
+$('#closeBadges').onclick=()=>$('#badgeModal').classList.remove('show');
+$('#badgeModal').onclick=e=>{if(e.target.id==='badgeModal')$('#badgeModal').classList.remove('show');};
+function setSndIcon(){$('#soundBtn').style.opacity=S.sound?1:.45;}
+$('#soundBtn').onclick=()=>{S.sound=!S.sound;save();setSndIcon();if(S.sound)sfx('tick');};
+$('#resetAll').onclick=()=>{if(confirm('Erase all progress, notes, and answers on this device?')){try{localStorage.removeItem(KEY);}catch(e){}location.reload();}};
+
+const Confetti=(()=>{
+  const cv=$('#confetti');let P=[];const cols=['#22d3ee','#a78bfa','#f472b6','#fbbf24','#34d399'];
+  return{
+    burst(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=150+Math.random()*420;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-200,r:3+Math.random()*4,c:cols[i%5],rot:Math.random()*6,vr:(Math.random()-.5)*12,life:1.6+Math.random()});}},
+    frame(dt){
+      if(!P.length){if(cv.width){cv.width=0;}return;}
+      const d=devicePixelRatio||1;if(cv.width!==innerWidth*d){cv.width=innerWidth*d;cv.height=innerHeight*d;}
+      const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,innerWidth,innerHeight);
+      P=P.filter(p=>(p.life-=dt)>0);
+      for(const p of P){p.vy+=600*dt;p.vx*=.99;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;c.save();c.globalAlpha=clamp(p.life,0,1);c.translate(p.x,p.y);c.rotate(p.rot);c.fillStyle=p.c;c.fillRect(-p.r,-p.r/2,p.r*2,p.r);c.restore();}
+    }
+  };
+})();
+
+function fit(cv){
+  const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,w=r.width,h=r.height;
+  if(w<4||h<4) return null;
+  const W=Math.round(w*d),H=Math.round(h*d);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  const ctx=cv.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return{ctx,w,h};
+}
+
+/* Generic quiz renderer */
+function makeQuiz(el,qs,prefix,xp){
+  el.innerHTML='';
+  qs.forEach((q,qi)=>{
+    const id=prefix+qi,box=document.createElement('div');box.className='q';
+    box.innerHTML=`<div class="q-head"><span class="q-num">${qi+1}</span><p>${q.q}</p></div><div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="opt-l">${'ABCD'[i]}</span><span>${o}</span></button>`).join('')}</div><div class="why"></div>`;
+    const lock=pick=>{$$('.opt',box).forEach(b=>{b.disabled=true;const i=+b.dataset.i;if(i===q.a)b.classList.add('right');else if(i===pick)b.classList.add('wrong');else b.classList.add('dimmed');});
+      const w=$('.why',box);w.innerHTML=(pick===q.a?'<b class="ok">Correct!</b> ':'<b class="no">Not quite.</b> ')+q.why;w.classList.add('show');};
+    $$('.opt',box).forEach(b=>b.onclick=()=>{const pick=+b.dataset.i;S.ans[id]=pick;save();lock(pick);if(pick===q.a){award(id,xp,'Correct!');if(q.onRight)q.onRight();}else{sfx('bad');if(q.onRight)q.onRight();}});
+    if(S.ans[id]!==undefined) lock(S.ans[id]);
+    el.appendChild(box);
+  });
+}
+
+/* =====================================================================
+   TABS
+===================================================================== */
+let activeTab='concept';
+function goTab(t){
+  activeTab=t;
+  $$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='p-'+t));
+  if(t==='apply') renderRevisit();
+  const top=$('#tabs').getBoundingClientRect().top+scrollY-80;
+  if(scrollY>top) scrollTo({top,behavior:'smooth'});
+  sfx('tick');
+}
+$$('.tab').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
+$$('[data-goto]').forEach(b=>b.onclick=()=>goTab(b.dataset.goto));
+
+/* =====================================================================
+   TAB 1 — CONCEPT
+===================================================================== */
+const AA={A:['Ala','Alanine','h'],R:['Arg','Arginine','+'],N:['Asn','Asparagine','p'],D:['Asp','Aspartic acid','-'],C:['Cys','Cysteine','c'],
+  E:['Glu','Glutamic acid','-'],Q:['Gln','Glutamine','p'],G:['Gly','Glycine','h'],H:['His','Histidine','+'],I:['Ile','Isoleucine','h'],
+  L:['Leu','Leucine','h'],K:['Lys','Lysine','+'],M:['Met','Methionine','h'],F:['Phe','Phenylalanine','h'],P:['Pro','Proline','h'],
+  S:['Ser','Serine','p'],T:['Thr','Threonine','p'],W:['Trp','Tryptophan','h'],Y:['Tyr','Tyrosine','p'],V:['Val','Valine','h']};
+const TYPE={h:{n:'Nonpolar · hydrophobic',c:'#fb923c'},p:{n:'Polar · hydrophilic',c:'#34d399'},'+':{n:'Positive charge',c:'#60a5fa'},'-':{n:'Negative charge',c:'#f472b6'},c:{n:'Sulfur · disulfide bridges',c:'#facc15'}};
+const FACT={
+  G:'The smallest amino acid. Its R group is just one H atom, so it fits into tight turns.',
+  A:'Small and nonpolar. One of the best at forming α‑helices.',
+  V:'Hydrophobic: it avoids water. <b style="color:var(--pink)">Remember this one. It matters in the case file.</b>',
+  L:'The most common amino acid in human proteins. Hydrophobic.',
+  I:'Hydrophobic. Same atoms as leucine, arranged differently.',
+  M:'Every protein starts with Met because the start codon AUG codes for it.',
+  F:'Big hydrophobic ring. People with the disorder PKU can\'t break it down.',
+  W:'The largest amino acid, with a double ring.',
+  P:'A rigid ring that kinks the chain. It often breaks up α‑helices.',
+  S:'Its –OH group can be tagged with phosphate to switch proteins on or off.',
+  T:'Polar –OH group. Like serine, it can act as an on/off switch.',
+  Y:'Polar ring with an –OH group. Your body uses it to make adrenaline and melanin.',
+  N:'Polar amide side chain that forms hydrogen bonds.',
+  Q:'Polar amide. A favorite fuel for cells in your gut.',
+  C:'Contains sulfur. Two cysteines can staple together into a <b>disulfide bridge</b>.',
+  K:'Positively charged. Forms ionic bonds with Asp and Glu.',
+  R:'Positively charged, and the longest charged side chain.',
+  H:'Can be positive or neutral. In hemoglobin, a histidine holds the iron of each heme.',
+  D:'Negatively charged. Often found in enzyme active sites.',
+  E:'Negatively charged and hydrophilic. <b style="color:var(--pink)">Remember this one. It matters in the case file.</b>'
+};
+// legend
+const legendHTML=Object.values(TYPE).map(t=>`<span><span class="dot" style="background:${t.c}"></span>${t.n}</span>`).join('');
+$('#aaLegend').innerHTML=legendHTML;
+$('#foldLegend').innerHTML=Object.values(TYPE).map(t=>`<span><span class="dot" style="background:${t.c}"></span>${t.n.split(' · ')[0]}</span>`).join('');
+// grid
+'GAVLIMFWPSTYNQCKRHDE'.split('').forEach(ch=>{
+  const a=AA[ch],b=document.createElement('button');b.className='aa'+(S.aaSeen.includes(ch)?' seen':'');b.style.setProperty('--c',TYPE[a[2]].c);
+  b.innerHTML=`<b>${ch}</b><small>${a[0]}</small>`;
+  b.onclick=()=>{
+    $$('.aa').forEach(x=>x.classList.remove('sel'));b.classList.add('sel','seen');
+    $('#aaDetail').innerHTML=`<div class="row"><b style="font-size:20px">${a[1]}</b><span class="chip mono">${a[0]} · ${ch}</span><span class="chip" style="color:${TYPE[a[2]].c};border-color:${TYPE[a[2]].c}">${TYPE[a[2]].n}</span></div><p class="muted mt8">${FACT[ch]}</p>`;
+    if(!S.aaSeen.includes(ch)){S.aaSeen.push(ch);save();}
+    if(S.aaSeen.length>=5){if(award('aa5',20,'R‑group scout: met 5 amino acids'))badge('scout');}
+    sfx('tick');
+  };
+  $('#aaGrid').appendChild(b);
+});
+// anatomy
+const PARTS={
+  amine:'<b style="color:#60a5fa">Amino group (–NH₂).</b> Every amino acid has one. It bonds to the carboxyl group of the next amino acid.',
+  alpha:'<b>Central (alpha) carbon.</b> The hub that holds the other four groups: amino, carboxyl, a hydrogen, and the R group.',
+  carboxyl:'<b style="color:#f472b6">Carboxyl group (–COOH).</b> Its –OH leaves as part of a water molecule when a peptide bond forms.',
+  r:'<b style="color:#fbbf24">R group (side chain).</b> The only part that differs among the 20 amino acids. Its chemistry (hydrophobic, polar, or charged) drives folding.'
+};
+$$('.aa-part').forEach(g=>g.onclick=()=>{$$('.aa-part').forEach(x=>x.classList.remove('on'));g.classList.add('on');$('#partInfo').innerHTML=PARTS[g.dataset.part];sfx('tick');});
+// bond builder
+$('#bondBtn').onclick=()=>{
+  const st=$('#bondStage');if(st.classList.contains('bonded'))return;
+  st.classList.add('hl');sfx('tick');
+  setTimeout(()=>{st.classList.add('bonded');},650);
+  setTimeout(()=>{st.classList.add('wgone');if(award('bond',30,'Peptide bond formed + H₂O released'))badge('bond');},2600);
+};
+$('#bondReset').onclick=()=>{$('#bondStage').classList.remove('bonded','hl','wgone');};
+
+/* ---------- Four-level fold canvas ---------- */
+const LEVELS={
+  1:{t:'Primary structure',d:'The exact <b>order</b> of amino acids in the chain, like letters spelling a word. The gene sets this order: DNA → mRNA → amino acid sequence.',held:'Peptide bonds: strong covalent bonds linking each amino acid to the next.',ana:'Letters in a sentence. Change one letter and SHAPE becomes SHAVE.',ex:'Hemoglobin\'s β chain has 146 amino acids and begins V‑H‑L‑T‑P‑E‑E‑K…'},
+  2:{t:'Secondary structure',d:'Short sections of the chain twist into <b>α‑helices</b> (coils) or fold back and forth into <b>β‑pleated sheets</b>.',held:'Hydrogen bonds between backbone atoms (C=O of one amino acid and N–H of another). R groups are not involved yet.',ana:'A coiled phone cord (helix) and a folded paper fan (sheet).',ex:'The keratin in your hair is mostly α‑helices. Silk is mostly β‑sheets.'},
+  3:{t:'Tertiary structure',d:'The whole chain folds into one specific <b>3‑D shape</b>. Hydrophobic R groups tuck inside, away from water, and hydrophilic ones face outward.',held:'R‑group interactions: hydrophobic interactions, H‑bonds, ionic bonds, and disulfide (S–S) bridges.',ana:'Origami: the same folds in the same order always make the same crane.',ex:'Enzymes such as amylase fold so that a pocket, the active site, fits one specific molecule.'},
+  4:{t:'Quaternary structure',d:'Two or more folded chains (<b>subunits</b>) lock together into one working protein. Not every protein has this level.',held:'The same R‑group interactions, now acting between separate chains.',ana:'Puzzle pieces that only make the picture once they snap together.',ex:'Hemoglobin is made of 2 α + 2 β chains. Each chain holds a heme with an iron atom that binds one O₂, so one hemoglobin carries 4 O₂.'}
+};
+const Fold=(()=>{
+  const SEQ='MKVLAEGHLTSCIAEFVKDLGNPTVKIYCEALWSRFDGLV',N=SEQ.length,HX=1.745;
+  const beads=[...SEQ].map((ch,i)=>({ch,t:AA[ch][2],x:-1.5+i*3/(N-1),y:0,z:0}));
+  const L={};
+  // primary
+  L[1]=[];for(let i=0;i<N;i++)L[1].push([-1.5+i*3/(N-1),0.1*Math.sin(i*.6),0]);
+  // secondary
+  L[2]=[];for(let i=0;i<16;i++)L[2].push([-1.4+i*.12,-.42+.2*Math.sin(i*HX),Math.cos(i*HX)]);
+  {const sx=L[2][15][0],sy=L[2][15][1];for(let j=0;j<4;j++){const t=(j+1)/5;L[2].push([lerp(sx,1.25,t)+.15*Math.sin(Math.PI*t),lerp(sy,.22,t)-.1*Math.sin(Math.PI*t),0]);}}
+  for(let k=0;k<10;k++)L[2].push([1.25-k*.27,.22+(k%2?.05:-.05),0]);
+  for(let k=0;k<10;k++)L[2].push([-1.18+k*.27,.62+(k%2?-.05:.05),0]);
+  // tertiary
+  L[3]=[];{const A=[-.75,-.55],B=[.3,-.05],dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len;
+    for(let i=0;i<16;i++){const t=i/15,s=.15*Math.sin(i*HX);L[3].push([A[0]+dx*t+nx*s,A[1]+dy*t+ny*s,Math.cos(i*HX)]);}
+    for(let j=0;j<4;j++){const t=(j+1)/5;L[3].push([lerp(B[0],.72,t)+.28*Math.sin(Math.PI*t),lerp(B[1],.12,t)-.05*Math.sin(Math.PI*t),0]);}
+    for(let k=0;k<10;k++){const t=k/9;L[3].push([lerp(.72,-.55,t),lerp(.12,.3,t)+(k%2?.04:-.04),0]);}
+    for(let k=0;k<10;k++){const t=k/9;L[3].push([lerp(-.5,.7,t),lerp(.58,.42,t)+(k%2?-.04:.04),0]);}}
+  const Q=[[-.72,-.45,1,1],[.72,-.45,-1,1],[-.72,.45,1,-1],[.72,.45,-1,-1]];
+  const sub=q=>L[3].map(p=>[p[0]*.5*q[2]+q[0],p[1]*.5*q[3]+q[1],p[2]]);
+  L[4]=sub(Q[0]);const ghosts=[sub(Q[1]),sub(Q[2]),sub(Q[3])];
+  const gcol=['#a78bfa','#a78bfa','#22d3ee'],glab=['β₁','β₂','α₂'];
+  let level=1,changeT=0,time=0,rs=1,quatA=0,secA=0,tertA=0,mouse=null;
+  const cv=$('#foldCanvas'),tip=$('#foldTip');
+  cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mouse={x:e.clientX-r.left,y:e.clientY-r.top};});
+  cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();mouse={x:e.clientX-r.left,y:e.clientY-r.top};});
+  cv.addEventListener('pointerleave',()=>{mouse=null;});
+  function setLevel(l){
+    level=l;changeT=time;
+    $$('.lvl').forEach(b=>{b.classList.toggle('on',+b.dataset.l===l);if(S.levelsSeen.includes(+b.dataset.l))b.classList.add('seen');});
+    const d=LEVELS[l];
+    $('#lvlInfo').innerHTML=`<h3>${d.t}</h3><p class="muted">${d.d}</p><div class="kv"><div><b>Held together by</b>${d.held}</div><div><b>Analogy</b>${d.ana}</div><div><b>Real example</b>${d.ex}</div></div>`;
+    if(!S.levelsSeen.includes(l)){S.levelsSeen.push(l);save();}
+    $$('.lvl').forEach(b=>{if(S.levelsSeen.includes(+b.dataset.l))b.classList.add('seen');});
+    if(S.levelsSeen.length>=4){if(award('levels',40,'Explored all four levels of structure'))badge('shapes');}
+  }
+  $$('.lvl').forEach(b=>b.onclick=()=>{stopAuto();setLevel(+b.dataset.l);sfx('tick');});
+  let auto=null;function stopAuto(){if(auto){clearInterval(auto);auto=null;$('#autoFold').textContent='▶ Fold it!';}}
+  $('#autoFold').onclick=()=>{if(auto){stopAuto();return;}let l=1;setLevel(1);$('#autoFold').textContent='❚❚ Pause';auto=setInterval(()=>{l++;if(l>4){stopAuto();return;}setLevel(l);sfx('tick');},2600);};
+  function path(ctx,pts){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;ctx.quadraticCurveTo(pts[i][0],pts[i][1],mx,my);}ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);}
+  function bead(ctx,x,y,r,col,alpha){
+    ctx.globalAlpha=alpha;const g=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.25,col);g.addColorStop(1,shade(col));
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  }
+  function shade(hex){const n=parseInt(hex.slice(1),16);const r=(n>>16)*.45,g=(n>>8&255)*.45,b=(n&255)*.45;return`rgb(${r|0},${g|0},${b|0})`;}
+  setLevel(1);
+  return{frame(dt){
+    const f=fit(cv);if(!f)return;const{ctx,w,h}=f;time+=dt;
+    const unit=Math.min(w/3.3,h/2.1),cx=w/2,cy=h/2,M=(x,y)=>[cx+x*unit,cy+y*unit];
+    const tgt=L[level],k=1-Math.pow(.025,dt);
+    beads.forEach((b,i)=>{if(time-changeT<i*.018)return;const t=tgt[i];const wig=.006;b.x+=(t[0]+wig*Math.sin(time*2.1+i)-b.x)*k;b.y+=(t[1]+wig*Math.cos(time*1.7+i*1.3)-b.y)*k;b.z+=(t[2]-b.z)*k;});
+    const ek=1-Math.pow(.05,dt);
+    rs+=(({1:1,2:.9,3:.85,4:.55})[level]-rs)*ek;quatA+=((level===4?1:0)-quatA)*ek;secA+=((level===2?1:0)-secA)*ek;tertA+=((level===3?1:0)-tertA)*ek;
+    ctx.clearRect(0,0,w,h);
+    const pts=beads.map(b=>M(b.x,b.y));
+    // folded glow
+    if(tertA>.02||quatA>.02){
+      const blobs=quatA>.5?Q.map(q=>M(q[0]+.03,q[1]+.03)):[M(.03,.03)];const rr=unit*(quatA>.5?.48:.95);
+      blobs.forEach((c,i)=>{const g=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],rr);const col=i===0?'34,211,238':(i===3?'34,211,238':'167,139,250');g.addColorStop(0,`rgba(${col},${.16*Math.max(tertA,quatA)})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(c[0],c[1],rr,0,Math.PI*2);ctx.fill();});
+    }
+    // ghosts (quaternary)
+    if(quatA>.01){
+      ghosts.forEach((gp,gi)=>{
+        const gpts=gp.map((p,i)=>M(p[0]+.005*Math.sin(time*2+i),p[1]+.005*Math.cos(time*1.6+i)));
+        ctx.globalAlpha=quatA*.85;ctx.strokeStyle=gcol[gi];ctx.lineWidth=2.5;ctx.shadowColor=gcol[gi];ctx.shadowBlur=10;path(ctx,gpts);ctx.stroke();ctx.shadowBlur=0;
+        gpts.forEach((p,i)=>bead(ctx,p[0],p[1],unit*.05*.55*(1+.2*gp[i][2]),gcol[gi],quatA*.9));
+      });
+      // hemes
+      Q.forEach((q,i)=>{const c=M(q[0]+(q[2]>0?.12:-.12),q[1]+.02);const pulse=1+.12*Math.sin(time*3+i);ctx.globalAlpha=quatA;
+        const g=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],unit*.09*pulse);g.addColorStop(0,'rgba(255,90,90,1)');g.addColorStop(.5,'rgba(239,68,68,.6)');g.addColorStop(1,'rgba(239,68,68,0)');
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(c[0],c[1],unit*.09*pulse,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#fff';ctx.font=`700 ${Math.max(9,unit*.055)}px JetBrains Mono`;ctx.textAlign='center';ctx.fillText('Fe',c[0],c[1]+4);
+      });
+      ctx.globalAlpha=quatA;ctx.font=`700 ${Math.max(12,unit*.09)}px Outfit`;ctx.textAlign='center';
+      [['α₁','#22d3ee',Q[0]],['β₁','#a78bfa',Q[1]],['β₂','#a78bfa',Q[2]],['α₂','#22d3ee',Q[3]]].forEach(([t,c,q])=>{const p=M(q[0]+(q[2]>0?-.48:.48),q[1]+(q[3]>0?-.36:.38));ctx.fillStyle=c;ctx.fillText(t,p[0],p[1]);});
+      const hp=M(0,0);ctx.fillStyle='#fca5a5';ctx.font=`600 ${Math.max(10,unit*.06)}px JetBrains Mono`;ctx.fillText('heme + Fe → binds O₂',hp[0],hp[1]+4);
+      ctx.globalAlpha=1;
+    }
+    // H-bonds
+    if(secA>.02){
+      ctx.globalAlpha=secA*.7;ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.2;ctx.setLineDash([3,4]);
+      for(let i=0;i<12;i++){ctx.beginPath();ctx.moveTo(pts[i][0],pts[i][1]);ctx.lineTo(pts[i+4][0],pts[i+4][1]);ctx.stroke();}
+      for(let k2=0;k2<10;k2+=2){const a=pts[29-k2],b=pts[30+k2];ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+      ctx.setLineDash([]);ctx.globalAlpha=1;
+    }
+    // backbone
+    const grd=ctx.createLinearGradient(pts[0][0],0,pts[N-1][0]+1,0);grd.addColorStop(0,'#22d3ee');grd.addColorStop(.5,'#a78bfa');grd.addColorStop(1,'#f472b6');
+    ctx.strokeStyle=level===4?'#22d3ee':grd;ctx.lineWidth=3;ctx.shadowColor='#a78bfa';ctx.shadowBlur=12;path(ctx,pts);ctx.stroke();ctx.shadowBlur=0;
+    // disulfide
+    const sA=Math.max(tertA,quatA);
+    if(sA>.02){const a=pts[11],b=pts[28];ctx.globalAlpha=sA;ctx.strokeStyle='#facc15';ctx.lineWidth=3;ctx.setLineDash([6,4]);ctx.shadowColor='#facc15';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);ctx.shadowBlur=0;ctx.globalAlpha=1;}
+    // beads (draw back-to-front by z)
+    const order=beads.map((b,i)=>i).sort((a,b)=>beads[a].z-beads[b].z);
+    let hov=-1,hd=1e9;
+    order.forEach(i=>{const b=beads[i],p=pts[i],r=unit*.05*rs*(1+.22*b.z);bead(ctx,p[0],p[1],r,TYPE[b.t].c,.75+.25*(b.z+1)/2);
+      if(mouse){const d=Math.hypot(mouse.x-p[0],mouse.y-p[1]);if(d<Math.max(r*1.6,10)&&d<hd){hd=d;hov=i;}}});
+    if(level===1&&unit>120){ctx.font=`600 ${Math.max(8,unit*.042)}px JetBrains Mono`;ctx.textAlign='center';ctx.fillStyle='rgba(7,16,42,.9)';beads.forEach((b,i)=>ctx.fillText(b.ch,pts[i][0],pts[i][1]+unit*.016));}
+    // labels
+    ctx.textAlign='center';
+    if(secA>.05){ctx.globalAlpha=secA;ctx.font=`700 ${Math.max(12,unit*.085)}px Outfit`;ctx.fillStyle='#22d3ee';let p=M(-.5,-.78);ctx.fillText('α‑helix',p[0],p[1]);ctx.fillStyle='#f472b6';p=M(.05,.92);ctx.fillText('β‑pleated sheet',p[0],p[1]);
+      ctx.font=`500 ${Math.max(10,unit*.055)}px JetBrains Mono`;ctx.fillStyle='#e0f2fe';p=M(1.0,-.62);ctx.fillText('- - - hydrogen bonds',p[0],p[1]);ctx.globalAlpha=1;}
+    if(tertA>.05){ctx.globalAlpha=tertA;ctx.font=`600 ${Math.max(10,unit*.06)}px JetBrains Mono`;ctx.fillStyle='#facc15';const a=pts[11],b=pts[28];ctx.fillText('S–S bridge',(a[0]+b[0])/2-unit*.28,(a[1]+b[1])/2);
+      ctx.fillStyle='#a3acd1';let p=M(0,.92);ctx.fillText('one compact 3‑D shape, held by R‑group interactions',p[0],p[1]);ctx.globalAlpha=1;}
+    if(level===1){ctx.font=`600 ${Math.max(10,unit*.06)}px JetBrains Mono`;ctx.fillStyle='#a3acd1';let p=M(-1.5,-.3);ctx.textAlign='left';ctx.fillText('N‑terminus',p[0],p[1]);p=M(1.5,-.3);ctx.textAlign='right';ctx.fillText('C‑terminus',p[0],p[1]);ctx.textAlign='center';p=M(0,.5);ctx.fillText('peptide bonds link each bead to the next',p[0],p[1]);}
+    // tooltip
+    if(hov>=0){const b=beads[hov],p=pts[hov],a=AA[b.ch];tip.style.left=p[0]+'px';tip.style.top=p[1]+'px';tip.style.opacity=1;
+      tip.innerHTML=`<b>${a[1]}</b> <span class="mono" style="color:${TYPE[b.t].c}">${a[0]}</span> · #${hov+1}<br><span style="color:${TYPE[b.t].c}">${TYPE[b.t].n}</span>`;
+      ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1],unit*.05*rs*1.5,0,Math.PI*2);ctx.stroke();}
+    else tip.style.opacity=0;
+  }};
+})();
+
+makeQuiz($('#quizConcept'),[
+  {q:'Which level of protein structure is determined <i>directly</i> by the DNA sequence of a gene?',o:['Primary: the amino acid sequence','Secondary: helices and sheets','Tertiary: the overall 3‑D fold','Quaternary: multiple subunits'],a:0,why:'Codons in the gene (via mRNA) specify the order of amino acids. That order is the primary structure. The higher levels form on their own because of the chemistry of that sequence.'},
+  {q:'α‑helices and β‑pleated sheets are held together mainly by…',o:['Peptide bonds between R groups','Hydrogen bonds between backbone atoms','Disulfide bridges','Ionic bonds between charged R groups'],a:1,why:'Secondary structure comes from hydrogen bonds between the C=O and N–H groups of the backbone. R‑group interactions drive tertiary structure.'},
+  {q:'In a protein dissolved in the watery cytoplasm, where do hydrophobic R groups usually end up?',o:['On the outer surface, touching water','Buried in the interior core','Attached to DNA','Broken off by water'],a:1,why:'Hydrophobic ("water‑fearing") R groups cluster in the core, away from water, much like oil droplets. This hydrophobic effect is a major force in folding. <b>Keep this in mind for Jordan\'s case!</b>'},
+  {q:'Hemoglobin is made of four polypeptide chains (2 α + 2 β). This is an example of…',o:['Primary structure','Secondary structure','Tertiary structure','Quaternary structure'],a:3,why:'Quaternary structure means two or more polypeptide subunits assembled into one functional protein.'},
+  {q:'An enzyme is heated to 70 °C and <b>denatures</b>. Which statement is TRUE?',o:['Its amino acid sequence is scrambled','Its 3‑D shape is lost, but the sequence of amino acids is unchanged','It becomes a different protein with a new function','Its peptide bonds all break'],a:1,why:'Heat breaks the weak bonds that hold the fold (H‑bonds, ionic, hydrophobic), but not the strong covalent peptide bonds. The sequence stays the same, the shape is gone, and so is the function.'}
+],'cq',20);
+
+/* =====================================================================
+   TAB 2 — PHENOMENON
+===================================================================== */
+function drawRBC(ctx,r,s){
+  ctx.beginPath();const K=40;
+  for(let k=0;k<=K;k++){const t=k/K*Math.PI*2,u=Math.cos(t),v=Math.sin(t);const a=1+.6*s,b=.92-.62*s;let x=u*a,y=v*b*(1-.6*s*u*u);y+=s*.55*u*u-s*.25;k?ctx.lineTo(x*r,y*r):ctx.moveTo(x*r,y*r);}
+  ctx.closePath();
+  const g=ctx.createRadialGradient(0,-r*.05*s,r*.05,0,0,r*1.1);
+  g.addColorStop(0,s<.5?'rgba(255,150,160,.9)':'#c81e3a');g.addColorStop(.38,'#e0253f');g.addColorStop(.85,'#b5162f');g.addColorStop(1,'#7d0c20');
+  ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=`rgba(${120-40*s},10,30,.9)`;ctx.lineWidth=1.2;ctx.stroke();
+}
+const Scope=(()=>{
+  const cv=$('#scopeCanvas');let sample='jordan',o2=100,cells=[],spawnT=0,exits=[],time=0,uiT=0,sawCrisis=0,tissue=[];
+  for(let i=0;i<70;i++)tissue.push({x:Math.random(),y:Math.random(),r:.03+Math.random()*.05,a:Math.random()*6});
+  $$('#sampleSeg button').forEach(b=>b.onclick=()=>{$$('#sampleSeg button').forEach(x=>x.classList.toggle('on',x===b));sample=b.dataset.s;sfx('tick');});
+  $('#o2').oninput=e=>{o2=+e.target.value;$('#o2Val').textContent=o2+'%';};
+  return{frame(dt){
+    const f=fit(cv);if(!f)return;const{ctx,w,h}=f;time+=dt;
+    const base=h*.34,cyF=x=>h/2+Math.sin(x/w*Math.PI*2)*h*.04,xn=w*.58,hw=x=>base*(1-.6*Math.exp(-Math.pow((x-xn)/(w*.09),2)));
+    const r=clamp(h*.05,10,19),v0=w*.12;
+    // spawn
+    spawnT-=dt;
+    if(spawnT<=0&&cells.length<80){spawnT=.2+Math.random()*.08;const v=(Math.random()*2-1)*.9;
+      const yy=cyF(0)+v*(hw(0)-r);if(!cells.some(c=>c.x<r*2.4&&Math.abs(c.yy-yy)<r*1.8))
+        cells.push({x:-r,v,s:0,th:30+Math.random()*45,ang:(Math.random()-.5)*.6,spin:(Math.random()-.5)*.6,stuck:false,spd:v0,yy});}
+    // update
+    let sick=0,stuckN=0;
+    for(const c of cells){
+      const want=(sample==='jordan'&&o2<c.th)?1:0;
+      c.s+=(want-c.s)*dt*(want?.7:.45);c.s=clamp(c.s,0,1);
+      if(c.stuck&&c.s<.35)c.stuck=false;
+      const nar=1-hw(c.x)/base;
+      if(!c.stuck&&c.s>.6&&Math.abs(c.x-xn)<w*.05&&Math.random()<dt*1.4*c.s)c.stuck=true;
+      c.spd=c.stuck?0:v0*(1+.7*nar)*(1-.3*c.s);
+    }
+    for(const a of cells){if(a.stuck)continue;
+      for(const b of cells){if(a===b)continue;const dx=b.x-a.x;if(dx<=0||dx>r*2.2)continue;
+        if(Math.abs(b.yy-a.yy)<r*1.6&&b.spd<a.spd){a.spd=Math.max(0,b.spd*.9);a.v+=(a.yy>=b.yy?1:-1)*.5*dt;
+          if(a.s>.6&&b.stuck&&Math.random()<dt*.8)a.stuck=true;}}
+      a.v=clamp(a.v,-1,1);}
+    for(const c of cells){c.x+=c.spd*dt;c.ang+=c.spin*dt*(c.stuck?0:1);c.yy=cyF(c.x)+c.v*(hw(c.x)-r*(1-.4*c.s));if(c.s>.5)sick++;if(c.stuck)stuckN++;}
+    cells=cells.filter(c=>{if(c.x>w+r*2){exits.push(time);return false;}return true;});
+    exits=exits.filter(t=>time-t<5);
+    // draw tissue
+    ctx.fillStyle='#1c0810';ctx.fillRect(0,0,w,h);
+    for(const t of tissue){ctx.beginPath();ctx.ellipse(t.x*w,t.y*h,t.r*w,t.r*w*.7,t.a,0,Math.PI*2);ctx.fillStyle='rgba(130,40,70,.18)';ctx.fill();ctx.strokeStyle='rgba(244,114,182,.10)';ctx.stroke();
+      ctx.beginPath();ctx.arc(t.x*w,t.y*h,t.r*w*.18,0,Math.PI*2);ctx.fillStyle='rgba(167,139,250,.16)';ctx.fill();}
+    // vessel
+    const top=[],bot=[];for(let x=-10;x<=w+10;x+=8){top.push([x,cyF(x)-hw(x)]);bot.push([x,cyF(x)+hw(x)]);}
+    ctx.beginPath();top.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));for(let i=bot.length-1;i>=0;i--)ctx.lineTo(bot[i][0],bot[i][1]);ctx.closePath();
+    const vg=ctx.createLinearGradient(0,h*.15,0,h*.85);vg.addColorStop(0,'rgba(255,190,170,.10)');vg.addColorStop(.5,'rgba(255,215,190,.16)');vg.addColorStop(1,'rgba(255,190,170,.10)');ctx.fillStyle=vg;ctx.fill();
+    ctx.strokeStyle='rgba(244,114,182,.75)';ctx.lineWidth=3;ctx.shadowColor='#f472b6';ctx.shadowBlur=12;
+    [top,bot].forEach(arr=>{ctx.beginPath();arr.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();});ctx.shadowBlur=0;
+    // cells
+    for(const c of cells){ctx.save();ctx.translate(c.x,c.yy);ctx.rotate(c.ang);drawRBC(ctx,r,c.s);ctx.restore();
+      if(c.stuck){ctx.strokeStyle='rgba(251,113,133,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(c.x,c.yy,r*1.5,0,Math.PI*2);ctx.stroke();}}
+    // narrow label
+    ctx.fillStyle='rgba(255,220,230,.55)';ctx.font='600 11px JetBrains Mono';ctx.textAlign='center';ctx.fillText('NARROW CAPILLARY',xn,cyF(xn)-hw(xn)-12);
+    // flow arrow
+    ctx.fillText('FLOW →',w*.12,cyF(w*.12)+hw(w*.12)+18);
+    // UI
+    uiT-=dt;if(uiT<=0){uiT=.25;
+      const sp=cells.length?Math.round(sick/cells.length*100):0,flow=Math.round(exits.length*12),fr=clamp(flow/270,0,1),del=Math.round(fr*(.3+.7*o2/100)*100);
+      $('#mSick').textContent=sp+'%';$('#bSick').style.width=sp+'%';
+      $('#mFlow').textContent=time>6?flow+' cells/min':'measuring…';$('#bFlow').style.width=(time>6?fr*100:50)+'%';
+      $('#mDel').textContent=time>6?del+'%':'…';$('#bDel').style.width=(time>6?del:50)+'%';
+      const crisis=stuckN>=3;$('#scopeAlert').classList.toggle('show',crisis);
+      if(crisis){sawCrisis+=.25;$('#scopeMsg').innerHTML='<b style="color:var(--red)">Sickled cells are stiff and jam the narrow capillary.</b> Blood (and oxygen) can\'t get through. Doctors call this a <b>vaso‑occlusive crisis</b>.';}
+      else if(sample==='typical'&&o2<50){$('#scopeMsg').innerHTML='Typical cells stay round and flexible, even at low oxygen. They squeeze through the narrow section easily.';
+        if(time>3) award('compare',20,'Compared typical blood at low O₂');}
+      else if(sample==='jordan'&&o2<75&&sp>0){$('#scopeMsg').innerHTML='Jordan\'s cells are starting to bend into crescents…';}
+      else $('#scopeMsg').innerHTML='Tip: slide the oxygen down to "Mountain race" levels and watch the narrow section.';
+      if(sawCrisis>=2){if(award('scope',40,'Observed a sickle‑cell blockage'))badge('scope');}
+    }
+  }};
+})();
+// clues
+$$('#clues .clue').forEach((c,i)=>{if(S.clues.includes(i))c.classList.add('flip');c.onclick=()=>{c.classList.toggle('flip');sfx('tick');if(!S.clues.includes(i)){S.clues.push(i);save();}
+  if(S.clues.length>=4){if(award('clues',40,'All clues examined'))badge('detective');}};});
+// notice/wonder
+function renderNotes(){
+  ['n','w'].forEach(t=>{const box=$('#'+t+'List');box.innerHTML='';S.notes.forEach((n,i)=>{if(n.t!==t)return;const d=document.createElement('div');d.className='note '+t;d.textContent=n.x;const x=document.createElement('button');x.textContent='✕';x.title='Remove';x.onclick=()=>{S.notes.splice(i,1);save();renderNotes();};d.appendChild(x);box.appendChild(d);});});
+  const nn=S.notes.filter(n=>n.t==='n').length,nw=S.notes.filter(n=>n.t==='w').length;if(nn>=2&&nw>=2)award('nw',30,'Notice & Wonder board complete');
+}
+['n','w'].forEach(t=>{const inp=$('#'+t+'In'),add=()=>{const v=inp.value.trim();if(!v)return;S.notes.push({t,x:v});save();inp.value='';renderNotes();sfx('tick');};
+  $('#'+t+'Add').onclick=add;inp.onkeydown=e=>{if(e.key==='Enter')add();};});
+$$('.starters').forEach(s=>$$('button',s).forEach(b=>b.onclick=()=>{const i=$('#'+s.dataset.for);i.value=b.textContent.replace('…',' ');i.focus();}));
+renderNotes();
+// poll + hypothesis
+function renderPoll(){$$('#poll button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.poll));if(S.poll)$('#pollMsg').innerHTML='You chose: <b style="color:var(--text)">'+S.poll+'</b>. We\'ll check this in Tab 04.';}
+$$('#poll button').forEach(b=>b.onclick=()=>{S.poll=b.dataset.v;save();renderPoll();award('poll',10,'Prediction recorded');});
+renderPoll();
+$('#hypIn').value=S.hyp;
+$('#hypSave').onclick=()=>{const v=$('#hypIn').value.trim();if(v.split(/\s+/).length<5){toast('Write at least a full sentence first.','!');sfx('bad');return;}S.hyp=v;save();$('#hypSaved').classList.add('show');setTimeout(()=>$('#hypSaved').classList.remove('show'),1800);award('hyp',30,'Hypothesis locked in');};
+
+/* =====================================================================
+   TAB 3 — ENZYME LAB
+===================================================================== */
+const Lab=(()=>{
+  const ENZ={
+    amylase:{n:'Salivary Amylase',home:'Your mouth · pH ~7 · 37 °C',optT:37,optPH:6.8,phW:1.7,den:50,c:'#22d3ee',kind:'starch',sub:'starch',prod:'maltose'},
+    pepsin:{n:'Pepsin',home:'Your stomach · pH ~2 · 37 °C',optT:37,optPH:2,phW:1.3,den:52,c:'#f472b6',kind:'protein',sub:'protein',prod:'peptides'},
+    thermo:{n:'Hot‑Spring Amylase',home:'Heat‑loving bacteria · ~80 °C',optT:80,optPH:6.5,phW:1.8,den:95,c:'#fbbf24',kind:'starch',sub:'starch',prod:'maltose'}
+  };
+  let key='amylase',T=37,pH=7,damage=0,wasDen=false,subs=[],prods=[],bound=null,proc=0,total=0,time=0,uiT=0,ang=0,rings=[],axis='T',showModel=false;
+  const data={amylase:[],pepsin:[],thermo:[]};
+  const chainSeed=[...Array(40)].map((_,i)=>.7*Math.sin(i*.42)+.3*Math.sin(i*.85+1));
+  const e=()=>ENZ[key];
+  const sT=(t,z)=>1/(1+Math.exp((t-z.den)/2.5)),kin=(t,z)=>t>=z.optT?1:Math.exp((t-z.optT)/16),sP=(p,z)=>Math.exp(-Math.pow((p-z.optPH)/z.phW,2));
+  const shape=()=>(1-damage)*sT(T,e())*sP(pH,e()),act=()=>shape()*kin(T,e());
+  // UI
+  $('#enzPick').innerHTML=Object.entries(ENZ).map(([k,z])=>`<button class="enz ${k===key?'on':''}" data-k="${k}" style="--c:${z.c}"><b>${z.n}</b><small>${z.home}</small><small style="color:${z.c}">${z.sub} → ${z.prod}</small></button>`).join('');
+  $$('#enzPick .enz').forEach(b=>b.onclick=()=>{key=b.dataset.k;damage=0;wasDen=false;bound=null;subs=[];$$('#enzPick .enz').forEach(x=>x.classList.toggle('on',x===b));drawGraph();sfx('tick');});
+  $('#tIn').oninput=ev=>{T=+ev.target.value;$('#tVal').textContent=T+'°C';};
+  $('#phIn').oninput=ev=>{pH=+ev.target.value;$('#phVal').textContent=pH.toFixed(1);};
+  $('#freshBtn').onclick=()=>{damage=0;wasDen=false;bound=null;sfx('tick');toast('A fresh batch of enzyme was added.','↻');};
+  $$('#axisSeg button').forEach(b=>b.onclick=()=>{axis=b.dataset.a;$$('#axisSeg button').forEach(x=>x.classList.toggle('on',x===b));drawGraph();});
+  $('#modelBtn').onclick=()=>{showModel=!showModel;$('#modelBtn').textContent=showModel?'Hide model curve':'Show model curve';drawGraph();};
+  $('#clearBtn').onclick=()=>{data[key]=[];drawGraph();};
+  const MISS=[
+    {id:'m1',t:'Find amylase\'s sweet spot',d:'Record amylase data at the temperature and pH where it works fastest.'},
+    {id:'m2',t:'Cook it, then cool it',d:'Heat any enzyme until it denatures, then cool it back to 37 °C. Does it recover?'},
+    {id:'m3',t:'Stomach acid specialist',d:'Record pepsin working at over 70% rate. (Hint: where does pepsin live?)'},
+    {id:'m4',t:'Survive the hot spring',d:'Record the Hot‑Spring Amylase working at over 70% rate at 70 °C or higher.'}
+  ];
+  function renderMissions(){$('#missions').innerHTML=MISS.map(m=>`<div class="mission ${S.done[m.id]?'done':''}"><span class="ck">✓</span><div><b>${m.t}</b><p>${m.d}</p></div></div>`).join('')+
+    `<div class="mission ${S.done.data5?'done':''}"><span class="ck">✓</span><div><b>Data collector</b><p>Record at least 5 data points. (${Object.values(data).reduce((a,b)=>a+b.length,0)}/5)</p></div></div>`;}
+  renderMissions();
+  $('#recBtn').onclick=()=>{
+    const rate=Math.round(clamp(act()*100*(1+(Math.random()-.5)*.04),0,100));
+    data[key].push({T,pH,rate});drawGraph();sfx('tick');
+    $('#recMsg').textContent=`Recorded: ${e().n}, ${T}°C, pH ${pH.toFixed(1)} → ${rate}%`;
+    if(key==='amylase'&&T>=33&&T<=41&&pH>=6&&pH<=8&&rate>=85)award('m1',40,'Mission: amylase sweet spot found');
+    if(key==='pepsin'&&rate>=70)award('m3',40,'Mission: pepsin works in acid');
+    if(key==='thermo'&&T>=70&&rate>=70)award('m4',40,'Mission: heat‑loving enzyme');
+    if(Object.values(data).reduce((a,b)=>a+b.length,0)>=5)award('data5',20,'Collected 5 data points');
+    renderMissions();
+  };
+  // graph
+  const gcv=$('#graphCanvas');
+  function drawGraph(){
+    const f=fit(gcv);if(!f)return;const{ctx,w,h}=f;ctx.clearRect(0,0,w,h);
+    const L=48,R=16,Tp=16,B=36,pw=w-L-R,ph=h-Tp-B,xmax=axis==='T'?100:14;
+    const X=v=>L+v/xmax*pw,Y=v=>Tp+ph-(v/100)*ph;
+    ctx.strokeStyle='rgba(160,180,255,.12)';ctx.lineWidth=1;ctx.font='11px JetBrains Mono';ctx.fillStyle='#6f79a6';ctx.textAlign='right';
+    for(let v=0;v<=100;v+=25){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(w-R,Y(v));ctx.stroke();ctx.fillText(v+'%',L-6,Y(v)+4);}
+    ctx.textAlign='center';const step=axis==='T'?10:1;
+    for(let v=0;v<=xmax;v+=step){ctx.fillText(v,X(v),h-B+16);}
+    ctx.fillStyle='#a3acd1';ctx.fillText(axis==='T'?'Temperature (°C)':'pH',L+pw/2,h-4);
+    ctx.save();ctx.translate(12,Tp+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('Reaction rate',0,0);ctx.restore();
+    if(showModel){Object.entries(ENZ).forEach(([k,z])=>{ctx.strokeStyle=z.c;ctx.globalAlpha=k===key?.9:.25;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();
+      for(let i=0;i<=200;i++){const v=i/200*xmax;const a=axis==='T'?sT(v,z)*kin(v,z)*sP(z.optPH,z):sP(v,z)*sT(z.optT,z);i?ctx.lineTo(X(v),Y(a*100)):ctx.moveTo(X(v),Y(a*100));}
+      ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;});
+      ctx.fillStyle='#6f79a6';ctx.textAlign='left';ctx.fillText(axis==='T'?'model: each enzyme at its best pH':'model: each enzyme at its best temperature',L+8,Tp+12);}
+    Object.entries(data).forEach(([k,arr])=>{const z=ENZ[k];const pts=arr.map(d=>[axis==='T'?d.T:d.pH,d.rate]).sort((a,b)=>a[0]-b[0]);
+      ctx.globalAlpha=k===key?1:.35;
+      if(pts.length>1){ctx.strokeStyle=z.c;ctx.lineWidth=1.5;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();}
+      pts.forEach(p=>{ctx.fillStyle=z.c;ctx.shadowColor=z.c;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;});ctx.globalAlpha=1;});
+    if(!Object.values(data).some(a=>a.length)){ctx.fillStyle='#6f79a6';ctx.textAlign='center';ctx.font='14px Outfit';ctx.fillText('No data yet. Set conditions and press "Record data point".',L+pw/2,Tp+ph/2);}
+  }
+  addEventListener('resize',()=>{if(activeTab==='example')drawGraph();});
+  function drawSub(ctx,x,y,rot,n,kind,alpha){
+    ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=alpha;const s=8,st=s*1.85,off=-(n-1)*st/2;
+    ctx.strokeStyle=kind==='starch'?'#fde68a':'#bbf7d0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(off,0);ctx.lineTo(-off,0);ctx.stroke();
+    for(let i=0;i<n;i++){const cx=off+i*st;
+      if(kind==='starch'){ctx.beginPath();for(let k=0;k<6;k++){const a=k/6*Math.PI*2+Math.PI/6;k?ctx.lineTo(cx+Math.cos(a)*s,Math.sin(a)*s):ctx.moveTo(cx+Math.cos(a)*s,Math.sin(a)*s);}ctx.closePath();ctx.fillStyle='#fbbf24';ctx.fill();ctx.strokeStyle='#7c5a06';ctx.lineWidth=1;ctx.stroke();}
+      else{ctx.beginPath();ctx.arc(cx,0,s,0,Math.PI*2);ctx.fillStyle=['#34d399','#60a5fa','#fb923c','#f472b6'][i%4];ctx.fill();}}
+    ctx.restore();ctx.globalAlpha=1;
+  }
+  return{drawGraph,frame(dt){
+    const f=fit($('#labCanvas'));if(!f)return;const{ctx,w,h}=f;time+=dt;const z=e();
+    // damage (irreversible heat denaturation)
+    const st=sT(T,z);if(st<.6){damage=clamp(damage+(1-st)*dt*.5,0,1);}
+    if(damage>.85&&!wasDen){wasDen=true;badge('denature');toast('The enzyme <b>denatured</b>! Now try cooling it back down…','🔥');sfx('bad');}
+    if(wasDen&&T>=30&&T<=42){if(award('m2',40,'Mission: denaturation is permanent!')){toast('Notice it did <b>not</b> recover. Once the fold is lost, it usually can\'t re‑form.','!');renderMissions();}}
+    const sh=shape(),ac=act(),kn=kin(T,z);
+    const cx=w/2,cy=h/2,R=Math.min(w,h)*.2;ang+=dt*.25;
+    // substrates
+    while(subs.length<12){let x,y,tries=0;do{x=20+Math.random()*(w-40);y=20+Math.random()*(h-40);tries++;}while(Math.hypot(x-w/2,y-h/2)<Math.min(w,h)*.34&&tries<30);
+      subs.push({x,y,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*60,rot:Math.random()*6,vr:(Math.random()-.5)*2});}
+    const sp=20+T*1.1;
+    const notchR=R*(1-.42*sh)+8,A=[cx+Math.cos(ang)*notchR,cy+Math.sin(ang)*notchR];
+    for(const s of subs){
+      if(s===bound){s.x=A[0];s.y=A[1];s.rot=ang+Math.PI/2;continue;}
+      s.vx+=(Math.random()-.5)*sp*4*dt;s.vy+=(Math.random()-.5)*sp*4*dt;
+      const dA=Math.hypot(A[0]-s.x,A[1]-s.y);
+      if(sh>.3&&dA<R*1.4){s.vx+=(A[0]-s.x)/dA*sp*1.2*dt*sh;s.vy+=(A[1]-s.y)/dA*sp*1.2*dt*sh;}
+      const v=Math.hypot(s.vx,s.vy),vm=sp;if(v>vm){s.vx*=vm/v;s.vy*=vm/v;}
+      s.x+=s.vx*dt;s.y+=s.vy*dt;s.rot+=s.vr*dt*(T/40);
+      if(s.x<14)s.vx=Math.abs(s.vx)+5;if(s.x>w-14)s.vx=-Math.abs(s.vx)-5;if(s.y<14)s.vy=Math.abs(s.vy)+5;if(s.y>h-14)s.vy=-Math.abs(s.vy)-5;
+      const dc=Math.hypot(s.x-cx,s.y-cy);
+      if(!bound&&dA<22&&Math.random()<sh*.9){bound=s;proc=0;continue;}
+      if(dc<R*1.02){const nx=(s.x-cx)/dc,ny=(s.y-cy)/dc;s.x=cx+nx*R*1.02;s.y=cy+ny*R*1.02;const dot=s.vx*nx+s.vy*ny;if(dot<0){s.vx-=2*dot*nx;s.vy-=2*dot*ny;}}
+    }
+    if(bound){proc+=dt*kn*Math.max(sh,.05);
+      if(sh<.15){bound.vx=Math.cos(ang)*40;bound.vy=Math.sin(ang)*40;bound.x+=Math.cos(ang)*20;bound.y+=Math.sin(ang)*20;bound=null;}
+      else if(proc>.55){const b=bound;subs.splice(subs.indexOf(b),1);bound=null;total++;rings.push({x:A[0],y:A[1],t:0});
+        const nx=Math.cos(ang),ny=Math.sin(ang),tx=-ny,ty=nx;
+        [-1,1].forEach(sg=>prods.push({x:A[0]+tx*sg*8,y:A[1]+ty*sg*8,vx:(nx*60+tx*sg*50),vy:(ny*60+ty*sg*50),rot:ang+Math.PI/2,vr:sg*2,life:2.4}));}}
+    prods=prods.filter(p=>(p.life-=dt)>0);prods.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;p.rot+=p.vr*dt;});
+    rings=rings.filter(r=>(r.t+=dt)<.7);
+    // draw
+    ctx.clearRect(0,0,w,h);
+    const dist=1-sh;
+    // denatured strand
+    if(sh<.6){ctx.globalAlpha=clamp((.6-sh)*1.8,0,1);ctx.strokeStyle=z.c;ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+      for(let i=0;i<chainSeed.length;i++){const t=i/(chainSeed.length-1);const x=cx+(t-.5)*R*3.2*dist+Math.sin(i*1.3+time)*8,y=cy+chainSeed[i]*R*.7*dist+Math.cos(i*.9+time*1.3)*6;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.globalAlpha=1;}
+    // blob
+    ctx.globalAlpha=clamp(sh*1.4+.05,0,1);ctx.beginPath();const K=120;
+    for(let k=0;k<=K;k++){const th=k/K*Math.PI*2;let d=Math.atan2(Math.sin(th-ang),Math.cos(th-ang));
+      let r=R*(1+.04*Math.sin(3*th+time*.8)+dist*.22*Math.sin(5*th+time*2)+dist*.16*Math.sin(9*th-time*3))-R*.42*sh*Math.exp(-(d*d)/.09);
+      const x=cx+Math.cos(th)*r,y=cy+Math.sin(th)*r;k?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.closePath();const g=ctx.createRadialGradient(cx-R*.3,cy-R*.3,R*.1,cx,cy,R*1.2);g.addColorStop(0,z.c+'cc');g.addColorStop(1,z.c+'33');
+    ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=z.c;ctx.lineWidth=2;ctx.shadowColor=z.c;ctx.shadowBlur=20*sh;ctx.stroke();ctx.shadowBlur=0;
+    // inner ribbon detail
+    ctx.save();ctx.clip();ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2.5;
+    for(let j=0;j<3;j++){ctx.beginPath();for(let i=0;i<=30;i++){const t=i/30;const x=cx+(t-.5)*R*1.5,y=cy+(j-1)*R*.42+Math.sin(t*14+j+time*(1+dist*4))*R*.08*(1+dist*2);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}
+    ctx.restore();ctx.globalAlpha=1;
+    // active site label
+    if(sh>.3){ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='600 11px JetBrains Mono';ctx.textAlign='center';const lx=cx+Math.cos(ang)*(R*1.55),ly=cy+Math.sin(ang)*(R*1.55);ctx.fillText('active site',lx,ly);}
+    rings.forEach(r=>{ctx.strokeStyle=`rgba(255,255,255,${.7-r.t})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(r.x,r.y,8+r.t*50,0,Math.PI*2);ctx.stroke();});
+    subs.forEach(s=>drawSub(ctx,s.x,s.y,s.rot,4,z.kind,1));
+    prods.forEach(p=>drawSub(ctx,p.x,p.y,p.rot,2,z.kind,clamp(p.life,0,1)));
+    // UI
+    uiT-=dt;if(uiT<=0){uiT=.15;
+      $('#lShape').textContent=Math.round(sh*100)+'%';$('#lRate').textContent=Math.round(ac*100)+'%';$('#lProd').textContent=total;
+      let msg,col;
+      if(damage>.85){msg='DENATURED: the active site has lost its shape';col='var(--red)';}
+      else if(sh<.5&&sP(pH,z)<.5){msg='Wrong pH: charges shift, so the active site deforms';col='var(--amber)';}
+      else if(sh<.5){msg='Unfolding! Heat is breaking the weak bonds';col='var(--red)';}
+      else if(kn<.4){msg='Cold: the shape is fine, but molecules move slowly';col='var(--blue)';}
+      else if(ac>.85){msg='Optimal: perfect fit, fast reaction';col='var(--green)';}
+      else{msg='Working';col='var(--text)';}
+      $('#lStatus').textContent=msg;$('#lStatus').style.color=col;$('#lStatus').style.borderColor=col;
+    }
+  }};
+})();
+makeQuiz($('#quizLab'),[
+  {q:'Molecules move FASTER at 70 °C than at 37 °C, yet amylase stops working at 70 °C. Why?',o:['The substrate melts','Heat breaks the weak bonds holding amylase\'s fold, so the active site no longer fits the substrate','Amylase runs out of energy','Heat changes the amylase gene'],a:1,why:'Faster movement only helps while the shape holds. Above about 45–50 °C, H‑bonds and other weak interactions break, the active site deforms, and the substrate can\'t bind. <b>Shape lost = function lost.</b>'},
+  {q:'Pepsin and amylase are both proteins, but pepsin works best at pH 2 and amylase at pH 7. What best explains this?',o:['Pepsin has a different amino acid sequence, so it folds into a shape that stays stable in acid','Pepsin is not really a protein','Acid makes all proteins work faster','Amylase is denatured by water'],a:0,why:'Different genes → different amino acid sequences → different folds. Pepsin\'s sequence gives it a shape that stays stable and works in stomach acid. Its environment "matches" its structure.'}
+],'lq',20);
+
+/* =====================================================================
+   TAB 4 — APPLY
+===================================================================== */
+function renderRevisit(){
+  const h=S.hyp?`<div class="quote">"${S.hyp.replace(/</g,'&lt;')}"</div>`:'<p class="muted">You haven\'t locked in a hypothesis yet. <a href="#" data-goto2="phenomenon" style="color:var(--cyan)">Go back to Tab 02</a> to write one.</p>';
+  const p=S.poll?`<p class="muted">You predicted the problem starts: <b style="color:var(--text)">${S.poll}</b>.${S.done.spot?(S.poll==='In a protein inside the cell'?' <b class="ok">Your prediction is looking good!</b>':' Let\'s see if the evidence agrees…'):''}</p>`:'';
+  $('#revisit').innerHTML=`<div><div class="eyebrow" style="color:var(--pink)">Your original hypothesis</div>${h}</div><div><div class="eyebrow" style="color:var(--violet)">Your prediction</div>${p||'<p class="muted">No prediction recorded.</p>'}<p class="small muted mt8">As you work, ask yourself: <i>what would I change about my hypothesis now?</i></p></div>`;
+  $$('[data-goto2]').forEach(a=>a.onclick=ev=>{ev.preventDefault();goTab(a.dataset.goto2);});
+}
+/* ---- Step 1: decoder ---- */
+const Dec=(()=>{
+  const A=['GTG','CAC','CTG','ACT','CCT','GAG','GAG'],B=['GTG','CAC','CTG','ACT','CCT','GTG','GAG'];
+  const AAa=[['Val','h'],['His','+'],['Leu','h'],['Thr','p'],['Pro','h'],['Glu','-'],['Glu','-']];
+  let stage=S.done.spot?(S.done.transcribe?(S.done.codon0!==undefined||S.ans.codon0!==undefined?3:2):1):0;
+  const row=(id,arr)=>{$(id).innerHTML=arr.map((c,i)=>`<button class="codon" data-i="${i}"><span class="bs">${c.split('').map(ch=>`<span>${ch}</span>`).join('')}</span><small>codon ${i+1}</small></button>`).join('');};
+  row('#geneA',A);row('#geneB',B);
+  $$('#geneB .codon').forEach(b=>b.onclick=()=>{
+    if(stage>0)return;const i=+b.dataset.i;
+    if(i===5){stage=1;markDiff();award('spot',25,'Found the mutation: codon 6');renderRevisit();}
+    else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');sfx('bad');$('#decMsg').innerHTML='<b>Task A:</b> Not that one. Compare each letter carefully with the typical gene above.';}
+  });
+  function markDiff(){
+    $('#geneB').classList.remove('pick');
+    [$$('#geneA .codon')[5],$$('#geneB .codon')[5]].forEach(c=>c.classList.add('diff'));
+    $('#decMsg').innerHTML='<b class="ok">Found it!</b> Codon 6: <span class="mono">GAG → GTG</span>. One DNA base (A → T) is different. <b>Task B:</b> Transcribe both genes into mRNA.';
+    $('#transBtn').disabled=false;
+  }
+  function transcribe(anim){
+    $$('#geneA .bs span, #geneB .bs span').forEach((s,i)=>{if(s.textContent==='T'){setTimeout(()=>{s.textContent='U';s.parentNode.classList.add('u');s.style.color='var(--amber)';},anim?i*25:0);}});
+    $$('.gene .lab small')[0].textContent='mRNA';$$('.gene .lab small')[1].textContent='mRNA';
+    $('#transBtn').disabled=true;$('#xlateBtn').disabled=false;
+    $('#decMsg').innerHTML='<b class="ok">Transcribed.</b> In RNA, <span class="mono" style="color:var(--amber)">U</span> (uracil) replaces T. <b>Task C:</b> Translate the codons into amino acids.';
+  }
+  $('#transBtn').onclick=()=>{transcribe(true);stage=2;award('transcribe',25,'Transcribed DNA → mRNA');};
+  function translate(){
+    $('#aminoRowA').classList.remove('hidden');$('#aminoRowB').classList.remove('hidden');
+    $('#aminoA').innerHTML=AAa.map((a,i)=>`<div class="codon reveal" style="animation-delay:${i*.08}s;border-color:${TYPE[a[1]].c};color:${TYPE[a[1]].c}">${a[0]}<small>${i+1}</small></div>`).join('');
+    $('#aminoB').innerHTML=AAa.map((a,i)=>i===5?`<div class="codon reveal diff" id="mysteryAA" style="animation-delay:${i*.08}s">?<small>6</small></div>`:`<div class="codon reveal" style="animation-delay:${i*.08}s;border-color:${TYPE[a[1]].c};color:${TYPE[a[1]].c}">${a[0]}<small>${i+1}</small></div>`).join('');
+    $('#xlateBtn').disabled=true;$('#codonQ').classList.remove('hidden');
+    $('#decMsg').innerHTML='<b>Task D:</b> Use the codon chart to figure out the mystery amino acid in Jordan\'s protein.';
+  }
+  $('#xlateBtn').onclick=()=>{translate();stage=3;sfx('tick');};
+  function solved(){const m=$('#mysteryAA');if(m){m.innerHTML='Val<small>6</small>';m.style.color='var(--orange)';}
+    $('#vsBox').classList.remove('hidden');badge('decoder');}
+  makeQuiz($('#quizCodon'),[{q:'Jordan\'s mRNA codon 6 is <span class="mono" style="color:var(--amber)">GUG</span>. Which amino acid does it code for?',o:['Glu (glutamic acid)','Val (valine)','Lys (lysine)','His (histidine)'],a:1,why:'GUG → Valine. The typical codon GAG → Glutamic acid. One base change swapped one amino acid in the primary structure.',onRight:solved}],'codon',20);
+  // restore
+  if(stage>=1)markDiff();
+  if(stage>=2)transcribe(false);
+  if(stage>=3){translate();if(S.ans.codon0!==undefined)solved();}
+})();
+
+/* ---- Step 2: mutation lab ---- */
+const Cell=(()=>{
+  const VAR={
+    E:{aa:'Glu',full:'Glutamic acid',tag:'Typical · HbA',c:'#f472b6',stick:0,mode:'none',out:'round',
+       res:'<b class="t">Result: stays round ✓</b>Glu\'s negative charge keeps this spot on hemoglobin\'s surface <b>hydrophilic</b>. Even after the molecules release O₂, they stay dissolved and separate, and the cell stays flexible.'},
+    V:{aa:'Val',full:'Valine',tag:'Jordan · HbS',c:'#fb923c',stick:1,mode:'fiber',out:'sickle',
+       res:'<b class="t">Result: SICKLES ⚠</b>Val is <b>hydrophobic</b>. When hemoglobin releases O₂, its shape shifts slightly and exposes a hydrophobic pocket. The "sticky" Val on one molecule plugs into the pocket of the next. Millions of molecules stack into long, stiff <b>fibers</b> that stretch the cell into a sickle.'},
+    K:{aa:'Lys',full:'Lysine',tag:'HbC variant',c:'#60a5fa',stick:.3,mode:'crystal',out:'crystal',
+       res:'<b class="t">Result: some clumping, no sickling</b>Lys is charged too (positive instead of negative), so the surface stays <b>hydrophilic</b> and no long fibers form. The charge flip makes some hemoglobin pack into small <b>crystals</b>, which causes a much milder condition (hemoglobin C disease).'},
+    D:{aa:'Asp',full:'Aspartic acid',tag:'Hypothetical',c:'#34d399',stick:0,mode:'none',out:'round',
+       res:'<b class="t">Result: stays round ✓</b>Asp has the same negative charge as Glu and a similar size, so the shape and behavior don\'t change. <b>Not every mutation causes disease.</b> What matters is how the R group\'s chemistry changes.'}
+  };
+  let v='E',o2=100,running=false,pred=null,time=0,uiT=0,sS=0,polyN=0;
+  const N=64,hbs=[];
+  for(let i=0;i<N;i++){let x,y;do{x=Math.random()*2-1;y=Math.random()*2-1;}while(x*x+y*y>.7);hbs.push({x,y,vx:0,vy:0,slot:-1,a:Math.random()*6});}
+  // fiber slots (center fiber first)
+  const fib=[];[0,.17,-.17,.34,-.34,.5,-.5].forEach((vv,fi)=>{const us=[];for(let u=-.88;u<=.88;u+=.11){if(u*u+vv*vv<.78)us.push(u);}us.sort((a,b)=>Math.abs(a)-Math.abs(b)).forEach(u=>fib.push({u,v:vv,f:fi}));});
+  const cry=[];for(let q=-3;q<=3;q++)for(let r=-3;r<=3;r++){const x=(q+r/2)*.11,y=r*.095;if(x*x+y*y<.12)cry.push({u:x,v:y});}cry.sort((a,b)=>(a.u*a.u+a.v*a.v)-(b.u*b.u+b.v*b.v));
+  const Tm=(u,w,s)=>{const a=1+.75*s,b=1-.55*s;let x=u*a,y=w*b*(1-.55*s*u*u);y+=s*.7*u*u-s*.3;return[x,y];};
+  // UI
+  $('#varPick').innerHTML=Object.entries(VAR).map(([k,z])=>`<button class="var ${k===v?'on':''} ${S.done['var'+k]?'done':''}" data-k="${k}" style="--c:${z.c}"><span class="tested">✓</span><b style="color:${z.c}">${z.aa}</b><small>${z.tag}</small></button>`).join('');
+  $$('#varPick .var').forEach(b=>b.onclick=()=>{if(running)return;v=b.dataset.k;$$('#varPick .var').forEach(x=>x.classList.toggle('on',x===b));pred=null;$$('#predPick button').forEach(x=>x.classList.remove('on'));$('#runTest').disabled=true;$('#varResult').classList.remove('show');setO2(100);sfx('tick');});
+  $$('#predPick button').forEach(b=>b.onclick=()=>{if(running)return;pred=b.dataset.p;$$('#predPick button').forEach(x=>x.classList.toggle('on',x===b));$('#runTest').disabled=false;});
+  function setO2(x){o2=x;$('#cO2In').value=x;$('#cO2Val').textContent=Math.round(x)+'%';}
+  $('#cO2In').oninput=e=>{if(!running)setO2(+e.target.value);};
+  $('#runTest').onclick=()=>{
+    if(running||!pred)return;running=true;$('#runTest').disabled=true;$('#varResult').classList.remove('show');setO2(100);
+    const t0=performance.now();const tick=()=>{const t=(performance.now()-t0)/3200;setO2(lerp(100,25,clamp(t,0,1)));if(t<1.5)requestAnimationFrame(tick);else finish();};requestAnimationFrame(tick);
+  };
+  function finish(){
+    running=false;$('#runTest').disabled=false;const z=VAR[v];const right=pred===z.out;
+    $('#varResult').innerHTML=(right?'<b class="ok">Your prediction was correct!</b><br>':'<b class="no">Not what you predicted.</b> That\'s how science works: update your model!<br>')+z.res;
+    $('#varResult').classList.add('show');
+    if(award('var'+v,15,'Tested '+z.aa+' at position 6'))$(`#varPick .var[data-k="${v}"]`).classList.add('done');
+    else if(right)sfx('good');
+  }
+  return{frame(dt){
+    const f=fit($('#cellCanvas'));if(!f)return;const{ctx,w,h}=f;time+=dt;const z=VAR[v];
+    const deoxy=clamp((75-o2)/45,0,1),slots=z.mode==='crystal'?cry:fib;
+    const target=Math.min(Math.round(z.stick*deoxy*N),slots.length);
+    // assign / release
+    uiT-=dt;
+    polyN=hbs.filter(b=>b.slot>=0).length;
+    for(let rep=0;rep<2;rep++){
+      if(polyN<target){const used=new Set(hbs.filter(b=>b.slot>=0).map(b=>b.slot));let si=0;while(used.has(si))si++;const sl=slots[si];let best=null,bd=1e9;
+        hbs.forEach(b=>{if(b.slot<0){const d=(b.x-sl.u)**2+(b.y-sl.v)**2;if(d<bd){bd=d;best=b;}}});if(best){best.slot=si;polyN++;}}
+      else if(polyN>target){let worst=null,ws=-1;hbs.forEach(b=>{if(b.slot>ws){ws=b.slot;worst=b;}});if(worst){worst.slot=-1;worst.vx=(Math.random()-.5)*.4;worst.vy=(Math.random()-.5)*.4;polyN--;}}
+    }
+    // if variant changed modes, drop invalid slots
+    hbs.forEach(b=>{if(b.slot>=slots.length)b.slot=-1;});
+    const sTarget=z.mode==='fiber'?Math.pow(polyN/N,.9):0;sS+=(sTarget-sS)*(1-Math.pow(.25,dt));
+    // move
+    hbs.forEach(b=>{
+      if(b.slot>=0){const sl=slots[b.slot];b.x+=(sl.u-b.x)*(1-Math.pow(.02,dt));b.y+=(sl.v-b.y)*(1-Math.pow(.02,dt));b.a+=(0-b.a)*dt*3;}
+      else{b.vx+=(Math.random()-.5)*dt*3;b.vy+=(Math.random()-.5)*dt*3;b.vx*=.96;b.vy*=.96;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=dt*(b.vx*4);
+        const r2=b.x*b.x+b.y*b.y;if(r2>.72){const r=Math.sqrt(r2);b.x*=.85/r;b.y*=.85/r;b.vx*=-.5;b.vy*=-.5;}}
+    });
+    // draw
+    ctx.clearRect(0,0,w,h);
+    const Rc=Math.min(w/4.1,h/2.5),cx=w/2,cy=h/2+Rc*.08,P=(u,vv)=>{const p=Tm(u,vv,sS);return[cx+p[0]*Rc,cy+p[1]*Rc];};
+    // plasma bg dots
+    ctx.fillStyle='rgba(255,200,200,.05)';for(let i=0;i<40;i++){const x=(i*97%w),y=(i*57%h);ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();}
+    // membrane
+    ctx.beginPath();for(let k=0;k<=80;k++){const t=k/80*Math.PI*2;const p=P(Math.cos(t),Math.sin(t));k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.closePath();
+    const g=ctx.createRadialGradient(cx,cy,Rc*.1,cx,cy,Rc*1.4);g.addColorStop(0,'rgba(239,68,68,.30)');g.addColorStop(1,'rgba(150,20,40,.55)');ctx.fillStyle=g;ctx.fill();
+    ctx.strokeStyle=sS>.5?'#fb7185':'#f9a8b4';ctx.lineWidth=4;ctx.shadowColor='#fb7185';ctx.shadowBlur=18;ctx.stroke();ctx.shadowBlur=0;
+    // fibers
+    if(z.mode==='fiber'&&polyN>1){const byF={};hbs.forEach(b=>{if(b.slot>=0){const sl=fib[b.slot];(byF[sl.f]=byF[sl.f]||[]).push(sl.u);}});
+      ctx.strokeStyle='rgba(251,146,60,.6)';ctx.lineWidth=Rc*.05;ctx.lineCap='round';
+      Object.entries(byF).forEach(([fi,us])=>{if(us.length<2)return;const vv=[0,.17,-.17,.34,-.34,.5,-.5][fi];const mn=Math.min(...us),mx=Math.max(...us);ctx.beginPath();for(let i=0;i<=20;i++){const p=P(lerp(mn,mx,i/20),vv);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.stroke();});}
+    if(z.mode==='crystal'&&polyN>4){const p=P(0,0);ctx.strokeStyle='rgba(96,165,250,.6)';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();const rr=Rc*(.12+polyN*.012);for(let k=0;k<=6;k++){const a=k/6*Math.PI*2;k?ctx.lineTo(p[0]+Math.cos(a)*rr,p[1]+Math.sin(a)*rr):ctx.moveTo(p[0]+Math.cos(a)*rr,p[1]+Math.sin(a)*rr);}ctx.stroke();ctx.setLineDash([]);}
+    // hemoglobins
+    const hr=Rc*.034,sat=1-deoxy;
+    hbs.forEach(b=>{const p=P(b.x,b.y);ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(b.a);
+      [[-1,-1,'#22d3ee'],[1,-1,'#a78bfa'],[-1,1,'#a78bfa'],[1,1,'#22d3ee']].forEach(([dx,dy,c])=>{ctx.beginPath();ctx.arc(dx*hr*.75,dy*hr*.75,hr,0,Math.PI*2);ctx.fillStyle=c;ctx.globalAlpha=.9;ctx.fill();
+        ctx.globalAlpha=sat;ctx.beginPath();ctx.arc(dx*hr*.75,dy*hr*.75,hr*.42,0,Math.PI*2);ctx.fillStyle='#ef4444';ctx.fill();ctx.globalAlpha=1;});
+      if(v==='V'){ctx.fillStyle='#fb923c';ctx.shadowColor='#fb923c';ctx.shadowBlur=deoxy*12;ctx.beginPath();ctx.arc(hr*1.8,-hr*.75,hr*.45,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(-hr*1.8,hr*.75,hr*.45,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
+      ctx.restore();});
+    // O2 molecules outside
+    const nO=Math.round(o2/8);for(let i=0;i<nO;i++){const a=i*2.4+time*.3,rr=Rc*(1.95+.25*Math.sin(i+time));const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.62;if(x<8||x>w-8||y<8||y>h-8)continue;
+      ctx.fillStyle='rgba(239,68,68,.75)';ctx.beginPath();ctx.arc(x-3,y,3.2,0,Math.PI*2);ctx.arc(x+3,y,3.2,0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle='rgba(255,255,255,.45)';ctx.font='600 11px JetBrains Mono';ctx.textAlign='left';ctx.fillText('RED BLOOD CELL · position 6 = '+z.aa,14,h-14);
+    if(uiT<=0){uiT=.15;$('#cO2').textContent=Math.round(o2)+'%';$('#cPoly').textContent=Math.round(polyN/N*100)+'%';
+      const lbl=sS>.6?'SICKLED':sS>.2?'Deforming…':z.mode==='crystal'&&polyN>4?'Round + crystals':'Round';$('#cShape').textContent=lbl;$('#cShape').style.color=sS>.6?'var(--red)':sS>.2?'var(--amber)':'var(--cyan)';}
+  }};
+})();
+
+/* ---- Step 3: causal chain ---- */
+const CHAIN=[
+  'DNA: one base changes in the β‑globin gene (GAG → GTG)',
+  'mRNA: codon 6 is now transcribed as GUG instead of GAG',
+  'Primary structure: amino acid 6 becomes valine instead of glutamic acid',
+  'A hydrophobic (water‑avoiding) patch now sits on hemoglobin\'s surface',
+  'At low oxygen, hemoglobin molecules stick together into long, stiff fibers',
+  'The fibers stretch the red blood cell into a rigid sickle shape',
+  'Sickled cells jam in narrow capillaries and block blood flow',
+  'Tissues are starved of oxygen → pain, fatigue, and organ damage'
+];
+let order=[];
+function shuffleChain(){do{order=CHAIN.map((_,i)=>i).sort(()=>Math.random()-.5);}while(order.every((v,i)=>v===i));renderChain();}
+function renderChain(state){
+  const L=$('#chainList');L.innerHTML='';
+  order.forEach((ci,pos)=>{const d=document.createElement('div');d.className='link'+(state?(ci===pos?' good':' bad'):'');d.draggable=true;d.dataset.pos=pos;
+    d.innerHTML=`<span class="num">${pos+1}</span><p>${CHAIN[ci]}</p><span class="mv"><button aria-label="Move up">▲</button><button aria-label="Move down">▼</button></span>`;
+    const [up,dn]=$$('.mv button',d);
+    up.onclick=e=>{e.stopPropagation();if(pos>0){[order[pos-1],order[pos]]=[order[pos],order[pos-1]];renderChain();sfx('tick');}};
+    dn.onclick=e=>{e.stopPropagation();if(pos<order.length-1){[order[pos+1],order[pos]]=[order[pos],order[pos+1]];renderChain();sfx('tick');}};
+    d.addEventListener('dragstart',e=>{d.classList.add('drag');e.dataTransfer.setData('text/plain',pos);e.dataTransfer.effectAllowed='move';});
+    d.addEventListener('dragend',()=>d.classList.remove('drag'));
+    d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('over');});
+    d.addEventListener('dragleave',()=>d.classList.remove('over'));
+    d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');const from=+e.dataTransfer.getData('text/plain');const item=order.splice(from,1)[0];order.splice(pos,0,item);renderChain();sfx('tick');});
+    L.appendChild(d);});
+}
+$('#chainCheck').onclick=()=>{renderChain(true);const n=order.filter((v,i)=>v===i).length;
+  if(n===CHAIN.length){$('#chainMsg').innerHTML='<b class="ok">Perfect chain!</b> From one DNA letter to a whole‑body illness.';if(award('chain',60,'Chain of causation complete'))badge('chain');}
+  else{$('#chainMsg').innerHTML=`<b>${n}/${CHAIN.length}</b> in the right spot. Hint: start with the gene and follow the flow DNA → RNA → protein → cell → body.`;sfx('bad');}};
+$('#chainShuffle').onclick=()=>{shuffleChain();$('#chainMsg').textContent='';};
+if(S.done.chain){order=CHAIN.map((_,i)=>i);renderChain(true);}else shuffleChain();
+
+/* ---- Step 4: CER ---- */
+const EV=['Microscope: Jordan\'s cells sickled only when oxygen was low','Typical blood stayed round at the same low oxygen level','Gene test: codon 6 changed from GAG to GTG','Translation: amino acid 6 changed from Glu (hydrophilic) to Val (hydrophobic)','Mutation lab: Val caused fibers and sickling; Asp (similar to Glu) did not','Sickled cells blocked capillaries and lowered oxygen delivery','Enzyme lab: when a protein\'s shape changes, its function changes'];
+$('#evBank').innerHTML=EV.map((e,i)=>`<button data-i="${i}">+ ${e}</button>`).join('');
+const wc=s=>(s.trim().match(/\S+/g)||[]).length;
+function cerUpdate(){['C','E','R'].forEach(k=>{const v=$('#cer'+k).value;S.cer[k.toLowerCase()]=v;$('#wc'+k).textContent=wc(v)+' words';});
+  $$('#evBank button').forEach(b=>b.classList.toggle('used',S.cer.e.includes(EV[+b.dataset.i])));save();
+  if(wc(S.cer.c)>=8&&wc(S.cer.e)>=15&&wc(S.cer.r)>=20)award('cer',60,'Claim‑Evidence‑Reasoning complete');}
+['C','E','R'].forEach(k=>{$('#cer'+k).value=S.cer[k.toLowerCase()]||'';$('#cer'+k).addEventListener('input',cerUpdate);});
+$$('#evBank button').forEach(b=>b.onclick=()=>{const t=$('#cerE'),e=EV[+b.dataset.i];if(t.value.includes(e))return;t.value=(t.value.trim()?t.value.trim()+'\n':'')+'• '+e;cerUpdate();sfx('tick');});
+cerUpdate();
+$('#cerCopy').onclick=()=>{const txt=`CLAIM:\n${S.cer.c}\n\nEVIDENCE:\n${S.cer.e}\n\nREASONING:\n${S.cer.r}`;
+  const ok=()=>{$('#cerSaved').classList.add('show');setTimeout(()=>$('#cerSaved').classList.remove('show'),1800);};
+  const fallback=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){toast('Copy blocked. Select the text and press Ctrl/Cmd+C.','!');}ta.remove();};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fallback);else fallback();};
+
+/* ---- Step 5: transfer ---- */
+const TQ=[
+  {ic:'°F',t:'The dangerous fever',q:'A patient\'s fever reaches 42 °C (108 °F), and doctors treat it as an emergency. What is the protein‑based explanation?',o:['Heat breaks peptide bonds, chopping proteins into single amino acids','Heat disrupts the weak bonds that hold proteins\' 3‑D shapes, so enzymes stop working','Heat makes proteins fold faster, which overloads the cell','Heat rewrites the DNA sequence of genes'],a:1,why:'Like amylase in the lab, the body\'s enzymes begin to unfold when they get too hot. Their active sites lose shape, so vital reactions slow down or stop.'},
+  {ic:'🍳',t:'The fried egg',q:'Clear, runny egg white turns solid and white when cooked, and cooling it never turns it clear again. Why?',o:['The water in the egg evaporates','The egg proteins unfold (denature) and tangle together, and their original shapes can\'t re‑form','Heat changes the amino acid sequence of the proteins','Heat creates brand‑new white proteins'],a:1,why:'Egg white is mostly the protein albumin. Heat unfolds it and the unfolded chains tangle into a solid network. Like your "cook it, then cool it" mission, it\'s permanent.'},
+  {ic:'S–S',t:'The perm',q:'Hair is made of keratin, a protein rich in cysteine. A perm uses one chemical to break bonds, wraps hair around rods, then uses another chemical to re‑form the bonds in new positions. Which bonds?',o:['Peptide bonds between amino acids','Disulfide bridges between cysteine R groups','Hydrogen bonds in DNA','Ionic bonds between water molecules'],a:1,why:'Disulfide (S–S) bridges lock keratin\'s shape in place. Break them, reshape the hair, re‑form them, and the new curl holds for months.'},
+  {ic:'Ins',t:'Bacteria‑made insulin',q:'Since the 1980s, people with diabetes have used human insulin made by bacteria that were given the human insulin gene. Why does it work in people?',o:['Bacteria improve the insulin','Same gene → same amino acid sequence → same folded shape → same function','All proteins work the same way','The human body changes the bacterial insulin'],a:1,why:'The genetic code is universal. The bacteria read the human gene and build the same amino acid sequence, so the protein folds into the same shape and does the same job.'},
+  {ic:'GAA',t:'The silent mutation',q:'A different person has a mutation that changes β‑globin codon 6 from GAG to GAA. Both GAG and GAA code for glutamic acid. Predict the effect on their hemoglobin.',o:['Their cells will sickle, just like Jordan\'s','No change: the amino acid sequence, shape, and function stay the same','Hemoglobin will lose its quaternary structure','The protein will be much shorter'],a:1,why:'This is a <b>silent mutation</b>. The DNA changed, but the amino acid didn\'t, so the shape and function stay the same. What matters is the change to the protein.'},
+  {ic:'H₂O',t:'Inside or outside?',q:'Scientists discover a new protein that dissolves easily in the watery cytoplasm. Where do you predict most of its hydrophobic amino acids are located?',o:['Spread evenly across the surface','Buried in the core, away from water','Attached to the cell membrane','Removed after the protein folds'],a:1,why:'Hydrophobic R groups pack into the core, and hydrophilic ones face the water. That\'s exactly why Jordan\'s surface valine is such a problem: a hydrophobic patch sits where it shouldn\'t.'},
+  {ic:'pH',t:'Pepsin\'s journey',q:'Pepsin digests protein in the stomach (pH 2). When food moves into the small intestine (pH ~8), pepsin stops working. Why?',o:['Pepsin gets digested by water','The pH change alters the charges on R groups, breaking ionic and hydrogen bonds so the active site changes shape','The small intestine has no proteins to digest','Pepsin\'s gene is switched off'],a:1,why:'pH changes the charges on R groups. The ionic bonds and H‑bonds that hold the fold rearrange, the active site deforms, and the enzyme loses its function. You saw this in the lab!'},
+  {ic:'Rx',t:'Designing a treatment',q:'A sickle‑cell drug called voxelotor helps hemoglobin hold on to oxygen more tightly. Based on what you learned, why could this reduce sickling?',o:['It repairs the DNA mutation','Hemoglobin that is holding O₂ is less likely to stick into fibers, so fewer cells sickle','It turns valine back into glutamic acid','It makes red blood cells bigger'],a:1,why:'HbS polymerizes mainly when it has released its oxygen (deoxygenated). Keeping more hemoglobin in the oxygen‑bound shape means fewer fibers and fewer sickled cells. Science used protein structure to design a medicine!'}
+];
+let tqI=TQ.findIndex((q,i)=>S.ans['tq'+i]===undefined);if(tqI<0)tqI=TQ.length;
+function renderTQ(){
+  const el=$('#tq');const prog=`<div class="tqprog">${TQ.map((q,i)=>{const a=S.ans['tq'+i];return`<i class="${a===undefined?(i===tqI?'cur':''):(a===q.a?'r':'w')}"></i>`;}).join('')}</div>`;
+  if(tqI>=TQ.length){const sc=TQ.filter((q,i)=>S.ans['tq'+i]===q.a).length;
+    el.innerHTML=prog+`<div style="text-align:center;padding:20px"><div class="eyebrow" style="justify-content:center">Challenge complete</div><h2><span class="gtext">${sc} / ${TQ.length}</span> correct</h2><p class="muted">${sc>=6?'Outstanding. You can explain everyday phenomena with protein structure.':'Good effort! Review the explanations, then try again.'}</p><button class="btn mt12" id="tqRetry">↻ Review / retry</button></div>`;
+    $('#tqRetry').onclick=()=>{TQ.forEach((q,i)=>{if(S.ans['tq'+i]!==q.a)delete S.ans['tq'+i];});save();tqI=TQ.findIndex((q,i)=>S.ans['tq'+i]===undefined);if(tqI<0)tqI=0;renderTQ();};
+    if(sc>=6)checkBadges();return;}
+  const q=TQ[tqI],id='tq'+tqI;
+  el.innerHTML=prog+`<div class="scen"><div class="ic">${q.ic}</div><div style="flex:1"><div class="eyebrow">Challenge ${tqI+1} of ${TQ.length}</div><h3>${q.t}</h3><p class="muted" style="font-size:16px">${q.q}</p></div></div>
+    <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="opt-l">${'ABCD'[i]}</span><span>${o}</span></button>`).join('')}</div><div class="why"></div><div class="row mt12 hidden" id="tqNext"><button class="btn primary">Next challenge →</button></div>`;
+  $$('.opt',el).forEach(b=>b.onclick=()=>{const pick=+b.dataset.i;S.ans[id]=pick;save();
+    $$('.opt',el).forEach(x=>{x.disabled=true;const i=+x.dataset.i;if(i===q.a)x.classList.add('right');else if(i===pick)x.classList.add('wrong');else x.classList.add('dimmed');});
+    const w=$('.why',el);w.innerHTML=(pick===q.a?'<b class="ok">Correct!</b> ':'<b class="no">Not quite.</b> ')+q.why;w.classList.add('show');
+    if(pick===q.a)award(id,20,'Transfer challenge: '+q.t);else sfx('bad');
+    $('#tqNext').classList.remove('hidden');$('#tqNext button').onclick=()=>{tqI=TQ.findIndex((qq,i)=>S.ans['tq'+i]===undefined);if(tqI<0)tqI=TQ.length;renderTQ();};
+  });
+}
+renderTQ();
+
+/* ---- Certificate ---- */
+$('#certName').value=S.name||'';
+$('#certBtn').onclick=()=>{
+  const n=$('#certName').value.trim();if(!n){toast('Type your name first.','!');return;}
+  S.name=n;save();const total=Object.values(TASKS).flat().length,done=Object.values(TASKS).flat().filter(k=>S.done[k]).length;
+  const nameEsc=n.replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
+  $('#certOut').innerHTML=`<div class="cert"><small>Protein Lab · Certificate of Investigation</small><div class="nm">${nameEsc}</div>
+    <p class="muted">solved Case #HB‑06 by tracing how <b style="color:var(--text)">one change in DNA</b> altered <b style="color:var(--text)">a protein's shape</b> and its <b style="color:var(--text)">function</b>.</p>
+    <div class="meta"><span>Rank <b>${rankOf(S.xp)[1]}</b></span><span>XP <b>${S.xp}</b></span><span>Badges <b>${Object.keys(S.badges).length}/${Object.keys(BADGES).length}</b></span><span>Tasks <b>${done}/${total}</b></span><span><b>${new Date().toLocaleDateString()}</b></span></div>
+    <p class="small muted mt16">📸 Take a screenshot and submit it to your teacher.</p></div>`;
+  Confetti.burst(innerWidth/2,innerHeight/2,180);sfx('rank');
+};
+
+/* =====================================================================
+   MAIN LOOP
+===================================================================== */
+updateXP();setSndIcon();
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  try{
+    if(activeTab==='concept')Fold.frame(dt);
+    else if(activeTab==='phenomenon')Scope.frame(dt);
+    else if(activeTab==='example')Lab.frame(dt);
+    else if(activeTab==='apply')Cell.frame(dt);
+  }catch(e){console.error(e);}
+  Confetti.frame(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+// draw graph once visible
+const _go=goTab;goTab=function(t){_go(t);if(t==='example')setTimeout(()=>Lab.drawGraph(),60);};
+$$('.tab').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
+$$('[data-goto]').forEach(b=>b.onclick=()=>goTab(b.dataset.goto));
+</script>
+</body>
+</html>

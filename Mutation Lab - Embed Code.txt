@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mutation Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a17;--bg2:#0b1226;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
+  --text:#e8edff;--muted:#97a3c6;--dim:#6b779c;
+  --accent:#22d3ee;--accent2:#a78bfa;--accent3:#f472b6;
+  --A:#34d399;--T:#f472b6;--G:#fbbf24;--C:#38bdf8;--U:#a78bfa;
+  --good:#34d399;--bad:#fb7185;--warn:#fbbf24;
+  --np:#facc15;--pol:#2dd4bf;--acd:#fb7185;--bas:#818cf8;--stop:#ef4444;
+  --head:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;color:inherit}
+img{max-width:100%}
+a{color:var(--accent)}
+::selection{background:rgba(34,211,238,.35)}
+::-webkit-scrollbar{height:10px;width:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:10px}::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- ambient background ---------- */
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ambient i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.38;animation:drift 26s ease-in-out infinite alternate}
+.ambient i:nth-child(1){width:540px;height:540px;background:#1d4ed8;left:-160px;top:-160px}
+.ambient i:nth-child(2){width:460px;height:460px;background:#7c3aed;right:-140px;top:20%;animation-delay:-8s}
+.ambient i:nth-child(3){width:420px;height:420px;background:#0e7490;left:30%;bottom:-220px;animation-delay:-15s}
+.ambient::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+@keyframes drift{to{transform:translate(80px,60px) scale(1.15)}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:200}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);background:rgba(6,10,23,.72);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 16px}
+.logo{display:flex;align-items:center;gap:10px;font:700 19px var(--head);letter-spacing:-.02em;cursor:pointer;white-space:nowrap}
+.logo .mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:conic-gradient(from 200deg,var(--A),var(--C),var(--U),var(--T),var(--G),var(--A));box-shadow:0 0 22px rgba(34,211,238,.4)}
+.logo .mark svg{width:20px;height:20px;stroke:#06101f}
+.logo b{background:linear-gradient(90deg,#fff,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none;padding:2px}
+nav::-webkit-scrollbar{display:none}
+nav button{display:flex;align-items:center;gap:7px;background:none;border:1px solid transparent;padding:8px 12px;border-radius:12px;font:600 13.5px var(--body);color:var(--muted);cursor:pointer;white-space:nowrap;transition:.2s}
+nav button svg{width:16px;height:16px}
+nav button:hover{color:var(--text);background:var(--panel)}
+nav button.on{color:#fff;background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(167,139,250,.18));border-color:rgba(167,139,250,.35);box-shadow:0 0 18px -6px rgba(167,139,250,.6)}
+.hright{display:flex;gap:8px;align-items:center}
+.xp{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;border-radius:999px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.xp .ring{--p:0;width:30px;height:30px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),rgba(255,255,255,.1) 0);display:grid;place-items:center}
+.xp .ring span{width:23px;height:23px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;font:700 11px var(--mono)}
+.xp small{display:block;font-size:10px;color:var(--muted);line-height:1}
+.xp strong{font:600 12.5px var(--head);line-height:1.2}
+.iconbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.iconbtn:hover{background:var(--panel2);border-color:var(--line2)}
+.iconbtn svg{width:18px;height:18px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- layout ---------- */
+main{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:22px 16px 60px}
+section.tab{display:none;animation:tabIn .55s cubic-bezier(.2,.8,.2,1)}
+section.tab.on{display:block}
+@keyframes tabIn{from{opacity:0;transform:translateY(14px)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;position:relative}
+.card.glow{box-shadow:0 0 0 1px rgba(255,255,255,.02),0 20px 60px -30px rgba(34,211,238,.35)}
+.eyebrow{font:700 11.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.02em;margin:0}
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.1}
+h3{font-size:18px}
+p{line-height:1.6;color:#c9d2ee}
+.muted{color:var(--muted)}
+.sechead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px}
+.sechead p{margin:6px 0 0;max-width:720px}
+.grid{display:grid;gap:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:var(--panel2);padding:10px 16px;border-radius:12px;font:600 14px var(--body);cursor:pointer;transition:.18s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.11)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:17px;height:17px}
+.btn.primary{border:0;color:#04121f;background:linear-gradient(135deg,#22d3ee,#a78bfa);box-shadow:0 8px 28px -8px rgba(34,211,238,.65)}
+.btn.primary:hover{box-shadow:0 10px 34px -6px rgba(167,139,250,.75)}
+.btn.hot{border:0;color:#fff;background:linear-gradient(135deg,#f43f5e,#f59e0b);box-shadow:0 8px 26px -8px rgba(244,63,94,.7)}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.seg{display:inline-flex;padding:4px;border-radius:13px;background:rgba(0,0,0,.25);border:1px solid var(--line);gap:3px}
+.seg button{border:0;background:none;padding:8px 13px;border-radius:9px;font:600 13px var(--body);color:var(--muted);cursor:pointer;display:flex;gap:6px;align-items:center;transition:.18s}
+.seg button.on{background:var(--panel2);color:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
+.seg button[data-tool=sub].on{background:rgba(251,191,36,.16);box-shadow:inset 0 0 0 1px rgba(251,191,36,.5);color:#fde68a}
+.seg button[data-tool=ins].on{background:rgba(52,211,153,.14);box-shadow:inset 0 0 0 1px rgba(52,211,153,.5);color:#a7f3d0}
+.seg button[data-tool=del].on{background:rgba(251,113,133,.14);box-shadow:inset 0 0 0 1px rgba(251,113,133,.5);color:#fecdd3}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:600 11.5px var(--body);border:1px solid var(--line2);background:var(--panel)}
+.tag{display:inline-block;padding:3px 9px;border-radius:7px;font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+select,input[type=text]{background:rgba(0,0,0,.3);color:var(--text);border:1px solid var(--line2);border-radius:11px;padding:9px 12px;font:500 14px var(--body)}
+select option{background:#0b1226}
+
+/* ---------- nucleotides ---------- */
+.nt.b-A,.b-A{--c:var(--A)}.nt.b-T,.b-T{--c:var(--T)}.nt.b-G,.b-G{--c:var(--G)}.nt.b-C,.b-C{--c:var(--C)}.nt.b-U,.b-U{--c:var(--U)}
+.nt{position:relative;width:30px;height:34px;border-radius:8px;border:0;padding:0;display:inline-grid;place-items:center;font:700 15px/1 var(--mono);color:#061022;background:var(--c);background:linear-gradient(165deg,color-mix(in oklab,var(--c),#fff 38%),var(--c) 55%,color-mix(in oklab,var(--c),#000 20%));box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 5px 16px -6px var(--c);flex:none}
+.nt.tmpl{filter:saturate(.7) brightness(.82)}
+button.nt{cursor:pointer;transition:transform .15s,box-shadow .15s}
+button.nt:hover{transform:translateY(-3px) scale(1.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 8px 22px -4px var(--c)}
+.nt.mut::after{content:"";position:absolute;inset:-4px;border-radius:11px;border:2px solid #fff;animation:ring 1.8s ease-out infinite;pointer-events:none}
+.nt.mut::before{content:"★";position:absolute;top:-9px;right:-6px;font-size:11px;color:#fff;text-shadow:0 0 6px #fff}
+.nt.delb{margin-left:7px}
+.nt .delmark{position:absolute;left:-8px;top:2px;bottom:2px;width:3px;border-radius:2px;background:var(--bad);box-shadow:0 0 8px var(--bad)}
+@keyframes ring{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+.nt.sm{width:22px;height:25px;font-size:12px;border-radius:6px}
+.nt.xs{width:15px;height:17px;font-size:9.5px;border-radius:4px}
+
+/* ---------- amino acid beads ---------- */
+.aa{--c:#888;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 10.5px var(--mono);color:#09101f;flex:none;position:relative;background:radial-gradient(circle at 32% 28%,color-mix(in oklab,var(--c),#fff 60%),var(--c) 45%,color-mix(in oklab,var(--c),#000 35%));box-shadow:0 6px 18px -6px var(--c),inset 0 -2px 4px rgba(0,0,0,.25)}
+.aa.g-np{--c:var(--np)}.aa.g-pol{--c:var(--pol)}.aa.g-acd{--c:var(--acd)}.aa.g-bas{--c:var(--bas)}
+.aa.g-stop{--c:var(--stop);border-radius:9px;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);color:#fff;font-size:9px}
+.aa.diff{outline:3px solid #fff;outline-offset:2px;animation:pop .6s}
+.aa.start::after{content:"START";position:absolute;bottom:-15px;font:700 8px var(--mono);color:var(--A);letter-spacing:.05em}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.2)}}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:46px}
+.chain .aa{width:36px;height:36px;font-size:9.5px}
+.chain .more{font:700 13px var(--mono);color:var(--muted);padding:0 6px}
+
+/* ---------- HOME ---------- */
+.hero{position:relative;border-radius:28px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 70% 40%,rgba(124,58,237,.25),transparent 60%),radial-gradient(ellipse at 10% 90%,rgba(14,116,144,.35),transparent 55%),linear-gradient(180deg,#0a1230,#070b1c);min-height:520px;display:grid;grid-template-columns:1.05fr 1fr;align-items:center}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .copy{position:relative;z-index:2;padding:48px 40px}
+.hero h1{font-size:clamp(38px,6vw,72px);line-height:.98;letter-spacing:-.04em;margin:14px 0 18px}
+.hero h1 .grad{background:linear-gradient(95deg,#67e8f9 0%,#a78bfa 45%,#f472b6 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:17px;max-width:480px;color:#cfd8f5}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.hero .floaty{position:absolute;z-index:2;right:28px;bottom:24px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:380px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.stat{padding:18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.stat b{display:block;font:700 28px var(--head);letter-spacing:-.03em;background:linear-gradient(90deg,#fff,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:13px;color:var(--muted)}
+.path{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.step{cursor:pointer;padding:20px;border-radius:18px;background:var(--panel);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.step:hover{transform:translateY(-4px);border-color:rgba(167,139,250,.45);background:var(--panel2)}
+.step .n{font:700 12px var(--mono);color:var(--accent)}
+.step h3{margin:8px 0 6px}
+.step p{margin:0;font-size:14px;color:var(--muted)}
+.step .ico{position:absolute;right:-14px;top:-14px;width:90px;height:90px;opacity:.09}
+.step .ico svg{width:100%;height:100%}
+
+/* ---------- MOLECULES ---------- */
+.bases{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.base{cursor:pointer;border-radius:20px;padding:16px 14px 14px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden;perspective:600px}
+.base::before{content:"";position:absolute;inset:auto -30% -60% -30%;height:80%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.22;transition:.3s}
+.base:hover{border-color:var(--c);transform:translateY(-4px)}
+.base:hover::before{opacity:.42}
+.base.sel{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 18px 50px -20px var(--c)}
+.base .mol{height:120px;display:grid;place-items:center;transform-style:preserve-3d;transition:transform .2s}
+.base .mol img{max-height:118px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));animation:float 5s ease-in-out infinite}
+.base:nth-child(2) .mol img{animation-delay:-1s}.base:nth-child(3) .mol img{animation-delay:-2s}.base:nth-child(4) .mol img{animation-delay:-3s}.base:nth-child(5) .mol img{animation-delay:-4s}
+@keyframes float{50%{transform:translateY(-8px) rotate(3deg)}}
+.base .letter{position:absolute;top:10px;left:12px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:700 18px var(--mono);color:#061022;background:var(--c);box-shadow:0 0 16px -2px var(--c)}
+.base h3{margin-top:8px;font-size:17px}
+.base .kind{font-size:12px;color:var(--muted)}
+.base .rna{position:absolute;top:12px;right:12px}
+.bench{display:grid;grid-template-columns:1fr 1.25fr;gap:16px;margin-top:16px}
+.pairzone{display:grid;grid-template-columns:1fr 120px 1fr;align-items:center;min-height:230px;border-radius:18px;background:radial-gradient(ellipse at center,rgba(34,211,238,.08),transparent 70%),rgba(0,0,0,.25);border:1px dashed var(--line2);padding:12px;position:relative}
+.slot{height:190px;border-radius:16px;display:grid;place-items:center;text-align:center;color:var(--dim);font-size:13px;position:relative}
+.slot img{max-height:150px;max-width:100%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));animation:slotIn .5s cubic-bezier(.2,.9,.3,1.3)}
+.slot.r img{transform:scaleX(-1)}
+@keyframes slotIn{from{opacity:0;transform:scale(.5) translateY(20px)}}
+.slot .lbl{position:absolute;bottom:2px;left:0;right:0;font:700 13px var(--head);color:var(--text)}
+.bonds svg{width:100%;height:120px;overflow:visible}
+.bonds line{stroke:#fff;stroke-width:3;stroke-dasharray:5 6;stroke-linecap:round;filter:drop-shadow(0 0 6px #22d3ee);animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+.pairmsg{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.5;background:rgba(0,0,0,.25);border:1px solid var(--line);min-height:48px}
+.pairmsg.ok{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.08)}
+.pairmsg.no{border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.08)}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 0;font-size:14px}
+.info dt{color:var(--muted)}.info dd{margin:0;font-weight:600}
+.found{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.found .chip.done{border-color:var(--good);color:#a7f3d0;background:rgba(52,211,153,.1)}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.ph{border-radius:18px;overflow:hidden;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column}
+.ph .im{position:relative;aspect-ratio:4/3;background:#f8fafc;display:grid;place-items:center;overflow:hidden}
+.ph .im.dark{background:#000}
+.ph .im img{width:100%;height:100%;object-fit:contain;transition:transform .6s}
+.ph .im img.cover{object-fit:cover}
+.ph:hover .im img{transform:scale(1.05)}
+.ph .cap{padding:12px 14px;font-size:13px;color:var(--muted);line-height:1.45}
+.ph .cap b{color:var(--text);display:block;font:600 14px var(--head);margin-bottom:3px}
+img.broken{display:none}
+img[data-key]{opacity:0;transition:opacity .3s}
+.im:has(img.broken)::after{content:"Image unavailable on this network";color:#64748b;font-size:12px}
+
+/* ---------- LAB ---------- */
+.labtop{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end}
+.missions{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;margin:14px 0 6px}
+.mission{flex:none;min-width:190px;max-width:220px;padding:11px 13px;border-radius:14px;background:var(--panel);border:1px solid var(--line);cursor:pointer;transition:.2s;position:relative}
+.mission:hover{border-color:var(--line2)}
+.mission .mt{display:flex;align-items:center;gap:8px;font:600 13.5px var(--head)}
+.mission .mt .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center;font-size:11px;flex:none}
+.mission p{margin:5px 0 0;font-size:12px;line-height:1.4;color:var(--muted)}
+.mission.done{border-color:rgba(52,211,153,.55);background:linear-gradient(135deg,rgba(52,211,153,.13),rgba(34,211,238,.05))}
+.mission.done .ck{background:var(--good);border-color:var(--good);color:#04121f}
+.mission.flash{animation:missionFlash 1.2s}
+@keyframes missionFlash{30%{transform:scale(1.07);box-shadow:0 0 40px rgba(52,211,153,.7)}}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.toolbar .l,.toolbar .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.editor-wrap{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.strandlbl{display:flex;flex-direction:column;gap:0;padding-top:20px;font:600 11px var(--mono);color:var(--muted);text-align:right}
+.strandlbl div{height:34px;display:flex;align-items:center;justify-content:flex-end}
+.strandlbl div.sp{height:18px}
+.editor{display:flex;flex-wrap:wrap;gap:16px 14px;padding:4px 2px}
+.codon{display:flex;flex-direction:column;align-items:center;position:relative;padding:20px 6px 6px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05)}
+.codon .cn{position:absolute;top:3px;font:600 10px var(--mono);color:var(--dim)}
+.codon .row{display:flex;gap:4px}
+.codon .bonds{height:18px;display:flex;gap:4px}
+.bondcell{width:30px;display:flex;justify-content:center;gap:3px;align-items:center}
+.bondcell i{width:2px;height:12px;border-radius:2px;background:rgba(255,255,255,.35)}
+.livebar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.livebar b{color:var(--text);font-family:var(--mono)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:3px;background:var(--c)}
+.legend i.round{border-radius:50%}
+.pop{position:absolute;z-index:80;padding:10px;border-radius:14px;background:rgba(14,21,44,.97);border:1px solid var(--line2);box-shadow:0 20px 50px rgba(0,0,0,.6);animation:popIn .18s ease-out;min-width:190px}
+@keyframes popIn{from{opacity:0;transform:translateY(6px) scale(.96)}}
+.pop .pt{font:600 12px var(--body);color:var(--muted);margin-bottom:8px}
+.pop .pb{display:flex;gap:6px}
+.pop .pb .nt{width:38px;height:40px;font-size:17px}
+.pop .pb .nt[disabled]{opacity:.25;cursor:not-allowed}
+
+.expctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:18px 0 12px}
+.expctl .l,.expctl .r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.speed{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+input[type=range]{accent-color:#a78bfa}
+.phases{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.phase{display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font:600 12px var(--body);color:var(--dim);border:1px solid var(--line);transition:.3s}
+.phase i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 10.5px var(--mono);background:rgba(255,255,255,.07);font-style:normal}
+.phase.on{color:#fff;border-color:rgba(34,211,238,.6);background:rgba(34,211,238,.1);box-shadow:0 0 20px -6px rgba(34,211,238,.8)}
+.phase.on i{background:var(--accent);color:#04121f}
+.phase.done{color:#a7f3d0;border-color:rgba(52,211,153,.4)}
+.phase.done i{background:var(--good);color:#04121f}
+.phase-arrow{color:var(--dim);font-size:12px}
+.stagewrap{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);transition:background 1s}
+.stagewrap[data-zone=idle]{background:radial-gradient(ellipse at 50% 120%,rgba(34,211,238,.1),transparent 60%),#070c1e}
+.stagewrap[data-zone=nucleus]{background:radial-gradient(ellipse at 50% 120%,rgba(167,139,250,.28),transparent 65%),radial-gradient(circle at 15% 10%,rgba(124,58,237,.18),transparent 40%),#0b0a24}
+.stagewrap[data-zone=cyto]{background:radial-gradient(ellipse at 50% 120%,rgba(45,212,191,.22),transparent 65%),radial-gradient(circle at 85% 10%,rgba(14,116,144,.25),transparent 40%),#06121c}
+.zonetag{position:absolute;top:12px;left:14px;z-index:5;font:700 11px var(--mono);letter-spacing:.16em;padding:5px 10px;border-radius:8px;background:rgba(0,0,0,.4);border:1px solid var(--line2)}
+.narr{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;font-size:13.5px;padding:8px 14px;border-radius:12px;background:rgba(4,8,20,.78);border:1px solid var(--line2);backdrop-filter:blur(6px);max-width:calc(100% - 28px);text-align:center;transition:opacity .3s}
+.narr:empty{opacity:0}
+.stage{height:350px;overflow-x:auto;overflow-y:hidden;position:relative}
+.track{position:relative;height:100%;min-width:100%}
+.idlemsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:20px}
+.idlemsg b{display:block;font:600 20px var(--head);color:var(--text);margin-bottom:6px}
+.snt{position:absolute;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s,top .55s,left .55s}
+.snt.new{opacity:0;transform:translateY(34px) scale(.3)}
+.snt.unz{transform:translateY(-16px)}
+.snt.reading{transform:translateY(-4px);box-shadow:0 0 0 2px #fff,0 0 22px #fff}
+.snt.gone{opacity:0;transform:translateY(-20px)}
+.endlbl{position:absolute;font:700 11px var(--mono);color:var(--muted);transition:opacity .5s}
+.rnap{position:absolute;top:96px;width:190px;height:170px;border-radius:48% 52% 46% 54%/55% 50% 50% 45%;background:radial-gradient(circle at 40% 35%,rgba(253,186,116,.55),rgba(234,88,12,.32) 55%,rgba(234,88,12,.08) 75%);border:1.5px solid rgba(253,186,116,.6);box-shadow:0 0 40px rgba(251,146,60,.4);transition:left .35s linear,opacity .6s;z-index:1;animation:blob 3s ease-in-out infinite}
+.rnap span{position:absolute;top:-24px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 11px var(--mono);color:#fdba74;letter-spacing:.06em}
+@keyframes blob{50%{border-radius:54% 46% 52% 48%/48% 55% 45% 52%}}
+.ribo{position:absolute;top:126px;width:176px;height:180px;transition:left .5s cubic-bezier(.4,0,.2,1),opacity .6s;z-index:1}
+.ribo .lsu,.ribo .ssu{position:absolute;left:0;right:0;transition:transform .9s cubic-bezier(.5,0,.2,1),opacity .9s}
+.ribo .lsu{top:0;height:84px;border-radius:50% 50% 38% 38%/60% 60% 40% 40%;background:radial-gradient(circle at 40% 30%,rgba(125,211,252,.55),rgba(2,132,199,.35) 60%,rgba(2,132,199,.15));border:1.5px solid rgba(125,211,252,.7);box-shadow:0 0 34px rgba(56,189,248,.35)}
+.ribo .ssu{top:126px;height:46px;border-radius:40% 40% 50% 50%/40% 40% 60% 60%;background:radial-gradient(circle at 40% 40%,rgba(125,211,252,.5),rgba(2,132,199,.3) 70%);border:1.5px solid rgba(125,211,252,.7)}
+.ribo .lsu span{position:absolute;top:6px;left:0;right:0;text-align:center;font:700 10px var(--mono);color:#bae6fd;letter-spacing:.08em}
+.ribo .sites{position:absolute;top:66px;left:0;right:0;display:flex;justify-content:center;gap:34px;font:700 9px var(--mono);color:#bae6fd;opacity:.8}
+.ribo.split .lsu{transform:translateY(-60px);opacity:0}
+.ribo.split .ssu{transform:translateY(60px);opacity:0}
+.ribo.enter .lsu{transform:translateY(-70px);opacity:0}
+.ribo.enter .ssu{transform:translateY(70px);opacity:0}
+.trna{position:absolute;width:56px;display:flex;flex-direction:column;align-items:center;transition:top .6s cubic-bezier(.2,.8,.2,1),transform .7s ease-in,opacity .6s;z-index:3}
+.trna.new{opacity:0;transform:translateY(-80px)}
+.trna.leave{opacity:0;transform:translate(-70px,-70px) rotate(-20deg)}
+.trna svg{width:52px;height:44px;display:block;margin-top:-2px}
+.trna .anti{display:flex;gap:2px;margin-top:0}
+.trna .lab{font:700 8px var(--mono);color:#f0abfc;margin-top:1px}
+.trna.rf svg path{stroke:#94a3b8}
+.cbead{position:absolute;transition:top .6s cubic-bezier(.3,1.4,.4,1),left .6s;z-index:4}
+.cbead.fold{animation:fold 1.6s ease-in-out}
+@keyframes fold{30%{transform:translateY(-10px) rotate(-12deg)}60%{transform:translateY(8px) rotate(10deg)}}
+.pbond{position:absolute;height:4px;border-radius:3px;background:linear-gradient(90deg,#e2e8f0,#94a3b8);transform-origin:left center;transform:scaleX(0);transition:transform .45s;z-index:2}
+.pbond.on{transform:scaleX(1)}
+.burst{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:6;animation:burst .7s ease-out forwards}
+@keyframes burst{to{transform:scale(7);opacity:0}}
+.stage.fast *, .stage.fast{transition:none!important}
+
+.results{margin-top:16px;display:grid;grid-template-columns:330px 1fr;gap:16px}
+.verdict{border-radius:18px;padding:22px;position:relative;overflow:hidden;background:linear-gradient(160deg,color-mix(in oklab,var(--vc),transparent 78%),rgba(255,255,255,.02));border:1px solid color-mix(in oklab,var(--vc),transparent 45%)}
+.verdict .big{font:700 28px/1.05 var(--head);letter-spacing:-.03em;margin:8px 0 10px;color:#fff}
+.verdict .vicon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--vc);color:#05101f;font:700 24px var(--head);box-shadow:0 0 30px -4px var(--vc)}
+.verdict p{font-size:14px;margin:0}
+.sev{margin-top:16px}
+.sev .bars{display:flex;gap:4px;margin-top:6px}
+.sev .bars i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.1)}
+.sev .bars i.on{background:linear-gradient(90deg,#34d399,#fbbf24,#fb7185);background-size:500% 100%}
+.sev small{font-size:11.5px;color:var(--muted);font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.predres{margin-top:14px;padding:10px 12px;border-radius:12px;font-size:13.5px;background:rgba(0,0,0,.25)}
+.compare-p{display:grid;gap:12px}
+.prow{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center}
+.prow .pl{font:600 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.details{margin-top:14px;display:grid;gap:8px}
+.detail{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-size:13.5px;line-height:1.5}
+.detail .k{font:700 11px var(--mono);color:var(--accent);min-width:74px;padding-top:2px;text-transform:uppercase;letter-spacing:.06em}
+.mono{font-family:var(--mono)}
+.detail .aa{display:inline-grid;vertical-align:middle;width:34px;height:34px;margin:2px 4px}
+.hl{background:rgba(251,113,133,.25);color:#fecdd3;border-radius:4px;padding:0 3px}
+.sickle-reveal{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:14px;align-items:stretch;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(244,63,94,.15),rgba(167,139,250,.1));border:1px solid rgba(244,63,94,.45);animation:tabIn .7s}
+.sickle-reveal img{width:100%;height:190px;object-fit:cover;border-radius:12px}
+.sickle-reveal figure{margin:0}
+.sickle-reveal figcaption{font-size:12px;color:var(--muted);margin-top:5px;text-align:center}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:120;background:rgba(2,4,12,.7);backdrop-filter:blur(8px);display:none;place-items:center;padding:16px}
+.modal.on{display:grid;animation:fadeIn .25s}
+@keyframes fadeIn{from{opacity:0}}
+.modal .box{width:min(560px,100%);border-radius:22px;padding:26px;background:linear-gradient(180deg,#121a38,#0b1128);border:1px solid var(--line2);box-shadow:0 40px 120px rgba(0,0,0,.7);animation:tabIn .35s}
+.modal h3{font-size:22px;margin:6px 0 6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.opt{text-align:left;padding:13px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;transition:.18s;font:600 14px var(--body)}
+.opt small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:3px}
+.opt:hover{border-color:var(--accent);background:rgba(34,211,238,.08);transform:translateY(-2px)}
+.opt.right{border-color:var(--good);background:rgba(52,211,153,.14)}
+.opt.wrong{border-color:var(--bad);background:rgba(251,113,133,.14)}
+.opt[disabled]{cursor:default;transform:none}
+
+/* ---------- drawer (codon wheel) ---------- */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(470px,100%);z-index:110;background:rgba(9,14,32,.97);border-left:1px solid var(--line2);box-shadow:-30px 0 80px rgba(0,0,0,.5);transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);padding:18px;overflow-y:auto}
+.drawer.on{transform:none}
+.drawer .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#wheel svg{width:100%;height:auto;display:block}
+#wheel path{stroke:#0a0f24;stroke-width:1;transition:opacity .2s,filter .2s;cursor:pointer}
+#wheel text{pointer-events:none;font-family:var(--mono);font-weight:700}
+#wheel.dimmed path.cod{opacity:.25}
+#wheel path.cod.hit{opacity:1!important;filter:brightness(1.4) drop-shadow(0 0 4px #fff)}
+.wheelinfo{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);min-height:60px;font-size:14px}
+
+/* ---------- FRAMESHIFT ---------- */
+.sentence{display:flex;flex-wrap:wrap;gap:14px 10px;padding:22px 10px;justify-content:center;min-height:150px}
+.word{display:flex;flex-direction:column;align-items:center;gap:6px}
+.word .box{display:flex;gap:3px;padding:7px;border-radius:13px;border:1.5px solid var(--line2);background:rgba(255,255,255,.03);transition:border-color .3s,background .3s}
+.word.ok .box{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.08)}
+.word.bad .box{border-color:rgba(251,113,133,.6);background:rgba(251,113,133,.08)}
+.word .st{font:700 11px var(--mono)}
+.word.ok .st{color:var(--good)}.word.bad .st{color:var(--bad)}
+.letter{width:42px;height:50px;border-radius:10px;border:0;display:grid;place-items:center;font:700 24px var(--mono);cursor:pointer;color:#0b1022;background:linear-gradient(170deg,#f8fafc,#cbd5e1);box-shadow:0 6px 16px -6px rgba(0,0,0,.6),inset 0 -3px 0 rgba(0,0,0,.12);transition:transform .15s}
+.letter:hover{transform:translateY(-3px)}
+.letter.mut{background:linear-gradient(170deg,#fde68a,#f59e0b)}
+.letter.ghost{opacity:.25}
+.fsbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.picker{display:flex;gap:4px}
+.picker button{width:32px;height:34px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);font:700 14px var(--mono);cursor:pointer}
+.picker button.on{background:#fbbf24;color:#111;border-color:#fbbf24}
+.readout{text-align:center;font:600 15px var(--mono);letter-spacing:.06em;color:var(--muted);margin-top:4px}
+.meter{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fb7185,#fbbf24,#34d399);transition:width .6s}
+.lessons{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+
+/* ---------- CHROMOSOME ---------- */
+.chrstage{position:relative;height:300px;border-radius:18px;background:radial-gradient(ellipse at 50% 50%,rgba(167,139,250,.12),transparent 70%),rgba(0,0,0,.25);border:1px solid var(--line);overflow:hidden}
+.band{position:absolute;width:54px;height:58px;display:grid;place-items:center;font:700 20px var(--head);color:#0b1022;transition:left .7s cubic-bezier(.5,0,.2,1),top .55s cubic-bezier(.5,0,.2,1),opacity .5s,box-shadow .3s,border-radius .4s;background:linear-gradient(180deg,color-mix(in oklab,var(--c),#fff 35%),var(--c) 50%,color-mix(in oklab,var(--c),#000 22%));box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.band span{transition:transform .8s;display:block}
+.band.inv span{transform:rotate(180deg)}
+.band.cap-l{border-radius:29px 6px 6px 29px}.band.cap-r{border-radius:6px 29px 29px 6px}
+.band.hot{box-shadow:0 0 0 3px #fff,0 0 30px var(--c);z-index:3}
+.band.gone{opacity:0}
+.band.cen{width:18px;background:linear-gradient(180deg,#475569,#1e293b);height:34px;margin-top:12px;border-radius:9px;color:transparent}
+.chrlabel{position:absolute;left:16px;font:700 12px var(--mono);color:var(--muted)}
+.chrops{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.chrops button{padding:14px;border-radius:14px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;text-align:left;transition:.2s}
+.chrops button b{display:block;font:600 15px var(--head)}
+.chrops button small{color:var(--muted);font-size:12px;font-family:var(--mono)}
+.chrops button:hover,.chrops button.on{border-color:var(--accent2);background:rgba(167,139,250,.12)}
+.seqline{font:600 16px var(--mono);text-align:center;margin-top:10px;letter-spacing:.12em}
+
+/* ---------- CASES ---------- */
+.cases{display:grid;grid-template-columns:270px 1fr;gap:16px}
+.caselist{display:flex;flex-direction:column;gap:8px}
+.caseb{display:flex;gap:11px;align-items:center;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--panel);cursor:pointer;text-align:left;transition:.2s}
+.caseb:hover{border-color:var(--line2)}
+.caseb.on{border-color:var(--accent);background:rgba(34,211,238,.08)}
+.caseb .th{width:46px;height:46px;border-radius:10px;overflow:hidden;flex:none;background:#fff}
+.caseb .th img{width:100%;height:100%;object-fit:cover}
+.caseb b{display:block;font:600 14px var(--head)}
+.caseb small{color:var(--muted);font-size:11.5px}
+.imp-harmful{background:rgba(251,113,133,.16);color:#fecdd3}
+.imp-beneficial{background:rgba(52,211,153,.16);color:#a7f3d0}
+.imp-context{background:rgba(251,191,36,.16);color:#fde68a}
+.imp-neutral{background:rgba(148,163,184,.18);color:#e2e8f0}
+.casebody{display:grid;grid-template-columns:1fr 1fr;gap:18px;animation:tabIn .5s}
+.casebody .media img{width:100%;border-radius:14px;display:block}
+.compare{--pos:50%;position:relative;aspect-ratio:1/1.05;border-radius:16px;overflow:hidden;background:#111;user-select:none}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0!important}
+.compare .top{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pos))}
+.compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;z-index:4}
+.compare .handle{position:absolute;top:0;bottom:0;left:var(--pos);width:3px;background:#fff;transform:translateX(-50%);z-index:3;pointer-events:none;box-shadow:0 0 14px rgba(0,0,0,.6)}
+.compare .handle::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:18px}
+.compare .cl{position:absolute;bottom:10px;z-index:3;font:700 11px var(--mono);padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.6);letter-spacing:.08em}
+.facts{display:grid;gap:8px;margin-top:12px}
+.repeats{display:flex;flex-wrap:wrap;gap:3px;margin:12px 0;min-height:60px;align-content:flex-start}
+.repeats .rp{font:700 9px var(--mono);padding:4px 3px;border-radius:4px;background:#38bdf8;color:#04121f;animation:pop .4s}
+.repeats .rp.warn{background:#fbbf24}.repeats .rp.bad{background:#fb7185}
+.zone{padding:10px 12px;border-radius:12px;font-size:14px;font-weight:600}
+.credits{margin-top:22px;font-size:12px;color:var(--dim);line-height:1.7}
+.credits a{color:var(--muted)}
+
+/* ---------- QUIZ ---------- */
+.quiz{max-width:860px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.qprog{height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:18px}
+.qprog i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);transition:width .5s}
+.qcard{padding:26px}
+.qcard h3{font-size:21px;line-height:1.3;margin:8px 0 14px}
+.seqcmp{display:grid;gap:10px;margin:14px 0}
+.seqcmp .sr{display:grid;grid-template-columns:80px 1fr;gap:10px;align-items:center}
+.seqcmp .codons{display:flex;flex-wrap:wrap;gap:8px}
+.seqcmp .cg{display:flex;gap:2px;padding:3px;border-radius:7px;background:rgba(255,255,255,.04)}
+.why{margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:14.5px;line-height:1.6;animation:tabIn .4s}
+.streak{font:700 14px var(--mono);color:#fdba74}
+.final{text-align:center;padding:40px 20px}
+.final .score{font:700 72px var(--head);letter-spacing:-.04em;background:linear-gradient(90deg,#67e8f9,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stars{font-size:38px;letter-spacing:6px;margin:6px 0}
+
+/* ---------- toasts ---------- */
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:150;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:16px;background:rgba(14,22,48,.96);border:1px solid rgba(167,139,250,.5);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 30px -10px #a78bfa;animation:toastIn .5s cubic-bezier(.2,.9,.3,1.3);font-size:14px;max-width:min(520px,92vw)}
+.toast .ti{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,#fbbf24,#f472b6);flex:none}
+.toast b{display:block;font-family:var(--head)}
+.toast.out{animation:toastOut .4s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(30px) scale(.9)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(20px)}}
+.xpfloat{position:fixed;z-index:160;font:700 16px var(--head);color:#fde68a;text-shadow:0 0 12px rgba(251,191,36,.8);pointer-events:none;animation:xpUp 1.4s ease-out forwards}
+@keyframes xpUp{to{transform:translateY(-60px);opacity:0}}
+.zapbolt{position:absolute;z-index:90;pointer-events:none;width:60px;height:160px;animation:zap .55s ease-out forwards}
+@keyframes zap{0%{opacity:0;transform:translateY(-40px) scaleY(.5)}25%{opacity:1;transform:none}100%{opacity:0}}
+.flashscreen{position:fixed;inset:0;background:#fff;z-index:95;pointer-events:none;animation:flashs .35s forwards}
+@keyframes flashs{from{opacity:.35}to{opacity:0}}
+
+/* ---------- responsive ---------- */
+@media (max-width:1020px){
+  .hero{grid-template-columns:1fr;min-height:620px}
+  .hero .copy{padding:34px 24px 260px}
+  .bases{grid-template-columns:repeat(3,1fr)}
+  .bench,.results,.cases,.casebody{grid-template-columns:1fr}
+  .gallery{grid-template-columns:repeat(2,1fr)}
+  .path,.lessons{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .sickle-reveal{grid-template-columns:1fr 1fr}
+  .sickle-reveal > div{grid-column:1/-1}
+  .caselist{flex-direction:row;overflow-x:auto}
+  .caseb{flex:none;min-width:220px}
+  .xp .lv-t{display:none}
+}
+@media (max-width:640px){
+  .hwrap{flex-wrap:wrap}
+  nav{order:3;flex-basis:100%}
+  nav button span{display:none}
+  .bases{grid-template-columns:repeat(2,1fr)}
+  .path,.lessons,.gallery,.chrops,.opts{grid-template-columns:1fr}
+  .pairzone{grid-template-columns:1fr 70px 1fr}
+  .hero .floaty{display:none}
+  .editor-wrap{grid-template-columns:1fr}
+  .strandlbl{display:none}
+  .labtop{grid-template-columns:1fr}
+  .seqcmp .sr,.prow{grid-template-columns:1fr;gap:6px}
+  .hero .copy{padding:28px 20px 240px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ambient i,.base .mol img,.rnap{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="ambient"><i></i><i></i><i></i></div>
+<canvas id="fx"></canvas>
+
+<header>
+  <div class="hwrap">
+    <div class="logo" data-go="home">
+      <div class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/><path d="m17 6-2.5-2.5"/><path d="m14 8-1-1"/><path d="m7 18 2.5 2.5"/><path d="m3.5 14.5.5.5"/><path d="m20 9 .5.5"/><path d="m6.5 12.5 1 1"/><path d="m16.5 10.5 1 1"/><path d="m10 16 1.5 1.5"/></svg></div>
+      <b>Mutation Lab</b>
+    </div>
+    <nav id="nav">
+      <button data-tab="home" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+      <button data-tab="molecules"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-45 12 12)"/></svg><span>Molecules</span></button>
+      <button data-tab="lab"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg><span>Mutation Lab</span></button>
+      <button data-tab="frameshift"><svg class="i" viewBox="0 0 24 24"><path d="M4 7V5h16v2"/><path d="M9 19h6"/><path d="M12 5v14"/></svg><span>Frameshift</span></button>
+      <button data-tab="chromosome"><svg class="i" viewBox="0 0 24 24"><path d="M7 3c2 4 2 5 5 9-3 4-3 5-5 9"/><path d="M17 3c-2 4-2 5-5 9 3 4 3 5 5 9"/></svg><span>Chromosomes</span></button>
+      <button data-tab="cases"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3-3-9 9"/></svg><span>Real Cases</span></button>
+      <button data-tab="quiz"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Challenge</span></button>
+    </nav>
+    <div class="hright">
+      <div class="xp" title="Experience points — earn XP by experimenting, predicting, and completing missions">
+        <div class="ring" id="xpRing"><span id="xpLv">1</span></div>
+        <div><small>LEVEL · <span id="xpNum">0</span> XP</small><strong class="lv-t" id="xpTitle">Lab Intern</strong></div>
+      </div>
+      <button class="iconbtn" id="sndBtn" title="Sound effects on/off" aria-label="Toggle sound"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- =================== HOME =================== -->
+<section class="tab on" id="home">
+  <div class="hero">
+    <canvas id="helix"></canvas>
+    <div class="copy">
+      <span class="eyebrow">Honors Biology · Molecular Genetics</span>
+      <h1>One letter.<br><span class="grad">Whole new story.</span></h1>
+      <p class="lead">Your DNA is a 3-billion-letter instruction manual. Change a single letter and a protein can change — or stop working entirely. Step inside the cell, make mutations yourself, and watch transcription and translation happen in real time.</p>
+      <div class="ctas">
+        <button class="btn primary" data-go="lab"><svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M6 4l14 8-14 8z"/></svg>Enter the Mutation Lab</button>
+        <button class="btn" data-go="molecules">Meet the molecules</button>
+      </div>
+    </div>
+    <div class="floaty">
+      <span class="chip"><i class="nt xs b-A">A</i> Adenine</span>
+      <span class="chip"><i class="nt xs b-T">T</i> Thymine</span>
+      <span class="chip"><i class="nt xs b-G">G</i> Guanine</span>
+      <span class="chip"><i class="nt xs b-C">C</i> Cytosine</span>
+      <span class="chip" style="border-color:rgba(255,255,255,.4)">✦ Watch for mutations in the helix</span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b data-count="3200000000">0</b><span>base pairs in one copy of your genome</span></div>
+    <div class="stat"><b data-count="20000">0</b><span>protein-coding genes (about)</span></div>
+    <div class="stat"><b data-count="64">0</b><span>codons code for just 20 amino acids</span></div>
+    <div class="stat"><b data-count="60">0</b><span>new mutations you were born with (approx.)</span></div>
+  </div>
+
+  <div class="sechead"><div><span class="eyebrow">Your learning path</span><h2>Six stations. One big idea.</h2><p>Work through each station in order — or jump to the one you need. Earn XP and complete missions as you go.</p></div></div>
+  <div class="path">
+    <div class="step" data-go="molecules"><div class="ico"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-45 12 12)"/></svg></div><span class="n">STATION 01</span><h3>Meet the Molecules</h3><p>Real 3D models of A, T, G, C and U. Build base pairs and discover why mismatches cause mutations.</p></div>
+    <div class="step" data-go="lab"><div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/></svg></div><span class="n">STATION 02</span><h3>Mutation Lab</h3><p>Edit a real human gene, predict the outcome, then watch RNA polymerase and ribosomes build the protein.</p></div>
+    <div class="step" data-go="frameshift"><div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M4 7V5h16v2"/><path d="M9 19h6"/><path d="M12 5v14"/></svg></div><span class="n">STATION 03</span><h3>Frameshift Reader</h3><p>THE FAT CAT ATE THE RAT. Delete one letter and see why reading frames matter so much.</p></div>
+    <div class="step" data-go="chromosome"><div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M7 3c2 4 2 5 5 9-3 4-3 5-5 9"/><path d="M17 3c-2 4-2 5-5 9 3 4 3 5 5 9"/></svg></div><span class="n">STATION 04</span><h3>Chromosome Mutations</h3><p>Zoom out: animate deletions, duplications, inversions and translocations of whole segments.</p></div>
+    <div class="step" data-go="cases"><div class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3-3-9 9"/></svg></div><span class="n">STATION 05</span><h3>Real Cases</h3><p>Microscope images of sickle cells, a white tiger, a black moth — mutations that harm, help, or both.</p></div>
+    <div class="step" data-go="quiz"><div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/></svg></div><span class="n">STATION 06</span><h3>Mutation Detective</h3><p>Ten-question challenge with freshly generated mutations every round. Chase the perfect score.</p></div>
+  </div>
+</section>
+
+<!-- =================== MOLECULES =================== -->
+<section class="tab" id="molecules">
+  <div class="sechead"><div><span class="eyebrow">Station 01 · The alphabet of life</span><h2>Meet the molecules</h2><p>These are real 3D ball-and-stick models of the five nitrogenous bases (<b style="color:#cbd5e1">black/gray = carbon</b>, <b style="color:#93c5fd">blue = nitrogen</b>, <b style="color:#fca5a5">red = oxygen</b>, <b>white = hydrogen</b>). Tap a base to inspect it — tap two to try pairing them.</p></div></div>
+  <div class="bases" id="bases"></div>
+
+  <div class="bench">
+    <div class="card info" id="baseInfo">
+      <span class="eyebrow">Molecule inspector</span>
+      <h3 style="margin-top:8px">Select a base above</h3>
+      <p class="muted" style="font-size:14px">Each base has a unique shape and a unique pattern of hydrogen-bond donors and acceptors. That pattern is what makes A pair with T and G pair with C.</p>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div><span class="eyebrow">Pairing bench</span><h3 style="margin-top:6px">Build a base pair</h3></div>
+        <button class="btn sm" id="clearPair">Clear bench</button>
+      </div>
+      <div class="pairzone" id="pairzone" style="margin-top:12px">
+        <div class="slot l" id="slotL">Tap a base<br>to place it here</div>
+        <div class="bonds" id="bondsvg"></div>
+        <div class="slot r" id="slotR">…then tap its<br>partner</div>
+      </div>
+      <div class="pairmsg" id="pairmsg">Hint: a <b>purine</b> (two rings: A, G) always pairs with a <b>pyrimidine</b> (one ring: T, C, U). That keeps the DNA ladder exactly 2 nm wide.</div>
+      <div class="found" id="found"></div>
+    </div>
+  </div>
+
+  <div class="sechead" style="margin-top:28px"><div><span class="eyebrow">From molecule to machine</span><h2>Real molecular images</h2></div></div>
+  <div class="gallery">
+    <div class="ph"><div class="im dark"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/0/0c/DNA_animation.gif" alt="Rotating DNA double helix model"></div><div class="cap"><b>The double helix</b>Two sugar-phosphate backbones wrapped around a stack of base pairs. Each full turn ≈ 10 base pairs.</div></div>
+    <div class="ph"><div class="im"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/DNA_chemical_structure.svg/960px-DNA_chemical_structure.svg.png" alt="DNA chemical structure"></div><div class="cap"><b>DNA's chemical structure</b>Dotted lines are hydrogen bonds: 2 between A–T, 3 between G–C. Note the 5′→3′ direction of each strand.</div></div>
+    <div class="ph"><div class="im"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Ribosome_mRNA_translation_en.svg/960px-Ribosome_mRNA_translation_en.svg.png" alt="Ribosome translating mRNA"></div><div class="cap"><b>The ribosome at work</b>tRNAs carry amino acids to the ribosome, matching their anticodons to mRNA codons.</div></div>
+    <div class="ph"><div class="im" style="background:#fff"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/1GZX_Haemoglobin.png/500px-1GZX_Haemoglobin.png" alt="Hemoglobin protein structure"></div><div class="cap"><b>The finished product: hemoglobin</b>Four protein chains carry oxygen in your blood. Two of them are β-globin — the gene you'll mutate in the Lab.</div></div>
+  </div>
+</section>
+
+<!-- =================== LAB =================== -->
+<section class="tab" id="lab">
+  <div class="labtop">
+    <div><span class="eyebrow">Station 02 · Gene expression simulator</span><h2>The Mutation Lab</h2>
+      <p style="margin:6px 0 0;max-width:760px">Click any base on the <b>coding strand</b> to mutate it. Then <b>predict</b> what will happen and press <b>Express Gene</b> to watch transcription and translation build the protein.</p></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <select id="geneSel" aria-label="Choose a gene"></select>
+    </div>
+  </div>
+  <div class="missions" id="missions"></div>
+
+  <div class="card glow">
+    <div class="toolbar">
+      <div class="l">
+        <div class="seg" id="toolSeg">
+          <button data-tool="sub" class="on">⇄ Substitute</button>
+          <button data-tool="ins">＋ Insert</button>
+          <button data-tool="del">－ Delete</button>
+        </div>
+        <button class="btn sm hot" id="zapBtn" title="Expose the DNA to a mutagen — a random mutation!"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>UV Mutagen</button>
+      </div>
+      <div class="r">
+        <button class="btn sm" id="undoBtn"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Undo</button>
+        <button class="btn sm" id="resetBtn"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset gene</button>
+        <button class="btn sm" data-wheel><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg>Codon wheel</button>
+      </div>
+    </div>
+    <div class="editor-wrap">
+      <div class="strandlbl"><div>5′ coding 3′</div><div class="sp"></div><div>3′ template 5′</div></div>
+      <div class="editor" id="editor"></div>
+    </div>
+    <div class="livebar" id="livebar"></div>
+  </div>
+
+  <div class="expctl">
+    <div class="l">
+      <button class="btn primary" id="runBtn"><svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M6 4l14 8-14 8z"/></svg>Express Gene</button>
+      <div class="seg" id="whichSeg"><button data-w="mut" class="on">Mutant</button><button data-w="orig">Original</button></div>
+      <button class="btn sm" id="skipBtn" disabled>Skip ⏭</button>
+    </div>
+    <div class="r">
+      <div class="phases" id="phases">
+        <div class="phase" data-p="1"><i>1</i>Transcription</div><span class="phase-arrow">→</span>
+        <div class="phase" data-p="2"><i>2</i>Translation</div><span class="phase-arrow">→</span>
+        <div class="phase" data-p="3"><i>3</i>Protein</div>
+      </div>
+      <label class="speed">Speed <input type="range" id="speed" min="0.5" max="4" step="0.25" value="1.25"></label>
+    </div>
+  </div>
+
+  <div class="stagewrap" id="stagewrap" data-zone="idle">
+    <div class="zonetag" id="zonetag">CELL</div>
+    <div class="stage" id="stage"><div class="track" id="track"></div></div>
+    <div class="narr" id="narr"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:10px">
+    <div class="legend"><span class="b-A"><i></i>A</span><span class="b-T"><i></i>T</span><span class="b-G"><i></i>G</span><span class="b-C"><i></i>C</span><span class="b-U"><i></i>U (RNA)</span></div>
+    <div class="legend"><span style="--c:var(--np)"><i class="round"></i>nonpolar</span><span style="--c:var(--pol)"><i class="round"></i>polar</span><span style="--c:var(--acd)"><i class="round"></i>acidic (−)</span><span style="--c:var(--bas)"><i class="round"></i>basic (+)</span><span style="--c:var(--stop)"><i></i>stop</span></div>
+  </div>
+
+  <div class="results" id="results"></div>
+</section>
+
+<!-- =================== FRAMESHIFT =================== -->
+<section class="tab" id="frameshift">
+  <div class="sechead"><div><span class="eyebrow">Station 03 · The reading frame</span><h2>Frameshift Reader</h2><p>A ribosome reads mRNA in non-overlapping groups of <b>three</b> — with no spaces and no punctuation. To see why that matters, we'll read a sentence the way a ribosome would: three letters at a time.</p></div>
+    <select id="sentSel" aria-label="Choose a sentence"></select></div>
+  <div class="card glow">
+    <div class="fsbar">
+      <div class="seg" id="fsTool"><button data-t="del" class="on">－ Delete a letter</button><button data-t="ins">＋ Insert before</button><button data-t="sub">⇄ Substitute</button></div>
+      <div class="picker" id="picker"></div>
+      <button class="btn sm" id="fsReset">Reset</button>
+    </div>
+    <div class="sentence" id="sentence"></div>
+    <div class="readout" id="readout"></div>
+    <div style="max-width:420px;margin:14px auto 0">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)"><span>Meaning preserved</span><b id="fsPct" class="mono">100%</b></div>
+      <div class="meter"><i id="fsMeter" style="width:100%"></i></div>
+    </div>
+    <div class="pairmsg" id="fsMsg" style="text-align:center;margin-top:16px">Pick a tool, then click a letter. Try deleting the <b>F</b> in FAT.</div>
+  </div>
+  <div class="lessons">
+    <div class="card"><span class="tag imp-context">Substitution</span><h3 style="margin:10px 0 6px">THE <span style="color:#fbbf24">H</span>AT CAT…</h3><p style="font-size:14px;margin:0">One word changes; the rest still makes sense. Like a <b>missense</b> mutation — one amino acid changes. Some swaps even keep the meaning (<b>silent</b>).</p></div>
+    <div class="card"><span class="tag imp-harmful">Insertion / deletion of 1–2</span><h3 style="margin:10px 0 6px">THE ATC ATA TET…</h3><p style="font-size:14px;margin:0">Every group after the change is read wrong. This is a <b>frameshift</b> — usually the most damaging kind of point mutation.</p></div>
+    <div class="card"><span class="tag imp-neutral">Deletion of 3</span><h3 style="margin:10px 0 6px">THE CAT ATE…</h3><p style="font-size:14px;margin:0">Remove a whole triplet and the frame snaps back. One word (amino acid) is lost — exactly what happens in <b>cystic fibrosis ΔF508</b>.</p></div>
+  </div>
+</section>
+
+<!-- =================== CHROMOSOME =================== -->
+<section class="tab" id="chromosome">
+  <div class="sechead"><div><span class="eyebrow">Station 04 · Zooming out</span><h2>Chromosome mutations</h2><p>Some mutations don't change one base — they rearrange entire segments of a chromosome containing many genes. Each letter below stands for a region holding dozens of genes. Choose a mutation to animate it.</p></div></div>
+  <div class="chrops" id="chrops">
+    <button data-op="del"><b>Deletion</b><small>ABC•DEFGH → ABC•DFGH</small></button>
+    <button data-op="dup"><b>Duplication</b><small>ABC•DEFGH → ABC•DEFEFGH</small></button>
+    <button data-op="inv"><b>Inversion</b><small>ABC•DEFGH → ABC•FEDGH</small></button>
+    <button data-op="tra"><b>Translocation</b><small>Segments swap between chromosomes</small></button>
+  </div>
+  <div class="grid" style="grid-template-columns:1.6fr 1fr" id="chrgrid">
+    <div class="card">
+      <div class="chrstage" id="chrstage"><span class="chrlabel" style="top:78px">Chr 1</span><span class="chrlabel" style="top:218px">Chr 2</span></div>
+      <div class="seqline" id="chrseq">Choose a mutation type above ↑</div>
+      <div class="pairmsg" id="chrmsg" style="margin-top:12px">The dark pinch (•) is the <b>centromere</b>, where sister chromatids are held together.</div>
+    </div>
+    <div class="ph"><div class="im" style="aspect-ratio:1/1;background:#fff"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Human_male_karyotpe_high_resolution.jpg/960px-Human_male_karyotpe_high_resolution.jpg" alt="Human male karyotype"></div><div class="cap"><b>A real human karyotype</b>Stained chromosomes show light and dark bands. Geneticists compare band patterns to spot deletions, duplications, inversions and translocations — like the ones you're animating.</div></div>
+  </div>
+</section>
+
+<!-- =================== CASES =================== -->
+<section class="tab" id="cases">
+  <div class="sechead"><div><span class="eyebrow">Station 05 · Mutations in the real world</span><h2>Real cases</h2><p>Mutations aren't automatically "bad." Whether a mutation is harmful, neutral, or beneficial depends on what it does to the protein — and on the environment.</p></div></div>
+  <div class="cases">
+    <div class="caselist" id="caselist"></div>
+    <div class="card" id="casebody"></div>
+  </div>
+  <div class="credits">Images from Wikimedia Commons, used under their respective free licenses / public domain: <a href="https://commons.wikimedia.org/wiki/File:Adenine-3D-balls.png" target="_blank" rel="noopener">base models (Ben Mills et al.)</a>, <a href="https://commons.wikimedia.org/wiki/File:ADN_animation.gif" target="_blank" rel="noopener">DNA animation</a>, <a href="https://commons.wikimedia.org/wiki/File:DNA_chemical_structure.svg" target="_blank" rel="noopener">DNA structure</a>, <a href="https://commons.wikimedia.org/wiki/File:Ribosome_mRNA_translation_en.svg" target="_blank" rel="noopener">ribosome</a>, <a href="https://commons.wikimedia.org/wiki/File:1GZX_Haemoglobin.png" target="_blank" rel="noopener">hemoglobin</a>, <a href="https://commons.wikimedia.org/wiki/File:Redbloodcells.jpg" target="_blank" rel="noopener">normal RBCs</a>, <a href="https://commons.wikimedia.org/wiki/File:Sicklecells.jpg" target="_blank" rel="noopener">sickle cells</a>, <a href="https://commons.wikimedia.org/wiki/File:Sickle_cells.jpg" target="_blank" rel="noopener">blood smear</a>, <a href="https://commons.wikimedia.org/wiki/File:Human_cystic_fibrosis_transmembrane_conductance_regulator_(CFTR).png" target="_blank" rel="noopener">CFTR</a>, <a href="https://commons.wikimedia.org/wiki/File:Huntington%27s_disease_(5880985560).jpg" target="_blank" rel="noopener">Huntington's (NIH)</a>, <a href="https://commons.wikimedia.org/wiki/File:Biston_betularia_(4777708667).jpg" target="_blank" rel="noopener">peppered moth</a>, <a href="https://commons.wikimedia.org/wiki/File:Standing_white_tiger.jpg" target="_blank" rel="noopener">white tiger</a>, <a href="https://commons.wikimedia.org/wiki/File:Polydactyly_01_Lhand_AP.jpg" target="_blank" rel="noopener">polydactyly X-ray</a>, <a href="https://commons.wikimedia.org/wiki/File:Human_male_karyotpe_high_resolution.jpg" target="_blank" rel="noopener">karyotype</a>.</div>
+</section>
+
+<!-- =================== QUIZ =================== -->
+<section class="tab" id="quiz">
+  <div class="quiz" id="quizBox"></div>
+</section>
+</main>
+
+<!-- prediction modal -->
+<div class="modal" id="predict"><div class="box">
+  <span class="eyebrow">Scientists predict first</span>
+  <h3>What kind of mutation did you make?</h3>
+  <p class="muted" style="margin:0;font-size:14px">Look closely at the codons you changed. A correct prediction earns <b style="color:#fde68a">+25 XP</b>.</p>
+  <div class="opts" id="predOpts"></div>
+  <div style="text-align:right;margin-top:14px"><button class="btn sm" id="predSkip">Skip — just show me</button></div>
+</div></div>
+
+<!-- codon wheel drawer -->
+<aside class="drawer" id="drawer">
+  <div class="dh"><div><span class="eyebrow">Reference</span><h3 style="margin-top:4px">The Codon Wheel</h3></div><button class="iconbtn" id="closeWheel" aria-label="Close">✕</button></div>
+  <p class="muted" style="font-size:13px;margin:4px 0 10px">Read mRNA codons from the <b>center outward</b>: 1st base → 2nd base → 3rd base → amino acid. Hover or tap any codon.</p>
+  <input type="text" id="wheelSearch" maxlength="3" placeholder="Find a codon, e.g. GAG" style="width:100%;text-transform:uppercase;font-family:var(--mono)">
+  <div id="wheel" style="margin-top:10px"></div>
+  <div class="wheelinfo" id="wheelInfo">Notice how many amino acids have several codons — and how often only the <b>3rd base</b> differs. That's why so many 3rd-position mutations are <b>silent</b>.</div>
+</aside>
+
+<div id="toasts"></div>
+
+<script>
+/* =========================================================
+   MUTATION LAB — single-file interactive simulation
+   ========================================================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+function h(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+const rand=n=>Math.floor(Math.random()*n), pick=a=>a[rand(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+let UID=0;const uid=()=>'n'+(++UID);
+
+/* ---------- genetic code ---------- */
+const BASES='TCAG', CODESTR='FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+const CODE={};for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)CODE[BASES[i]+BASES[j]+BASES[k]]=CODESTR[16*i+4*j+k];
+const COMP={A:'T',T:'A',G:'C',C:'G'}, RCOMP={A:'U',U:'A',G:'C',C:'G'};
+const AA={A:['Ala','Alanine','np'],R:['Arg','Arginine','bas'],N:['Asn','Asparagine','pol'],D:['Asp','Aspartic acid','acd'],C:['Cys','Cysteine','pol'],E:['Glu','Glutamic acid','acd'],Q:['Gln','Glutamine','pol'],G:['Gly','Glycine','np'],H:['His','Histidine','bas'],I:['Ile','Isoleucine','np'],L:['Leu','Leucine','np'],K:['Lys','Lysine','bas'],M:['Met','Methionine','np'],F:['Phe','Phenylalanine','np'],P:['Pro','Proline','np'],S:['Ser','Serine','pol'],T:['Thr','Threonine','pol'],W:['Trp','Tryptophan','np'],Y:['Tyr','Tyrosine','pol'],V:['Val','Valine','np'],'*':['STOP','Stop codon','stop']};
+const GROUPN={np:'nonpolar / hydrophobic',pol:'polar / hydrophilic',acd:'acidic (− charged)',bas:'basic (+ charged)',stop:'stop signal'};
+const toRNA=s=>s.replace(/T/g,'U');
+function translate(s){const out=[];let stop=false;for(let i=0;i+2<s.length;i+=3){const c=s.substr(i,3),a=CODE[c];out.push({codon:c,aa:a});if(a==='*'){stop=true;break;}}return{aas:out,stop,str:out.map(x=>x.aa).join('')};}
+function classify(o,m){
+  if(o===m) return {type:'none'};
+  const P=translate(o),Q=translate(m);
+  if(m.slice(0,3)!=='ATG') return {type:'startloss',P,Q};
+  const d=m.length-o.length;
+  if(d!==0) return {type:Math.abs(d)%3?'frameshift':'inframe',d,P,Q};
+  if(P.str===Q.str) return {type:'silent',P,Q};
+  const ps=P.str.indexOf('*'),qs=Q.str.indexOf('*');
+  if(qs!==-1&&(ps===-1||qs<ps)) return {type:'nonsense',P,Q,at:qs};
+  if(ps!==-1&&(qs===-1||qs>ps)) return {type:'stoploss',P,Q};
+  return {type:'missense',P,Q};
+}
+function beadHTML(a,extra=''){const d=AA[a]||['?','?','np'];return `<div class="aa g-${d[2]} ${extra}" title="${d[1]}">${d[0]}</div>`;}
+function ntHTML(b,cls=''){return `<i class="nt ${cls} b-${b}">${b}</i>`;}
+
+/* ---------- storage / XP ---------- */
+const KEY='mutationlab.v1';
+let S={xp:0,missions:{},pairs:{},best:0,snd:false};
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j)S=Object.assign(S,j);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const TITLES=['Lab Intern','Lab Technician','Junior Geneticist','Molecular Biologist','Genome Detective','Mutation Master','Nobel Contender'];
+function updateXP(){const lv=Math.floor(S.xp/150)+1,p=Math.round((S.xp%150)/150*100);$('#xpLv').textContent=lv;$('#xpNum').textContent=S.xp;$('#xpTitle').textContent=TITLES[Math.min(lv-1,TITLES.length-1)];$('#xpRing').style.setProperty('--p',p);}
+let lastLv=Math.floor(S.xp/150)+1;
+function addXP(n,ev){S.xp+=n;save();updateXP();const r=(ev&&ev.getBoundingClientRect)?ev.getBoundingClientRect():$('#xpRing').getBoundingClientRect();const f=h('div','xpfloat','+'+n+' XP');f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top-10)+'px';document.body.append(f);setTimeout(()=>f.remove(),1400);
+  const lv=Math.floor(S.xp/150)+1;if(lv>lastLv){lastLv=lv;toast('🚀','Level up! Level '+lv,'You are now a '+TITLES[Math.min(lv-1,TITLES.length-1)]+'.');confetti(120);SND.fanfare();}}
+function toast(icon,title,msg){const t=h('div','toast',`<div class="ti">${icon}</div><div><b>${title}</b>${msg||''}</div>`);$('#toasts').append(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400);},3800);}
+
+/* ---------- sound ---------- */
+const SND={ctx:null,
+  tone(f=600,d=.09,type='sine',v=.05,delay=0){if(!S.snd)return;try{this.ctx=this.ctx||new(window.AudioContext||window.webkitAudioContext)();const c=this.ctx,t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02);}catch(e){}},
+  base(b){this.tone({A:440,T:494,U:494,G:523.25,C:587.33}[b]||440,.08,'triangle',.04);},
+  click(){this.tone(880,.04,'square',.02);},
+  good(){[523,659,784].forEach((f,i)=>this.tone(f,.16,'triangle',.05,i*.09));},
+  bad(){this.tone(196,.25,'sawtooth',.035);this.tone(150,.3,'sawtooth',.03,.08);},
+  zap(){if(!S.snd)return;for(let i=0;i<6;i++)this.tone(1200-i*170,.05,'sawtooth',.04,i*.03);},
+  pop(){this.tone(660,.06,'sine',.05);this.tone(990,.05,'sine',.03,.04);},
+  fanfare(){[523,659,784,1046].forEach((f,i)=>this.tone(f,.22,'triangle',.05,i*.12));}};
+const SVG_ON='<svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',SVG_OFF='<svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>';
+function sndIcon(){$('#sndBtn').innerHTML=S.snd?SVG_ON:SVG_OFF;}
+$('#sndBtn').onclick=()=>{S.snd=!S.snd;save();sndIcon();SND.good();};
+
+/* ---------- confetti ---------- */
+const fx=$('#fx'),fxc=fx.getContext('2d');let parts=[],fxRaf=null;
+function sizeFx(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio;}
+sizeFx();addEventListener('resize',sizeFx);
+function confetti(n=90){const cols=['#34d399','#f472b6','#fbbf24','#38bdf8','#a78bfa','#fff'];for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,r:Math.random()*6+3,c:pick(cols),a:Math.random()*6,va:(Math.random()-.5)*.3,life:1,shape:rand(3)});if(!fxRaf)fxLoop();}
+function fxLoop(){const d=devicePixelRatio;fxc.clearRect(0,0,fx.width,fx.height);parts.forEach(p=>{p.vy+=.38;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.life-=.007;fxc.save();fxc.globalAlpha=Math.max(p.life,0);fxc.translate(p.x*d,p.y*d);fxc.rotate(p.a);fxc.fillStyle=p.c;if(p.shape===0){fxc.fillRect(-p.r*d,-p.r*d/2,p.r*2*d,p.r*d);}else if(p.shape===1){fxc.beginPath();fxc.arc(0,0,p.r*d*.7,0,7);fxc.fill();}else{fxc.font=`bold ${p.r*3*d}px JetBrains Mono`;fxc.fillText(pick('ATGC'),0,0);}fxc.restore();});parts=parts.filter(p=>p.life>0&&p.y<innerHeight+40);if(parts.length)fxRaf=requestAnimationFrame(fxLoop);else{fxRaf=null;fxc.clearRect(0,0,fx.width,fx.height);}}
+
+/* ---------- navigation ---------- */
+function go(tab){$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===tab));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));scrollTo({top:0,behavior:'smooth'});SND.click();
+  if(tab==='home')helix.start();else helix.stop();
+  if(tab==='quiz'&&!QZ.started)startQuiz();
+  if(tab==='chromosome'&&!CHR.init){CHR.init=true;chrLayout(CHR_NORMAL(),true);}
+  try{sessionStorage.setItem('ml.tab',tab);}catch(e){}}
+$$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);const w=e.target.closest('[data-wheel]');if(w)openWheel();});
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.classList.add('broken');},true);
+
+/* =========================================================
+   HERO HELIX (canvas, 3D projected)
+   ========================================================= */
+const helix=(()=>{const cv=$('#helix'),cx=cv.getContext('2d');let w,h,d,raf=null,t=0,N=30,pairs=[],flash=[],lastFlash=0,mx=0;
+  const col={A:'#34d399',T:'#f472b6',G:'#fbbf24',C:'#38bdf8'};
+  const rp=()=>pick(['AT','TA','GC','CG']);
+  for(let i=0;i<N;i++){pairs.push(rp());flash.push(0);}
+  function size(){d=devicePixelRatio||1;w=cv.clientWidth;h=cv.clientHeight;cv.width=w*d;cv.height=h*d;}
+  cv.parentElement.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;});
+  function frame(ts){t+=.011+mx*.02;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);
+    const narrow=innerWidth<=1020;const x0=narrow?w*.05:w*.56,x1=narrow?w*.95:w*1.03;const cy=narrow?h-150:h*.5;const R=Math.min(narrow?70:110,h*.22);
+    const sp=(x1-x0)/(N-1);const tilt=narrow?0:-.18;
+    if(ts-lastFlash>1800){lastFlash=ts;const i=rand(N);pairs[i]=rp();flash[i]=1;}
+    const pts=[];
+    for(let i=0;i<N;i++){const ph=t+i*.42,s=Math.sin(ph),c=Math.cos(ph);let x=x0+i*sp;let yy=cy+(x-x0-(x1-x0)/2)*tilt;pts.push({x,ya:yy+R*s,za:c,yb:yy-R*s,zb:-c,yc:yy,i});}
+    // backbones
+    for(const k of ['a','b']){for(let i=0;i<N-1;i++){const p=pts[i],q=pts[i+1],z=(p['z'+k]+q['z'+k])/2;cx.strokeStyle=k==='a'?`rgba(125,211,252,${.25+.45*(z+1)/2})`:`rgba(196,181,253,${.25+.45*(z+1)/2})`;cx.lineWidth=2+3*(z+1)/2;cx.beginPath();cx.moveTo(p.x,p['y'+k]);cx.lineTo(q.x,q['y'+k]);cx.stroke();}}
+    // rungs
+    pts.forEach(p=>{const pr=pairs[p.i],fl=flash[p.i];const z=Math.abs(p.za);const a=.35+.55*(1-z*.6);cx.lineWidth=4;cx.globalAlpha=a;cx.strokeStyle=col[pr[0]];cx.beginPath();cx.moveTo(p.x,p.ya);cx.lineTo(p.x,p.yc);cx.stroke();cx.strokeStyle=col[pr[1]];cx.beginPath();cx.moveTo(p.x,p.yc);cx.lineTo(p.x,p.yb);cx.stroke();cx.globalAlpha=1;
+      if(fl>0){cx.save();cx.shadowColor='#fff';cx.shadowBlur=30*fl;cx.strokeStyle=`rgba(255,255,255,${fl})`;cx.lineWidth=6;cx.beginPath();cx.moveTo(p.x,p.ya);cx.lineTo(p.x,p.yb);cx.stroke();cx.restore();
+        if(fl>.6){cx.fillStyle=`rgba(255,255,255,${(fl-.6)*2.5})`;cx.font='700 11px JetBrains Mono';cx.fillText('MUTATION!',p.x-30,Math.min(p.ya,p.yb)-16);}flash[p.i]=Math.max(0,fl-.012);}});
+    // spheres sorted by depth
+    const sph=[];pts.forEach(p=>{sph.push({x:p.x,y:p.ya,z:p.za,c:'#7dd3fc'});sph.push({x:p.x,y:p.yb,z:p.zb,c:'#c4b5fd'});});
+    sph.sort((a,b)=>a.z-b.z).forEach(s=>{const r=4+5*(s.z+1)/2;const g=cx.createRadialGradient(s.x-r*.35,s.y-r*.35,r*.1,s.x,s.y,r);g.addColorStop(0,'#fff');g.addColorStop(.35,s.c);g.addColorStop(1,'rgba(30,41,90,.9)');cx.globalAlpha=.45+.55*(s.z+1)/2;cx.fillStyle=g;cx.beginPath();cx.arc(s.x,s.y,r,0,7);cx.fill();});
+    cx.globalAlpha=1;raf=requestAnimationFrame(frame);}
+  addEventListener('resize',()=>{if(raf)size();});
+  return{start(){if(raf)return;size();raf=requestAnimationFrame(frame);},stop(){if(raf)cancelAnimationFrame(raf);raf=null;}};})();
+
+// counters
+function countUp(){$$('[data-count]').forEach(el=>{const target=+el.dataset.count;const st=performance.now();const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+' billion':n>=1000?Math.round(n).toLocaleString():Math.round(n);(function step(now){const p=Math.min(1,(now-st)/1600),e=1-Math.pow(1-p,3);el.textContent=(target>=1000&&target<1e9?'~':'')+fmt(target*e);if(p<1)requestAnimationFrame(step);})(st);});}
+
+/* =========================================================
+   MOLECULES
+   ========================================================= */
+const MOL={
+  A:{name:'Adenine',kind:'Purine · double ring',formula:'C₅H₅N₅',partner:'Thymine (DNA) / Uracil (RNA)',hb:2,where:'DNA & RNA',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Adenine-3D-balls.png/500px-Adenine-3D-balls.png',fact:'Adenine is also part of ATP, the energy currency of the cell.'},
+  T:{name:'Thymine',kind:'Pyrimidine · single ring',formula:'C₅H₆N₂O₂',partner:'Adenine',hb:2,where:'DNA only',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Thymine-3D-balls.png/500px-Thymine-3D-balls.png',fact:'UV light can fuse two neighboring thymines into a "thymine dimer" — a classic mutation-causing DNA lesion (and why sunscreen matters).'},
+  G:{name:'Guanine',kind:'Purine · double ring',formula:'C₅H₅N₅O',partner:'Cytosine',hb:3,where:'DNA & RNA',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Guanine-3D-balls.png/500px-Guanine-3D-balls.png',fact:'Oxidized guanine (8-oxoG) can mispair with adenine, causing G→T mutations if not repaired.'},
+  C:{name:'Cytosine',kind:'Pyrimidine · single ring',formula:'C₄H₅N₃O',partner:'Guanine',hb:3,where:'DNA & RNA',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Cytosine-3D-balls.png/500px-Cytosine-3D-balls.png',fact:'Cytosine can spontaneously lose an amine group and become uracil — one of the most common sources of C→T point mutations.'},
+  U:{name:'Uracil',kind:'Pyrimidine · single ring',formula:'C₄H₄N₂O₂',partner:'Adenine',hb:2,where:'RNA only',img:'https://upload.wikimedia.org/wikipedia/commons/4/4c/Uracil-3D-balls.png',fact:'Uracil replaces thymine in RNA. It is thymine without the methyl (–CH₃) group.'}};
+const PUR=new Set(['A','G']);
+
+/* remove baked-in white background from a model image (edge flood fill keeps white H atoms) */
+const KEYED={};
+function keyWhite(src){if(KEYED[src])return KEYED[src];KEYED[src]=new Promise(res=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d");x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data,W=c.width,H=c.height,seen=new Uint8Array(W*H),st=[];
+  const white=i=>p[i*4+3]>0&&p[i*4]>236&&p[i*4+1]>236&&p[i*4+2]>236;
+  for(let i=0;i<W;i++){st.push(i,(H-1)*W+i);}for(let j=0;j<H;j++){st.push(j*W,j*W+W-1);}
+  while(st.length){const i=st.pop();if(seen[i])continue;seen[i]=1;if(!white(i))continue;p[i*4+3]=0;const xx=i%W,yy=(i-xx)/W;if(xx>0)st.push(i-1);if(xx<W-1)st.push(i+1);if(yy>0)st.push(i-W);if(yy<H-1)st.push(i+W);}
+  const min=W*H*.006;for(let s0=0;s0<W*H;s0++){if(seen[s0]||!white(s0))continue;const comp=[],q=[s0];seen[s0]=1;while(q.length){const i=q.pop();comp.push(i);const xx=i%W,yy=(i-xx)/W;for(const n of [xx>0?i-1:-1,xx<W-1?i+1:-1,yy>0?i-W:-1,yy<H-1?i+W:-1])if(n>=0&&!seen[n]&&white(n)){seen[n]=1;q.push(n);}}if(comp.length>min)comp.forEach(i=>p[i*4+3]=0);}
+  x.putImageData(d,0,0);res(c.toDataURL());}catch(e){res(src);}};im.onerror=()=>res(src);im.src=src;});return KEYED[src];}
+function fixImgs(root=document){root.querySelectorAll("img[data-key]").forEach(img=>{if(img.dataset.keyed)return;img.dataset.keyed=1;keyWhite(img.src).then(u=>{img.src=u;img.style.opacity=1;});});}
+let bench=[];
+function buildBases(){const w=$('#bases');Object.entries(MOL).forEach(([k,m])=>{const c=h('div','base b-'+k);c.innerHTML=`<div class="letter">${k}</div>${k==='U'||k==='T'?`<span class="tag rna ${k==='U'?'imp-context':'imp-neutral'}">${k==='U'?'RNA only':'DNA only'}</span>`:''}<div class="mol"><img src="${m.img}" ${k==='G'?'data-key':''} alt="3D model of ${m.name}"></div><h3>${m.name}</h3><div class="kind">${m.kind}</div>`;
+  c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.querySelector('.mol').style.transform=`rotateY(${x*28}deg) rotateX(${-y*22}deg)`;};
+  c.onmouseleave=()=>c.querySelector('.mol').style.transform='';
+  c.onclick=()=>selectBase(k,c);w.append(c);});renderFound();fixImgs(w);}
+function selectBase(k,card){SND.base(k);$$('.base').forEach(b=>b.classList.remove('sel'));card.classList.add('sel');const m=MOL[k];
+  $('#baseInfo').innerHTML=`<span class="eyebrow">Molecule inspector</span><div style="display:flex;gap:14px;align-items:center;margin-top:10px"><div class="nt b-${k}" style="width:46px;height:52px;font-size:24px">${k}</div><div><h3>${m.name}</h3><div class="muted" style="font-size:13px">${m.kind}</div></div></div><dl><dt>Formula</dt><dd>${m.formula}</dd><dt>Found in</dt><dd>${m.where}</dd><dt>Pairs with</dt><dd>${m.partner}</dd><dt>H-bonds</dt><dd>${'┃'.repeat(m.hb)} ${m.hb} hydrogen bonds</dd></dl><p style="font-size:13.5px;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.25)">💡 <b>Mutation link:</b> ${m.fact}</p>`;
+  if(bench.length>=2)bench=[];bench.push(k);renderBench();}
+function renderBench(){const L=$('#slotL'),R=$('#slotR'),msg=$('#pairmsg'),bz=$('#bondsvg');
+  const fill=(el,k)=>{el.innerHTML=k?`<img src="${MOL[k].img}" ${k==='G'?'data-key':''} alt="${MOL[k].name}"><div class="lbl">${MOL[k].name}</div>`:(el===L?'Tap a base<br>to place it here':'…then tap its<br>partner');};
+  fill(L,bench[0]);fill(R,bench[1]);fixImgs($('#pairzone'));bz.innerHTML='';msg.className='pairmsg';
+  if(bench.length<2){msg.innerHTML=bench.length?`Now tap the base you think pairs with <b>${MOL[bench[0]].name}</b>.`:'Hint: a <b>purine</b> (two rings: A, G) always pairs with a <b>pyrimidine</b> (one ring: T, C, U).';return;}
+  const [a,b]=bench,key=[a,b].sort().join('');const ok={AT:2,CG:3,AU:2}[key];
+  if(ok){let lines='';const ys=ok===2?[45,75]:[30,60,90];ys.forEach((y,i)=>lines+=`<line x1="4" y1="${y}" x2="116" y2="${y}" style="animation-delay:${i*-.3}s"/>`);bz.innerHTML=`<svg viewBox="0 0 120 120">${lines}<text x="60" y="114" text-anchor="middle" fill="#a5f3fc" font-size="11" font-family="JetBrains Mono" font-weight="700">${ok} H-BONDS</text></svg>`;
+    msg.className='pairmsg ok';msg.innerHTML=`✅ <b>${MOL[a].name} – ${MOL[b].name}</b> is a correct base pair, held by <b>${ok} hydrogen bonds</b>. ${ok===3?'G–C pairs are stronger than A–T pairs — GC-rich DNA needs more heat to separate.':'One purine + one pyrimidine = a perfect 2 nm fit.'}`;
+    SND.good();if(!S.pairs[key]){S.pairs[key]=1;save();addXP(15,$('#pairzone'));if(Object.keys(S.pairs).length===3){toast('🧬','All base pairs discovered!','You found A–T, G–C and A–U.');confetti(100);}}renderFound();}
+  else{let why;if(PUR.has(a)&&PUR.has(b))why='<b>Too wide!</b> Two purines (double rings) can\'t fit inside the 2 nm-wide helix.';else if(!PUR.has(a)&&!PUR.has(b))why='<b>Too narrow!</b> Two pyrimidines (single rings) leave a gap — no hydrogen bonds can form across it.';else why='<b>Right size, wrong hydrogen-bond pattern.</b> These bases don\'t line up their bonding atoms. When DNA polymerase accidentally inserts a mismatch like this and repair enzymes miss it, the error becomes a permanent <b>point mutation</b>.';
+    if(a==='T'&&b==='U'||a==='U'&&b==='T')why='<b>Too narrow!</b> Both are pyrimidines — and T and U never appear in the same molecule anyway.';
+    msg.className='pairmsg no';msg.innerHTML=`❌ <b>${MOL[a].name} – ${MOL[b].name}</b> mismatch. ${why}`;$('#pairzone').classList.remove('shake');void $('#pairzone').offsetWidth;$('#pairzone').classList.add('shake');SND.bad();}}
+function renderFound(){$('#found').innerHTML=[['AT','A – T'],['CG','G – C'],['AU','A – U (RNA)']].map(([k,l])=>`<span class="chip ${S.pairs[k]?'done':''}">${S.pairs[k]?'✓':'○'} ${l}</span>`).join('');}
+$('#clearPair').onclick=()=>{bench=[];renderBench();};
+
+/* =========================================================
+   MUTATION LAB
+   ========================================================= */
+const GENES={
+  teach:{name:'Teaching gene (12 codons)',dna:'ATGGCCTTTGGACATTGGAAATACGAGTGCCTATAA',note:'A short demonstration gene with its own STOP codon.'},
+  hbb:{name:'HBB · human β-globin (real)',dna:'ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGG',note:'The first 16 codons of the real human β-globin gene. The full gene has 147 codons.'}};
+const SICKLE_POS=19; // c.20A>T
+const MISSIONS=[
+  {id:'silent',t:'Silent Witness',d:'Make a substitution that does NOT change the protein.',hint:'Try changing the 3rd base of a codon. Open the Codon Wheel to find a synonym!'},
+  {id:'missense',t:'Change of Character',d:'Make a substitution that swaps one amino acid.',hint:'Change the 1st or 2nd base of a codon — those usually change the amino acid.'},
+  {id:'nonsense',t:'Full Stop',d:'Turn a codon into a premature STOP (UAA, UAG, UGA).',hint:'Look for TGG (Trp): changing one G to A makes TGA or TAG — both STOP!'},
+  {id:'frameshift',t:'Shift Happens',d:'Insert or delete bases to shift the reading frame.',hint:'Use Insert or Delete on any single base near the start of the gene.'},
+  {id:'inframe',t:'Clean Cut',d:'Delete exactly 3 bases in a row — like cystic fibrosis ΔF508.',hint:'Use Delete three times on one complete codon.'},
+  {id:'sickle',t:'Sickle Sleuth',d:'Load HBB and recreate the real sickle cell mutation.',hint:'Sickle cell is GAG→GTG in codon 7 of HBB (Glu→Val). Change the middle A to T.'}];
+const lab={gene:'teach',orig:'',seq:[],hist:[],events:[],tool:'sub',which:'mut',predicted:null,prediction:null};
+const seqStr=()=>lab.seq.map(n=>n.b).join('');
+
+function loadGene(g){lab.gene=g;lab.orig=GENES[g].dna;lab.seq=[...lab.orig].map(b=>({b,id:uid(),mut:false}));lab.hist=[];lab.events=[];lab.predicted=null;renderEditor(false);clearStage();$('#results').innerHTML='';}
+function snapshot(){lab.hist.push({seq:lab.seq.map(n=>({...n})),events:[...lab.events]});if(lab.hist.length>60)lab.hist.shift();}
+function changed(){lab.predicted=null;cancelRun();clearStage();$('#results').innerHTML='';}
+
+function renderEditor(animate=true){const ed=$('#editor');
+  const doRender=()=>{ed.innerHTML='';const s=lab.seq;
+    for(let c=0;c*3<s.length;c++){const g=h('div','codon');g.innerHTML=`<span class="cn">${c+1}</span>`;const top=h('div','row'),bd=h('div','bonds'),bot=h('div','row');
+      for(let k=0;k<3;k++){const i=c*3+k;if(i>=s.length)break;const n=s[i];
+        const t=h('button','nt b-'+n.b+(n.mut?' mut':'')+(n.delb?' delb':''),n.b+(n.delb?'<span class="delmark"></span>':''));t.dataset.i=i;t.dataset.fid=n.id;t.title='Click to mutate';top.append(t);
+        const bc=h('div','bondcell');bc.dataset.fid='b'+n.id;bc.innerHTML='<i></i>'.repeat(n.b==='G'||n.b==='C'?3:2);if(n.delb)bc.style.marginLeft='7px';bd.append(bc);
+        const tb=h('div','nt tmpl b-'+COMP[n.b]+(n.delb?' delb':''),COMP[n.b]);tb.dataset.fid='t'+n.id;bot.append(tb);}
+      g.append(top,bd,bot);ed.append(g);}
+    if(s.length%3){/* partial codon visual note */}};
+  animate?flip(ed,doRender):doRender();updateLive();}
+function updateLive(){const o=lab.orig,m=seqStr(),d=m.length-o.length;const nm=lab.events.length;
+  $('#livebar').innerHTML=`<span>Gene: <b>${GENES[lab.gene].name}</b></span><span>Length: <b>${m.length} nt</b>${d?` <span style="color:${d%3?'#fb7185':'#fbbf24'}">(${d>0?'+':''}${d})</span>`:''}</span><span>Codons: <b>${Math.floor(m.length/3)}</b>${m.length%3?` + ${m.length%3} extra base${m.length%3>1?'s':''}`:''}</span><span>Mutations made: <b>${nm}</b></span><span class="muted" style="margin-left:auto">${GENES[lab.gene].note}</span>`;}
+function flip(container,fn){const first={};container.querySelectorAll('[data-fid]').forEach(e=>first[e.dataset.fid]=e.getBoundingClientRect());fn();
+  container.querySelectorAll('[data-fid]').forEach(e=>{const f=first[e.dataset.fid];if(!f){e.animate([{transform:'scale(0) rotate(-30deg)',opacity:0},{transform:'scale(1.25)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:520,easing:'ease-out'});return;}const l=e.getBoundingClientRect(),dx=f.left-l.left,dy=f.top-l.top;if(Math.abs(dx)>.5||Math.abs(dy)>.5)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'});});}
+
+// popover
+let popEl=null;
+function closePop(){if(popEl){popEl.remove();popEl=null;}}
+document.addEventListener('click',e=>{if(popEl&&!e.target.closest('.pop')&&!e.target.closest('#editor .nt'))closePop();});
+$('#editor').addEventListener('click',e=>{const t=e.target.closest('button.nt');if(!t)return;const i=+t.dataset.i;SND.click();
+  if(lab.tool==='del'){doDelete(i,t);return;}
+  closePop();const n=lab.seq[i];popEl=h('div','pop');
+  popEl.innerHTML=`<div class="pt">${lab.tool==='sub'?`Substitute base ${i+1} (<b>${n.b}</b>) with…`:`Insert a new base after base ${i+1}…`}</div><div class="pb">${'ATGC'.split('').map(b=>`<button class="nt b-${b}" data-b="${b}" ${lab.tool==='sub'&&b===n.b?'disabled':''}>${b}</button>`).join('')}</div>`;
+  document.body.append(popEl);const r=t.getBoundingClientRect();let left=r.left+scrollX+r.width/2-popEl.offsetWidth/2;left=Math.max(8,Math.min(left,scrollX+innerWidth-popEl.offsetWidth-8));popEl.style.left=left+'px';popEl.style.top=(r.bottom+scrollY+10)+'px';
+  popEl.onclick=ev=>{const bb=ev.target.closest('[data-b]');if(!bb||bb.disabled)return;closePop();lab.tool==='sub'?doSub(i,bb.dataset.b):doIns(i,bb.dataset.b);};});
+function doSub(i,b){snapshot();const n=lab.seq[i];lab.events.push({k:'sub',pos:i,ref:n.b,alt:b});lab.seq[i]={...n,b,mut:true};changed();renderEditor();SND.base(b);burstAt(i);}
+function doIns(i,b){snapshot();lab.events.push({k:'ins',pos:i,alt:b});lab.seq.splice(i+1,0,{b,id:uid(),mut:true});changed();renderEditor();SND.pop();}
+function doDelete(i,tile){if(lab.seq.length<=6)return;snapshot();const n=lab.seq[i];lab.events.push({k:'del',pos:i,ref:n.b});
+  const els=[tile,$(`[data-fid="t${n.id}"]`),$(`[data-fid="b${n.id}"]`)].filter(Boolean);
+  els.forEach(el=>el.animate([{transform:'none',opacity:1},{transform:'translateY(-26px) scale(.2) rotate(40deg)',opacity:0,filter:'hue-rotate(90deg)'}],{duration:330,easing:'ease-in',fill:'forwards'}));SND.tone(300,.15,'sawtooth',.03);
+  setTimeout(()=>{lab.seq.splice(i,1);if(lab.seq[i])lab.seq[i]={...lab.seq[i],delb:true};changed();renderEditor();},300);}
+function burstAt(i){const t=$(`#editor button.nt[data-i="${i}"]`);if(!t)return;const r=t.getBoundingClientRect();for(let k=0;k<10;k++){const p=h('div');p.style.cssText=`position:fixed;left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;width:6px;height:6px;border-radius:50%;background:${getComputedStyle(t).getPropertyValue('--c')};z-index:90;pointer-events:none`;document.body.append(p);const a=Math.random()*6.28,d=30+Math.random()*30;p.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],{duration:600,easing:'ease-out'}).onfinish=()=>p.remove();}}
+
+$('#toolSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;lab.tool=b.dataset.tool;$$('#toolSeg button').forEach(x=>x.classList.toggle('on',x===b));closePop();SND.click();};
+$('#whichSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;lab.which=b.dataset.w;$$('#whichSeg button').forEach(x=>x.classList.toggle('on',x===b));SND.click();};
+$('#undoBtn').onclick=()=>{const s=lab.hist.pop();if(!s)return;lab.seq=s.seq;lab.events=s.events;changed();renderEditor();SND.click();};
+$('#resetBtn').onclick=()=>{loadGene(lab.gene);SND.click();};
+$('#zapBtn').onclick=()=>{closePop();const n=lab.seq.length;const i=3+rand(Math.max(1,n-6));const tile=$(`#editor button.nt[data-i="${i}"]`);if(!tile)return;const r=tile.getBoundingClientRect();
+  const bolt=h('div','zapbolt');bolt.innerHTML='<svg viewBox="0 0 60 160" width="60" height="160"><path d="M38 0 10 78h20L18 160 52 62H32z" fill="#fde047" stroke="#fff" stroke-width="3" style="filter:drop-shadow(0 0 12px #facc15)"/></svg>';bolt.style.left=(r.left+scrollX+r.width/2-30)+'px';bolt.style.top=(r.top+scrollY-150)+'px';document.body.append(bolt);document.body.append(Object.assign(h('div','flashscreen')));setTimeout(()=>{bolt.remove();$('.flashscreen')?.remove();},560);SND.zap();
+  setTimeout(()=>{const roll=Math.random();if(roll<.7){const cur=lab.seq[i].b;doSub(i,pick('ATGC'.replace(cur,'').split('')));toast('⚡','UV mutagen hit base '+(i+1),'A random substitution occurred. What do you predict it will do?');}else if(roll<.85){doIns(i,pick(['A','T','G','C']));toast('⚡','UV mutagen hit base '+(i+1),'A base was inserted!');}else{const t2=$(`#editor button.nt[data-i="${i}"]`);doDelete(i,t2);toast('⚡','UV mutagen hit base '+(i+1),'A base was deleted!');}},260);};
+
+// gene select
+const gs=$('#geneSel');Object.entries(GENES).forEach(([k,g])=>gs.append(new Option(g.name,k)));gs.onchange=()=>loadGene(gs.value);
+
+// missions
+function renderMissions(flashId){$('#missions').innerHTML=MISSIONS.map(m=>`<div class="mission ${S.missions[m.id]?'done':''} ${flashId===m.id?'flash':''}" data-m="${m.id}"><div class="mt"><span class="ck">${S.missions[m.id]?'✓':''}</span>${m.t}</div><p>${m.d}</p></div>`).join('');}
+$('#missions').onclick=e=>{const m=e.target.closest('.mission');if(!m)return;const M=MISSIONS.find(x=>x.id===m.dataset.m);toast('🎯',M.t,M.hint);if(M.id==='sickle'&&lab.gene!=='hbb'){gs.value='hbb';loadGene('hbb');}};
+function completeMission(id){if(S.missions[id])return;S.missions[id]=1;save();const M=MISSIONS.find(x=>x.id===id);renderMissions(id);setTimeout(()=>{toast('🏆','Mission complete: '+M.t,'+50 XP');addXP(50,$(`.mission[data-m="${id}"]`));confetti(110);SND.fanfare();},400);
+  if(MISSIONS.every(m=>S.missions[m.id]))setTimeout(()=>{toast('👑','ALL MISSIONS COMPLETE','You are a certified Mutation Master!');confetti(220);},2200);}
+
+/* ---------- prediction modal ---------- */
+const PRED=[['silent','Silent','Protein unchanged'],['missense','Missense','One amino acid changes'],['nonsense','Nonsense','Premature STOP codon'],['frameshift','Frameshift','Reading frame shifts'],['inframe','In-frame indel','Codon(s) added/removed'],['startloss','Start-loss','Start codon destroyed']];
+$('#predOpts').innerHTML=PRED.map(([k,t,s])=>`<button class="opt" data-k="${k}">${t}<small>${s}</small></button>`).join('');
+let predResolve=null;
+$('#predOpts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;lab.prediction=b.dataset.k;$('#predict').classList.remove('on');SND.click();predResolve&&predResolve();};
+$('#predSkip').onclick=()=>{lab.prediction=null;$('#predict').classList.remove('on');predResolve&&predResolve();};
+
+/* ---------- expression animation ---------- */
+const run={token:0,active:false,skip:false};
+const STG={PAD:56,W:34,GAP:12,Y:{chain:30,trna:112,mr:222,tem:174,cod:128}};
+const xpos=i=>STG.PAD+i*STG.W+Math.floor(i/3)*STG.GAP;
+const ccenter=k=>xpos(3*k)+(2*STG.W+30)/2;
+function speed(){return +$('#speed').value;}
+function wait(ms,tok){return new Promise((res,rej)=>{if(tok!==run.token)return rej('cancel');if(run.skip)return res();setTimeout(()=>tok===run.token?res():rej('cancel'),ms/speed());});}
+function cancelRun(){if(run.active){run.token++;run.active=false;}$('#skipBtn').disabled=true;$('#runBtn').disabled=false;}
+function setPhase(p){$$('.phase').forEach(el=>{const n=+el.dataset.p;el.classList.toggle('on',n===p);el.classList.toggle('done',n<p);});}
+function narr(t){$('#narr').innerHTML=t||'';}
+function zone(z){const w=$('#stagewrap');w.dataset.zone=z;$('#zonetag').textContent={idle:'CELL',nucleus:'NUCLEUS',cyto:'CYTOPLASM'}[z];}
+function clearStage(){$('#track').innerHTML=`<div class="idlemsg"><div><b>The cell is waiting…</b>Make a mutation above (or not!), then press <span style="color:#a5f3fc">Express Gene</span> to watch DNA → mRNA → protein.</div></div>`;$('#track').style.width='';setPhase(0);zone('idle');narr('');$('#stage').classList.remove('fast');}
+function follow(x){const st=$('#stage');const target=Math.max(0,x-st.clientWidth/2);if(run.skip)st.scrollLeft=target;else st.scrollTo({left:target,behavior:'smooth'});}
+function stile(b,x,y,cls=''){const t=h('div','nt snt b-'+b+' '+cls,b);t.style.left=x+'px';t.style.top=y+'px';$('#track').append(t);return t;}
+function endLbl(txt,x,y){const e=h('div','endlbl',txt);e.style.left=x+'px';e.style.top=(y+9)+'px';$('#track').append(e);return e;}
+function burst(x,y,c){const b=h('div','burst');b.style.left=(x-5)+'px';b.style.top=(y-5)+'px';b.style.background=c;$('#track').append(b);setTimeout(()=>b.remove(),700);}
+const TRNA_SVG=`<svg viewBox="0 0 52 44"><g fill="none" stroke="#f0abfc" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M26 0v12"/><path d="M26 12C14 9 3 13 5 21s14 7 21 5c7 2 19 3 21-5s-9-12-21-9"/><path d="M26 26v14"/><path d="M19 41h14"/></g></svg>`;
+
+$('#runBtn').onclick=async()=>{closePop();const m=seqStr();
+  if(lab.which==='mut'&&m!==lab.orig&&lab.predicted===null){lab.prediction=null;$('#predict').classList.add('on');await new Promise(r=>predResolve=r);predResolve=null;lab.predicted=true;}
+  runExpression(lab.which==='orig'?lab.orig:m,lab.which==='orig');};
+$('#skipBtn').onclick=()=>{run.skip=true;$('#stage').classList.add('fast');};
+
+async function runExpression(dna,isOrig){cancelRun();const tok=++run.token;run.active=true;run.skip=false;$('#stage').classList.remove('fast');$('#skipBtn').disabled=false;$('#runBtn').disabled=true;$('#results').innerHTML='';
+  const flags=isOrig?[]:lab.seq.map(n=>n.mut);const tr=$('#track');tr.innerHTML='';const n=dna.length;const Y=STG.Y;
+  tr.style.width=(xpos(n-1)+STG.PAD+260)+'px';$('#stage').scrollLeft=0;
+  try{
+    zone('nucleus');setPhase(1);narr(`<b>Transcription.</b> Inside the nucleus, the DNA double helix holds the ${isOrig?'original':'mutant'} gene.`);
+    const cod=[],tem=[];
+    for(let i=0;i<n;i++){cod[i]=stile(dna[i],xpos(i),Y.cod,flags[i]?'mut':'');tem[i]=stile(COMP[dna[i]],xpos(i),Y.tem,'tmpl');cod[i].animate([{opacity:0,transform:'translateY(-14px)'},{opacity:1,transform:'none'}],{duration:400,delay:i*12,fill:'backwards'});tem[i].animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:400,delay:i*12,fill:'backwards'});}
+    const ends=[endLbl('5′',xpos(0)-26,Y.cod),endLbl('3′',xpos(n-1)+38,Y.cod),endLbl('3′',xpos(0)-26,Y.tem),endLbl('5′',xpos(n-1)+38,Y.tem)];
+    const lblC=endLbl('CODING STRAND',xpos(0),Y.cod-34),lblT=endLbl('TEMPLATE STRAND',xpos(0),Y.tem+30);
+    await wait(900,tok);
+    const pol=h('div','rnap','<span>RNA POLYMERASE</span>');pol.style.left=(xpos(0)-110)+'px';tr.append(pol);
+    narr('<b>RNA polymerase</b> unzips the DNA and reads the <b>template strand</b> 3′→5′, building mRNA 5′→3′. (A→U, T→A, G→C, C→G)');
+    await wait(900,tok);
+    const mr=[];const mrL=endLbl('5′',xpos(0)-26,Y.mr+12);
+    for(let i=0;i<n;i++){pol.style.left=(xpos(i)+15-95)+'px';
+      for(let j=Math.max(0,i-4);j<=Math.min(n-1,i+2);j++)cod[j].classList.add('unz');if(i-5>=0)cod[i-5].classList.remove('unz');
+      const b=dna[i]==='T'?'U':dna[i];const t=stile(b,xpos(i),Y.mr+12,'new'+(flags[i]?' mut':''));mr.push(t);void t.offsetWidth;t.classList.remove('new');
+      if(i%3===0)follow(xpos(i));SND.base(b);await wait(i<6?260:120,tok);}
+    cod.forEach(c=>c.classList.remove('unz'));pol.style.opacity=0;mrL.remove();
+    endLbl('5′',xpos(0)-26,Y.mr+12);endLbl('3′',xpos(n-1)+38,Y.mr+12);
+    narr('The finished <b>mRNA</b> peels away. The DNA zips back up — the gene itself is never used up.');
+    await wait(1100,tok);
+    [...cod,...tem,...ends,lblC,lblT].forEach(e=>e.classList.add('gone'));
+    mr.forEach(t=>t.style.top=Y.mr+'px');$$('.endlbl',tr).forEach(e=>{if(!e.classList.contains('gone'))e.style.top=(Y.mr+9)+'px';});
+    follow(0);
+    narr('mRNA exits the nucleus through a <b>nuclear pore</b> and travels to a ribosome in the cytoplasm…');
+    await wait(900,tok);[...cod,...tem,...ends,lblC,lblT,pol].forEach(e=>e.remove());
+    zone('cyto');setPhase(2);
+    // codon brackets
+    for(let k=0;3*k+2<n;k++){const br=h('div','endlbl',`${k+1}`);br.style.left=(ccenter(k)-4)+'px';br.style.top=(Y.mr+40)+'px';br.style.color='#64748b';tr.append(br);}
+    await wait(500,tok);
+    // translation
+    const ribo=h('div','ribo enter','<div class="lsu"><span>RIBOSOME</span><div class="sites"><span>P</span><span>A</span></div></div><div class="ssu"></div>');ribo.style.left=(ccenter(0)-88)+'px';ribo.style.top=(Y.mr-96)+'px';tr.append(ribo);
+    void ribo.offsetWidth;ribo.classList.remove('enter');
+    narr('<b>Translation.</b> The small and large ribosomal subunits clamp onto the mRNA and search for the start codon <b>AUG</b>.');
+    await wait(1200,tok);
+    const rna=toRNA(dna);let prev=null,stopped=false,count=0;
+    if(rna.slice(0,3)!=='AUG'){narr(`<b style="color:#fb7185">No start codon!</b> The first codon is <b>${rna.slice(0,3)}</b>, not AUG. The ribosome can't begin — no protein is made from this start site.`);SND.bad();await wait(2400,tok);}
+    else for(let k=0;3*k+2<n;k++){
+      const cc=ccenter(k);ribo.style.left=(cc-88)+'px';follow(cc);
+      const cods=[mr[3*k],mr[3*k+1],mr[3*k+2]];cods.forEach(t=>t.classList.add('reading'));
+      const codon=rna.substr(3*k,3),a=CODE[dna.substr(3*k,3)];const anti=[...codon].map(b=>RCOMP[b]).join('');
+      await wait(k<2?600:320,tok);
+      if(a==='*'){const rf=h('div','trna rf new',`<div class="aa g-stop" style="width:34px;height:34px">STOP</div>${TRNA_SVG}<div class="lab">RELEASE FACTOR</div>`);rf.style.left=(cc-28)+'px';rf.style.top=Y.trna+'px';tr.append(rf);void rf.offsetWidth;rf.classList.remove('new');
+        narr(`<b>${codon}</b> is a <b style="color:#fb7185">STOP codon</b>. No tRNA matches it — a <b>release factor</b> binds instead, and the finished protein is released.`);SND.tone(220,.3,'square',.04);await wait(1500,tok);cods.forEach(t=>t.classList.remove('reading'));rf.classList.add('leave');stopped=true;break;}
+      const d=AA[a];const t=h('div','trna new',`<div class="aa g-${d[2]}" style="width:34px;height:34px;font-size:9.5px">${d[0]}</div>${TRNA_SVG}<div class="anti">${[...anti].map(b=>ntHTML(b,'xs')).join('')}</div>`);
+      t.style.left=(cc-28)+'px';t.style.top=Y.trna+'px';tr.append(t);void t.offsetWidth;t.classList.remove('new');
+      if(k<3||!run.skip)narr(`Codon <b>${k+1}</b>: mRNA <b class="mono">${codon}</b> pairs with tRNA anticodon <b class="mono">${anti}</b>, delivering <b>${d[1]}</b> (${d[0]}).`);
+      await wait(k<2?900:520,tok);
+      const bead=h('div','cbead',beadHTML(a,k===0?'start':''));bead.style.left=(cc-20)+'px';bead.style.top=Y.trna+'px';tr.append(bead);t.querySelector('.aa').style.visibility='hidden';
+      void bead.offsetWidth;bead.style.top=Y.chain+'px';
+      if(prev!==null){const ln=h('div','pbond');ln.style.left=(prev+20)+'px';ln.style.width=(cc-prev-40+40)+'px';ln.style.top=(Y.chain+18)+'px';ln.style.left=prev+'px';ln.style.width=(cc-prev)+'px';tr.append(ln);setTimeout(()=>ln.classList.add('on'),run.skip?0:350/speed());}
+      burst(cc,Y.chain+20,getComputedStyle(document.documentElement).getPropertyValue('--'+d[2]));SND.pop();
+      prev=cc;count++;
+      await wait(k<2?700:380,tok);t.classList.add('leave');setTimeout(()=>t.remove(),800);cods.forEach(x=>x.classList.remove('reading'));}
+    if(!stopped&&rna.slice(0,3)==='AUG'){narr('The ribosome reached the end of this segment <b>without a STOP codon</b> — in a real cell it would keep reading downstream.');await wait(1500,tok);}
+    ribo.classList.add('split');
+    setPhase(3);
+    $$('.cbead',tr).forEach((b,i)=>{b.style.animationDelay=(i*50)+'ms';b.classList.add('fold');});
+    narr(`<b>Protein complete!</b> ${count} amino acids were linked by peptide bonds. The chain now folds into its 3D shape.`);SND.good();
+    await wait(900,tok);
+    run.active=false;$('#skipBtn').disabled=true;$('#runBtn').disabled=false;addXP(10,$('#runBtn'));showResults();
+  }catch(e){if(e!=='cancel')console.error(e);}
+}
+
+/* ---------- results ---------- */
+const TYPES={
+  none:{name:'No mutation',c:'#94a3b8',ic:'=',sev:0},
+  silent:{name:'Silent mutation',c:'#34d399',ic:'S',sev:1},
+  missense:{name:'Missense mutation',c:'#fbbf24',ic:'M',sev:3},
+  nonsense:{name:'Nonsense mutation',c:'#fb7185',ic:'N',sev:4},
+  frameshift:{name:'Frameshift mutation',c:'#f43f5e',ic:'F',sev:5},
+  inframe:{name:'In-frame indel',c:'#fb923c',ic:'I',sev:3},
+  startloss:{name:'Start-loss mutation',c:'#f43f5e',ic:'∅',sev:5},
+  stoploss:{name:'Stop-loss mutation',c:'#fb923c',ic:'∞',sev:3}};
+const SEVTXT=['No effect','Usually harmless','Mild','Moderate–severe','Severe','Very severe'];
+function chainHTML(Pr,ref,limit=18){let s='';Pr.aas.slice(0,limit).forEach((x,i)=>{const diff=ref&&(!ref.aas[i]||ref.aas[i].aa!==x.aa);s+=beadHTML(x.aa,(diff?'diff ':'')+(i===0&&x.aa==='M'?'':''));});if(Pr.aas.length>limit)s+='<span class="more">+'+(Pr.aas.length-limit)+'</span>';if(!Pr.stop)s+='<span class="more">…</span>';return s;}
+function showResults(){const o=lab.orig,m=seqStr(),R=classify(o,m),T={...TYPES[R.type]};const P=translate(o),Q=translate(m);
+  let desc='',det=[];
+  if(R.type==='none')desc='The DNA matches the original gene, so the protein is identical. Use the tools above to make a mutation and compare!';
+  if(R.type==='silent'){desc='The DNA changed, but the new codon still codes for the <b>same amino acid</b>. The genetic code is <b>redundant</b> — most amino acids have 2–6 codons — so the protein is unchanged.';}
+  if(R.type==='missense'||R.type==='silent'||R.type==='nonsense'||R.type==='stoploss'){P.aas.forEach((x,i)=>{const y=Q.aas[i];if(y&&x.codon!==y.codon){const a=AA[x.aa],b=AA[y.aa];det.push(['Codon '+(i+1),`<span class="mono">${toRNA(x.codon)} → <span class="hl">${toRNA(y.codon)}</span></span> &nbsp;·&nbsp; ${a[0]} → <b>${b[0]}</b> &nbsp;<span class="muted">(${GROUPN[a[2]]} → ${GROUPN[b[2]]})</span>`]);}});}
+  if(R.type==='missense'){const ch=[];P.aas.forEach((x,i)=>{const y=Q.aas[i];if(y&&x.aa!==y.aa)ch.push([x.aa,y.aa]);});const cons=ch.every(([a,b])=>AA[a][2]===AA[b][2]);T.sev=cons?2:3;
+    desc=`One amino acid in the chain was <b>replaced</b>. ${cons?'The new amino acid has <b>similar chemistry</b> (a "conservative" change), so the protein may still work fairly well.':'The new amino acid has <b>different chemistry</b> (a "non-conservative" change), which can change how the protein folds and functions.'}`;}
+  if(R.type==='nonsense'){desc=`A codon became a <b>premature STOP</b> at position ${R.at+1}. The ribosome lets go early, producing a <b>truncated protein</b> — ${Q.aas.length-1} amino acids instead of ${P.stop?P.aas.length-1:P.aas.length+'+'}. Short proteins usually can't function.`;}
+  if(R.type==='frameshift'){const k=firstDiff(P,Q);desc=`${Math.abs(R.d)} base${Math.abs(R.d)>1?'s were':' was'} ${R.d>0?'<b>inserted</b>':'<b>deleted</b>'} — not a multiple of 3 — so the <b>reading frame shifted</b>. Every codon after the mutation is read incorrectly${Q.stop?`, and a new STOP appeared at codon ${Q.aas.length}`:''}.`;det.push(['Frame',`Amino acids match up to codon ${k}; from codon ${k+1} on, the sequence is scrambled.`]);}
+  if(R.type==='inframe'){desc=`${Math.abs(R.d)} bases (${Math.abs(R.d)/3} codon${Math.abs(R.d)>3?'s':''}) were ${R.d>0?'inserted':'deleted'}. Because that's a multiple of 3, the <b>reading frame is preserved</b> — the protein gains or loses amino acids but the rest stays correct. Cystic fibrosis ΔF508 is exactly this kind of mutation.`;}
+  if(R.type==='startloss')desc='The <b>start codon (AUG)</b> was destroyed. Ribosomes can\'t find where to begin, so little or no protein is made from this gene.';
+  if(R.type==='stoploss')desc='The <b>STOP codon</b> was changed into an amino acid codon, so the ribosome reads past where it should stop and makes an <b>extra-long protein</b>.';
+  if(lab.events.length===1){const e=lab.events[0];det.unshift(['DNA',e.k==='sub'?`<span class="mono">c.${e.pos+1}${e.ref}&gt;${e.alt}</span> <span class="muted">(base ${e.pos+1} changed ${e.ref}→${e.alt})</span>`:e.k==='ins'?`<span class="mono">c.${e.pos+1}_${e.pos+2}ins${e.alt}</span> <span class="muted">(${e.alt} inserted after base ${e.pos+1})</span>`:`<span class="mono">c.${e.pos+1}del${e.ref}</span> <span class="muted">(base ${e.pos+1} deleted)</span>`]);}
+  else if(lab.events.length>1)det.unshift(['DNA',`${lab.events.length} separate mutation events`]);
+  if(R.type==='missense'&&lab.gene==='hbb')det.push(['Note','Biologists number β-globin amino acids starting <i>after</i> the initial Met (which is removed), so codon 7 here is called "position 6" in textbooks.']);
+  let pred='';if(lab.prediction&&R.type!=='none'){const ok=lab.prediction===R.type;pred=`<div class="predres" style="border:1px solid ${ok?'rgba(52,211,153,.5)':'rgba(251,113,133,.5)'}">${ok?'🎯 <b>Your prediction was correct!</b> +25 XP':`🤔 You predicted <b>${PRED.find(p=>p[0]===lab.prediction)[1]}</b>. Compare the codons below to see why it's <b>${T.name.toLowerCase()}</b>.`}</div>`;if(ok){setTimeout(()=>{addXP(25,$('.verdict'));SND.good();confetti(60);},300);}lab.prediction=null;}
+  const sev=T.sev;
+  const isSickle=lab.gene==='hbb'&&m===o.slice(0,SICKLE_POS)+'T'+o.slice(SICKLE_POS+1);
+  $('#results').innerHTML=`<div class="verdict" style="--vc:${T.c}"><div class="vicon">${T.ic}</div><div class="big">${T.name}</div><p>${desc}</p>
+    <div class="sev"><small>Likely impact on protein · ${SEVTXT[sev]}</small><div class="bars">${[1,2,3,4,5].map(i=>`<i class="${i<=sev?'on':''}" style="background-position:${i*25}% 0"></i>`).join('')}</div></div>${pred}</div>
+    <div class="card"><span class="eyebrow">Protein comparison</span><div class="compare-p" style="margin-top:12px">
+      <div class="prow"><span class="pl">Original</span><div class="chain">${chainHTML(P)}</div></div>
+      <div class="prow"><span class="pl">Mutant</span><div class="chain">${R.type==='startloss'?'<span class="more" style="color:#fb7185">No protein — translation can\'t start</span>':chainHTML(Q,P)}</div></div></div>
+      <div class="details">${det.map(([k,v])=>`<div class="detail"><span class="k">${k}</span><div>${v}</div></div>`).join('')}
+      <div class="detail"><span class="k">mRNA</span><div class="mono" style="font-size:12.5px;word-break:break-all">${codonSpans(toRNA(o))}<br>${codonSpans(toRNA(m),toRNA(o))}</div></div></div></div>
+    ${isSickle?`<div class="sickle-reveal"><figure><img src="https://upload.wikimedia.org/wikipedia/commons/1/13/Redbloodcells.jpg" alt="Normal red blood cells (SEM)"><figcaption>Normal red blood cells (SEM)</figcaption></figure><figure><img src="https://upload.wikimedia.org/wikipedia/commons/9/92/Sicklecells.jpg" alt="Sickled red blood cells (SEM)"><figcaption>Sickle-shaped red blood cells (SEM)</figcaption></figure><div><span class="tag imp-context">You recreated a real disease mutation</span><h3 style="margin:10px 0 6px;font-size:22px">Sickle cell anemia: one letter, one disease</h3><p style="font-size:14px;margin:0">Changing a single <b>A→T</b> turns hydrophilic <b>glutamic acid</b> into hydrophobic <b>valine</b>. The sticky valine makes hemoglobin molecules clump into long fibers when oxygen is low, bending red blood cells into rigid sickles that block blood vessels. Yet people with <b>one</b> copy are more resistant to malaria — a mutation that is harmful <i>and</i> helpful depending on context.</p><button class="btn sm" style="margin-top:12px" data-go="cases">See it in Real Cases →</button></div></div>`:''}`;
+  // missions
+  if(R.type==='silent')completeMission('silent');if(R.type==='missense')completeMission('missense');if(R.type==='nonsense')completeMission('nonsense');if(R.type==='frameshift')completeMission('frameshift');
+  if(R.type==='inframe'&&R.d===-3)completeMission('inframe');if(isSickle)completeMission('sickle');
+  setTimeout(()=>$('#results').scrollIntoView({behavior:'smooth',block:'nearest'}),100);}
+function firstDiff(P,Q){let k=0;while(k<P.aas.length&&k<Q.aas.length&&P.aas[k].aa===Q.aas[k].aa)k++;return k;}
+function codonSpans(s,ref){let out='';for(let i=0;i<s.length;i+=3){const c=s.substr(i,3),rc=ref?ref.substr(i,3):c;out+=`<span class="${ref&&c!==rc?'hl':''}">${c}</span> `;}return (ref?'<span class="muted">mut </span>':'<span class="muted">orig </span>')+out;}
+
+/* =========================================================
+   CODON WHEEL
+   ========================================================= */
+function buildWheel(){const W=420,C=W/2;const R=[0,46,92,138,205];const ord='UCAG',dnaOrd='TCAG';
+  const pt=(r,a)=>{const t=(a-90)*Math.PI/180;return[C+r*Math.cos(t),C+r*Math.sin(t)];};
+  const arc=(r1,r2,a1,a2)=>{const[x1,y1]=pt(r2,a1),[x2,y2]=pt(r2,a2),[x3,y3]=pt(r1,a2),[x4,y4]=pt(r1,a1);const L=a2-a1>180?1:0;return `M${x1},${y1}A${r2},${r2} 0 ${L} 1 ${x2},${y2}L${x3},${y3}`+(r1>0?`A${r1},${r1} 0 ${L} 0 ${x4},${y4}`:'')+'Z';};
+  const bc={U:'#a78bfa',C:'#38bdf8',A:'#34d399',G:'#fbbf24'};let s=`<svg viewBox="0 0 ${W} ${W}">`;
+  const label=(txt,r,a,size,fill='#06101f',radial=false)=>{const[x,y]=pt(r,a);let rot=radial?a-90:a;if(radial&&a>180)rot+=180;if(!radial&&a>90&&a<270)rot+=180;return `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" dominant-baseline="central" transform="rotate(${rot} ${x} ${y})">${txt}</text>`;};
+  for(let i=0;i<4;i++){const a1=i*90,a2=a1+90;s+=`<path d="${arc(R[0],R[1],a1,a2)}" fill="${bc[ord[i]]}"/>`+label(ord[i],R[1]*.6,a1+45,20);
+    for(let j=0;j<4;j++){const b1=a1+j*22.5;s+=`<path d="${arc(R[1],R[2],b1,b1+22.5)}" fill="${bc[ord[j]]}" opacity=".85"/>`+label(ord[j],(R[1]+R[2])/2,b1+11.25,14);
+      for(let k=0;k<4;k++){const c1=b1+k*5.625,cod=ord[i]+ord[j]+ord[k],aa=CODE[dnaOrd[i]+dnaOrd[j]+dnaOrd[k]];s+=`<path class="cod" data-c="${cod}" data-a="${aa}" d="${arc(R[2],R[3],c1,c1+5.625)}" fill="${bc[ord[k]]}" opacity=".72"/>`+label(ord[k],(R[2]+R[3])/2,c1+2.81,9);}
+      // amino acid groups in outer ring
+      let k=0;while(k<4){const aa=CODE[dnaOrd[i]+dnaOrd[j]+dnaOrd[k]];let e=k;while(e+1<4&&CODE[dnaOrd[i]+dnaOrd[j]+dnaOrd[e+1]]===aa)e++;const c1=b1+k*5.625,c2=b1+(e+1)*5.625;const g=AA[aa][2];
+        s+=`<path class="cod aa-seg" data-c="${ord[i]+ord[j]+ord[k]}" data-a="${aa}" d="${arc(R[3],R[4],c1,c2)}" fill="var(--${g})" opacity=".9"/>`+label(AA[aa][0],(R[3]+R[4])/2+4,(c1+c2)/2,aa==='*'?9:10.5,g==='stop'?'#fff':'#06101f',true);k=e+1;}}}
+  s+=`<circle cx="${C}" cy="${C}" r="16" fill="#0a0f24"/><text x="${C}" y="${C}" font-size="9" fill="#a5f3fc" text-anchor="middle" dominant-baseline="central">5′→</text></svg>`;
+  $('#wheel').innerHTML=s;
+  $('#wheel').addEventListener('mouseover',e=>{const p=e.target.closest('path.cod');if(!p)return;showCodon(p.dataset.c,p.dataset.a,p.classList.contains('aa-seg'));});
+  $('#wheel').addEventListener('click',e=>{const p=e.target.closest('path.cod');if(!p)return;showCodon(p.dataset.c,p.dataset.a,p.classList.contains('aa-seg'));});}
+function showCodon(c,a,isGroup){const d=AA[a];const syn=Object.keys(CODE).filter(k=>CODE[k]===a).map(toRNA);
+  $('#wheelInfo').innerHTML=`${isGroup?'':`<b class="mono" style="font-size:18px">${c}</b> → `}${beadHTML(a).replace('class="aa','style="display:inline-grid;vertical-align:middle;width:34px;height:34px" class="aa')} <b>${d[1]}</b> <span class="muted">(${GROUPN[d[2]]})</span><div style="margin-top:6px;font-size:13px" class="muted">All ${syn.length} codon${syn.length>1?'s':''} for ${d[0]}: <span class="mono" style="color:#e8edff">${syn.join(' · ')}</span></div>`;
+  hiCodons(syn);}
+function hiCodons(list){$$('#wheel path.cod').forEach(p=>p.classList.toggle('hit',!p.classList.contains('aa-seg')&&list.includes(p.dataset.c)));$('#wheel').classList.toggle('dimmed',list.length>0);}
+$('#wheelSearch').oninput=e=>{const v=e.target.value.toUpperCase().replace(/T/g,'U').replace(/[^UCAG]/g,'');e.target.value=v;if(v.length===3){const a=CODE[v.replace(/U/g,'T')];showCodon(v,a,false);hiCodons([v]);}else hiCodons([]);};
+function openWheel(){$('#drawer').classList.add('on');SND.click();}
+$('#closeWheel').onclick=()=>$('#drawer').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#drawer').classList.remove('on');closePop();}});
+
+/* =========================================================
+   FRAMESHIFT READER
+   ========================================================= */
+const WORDS=new Set('THE FAT CAT ATE RAT HAT BAT SAT MAT RAN BIG RED HOT DOG SAW BUG AND ARE YOU NOT ONE TWO TEN SUN FUN RUN MAN CAN FAN PAN HER HIS HIM SHE BOX FOX TOP POT GOT LOT ART EAT TEA SEA SEE BEE ICE ASK OLD NEW BAD SAD MAD HAD HAS WAS GET LET NET PET SET WET YES AGE AGO AIR ALL ANT ANY APE ARM AXE BAG BED BOY BUS BUT BUY COW CRY CUP CUT DAY DIG DOT DRY EAR EGG END EYE FEW FIG FIT FLY FOR GAS GUM GUY HEN HOG ICY INK JAM JAR JET JOB JOY KEY KID LAB LAP LAW LAY LEG LIE LIP LOG LOW MAP MIX MOM MUD NAP NOD NOW NUT OAK ODD OFF OIL OUR OUT OWL OWN PAD PAW PAY PEN PIE PIG PIN PIT RAG RAW RAY RIB RID ROD ROW RUB RUG SAY SIT SKY SON SPY TAB TAG TAN TAP TAR TIE TIN TIP TOE TON TOY TRY TUB USE VAN WAR WAX WAY WEB WHO WHY WIG WIN WON YAK YAM ZIP ZOO HOE TOT RAM HEM HEN SHE THY TEE ERA ORE OAR EAR OAT HUT HUG HUM ATE ETA'.split(' '));
+const SENTS=['THE FAT CAT ATE THE RAT','THE BIG DOG SAW THE RED BUG','THE OLD MAN AND HIS DOG RAN'];
+const fs={letters:[],tool:'del',pick:'X',orig:''};
+function fsLoad(i){fs.orig=SENTS[i].replace(/ /g,'');fs.letters=[...fs.orig].map(c=>({c,id:uid(),mut:false}));renderFS(false);$('#fsMsg').innerHTML='Pick a tool, then click a letter. Try deleting the <b>F</b> in FAT.';}
+SENTS.forEach((s,i)=>$('#sentSel').append(new Option(s,i)));$('#sentSel').onchange=e=>fsLoad(+e.target.value);
+$('#picker').innerHTML='XHBSMRO'.split('').map(c=>`<button data-c="${c}" class="${c==='X'?'on':''}">${c}</button>`).join('');
+$('#picker').onclick=e=>{const b=e.target.closest('button');if(!b)return;fs.pick=b.dataset.c;$$('#picker button').forEach(x=>x.classList.toggle('on',x===b));SND.click();};
+$('#fsTool').onclick=e=>{const b=e.target.closest('button');if(!b)return;fs.tool=b.dataset.t;$$('#fsTool button').forEach(x=>x.classList.toggle('on',x===b));$('#picker').style.opacity=fs.tool==='del'?.35:1;SND.click();};
+$('#picker').style.opacity=.35;
+$('#fsReset').onclick=()=>fsLoad(+$('#sentSel').value);
+function renderFS(anim=true){const box=$('#sentence');const doR=()=>{box.innerHTML='';const L=fs.letters;let good=0,tot=0;
+  for(let i=0;i<L.length;i+=3){const grp=L.slice(i,i+3);const w=grp.map(x=>x.c).join('');const ok=grp.length===3&&WORDS.has(w);if(grp.length===3){tot++;if(ok)good++;}
+    const wd=h('div','word '+(grp.length<3?'':(ok?'ok':'bad')));const bx=h('div','box');grp.forEach((x,k)=>{const b=h('button','letter'+(x.mut?' mut':''),x.c);b.dataset.i=i+k;b.dataset.fid=x.id;bx.append(b);});
+    wd.append(bx,h('div','st',grp.length<3?'(leftover)':ok?'✓ word':'✗ nonsense'));box.append(wd);}
+  const origW=fs.orig.length/3;const pct=Math.round(good/origW*100);$('#fsPct').textContent=pct+'%';$('#fsMeter').style.width=pct+'%';
+  $('#readout').textContent='Ribosome reads: '+L.map(x=>x.c).join('').match(/.{1,3}/g).join(' ');return {good,tot};};
+  anim?flip(box,doR):doR();}
+$('#sentence').onclick=e=>{const b=e.target.closest('.letter');if(!b)return;const i=+b.dataset.i;const L=fs.letters;
+  if(fs.tool==='del'){if(L.length<=3)return;b.animate([{transform:'none',opacity:1},{transform:'translateY(-40px) rotate(30deg) scale(.3)',opacity:0}],{duration:280,fill:'forwards'});SND.tone(300,.12,'sawtooth',.03);setTimeout(()=>{L.splice(i,1);renderFS();fsFeedback('del');},260);return;}
+  if(fs.tool==='ins'){L.splice(i,0,{c:fs.pick,id:uid(),mut:true});SND.pop();renderFS();fsFeedback('ins');return;}
+  if(fs.tool==='sub'){if(L[i].c===fs.pick)return;L[i]={...L[i],c:fs.pick,mut:true};SND.click();renderFS();fsFeedback('sub');}};
+function fsFeedback(kind){const d=fs.letters.length-fs.orig.length;const msg=$('#fsMsg');
+  if(d===0&&kind==='sub'){msg.className='pairmsg';msg.innerHTML='⇄ <b>Substitution:</b> only one group changed. Everything else still reads correctly — just like a <b>missense</b> (or <b>silent</b>) point mutation.';}
+  else if(d%3!==0){msg.className='pairmsg no';msg.innerHTML=`⚠️ <b>Frameshift!</b> The sentence is now ${Math.abs(d)} letter${Math.abs(d)>1?'s':''} ${d>0?'longer':'shorter'} — not a multiple of 3 — so every group <b>after</b> the change is read wrong. ${Math.abs(d)%3===2?'Try one more change of the same kind…':'What if you made the total change exactly 3?'}`;}
+  else if(d!==0){msg.className='pairmsg ok';msg.innerHTML=`✅ <b>Frame restored!</b> You've ${d>0?'added':'removed'} ${Math.abs(d)} letters — a multiple of 3 — so the groups <b>downstream</b> read correctly again. Only the region between your edits is damaged. This is why 3-base deletions (like CF ΔF508) are often less severe than 1-base deletions.`;if(!S.missions.fsfix){S.missions.fsfix=1;save();addXP(30,msg);toast('🧩','Frame fixer!','You restored the reading frame. +30 XP');confetti(70);}}}
+
+/* =========================================================
+   CHROMOSOME MUTATIONS
+   ========================================================= */
+const CHR={init:false,busy:false,els:{}};
+const HUE={A:'#f472b6',B:'#fb923c',C:'#fbbf24',D:'#a3e635',E:'#34d399',F:'#22d3ee',G:'#60a5fa',H:'#a78bfa',M:'#94a3b8',N:'#cbd5e1',O:'#64748b',P:'#e2e8f0',Q:'#f9a8d4',R:'#fda4af'};
+const CHR_NORMAL=()=>({c1:['A','B','C','|1','D','E','F','G','H'],c2:['M','N','O','|2','P','Q','R']});
+function chrLayout(st,instant){const stage=$('#chrstage');const W=54,CW=18,rows={c1:56,c2:196};const want=new Set();
+  for(const ch of ['c1','c2']){const arr=st[ch];const total=arr.reduce((s,k)=>s+(k[0]==='|'?CW:W),0);let x=Math.max(70,(stage.clientWidth-total)/2+30);
+    arr.forEach((k,idx)=>{want.add(k);let el=CHR.els[k];if(!el){el=h('div','band'+(k[0]==='|'?' cen':''),k[0]==='|'?'':`<span>${k[0]}</span>`);el.style.setProperty('--c',HUE[k[0]]||'#888');if(k.includes("'")){el.style.left=(st.spawn&&st.spawn[k]||x)+'px';el.style.top=(rows[ch]-60)+'px';el.style.opacity=0;}stage.append(el);CHR.els[k]=el;}
+      el.classList.toggle('cap-l',idx===0);el.classList.toggle('cap-r',idx===arr.length-1);
+      el.dataset.x=x;el.dataset.y=rows[ch];if(instant){el.style.transition='none';}el.style.left=x+'px';el.style.top=rows[ch]+'px';el.style.opacity=1;if(instant){void el.offsetWidth;el.style.transition='';}
+      x+=k[0]==='|'?CW:W;});}
+  Object.keys(CHR.els).forEach(k=>{if(!want.has(k)){const el=CHR.els[k];el.classList.add('gone');el.style.top=(parseFloat(el.style.top)-50)+'px';setTimeout(()=>el.remove(),600);delete CHR.els[k];}});
+  $('#chrseq').innerHTML=`<span style="color:var(--muted)">Chr 1:</span> ${st.c1.map(k=>k[0]==='|'?'•':k[0]).join('')} &nbsp; <span style="color:var(--muted)">Chr 2:</span> ${st.c2.map(k=>k[0]==='|'?'•':k[0]).join('')}`;}
+const chrSleep=ms=>new Promise(r=>setTimeout(r,ms));
+const CHROPS={
+  del:{msg:'<b>Deletion:</b> segment E broke off and was lost. Every gene in that region is now missing. Example: <b>Cri-du-chat syndrome</b> is caused by a deletion on chromosome 5.',hot:['E'],
+    async run(){const s=CHR_NORMAL();hot(['E']);await chrSleep(700);lift(['E'],-60);await chrSleep(600);s.c1=s.c1.filter(k=>k!=='E');chrLayout(s);}},
+  dup:{msg:'<b>Duplication:</b> segment E–F was copied and inserted again. Extra gene copies can upset the balance of proteins — but duplications are also a major source of <b>new genes</b> in evolution.',hot:['E','F'],
+    async run(){const s=CHR_NORMAL();hot(['E','F']);await chrSleep(700);const ex=+CHR.els.E.dataset.x,fx_=+CHR.els.F.dataset.x;s.c1=['A','B','C','|1','D','E','F',"E'","F'",'G','H'];s.spawn={"E'":ex,"F'":fx_};chrLayout(s);}},
+  inv:{msg:'<b>Inversion:</b> segment D–E–F broke out, flipped 180°, and reinserted. All the genes are still present, but in reverse order — which can disrupt a gene sitting at a break point.',hot:['D','E','F'],
+    async run(){const s=CHR_NORMAL();hot(['D','E','F']);await chrSleep(700);lift(['D','E','F'],-60);await chrSleep(650);s.c1=['A','B','C','|1','F','E','D','G','H'];chrLayout(s);['D','E','F'].forEach(k=>CHR.els[k].style.top=(+CHR.els[k].dataset.y-60)+'px');['D','E','F'].forEach(k=>CHR.els[k].classList.add('inv'));await chrSleep(800);['D','E','F'].forEach(k=>CHR.els[k].style.top=CHR.els[k].dataset.y+'px');}},
+  tra:{msg:'<b>Translocation:</b> segments G–H and Q–R swapped between two different (non-homologous) chromosomes. Example: the <b>Philadelphia chromosome</b> (a 9;22 translocation) fuses two genes and causes a type of leukemia.',hot:['G','H','Q','R'],
+    async run(){const s=CHR_NORMAL();hot(['G','H','Q','R']);await chrSleep(700);lift(['G','H'],-40);lift(['Q','R'],40);await chrSleep(600);s.c1=['A','B','C','|1','D','E','F','Q','R'];s.c2=['M','N','O','|2','P','G','H'];
+      const stg=$('#chrstage');['G','H','Q','R'].forEach(k=>CHR.els[k].style.top=(k<'M'?110:126)+'px');await chrSleep(550);chrLayout(s);}}};
+function hot(keys){keys.forEach(k=>CHR.els[k]&&CHR.els[k].classList.add('hot'));SND.tone(520,.1,'triangle',.04);}
+function lift(keys,dy){keys.forEach(k=>{const e=CHR.els[k];if(e)e.style.top=(+e.dataset.y+dy)+'px';});SND.tone(700,.08,'sine',.04);}
+$('#chrops').onclick=async e=>{const b=e.target.closest('button');if(!b||CHR.busy)return;CHR.busy=true;$$('#chrops button').forEach(x=>x.classList.toggle('on',x===b));
+  Object.values(CHR.els).forEach(el=>el.remove());CHR.els={};chrLayout(CHR_NORMAL(),true);$('#chrmsg').innerHTML='Watch closely…';await chrSleep(350);
+  const op=CHROPS[b.dataset.op];await op.run();await chrSleep(800);Object.values(CHR.els).forEach(el=>el.classList.remove('hot'));$('#chrmsg').innerHTML=op.msg;SND.good();
+  S.chr=S.chr||{};if(!S.chr[b.dataset.op]){S.chr[b.dataset.op]=1;save();addXP(10,b);if(Object.keys(S.chr).length===4){toast('🧬','Chromosome explorer!','You animated all four chromosome mutations.');confetti(80);}}CHR.busy=false;};
+addEventListener('resize',()=>{if(CHR.init&&!CHR.busy){const st={c1:[],c2:[]};/* re-center */const s=CHR_NORMAL();}});
+
+/* =========================================================
+   REAL CASES
+   ========================================================= */
+const IMG={rbc:'https://upload.wikimedia.org/wikipedia/commons/1/13/Redbloodcells.jpg',sick:'https://upload.wikimedia.org/wikipedia/commons/9/92/Sicklecells.jpg',smear:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Sickle_cells.jpg/960px-Sickle_cells.jpg',hb:'https://upload.wikimedia.org/wikipedia/commons/b/ba/Hemoglobin_t-r_state_ani.gif',cftr:'https://upload.wikimedia.org/wikipedia/commons/7/73/Human_cystic_fibrosis_transmembrane_conductance_regulator_%28CFTR%29.png',hd:'https://upload.wikimedia.org/wikipedia/commons/d/d5/Huntington%27s_disease_%285880985560%29.jpg',moth:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Biston_betularia_%284777708667%29.jpg/960px-Biston_betularia_%284777708667%29.jpg',tiger:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Standing_white_tiger.jpg/960px-Standing_white_tiger.jpg',poly:'https://upload.wikimedia.org/wikipedia/commons/1/1c/Polydactyly_01_Lhand_AP.jpg'};
+const CASES=[
+  {id:'sickle',name:'Sickle cell disease',gene:'HBB · β-globin',type:'Point · missense',imp:'context',impT:'Harmful + protective',thumb:IMG.sick,
+   body:()=>`<div class="media"><div class="compare" id="cmp"><img src="${IMG.rbc}" alt="Normal red blood cells"><div class="top"><img src="${IMG.sick}" alt="Sickled red blood cells"></div><div class="handle"></div><span class="cl" style="left:10px">NORMAL</span><span class="cl" style="right:10px">SICKLE CELL</span><input type="range" min="0" max="100" value="50" aria-label="Compare normal and sickle cells"></div><p class="muted" style="font-size:12px;margin:6px 0 0">Scanning electron micrographs. Drag the slider to compare.</p></div>
+   <div><span class="tag imp-context">Harmful + protective</span><h3 style="font-size:24px;margin:10px 0 4px">Sickle cell disease</h3><div class="muted mono" style="font-size:12.5px">HBB gene · chromosome 11</div>
+   <div class="facts"><div class="detail"><span class="k">DNA</span><div>${['G','A','G'].map(b=>ntHTML(b,'sm')).join('')} → ${ntHTML('G','sm')}${ntHTML('T','sm mut')}${ntHTML('G','sm')} &nbsp;one A→T substitution</div></div>
+   <div class="detail"><span class="k">Protein</span><div>${beadHTML('E')} → ${beadHTML('V')}<br><span class="muted">Glutamic acid (charged, water-loving) → Valine (hydrophobic)</span></div></div>
+   <div class="detail"><span class="k">Effect</span><div>Valine creates a sticky patch on hemoglobin. When oxygen is low, hemoglobin S molecules link into long fibers that bend red blood cells into rigid sickles. These block small vessels, causing pain and anemia.</div></div>
+   <div class="detail"><span class="k">Twist</span><div>People with <b>one</b> copy (sickle cell trait) are protected against severe <b>malaria</b>. That's why the allele is common where malaria is common — natural selection in action.</div></div></div>
+   <button class="btn primary sm" style="margin-top:14px" id="tryHBB">Recreate it in the Mutation Lab →</button></div>`,
+   after(){const c=$('#cmp');c.querySelector('input').oninput=e=>c.style.setProperty('--pos',e.target.value+'%');$('#tryHBB').onclick=()=>{gs.value='hbb';loadGene('hbb');go('lab');toast('🎯','Mission: Sickle Sleuth','Find codon 7 (GAG) and change the middle A → T.');};}},
+  {id:'cf',name:'Cystic fibrosis ΔF508',gene:'CFTR',type:'In-frame deletion',imp:'harmful',impT:'Harmful',thumb:IMG.cftr,
+   body:()=>`<div class="media"><div style="background:#fff;border-radius:14px;padding:10px"><img src="${IMG.cftr}" alt="CFTR protein structure"></div><p class="muted" style="font-size:12px;margin:6px 0 0">Structure of the CFTR protein — a chloride-ion channel in cell membranes.</p></div>
+   <div><span class="tag imp-harmful">Harmful · recessive</span><h3 style="font-size:24px;margin:10px 0 4px">Cystic fibrosis (ΔF508)</h3><div class="muted mono" style="font-size:12.5px">CFTR gene · chromosome 7</div>
+   <p style="font-size:14px">The most common CF mutation deletes exactly <b>3 bases (CTT)</b>. The reading frame stays intact, but one amino acid — phenylalanine 508 — disappears.</p>
+   <div id="cfseq" class="facts"></div>
+   <button class="btn sm hot" id="cfBtn" style="margin-top:10px">✂ Delete CTT</button>
+   <div class="detail" style="margin-top:12px"><span class="k">Effect</span><div>Missing one amino acid out of 1,480 makes CFTR misfold. The cell destroys it before it reaches the membrane, so chloride can't move properly and thick, sticky mucus builds up in the lungs and pancreas. Modern drugs (CFTR modulators) help the misfolded protein fold and function.</div></div></div>`,
+   after(){const N='ATCATCTTTGGTGTT',M='ATCATTGGTGTT';const show=(mut)=>{const s=mut?M:N,P=translate(s);$('#cfseq').innerHTML=`<div class="detail"><span class="k">${mut?'ΔF508':'Normal'}</span><div><div style="display:flex;gap:8px;flex-wrap:wrap">${s.match(/.{3}/g).map((c,i)=>`<span style="display:flex;gap:2px">${[...c].map((b,j)=>ntHTML(b,'sm'+(!mut&&(i*3+j)>=5&&(i*3+j)<=7?' mut':''))).join('')}</span>`).join('')}</div><div class="chain" style="margin-top:8px">${P.aas.map(x=>beadHTML(x.aa)).join('')}</div><div class="muted mono" style="font-size:11.5px;margin-top:4px">codons ${mut?'506, 507, 509, 510':'506 – 510'}</div></div></div>`;};show(false);
+     $('#cfBtn').onclick=()=>{show(true);SND.tone(300,.15,'sawtooth',.03);$('#cfBtn').disabled=true;$('#cfBtn').textContent='Phe508 deleted — frame intact';};}},
+  {id:'hd',name:"Huntington's disease",gene:'HTT · huntingtin',type:'Repeat expansion',imp:'harmful',impT:'Harmful · dominant',thumb:IMG.hd,
+   body:()=>`<div class="media"><div style="background:#fff;border-radius:14px;padding:8px"><img src="${IMG.hd}" alt="CAG repeat expansion diagram"></div><p class="muted" style="font-size:12px;margin:6px 0 0">The CAG triplet repeats in the HTT gene. Image: NIH.</p></div>
+   <div><span class="tag imp-harmful">Harmful · dominant</span><h3 style="font-size:24px;margin:10px 0 4px">Huntington's disease</h3><div class="muted mono" style="font-size:12.5px">HTT gene · chromosome 4</div>
+   <p style="font-size:14px">The codon <b>CAG</b> (glutamine) repeats many times in a row. Repeats can <b>expand</b> when DNA is copied — and a long glutamine tract makes the huntingtin protein clump inside brain cells.</p>
+   <label class="speed" style="font-size:14px;color:var(--text)">CAG repeats: <b class="mono" id="hdN">20</b> <input type="range" id="hdR" min="10" max="60" value="20" style="flex:1"></label>
+   <div class="repeats" id="hdRep"></div><div class="zone" id="hdZone"></div>
+   <button class="btn sm" id="hdGen" style="margin-top:10px">👶 Pass to next generation</button>
+   <p class="muted" style="font-size:12.5px">Repeats tend to grow when passed on, so symptoms can appear earlier in each generation — a pattern called <b>anticipation</b>.</p></div>`,
+   after(){const draw=n=>{$('#hdN').textContent=n;const cls=n>=40?'bad':n>=36?'warn':n>=27?'warn':'';$('#hdRep').innerHTML=Array.from({length:n},()=>`<span class="rp ${cls}">CAG</span>`).join('');const z=$('#hdZone');
+     if(n<=26){z.className='zone imp-beneficial';z.textContent='≤26 repeats · Normal range';}else if(n<=35){z.className='zone imp-context';z.textContent='27–35 · Intermediate: unaffected, but may expand in children';}else if(n<=39){z.className='zone imp-context';z.textContent='36–39 · Reduced penetrance: may or may not develop HD';}else{z.className='zone imp-harmful';z.textContent='40+ · Full penetrance: will develop Huntington\'s disease';}};
+     const r=$('#hdR');r.oninput=()=>draw(+r.value);draw(20);$('#hdGen').onclick=()=>{const n=Math.min(60,+r.value+rand(9));r.value=n;draw(n);SND.pop();};}},
+  {id:'moth',name:'Peppered moth',gene:'cortex',type:'Transposon insertion',imp:'beneficial',impT:'Beneficial (in soot)',thumb:IMG.moth,
+   body:()=>`<div class="media"><img src="${IMG.moth}" alt="Melanic peppered moth"><p class="muted" style="font-size:12px;margin:6px 0 0">The dark <i>carbonaria</i> form of the peppered moth, <i>Biston betularia</i>.</p></div>
+   <div><span class="tag imp-beneficial">Beneficial · environment-dependent</span><h3 style="font-size:24px;margin:10px 0 4px">Industrial melanism</h3><div class="muted mono" style="font-size:12.5px">cortex gene · Biston betularia</div>
+   <div class="facts"><div class="detail"><span class="k">Mutation</span><div>A large <b>transposable element</b> ("jumping gene") inserted into the <i>cortex</i> gene around 1819 — an <b>insertion</b> mutation that switched the moth's wings to black.</div></div>
+   <div class="detail"><span class="k">Selection</span><div>During the Industrial Revolution, soot darkened tree bark. Black moths were camouflaged from birds, and by the late 1800s they made up over 90% of moths near some English cities.</div></div>
+   <div class="detail"><span class="k">Reversal</span><div>After clean-air laws in the 1950s–60s, bark lightened and the dark form became rare again. <b>Same mutation — different environment — opposite outcome.</b></div></div></div></div>`},
+  {id:'tiger',name:'White tiger',gene:'SLC45A2',type:'Point · missense',imp:'neutral',impT:'Neutral / mildly harmful',thumb:IMG.tiger,
+   body:()=>`<div class="media"><img src="${IMG.tiger}" alt="White Bengal tiger"></div>
+   <div><span class="tag imp-neutral">Neutral in captivity · risky in the wild</span><h3 style="font-size:24px;margin:10px 0 4px">The white tiger</h3><div class="muted mono" style="font-size:12.5px">SLC45A2 gene · recessive</div>
+   <div class="facts"><div class="detail"><span class="k">DNA</span><div>A single <b>missense</b> mutation (alanine → valine at position 477) in a pigment-transport protein.</div></div>
+   <div class="detail"><span class="k">Protein</span><div>${beadHTML('A')} → ${beadHTML('V')}<br><span class="muted">Both nonpolar — yet this one change blocks red/yellow pigment (pheomelanin). Black stripes remain.</span></div></div>
+   <div class="detail"><span class="k">Genetics</span><div>Recessive: a tiger needs <b>two</b> copies to be white. White tigers are healthy, but in the wild the missing orange camouflage could make hunting harder.</div></div></div></div>`},
+  {id:'poly',name:'Polydactyly',gene:'SHH enhancer (ZRS)',type:'Regulatory point mutation',imp:'neutral',impT:'Usually neutral',thumb:IMG.poly,
+   body:()=>`<div class="media"><div style="background:#000;border-radius:14px;display:grid;place-items:center"><img src="${IMG.poly}" alt="X-ray of a hand with an extra finger" style="max-height:420px;width:auto"></div><p class="muted" style="font-size:12px;margin:6px 0 0">X-ray of a hand with an extra digit.</p></div>
+   <div><span class="tag imp-neutral">Usually neutral · often dominant</span><h3 style="font-size:24px;margin:10px 0 4px">Extra fingers & toes</h3><div class="muted mono" style="font-size:12.5px">Many genes · e.g., GLI3, ZRS enhancer of SHH</div>
+   <div class="facts"><div class="detail"><span class="k">Surprise</span><div>Some cases are caused by a <b>single-letter change in non-coding DNA</b> — the ZRS "enhancer" switch that sits about a million bases away from the <i>SHH</i> gene it controls.</div></div>
+   <div class="detail"><span class="k">Effect</span><div>The protein itself is normal, but it's made in the <b>wrong place</b> in the developing limb bud, adding an extra digit.</div></div>
+   <div class="detail"><span class="k">Big idea</span><div>Mutations don't have to be inside a gene to matter. Changes to <b>regulatory DNA</b> can alter <i>when</i> and <i>where</i> genes turn on. (Ernest Hemingway's famous six-toed cats carry a ZRS mutation!)</div></div></div></div>`}];
+function renderCases(){$('#caselist').innerHTML=CASES.map((c,i)=>`<button class="caseb ${i===0?'on':''}" data-c="${c.id}"><div class="th"><img src="${c.thumb}" alt=""></div><div><b>${c.name}</b><small>${c.type}</small><br><span class="tag imp-${c.imp}" style="margin-top:4px">${c.impT}</span></div></button>`).join('');showCase('sickle');}
+function showCase(id){const c=CASES.find(x=>x.id===id);$$('.caseb').forEach(b=>b.classList.toggle('on',b.dataset.c===id));const bd=$('#casebody');bd.innerHTML=`<div class="casebody">${c.body()}</div>`;c.after&&c.after();
+  S.cases=S.cases||{};if(!S.cases[id]){S.cases[id]=1;save();if(Object.keys(S.cases).length>1)addXP(5,bd);if(Object.keys(S.cases).length===CASES.length){toast('🔬','Case files complete!','You explored every real-world case.');confetti(80);}}}
+$('#caselist').onclick=e=>{const b=e.target.closest('.caseb');if(b){showCase(b.dataset.c);SND.click();}};
+
+/* =========================================================
+   QUIZ — Mutation Detective
+   ========================================================= */
+const BANK=[
+  {q:'Which type of point mutation is LEAST likely to affect the protein?',o:['Silent','Nonsense','Frameshift','Missense'],a:0,why:'A silent mutation changes a codon to another codon for the <b>same amino acid</b>, so the protein sequence is unchanged.'},
+  {q:'Why is deleting 3 nucleotides often less harmful than deleting 1?',o:['It keeps the reading frame intact','It always creates a stop codon','It changes only the mRNA, not the DNA','Ribosomes skip over it'],a:0,why:'Removing a full codon removes one amino acid but keeps every downstream codon in the correct frame.'},
+  {q:'The sickle cell mutation changes GAG to GTG. What type of mutation is this?',o:['Missense','Silent','Nonsense','Frameshift'],a:0,why:'GAG (Glu) → GTG (Val): a single substitution that swaps one amino acid for another = <b>missense</b>.'},
+  {q:'Which mutations can be passed on to offspring?',o:['Mutations in germ cells (eggs and sperm)','Mutations in skin cells','Mutations in any cell of the body','Only mutations caused by UV light'],a:0,why:'Only <b>germline</b> mutations end up in gametes. Somatic mutations (e.g., in skin) affect only the individual — though they can cause cancer.'},
+  {q:'A frameshift mutation near the START of a gene vs. near the END. Which is usually more harmful?',o:['Near the start','Near the end','They are always equally harmful','Neither has an effect'],a:0,why:'A frameshift scrambles every codon <b>downstream</b>. Near the start, almost the whole protein is affected.'},
+  {q:'UV light commonly damages DNA by causing…',o:['Thymine dimers','Extra chromosomes','Uracil to appear in DNA','Peptide bonds to break'],a:0,why:'UV energy links adjacent thymines into <b>thymine dimers</b>, which distort the helix and can cause mutations if repaired incorrectly.'},
+  {q:'Why are many mutations in the THIRD base of a codon silent?',o:['The genetic code is redundant at that position','The third base is never read','Ribosomes ignore all mutations','The third base is always uracil'],a:0,why:'Many amino acids are coded by codons that differ only at the 3rd ("wobble") position — e.g., GGU, GGC, GGA, GGG all = Gly.'},
+  {q:'Which of these is a STOP codon?',o:['UGA','AUG','UGG','GAU'],a:0,why:'The stop codons are <b>UAA, UAG and UGA</b>. AUG is the START codon (Met); UGG is Trp — just one letter away from UGA!'},
+  {q:'What is the ultimate source of all new genetic variation?',o:['Mutation','Natural selection','Crossing over','Independent assortment'],a:0,why:'Crossing over and assortment <b>shuffle</b> existing alleles; only <b>mutation</b> creates brand-new ones. Selection acts on the variation mutations provide.'},
+  {q:'A segment of a chromosome breaks off, flips 180°, and reattaches. This is a(n)…',o:['Inversion','Translocation','Duplication','Deletion'],a:0,why:'An <b>inversion</b> reverses the order of genes within the same chromosome.'},
+  {q:'If the coding strand reads 5′-ATG-3′, the mRNA codon is…',o:['AUG','UAC','TAC','CAU'],a:0,why:'mRNA has the same sequence as the <b>coding</b> strand, with U replacing T: ATG → AUG.'},
+  {q:'A mutation is "beneficial" or "harmful" mainly depending on…',o:['Its effect in a particular environment','Whether it is a substitution','How many bases it changes','Whether it is in DNA or RNA'],a:0,why:'The dark peppered moth and the sickle cell allele show that the <b>same</b> mutation can help or harm depending on the environment.'}];
+const QZ={started:false,i:0,score:0,streak:0,best:0,qs:[],lock:false};
+const TEACH=GENES.teach.dna;
+function genMut(type){for(let t=0;t<800;t++){const p=3+rand(TEACH.length-6);
+  if(type==='frameshift'){if(Math.random()<.5)return{m:TEACH.slice(0,p)+TEACH.slice(p+1),p,k:'del'};const b=pick(['A','T','G','C']);return{m:TEACH.slice(0,p)+b+TEACH.slice(p),p,k:'ins'};}
+  const b=pick('ATGC'.replace(TEACH[p],'').split(''));const m=TEACH.slice(0,p)+b+TEACH.slice(p+1);if(classify(TEACH,m).type===type)return{m,p,k:'sub'};}}
+function startQuiz(){QZ.started=true;QZ.i=0;QZ.score=0;QZ.streak=0;QZ.best=0;const types=shuffle(['silent','missense','nonsense','frameshift','silent','missense','nonsense','frameshift']).slice(0,5);const gens=types.map(t=>({kind:'gen',t,...genMut(t)}));const cs=shuffle(BANK).slice(0,5).map(q=>({kind:'c',...q}));QZ.qs=[];for(let i=0;i<5;i++)QZ.qs.push(gens[i],cs[i]);renderQ();}
+function seqRow(s,hi,k){const cs=s.match(/.{1,3}/g);let idx=0;return `<div class="codons">${cs.map(c=>{const r=`<span class="cg">${[...c].map(b=>{const isHi=hi!==null&&idx===hi;idx++;return ntHTML(b,'sm'+(isHi?' mut':''));}).join('')}</span>`;return r;}).join('')}</div>`;}
+function renderQ(){const box=$('#quizBox');const q=QZ.qs[QZ.i];QZ.lock=false;
+  const head=`<div class="qhead"><div><span class="eyebrow">Station 06 · Mutation Detective</span><h2 style="margin-top:4px">Question ${QZ.i+1} <span class="muted" style="font-size:.6em">/ ${QZ.qs.length}</span></h2></div><div style="display:flex;gap:12px;align-items:center"><span class="streak">${QZ.streak>=2?'🔥 '+QZ.streak+' streak':''}</span><span class="chip">Score <b class="mono">${QZ.score}</b></span><button class="btn sm" data-wheel>Codon wheel</button></div></div><div class="qprog"><i style="width:${QZ.i/QZ.qs.length*100}%"></i></div>`;
+  let body;
+  if(q.kind==='gen'){const opts=shuffle([['silent','Silent'],['missense','Missense'],['nonsense','Nonsense'],['frameshift','Frameshift']]);q.opts=opts;
+    const hiM=q.k==='del'?null:q.p;
+    body=`<div class="card qcard"><span class="tag" style="background:rgba(34,211,238,.15);color:#a5f3fc">Sequence analysis</span><h3>Compare the coding strands. What type of mutation occurred?</h3>
+      <div class="seqcmp"><div class="sr"><span class="pl mono muted" style="font-size:12px">ORIGINAL</span>${seqRow(TEACH,q.k==='del'?q.p:null)}</div><div class="sr"><span class="pl mono muted" style="font-size:12px">MUTANT</span>${seqRow(q.m,hiM)}</div></div>
+      <p class="muted" style="font-size:13px;margin:0">${q.k==='del'?'The starred base in the original was <b>deleted</b>.':q.k==='ins'?'The starred base in the mutant was <b>inserted</b>.':'The starred base was <b>substituted</b>.'} Tip: open the codon wheel and translate the affected codon.</p>
+      <div class="opts">${opts.map(([k,t],i)=>`<button class="opt" data-i="${i}">${t}</button>`).join('')}</div><div id="why"></div></div>`;}
+  else{const order=shuffle(q.o.map((t,i)=>({t,i})));q.order=order;body=`<div class="card qcard"><span class="tag" style="background:rgba(167,139,250,.15);color:#ddd6fe">Concept check</span><h3>${q.q}</h3><div class="opts">${order.map((o,i)=>`<button class="opt" data-i="${i}">${o.t}</button>`).join('')}</div><div id="why"></div></div>`;}
+  box.innerHTML=head+body;
+  box.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||QZ.lock)return;QZ.lock=true;const i=+b.dataset.i;let ok,why,correctIdx;
+    if(q.kind==='gen'){correctIdx=q.opts.findIndex(o=>o[0]===q.t);ok=i===correctIdx;const P=translate(TEACH),Q=translate(q.m);const k=Math.floor(q.p/3);
+      if(q.t==='frameshift')why=`One base was ${q.k==='del'?'deleted':'inserted'}, so every codon from codon ${k+1} onward is read in a new frame.<div class="chain" style="margin-top:8px">${chainHTML(Q,P)}</div>`;
+      else{const oc=TEACH.substr(k*3,3),mc=q.m.substr(k*3,3);why=`Codon ${k+1}: <span class="mono">${toRNA(oc)} → <span class="hl">${toRNA(mc)}</span></span> = ${AA[CODE[oc]][0]} → <b>${AA[CODE[mc]][0]}</b>. ${q.t==='silent'?'Same amino acid — the code is redundant.':q.t==='nonsense'?'A premature STOP truncates the protein.':'A different amino acid replaces the original.'}<div class="chain" style="margin-top:8px">${chainHTML(Q,P)}</div>`;}}
+    else{correctIdx=q.order.findIndex(o=>o.i===q.a);ok=i===correctIdx;why=q.why;}
+    $$('.opt',box).forEach((x,j)=>{x.disabled=true;if(j===correctIdx)x.classList.add('right');else if(j===i)x.classList.add('wrong');});
+    if(ok){QZ.score++;QZ.streak++;QZ.best=Math.max(QZ.best,QZ.streak);SND.good();addXP(10,b);if(QZ.streak>=3)confetti(40+QZ.streak*10);}else{QZ.streak=0;SND.bad();b.classList.add('shake');}
+    $('#why').innerHTML=`<div class="why">${ok?'✅ <b>Correct!</b> ':'❌ <b>Not quite.</b> '}${why}</div><div style="text-align:right;margin-top:14px"><button class="btn primary" id="nextQ">${QZ.i+1<QZ.qs.length?'Next question →':'See results →'}</button></div>`;
+    $('#nextQ').onclick=()=>{QZ.i++;QZ.i<QZ.qs.length?renderQ():endQuiz();};};}
+function endQuiz(){const s=QZ.score,n=QZ.qs.length;const stars=s>=9?3:s>=7?2:s>=5?1:0;const rank=s===10?'Mutation Master':s>=8?'Genome Detective':s>=6?'Molecular Biologist':s>=4?'Lab Technician':'Lab Intern';
+  if(s>(S.best||0)){S.best=s;save();}
+  $('#quizBox').innerHTML=`<div class="card final"><span class="eyebrow">Case closed</span><div class="score">${s}/${n}</div><div class="stars">${'★'.repeat(stars)}<span style="opacity:.2">${'★'.repeat(3-stars)}</span></div><h2>${rank}</h2><p class="muted">Best streak: ${QZ.best} · Personal best: ${S.best}/10</p><p style="max-width:520px;margin:10px auto">${s===10?'Flawless! Screenshot this and show your teacher. 🏆':s>=7?'Excellent work. Review the ones you missed and go for a perfect score!':'Revisit the Mutation Lab and Frameshift Reader, then try again — every round has new mutations.'}</p><button class="btn primary" id="again">Play a new round</button></div>`;
+  if(s>=7){confetti(180);SND.fanfare();}if(s===10)toast('👑','Perfect score!','+50 bonus XP'),addXP(50);$('#again').onclick=startQuiz;}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+sndIcon();updateXP();buildBases();renderMissions();loadGene('teach');buildWheel();fsLoad(0);renderCases();countUp();helix.start();
+try{const t=sessionStorage.getItem('ml.tab');if(t&&t!=='home'&&$('#'+t))go(t);}catch(e){}
+</script>
+</body>
+</html>

@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enzyme Lab: The Pineapple Problem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b1f;--bg2:#0d1433;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.18);
+  --text:#eef1ff;--muted:#a9b2da;--dim:#6f79a8;
+  --teal:#2ee6c5;--blue:#4fb3ff;--violet:#8b7bff;--pink:#ff5fa2;--amber:#ffc24b;--red:#ff6b6b;--green:#5be37d;--pine:#ffd84d;
+  --r:20px;--shadow:0 24px 60px -24px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);background:var(--bg);min-height:100vh;overflow-x:hidden;line-height:1.6;font-size:16px}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(1100px 600px at 5% -10%,rgba(46,230,197,.15),transparent 60%),
+  radial-gradient(900px 600px at 105% 5%,rgba(139,123,255,.20),transparent 60%),
+  radial-gradient(900px 600px at 50% 115%,rgba(255,95,162,.13),transparent 60%),var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 80%)}
+h1,h2,h3,h4{font-family:'Outfit',sans-serif;line-height:1.15;margin:0;letter-spacing:-.01em}
+p{margin:0 0 .8em}
+b,strong{color:#fff}
+button{font:inherit;color:inherit}
+.grad{background:linear-gradient(100deg,var(--teal),var(--blue) 45%,var(--violet) 75%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad-warm{background:linear-gradient(100deg,var(--pine),var(--amber) 40%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:16px;padding:10px 20px;background:rgba(7,11,31,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.brand svg{width:40px;height:40px}
+.brand .logo-spin{transform-origin:20px 20px;animation:chomp 1.4s ease-in-out infinite}
+@keyframes chomp{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+.brand-t{font-family:'Outfit';font-weight:800;font-size:19px;line-height:1}
+.brand-s{font-size:11.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.tabs{display:flex;gap:6px;margin:0 auto;overflow-x:auto;scrollbar-width:none;padding:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:9px;padding:9px 15px;border-radius:999px;background:transparent;color:var(--muted);border:1px solid transparent;font-weight:600;font-size:14.5px;cursor:pointer;white-space:nowrap;transition:all .25s}
+.tab:hover{color:#fff;background:var(--panel)}
+.tab .tn{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:14px;background:var(--panel2)}
+.tab .tp{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--dim)}
+.tab .tp.full{background:rgba(91,227,125,.18);color:var(--green)}
+.tab.active{color:#fff;background:linear-gradient(135deg,rgba(46,230,197,.16),rgba(79,179,255,.16));border-color:rgba(46,230,197,.45);box-shadow:0 0 24px -6px rgba(46,230,197,.5)}
+.tab.active .tn{background:linear-gradient(135deg,var(--teal),var(--blue))}
+.xp{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 8px;border-radius:14px;border:1px solid var(--line);background:var(--panel);cursor:pointer;flex-shrink:0;transition:.2s}
+.xp:hover{border-color:var(--line2);background:var(--panel2)}
+.xp-badge{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:linear-gradient(135deg,var(--amber),var(--pink));box-shadow:0 0 18px -4px rgba(255,95,162,.7)}
+.xp-l{font-size:12px;font-weight:700;line-height:1.1;text-align:left}
+.xp-n{font-size:11px;color:var(--muted)}
+.xp-txt{display:flex;flex-direction:column;align-items:flex-start}
+.xp-bar{display:block;width:110px;height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:4px}
+.xp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--pink));border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.xp.pulse{animation:xpPulse .7s}
+@keyframes xpPulse{40%{transform:scale(1.07);box-shadow:0 0 30px rgba(255,194,75,.6)}}
+
+.dq{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 20px;background:linear-gradient(90deg,rgba(255,216,77,.10),rgba(255,95,162,.10));border-bottom:1px solid rgba(255,216,77,.18);font-size:14.5px;text-align:center}
+.dq .q-tag{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pine);border:1px solid rgba(255,216,77,.4);padding:3px 8px;border-radius:99px;white-space:nowrap}
+.dq span.qq{color:#fff;font-weight:600}
+
+/* ---------- Layout ---------- */
+main{max-width:1200px;margin:0 auto;padding:28px 20px 90px}
+.tab-panel{display:none;animation:fadeUp .5s ease}
+.tab-panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{padding:26px 0 8px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:14px}
+.kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal);animation:blink 2s infinite}
+@keyframes blink{50%{opacity:.35}}
+.hero h1{font-size:clamp(30px,5vw,54px);font-weight:800;max-width:900px}
+.lead{font-size:clamp(16px,1.6vw,19px);color:var(--muted);max-width:820px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);position:relative}
+.card.glow{border-color:rgba(46,230,197,.3);box-shadow:var(--shadow),0 0 0 1px rgba(46,230,197,.08) inset}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.sim-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+.sec-head{display:flex;align-items:flex-start;gap:14px;margin:54px 0 18px}
+.sec-num{flex-shrink:0;font-family:'Outfit';font-size:15px;font-weight:800;color:#06102a;background:linear-gradient(135deg,var(--teal),var(--blue));width:40px;height:40px;border-radius:13px;display:grid;place-items:center;box-shadow:0 0 22px -6px var(--teal)}
+.sec-num.warm{background:linear-gradient(135deg,var(--pine),var(--pink));box-shadow:0 0 22px -6px var(--pink)}
+.sec-head h2{font-size:clamp(22px,2.6vw,30px);font-weight:700}
+.sub{color:var(--muted);margin:4px 0 0;font-size:15.5px}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.mt{margin-top:16px}.mt2{margin-top:24px}
+
+/* ---------- Buttons/inputs ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;border:0;cursor:pointer;font-weight:700;font-size:14.5px;color:#06102a;background:linear-gradient(135deg,var(--teal),var(--blue));box-shadow:0 8px 24px -10px rgba(46,230,197,.8);transition:transform .15s,box-shadow .2s,filter .2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.warm{background:linear-gradient(135deg,var(--pine),var(--amber));box-shadow:0 8px 24px -10px rgba(255,194,75,.8)}
+.btn.pink{background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff;box-shadow:0 8px 24px -10px rgba(255,95,162,.8)}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line2);box-shadow:none}
+.btn.ghost:hover{background:rgba(255,255,255,.13)}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:10px}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px}
+.next-row{display:flex;justify-content:flex-end;margin-top:56px}
+.next-row .btn{padding:15px 26px;font-size:16px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--c1,#4fb3ff),var(--c2,#ff6b6b));outline:none;margin:10px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid #0b1026;box-shadow:0 0 0 3px rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.5);cursor:grab}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid #0b1026;box-shadow:0 0 0 3px rgba(255,255,255,.5);cursor:grab}
+input[type=range]:focus-visible{box-shadow:0 0 0 3px rgba(46,230,197,.4)}
+.ctrl{margin-bottom:14px}
+.ctrl-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:14px}
+.ctrl-h output{font-family:'Outfit';font-weight:700;font-size:17px;color:#fff}
+.ctrl-s{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
+textarea,input[type=text]{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;color:var(--text);font:inherit;font-size:15px;resize:vertical}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(46,230,197,.18)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+button.chip{cursor:pointer}
+button.chip:hover{color:#fff;border-color:var(--line2)}
+
+/* ---------- Mission strip ---------- */
+.mission-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.ms{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.04);border:1px dashed var(--line2);color:var(--muted);transition:.3s}
+.ms .ck{width:16px;height:16px;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center;font-size:10px}
+.ms .x{color:var(--amber);font-weight:700}
+.ms.done{border-style:solid;border-color:rgba(91,227,125,.4);background:rgba(91,227,125,.09);color:#d9ffe3}
+.ms.done .ck{background:var(--green);border-color:var(--green);color:#06102a}
+.ms-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);align-self:center;margin-right:4px}
+
+/* ---------- Concept ---------- */
+.idea{padding:22px;border-radius:18px;background:var(--panel);border:1px solid var(--line);transition:transform .25s,border-color .25s;position:relative;overflow:hidden}
+.idea:hover{transform:translateY(-4px);border-color:var(--line2)}
+.idea::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--ic,var(--teal));opacity:.12;filter:blur(10px)}
+.idea .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:color-mix(in srgb,var(--ic,var(--teal)) 18%,transparent);border:1px solid color-mix(in srgb,var(--ic,var(--teal)) 40%,transparent);margin-bottom:14px}
+.idea h3{font-size:19px;margin-bottom:6px}
+.idea p{color:var(--muted);font-size:14.5px;margin:0}
+.tip{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:rgba(79,179,255,.08);border:1px solid rgba(79,179,255,.25);font-size:14.5px;color:#d6e9ff}
+.tip .ti{font-size:20px;line-height:1.2}
+.stage{position:relative;border-radius:16px;background:radial-gradient(ellipse at 50% 60%,rgba(46,230,197,.08),transparent 70%),rgba(0,0,0,.22);border:1px solid var(--line);overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.stage:has(.stage-status){padding-bottom:58px}
+.stage-status{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;font-weight:600;font-size:14.5px;padding:9px 12px;border-radius:12px;background:rgba(7,11,31,.75);border:1px solid var(--line);backdrop-filter:blur(6px);transition:.3s}
+.stage-status.ok{border-color:rgba(91,227,125,.5);color:#c9ffd6}
+.stage-status.no{border-color:rgba(255,107,107,.5);color:#ffd0d0}
+.sub-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sp{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;transition:.2s;font-size:12.5px;font-weight:600;color:var(--muted)}
+.sp:hover{border-color:var(--amber);color:#fff;transform:translateY(-2px)}
+.sp:disabled{opacity:.5;cursor:wait;transform:none}
+.sp svg{width:46px;height:46px}
+.counter{display:flex;align-items:center;gap:14px;margin:18px 0;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(46,230,197,.10),rgba(79,179,255,.08));border:1px solid rgba(46,230,197,.25)}
+.counter .big{font-family:'Outfit';font-size:42px;font-weight:800;line-height:1;color:var(--teal);min-width:44px;text-align:center}
+.counter .lbl{font-size:13.5px;color:var(--muted)}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:8px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:12px;font-size:14px;color:var(--muted);border:1px solid transparent;transition:.3s}
+.steps li::before{content:counter(s);flex-shrink:0;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--panel2);color:var(--muted)}
+.steps li.on{background:rgba(255,194,75,.10);border-color:rgba(255,194,75,.4);color:#fff}
+.steps li.on::before{background:var(--amber);color:#06102a}
+.readout{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ro{padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.ro .k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.ro .v{font-family:'Outfit';font-size:24px;font-weight:700;color:#fff;line-height:1.2}
+.ro .v small{font-size:13px;color:var(--muted);font-weight:500}
+.seg{display:inline-flex;padding:4px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line);gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;transition:.2s}
+.seg button.on{background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;box-shadow:0 4px 14px -4px rgba(139,123,255,.7)}
+.factor-msg{margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.25);border-left:4px solid var(--teal);font-size:14.5px;min-height:92px;transition:border-color .3s}
+.site-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:6px}
+.flip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.flip{perspective:900px;height:170px;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.flip-f,.flip-b{position:absolute;inset:0;border-radius:18px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip-f{background:linear-gradient(145deg,rgba(139,123,255,.18),rgba(79,179,255,.08));align-items:center;text-align:center}
+.flip-f .fe{font-size:30px;margin-bottom:6px}
+.flip-f .fw{font-family:'Outfit';font-size:19px;font-weight:700;color:#fff}
+.flip-f .fh{font-size:11px;color:var(--dim);margin-top:6px;letter-spacing:.08em;text-transform:uppercase}
+.flip-b{background:linear-gradient(145deg,rgba(46,230,197,.18),rgba(7,11,31,.9));transform:rotateY(180deg);font-size:14px;color:#e2fff9}
+.flip-b b{font-family:'Outfit';font-size:15px;color:var(--teal);display:block;margin-bottom:4px}
+
+/* ---------- Quiz ---------- */
+.q{padding:18px 0;border-bottom:1px solid var(--line)}
+.q:last-of-type{border-bottom:0}
+.q-h{display:flex;gap:12px;align-items:flex-start}
+.q-h p{font-weight:600;font-size:16px;color:#fff}
+.q-n{flex-shrink:0;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:13px;background:linear-gradient(135deg,var(--violet),var(--pink))}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-left:40px}
+.opt{text-align:left;padding:11px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;font-size:14.5px;transition:.2s;color:var(--text)}
+.opt:hover{border-color:var(--blue);background:rgba(79,179,255,.10)}
+.q.done .opt{cursor:default}
+.q.done .opt:not(.correct):not(.wrong){opacity:.5}
+.opt.correct{border-color:var(--green);background:rgba(91,227,125,.14);color:#e3ffe9}
+.opt.wrong{border-color:var(--red);background:rgba(255,107,107,.14);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.why{display:none;margin:10px 0 0 40px;padding:11px 14px;border-radius:12px;font-size:14px;background:rgba(0,0,0,.25)}
+.why.show{display:block;animation:fadeUp .4s}
+.why.ok{border-left:4px solid var(--green)}
+.why.no{border-left:4px solid var(--red)}
+.quiz-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.score{font-family:'Outfit';font-weight:700;font-size:18px}
+
+/* ---------- Phenomenon ---------- */
+.story{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}
+.story-text p{font-size:16.5px;color:#dfe4ff}
+.label-card{position:relative;margin-top:14px;padding:14px 16px;border-radius:14px;background:#fff8e1;color:#4a3410;font-size:13.5px;border:2px dashed #e0b44a;transform:rotate(-1deg);box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+.label-card b{color:#7a1f1f}
+.label-card .lc-t{font-family:'Outfit';font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b06a00;margin-bottom:4px}
+@keyframes slosh{to{transform:translateX(-80px)}}
+.slosh{animation:slosh 1.8s linear infinite}
+.slosh.slow{animation-duration:3.2s}
+@keyframes wobble{0%,100%{transform:skewX(0) scaleY(1)}20%{transform:skewX(2.5deg) scaleY(.985)}40%{transform:skewX(-2deg) scaleY(1.01)}60%{transform:skewX(1.2deg)}80%{transform:skewX(-.6deg)}}
+.wob{animation:wobble 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(8deg)}}
+.bob{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes jig{0%,100%{transform:translate(0,0)}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1px,1.5px)}75%{transform:translate(-1.5px,-.5px)}}
+.jig{animation:jig .9s linear infinite}
+.fruit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.fruit{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;transition:.2s;text-align:left;font-size:14px;font-weight:600}
+.fruit:hover{border-color:var(--pine);transform:translateY(-2px)}
+.fruit:disabled{opacity:.5;cursor:wait;transform:none}
+.fruit .fe{font-size:24px;width:38px;height:38px;flex-shrink:0;border-radius:11px;display:grid;place-items:center;background:rgba(0,0,0,.25)}
+.fruit .fs{display:block;font-size:11.5px;color:var(--dim);font-weight:500}
+.fruit.tested{border-color:rgba(91,227,125,.35)}
+.fruit .tick{margin-left:auto;font-size:12px;color:var(--green);opacity:0}
+.fruit.tested .tick{opacity:1}
+.result-badge{position:absolute;top:14px;left:50%;transform:translateX(-50%) scale(.8);padding:8px 16px;border-radius:99px;font-family:'Outfit';font-weight:800;font-size:16px;opacity:0;transition:.4s cubic-bezier(.3,1.6,.5,1);white-space:nowrap}
+.result-badge.show{opacity:1;transform:translateX(-50%) scale(1)}
+.result-badge.set{background:rgba(91,227,125,.18);border:1px solid var(--green);color:#c9ffd6}
+.result-badge.liq{background:rgba(255,107,107,.18);border:1px solid var(--red);color:#ffd0d0}
+table.data{width:100%;border-collapse:collapse;font-size:14px}
+table.data th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line2)}
+table.data td{padding:9px 10px;border-bottom:1px solid var(--line)}
+table.data tr{animation:fadeUp .4s}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.set{background:rgba(91,227,125,.16);color:var(--green)}
+.pill.liq{background:rgba(255,107,107,.16);color:var(--red)}
+.pill.neu{background:rgba(255,255,255,.08);color:var(--muted)}
+.table-wrap{overflow-x:auto}
+.empty{padding:18px;text-align:center;color:var(--dim);font-size:14px}
+.clue{position:relative;padding:20px;border-radius:18px;border:1px solid var(--line);background:var(--panel);min-height:160px;overflow:hidden;transition:.4s}
+.clue .cn{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--pine)}
+.clue h4{font-size:18px;margin:6px 0}
+.clue p{color:var(--muted);font-size:14px;margin:0}
+.clue.locked .cbody{filter:blur(7px);user-select:none;opacity:.6}
+.clue .lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;font-size:13px;color:var(--muted);background:rgba(7,11,31,.4)}
+.clue .lock .li{font-size:28px}
+.clue:not(.locked){border-color:rgba(255,216,77,.4);background:linear-gradient(145deg,rgba(255,216,77,.10),rgba(255,95,162,.06))}
+.clue:not(.locked) .lock{display:none}
+.clue.reveal{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.9)}100%{transform:scale(1)}}
+.hyp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hyp button{text-align:left;padding:16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;font-size:14.5px;transition:.2s;display:flex;gap:10px;align-items:flex-start}
+.hyp button:hover{border-color:var(--violet)}
+.hyp button .hr{flex-shrink:0;width:20px;height:20px;border-radius:50%;border:2px solid var(--dim);margin-top:2px;transition:.2s}
+.hyp button.on{border-color:var(--violet);background:rgba(139,123,255,.15)}
+.hyp button.on .hr{border-color:var(--violet);background:radial-gradient(circle,var(--violet) 45%,transparent 50%)}
+.starter-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+
+/* ---------- Catalase ---------- */
+.sim-canvas{display:block;width:100%;border-radius:16px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%}
+.alert{margin-top:12px;padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;display:none;animation:fadeUp .3s}
+.alert.show{display:block}
+.alert.hot{background:rgba(255,107,107,.13);border:1px solid rgba(255,107,107,.45);color:#ffd5d5}
+.alert.info{background:rgba(79,179,255,.12);border:1px solid rgba(79,179,255,.4);color:#d6ecff}
+.alert.good{background:rgba(91,227,125,.12);border:1px solid rgba(91,227,125,.45);color:#d4ffde}
+.equation{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;padding:18px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-family:'Outfit';font-size:clamp(17px,2.2vw,23px);font-weight:600}
+.equation .arrow{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--teal);font-family:'Inter';font-weight:700}
+.equation .arrow::after{content:"";display:block;width:70px;height:2px;background:var(--teal);margin-top:3px;box-shadow:0 0 8px var(--teal)}
+.eq-s{color:var(--red)}.eq-w{color:var(--blue)}.eq-o{color:#c9f3ff}
+.tube-wrap{display:flex;gap:16px;align-items:flex-end}
+.tube-wrap svg{width:80px;flex-shrink:0}
+
+/* ---------- Apply ---------- */
+.treat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.treat{padding:13px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;text-align:left;transition:.2s}
+.treat:hover{border-color:var(--pine);transform:translateY(-2px)}
+.treat:disabled{opacity:.5;cursor:wait;transform:none}
+.treat .tt{font-weight:700;font-size:14.5px;display:flex;gap:8px;align-items:center}
+.treat .ts{font-size:12px;color:var(--dim)}
+.treat.tested{border-color:rgba(91,227,125,.35)}
+.meter{height:14px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--amber) 50%,var(--green));transition:width .2s}
+.verdict{margin-top:14px;padding:14px 16px;border-radius:14px;font-weight:600;display:none;animation:fadeUp .4s}
+.verdict.show{display:block}
+.verdict.set{background:rgba(91,227,125,.12);border:1px solid rgba(91,227,125,.45)}
+.verdict.liq{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.45)}
+.verdict .vt{font-family:'Outfit';font-size:20px;font-weight:800;display:block;margin-bottom:2px}
+.cer-step{display:flex;gap:14px;align-items:flex-start;margin-bottom:26px}
+.cer-letter{flex-shrink:0;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-family:'Outfit';font-weight:800;font-size:24px;color:#06102a}
+.cer-body{flex:1;min-width:0}
+.cer-body h3{font-size:19px;margin-bottom:4px}
+.choice{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;font-size:14.5px;margin-top:8px;transition:.2s}
+.choice:hover{border-color:var(--line2)}
+.choice .bx{flex-shrink:0;width:20px;height:20px;border-radius:6px;border:2px solid var(--dim);margin-top:2px;display:grid;place-items:center;font-size:12px;color:#06102a;font-weight:900;transition:.2s}
+.choice.radio .bx{border-radius:50%}
+.choice.on{border-color:var(--teal);background:rgba(46,230,197,.10)}
+.choice.on .bx{background:var(--teal);border-color:var(--teal)}
+.choice.good{border-color:var(--green)!important;background:rgba(91,227,125,.12)!important}
+.choice.bad{border-color:var(--red)!important;background:rgba(255,107,107,.12)!important}
+.chain{display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:14px;border:2px dashed var(--line2);min-height:70px;background:rgba(0,0,0,.18)}
+.chain:empty::before{content:"Click the reasoning blocks below in logical order to build your chain ↓";color:var(--dim);font-size:13.5px;text-align:center;align-self:center}
+.rblock{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:12px;background:linear-gradient(135deg,rgba(139,123,255,.16),rgba(79,179,255,.10));border:1px solid rgba(139,123,255,.35);cursor:pointer;font-size:14.5px;text-align:left;transition:.2s;width:100%}
+.rblock:hover{border-color:var(--violet);transform:translateX(3px)}
+.rblock .rn{flex-shrink:0;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--violet);color:#fff}
+.pool{display:grid;gap:8px;margin-top:10px}
+.pool .rblock{background:var(--panel2);border-color:var(--line)}
+.fb{margin-top:10px;font-size:14px;font-weight:600;display:none}
+.fb.show{display:block}
+.fb.ok{color:var(--green)}.fb.no{color:#ff9d9d}
+.final-cer{display:none;margin-top:10px;padding:22px;border-radius:18px;background:linear-gradient(145deg,rgba(46,230,197,.12),rgba(139,123,255,.10));border:1px solid rgba(46,230,197,.4)}
+.final-cer.show{display:block;animation:fadeUp .5s}
+.final-cer p{font-size:15.5px}
+.case-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.case{position:relative;padding:22px;border-radius:18px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.case .ct{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.case .ce{font-size:28px;width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:rgba(255,255,255,.06);flex-shrink:0}
+.case .cn{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--pink)}
+.case h3{font-size:19px}
+.case .scen{font-size:14.5px;color:#d9defa}
+.case .opts{grid-template-columns:1fr;margin-left:0}
+.case .why{margin-left:0}
+.case .q{padding:8px 0 0;border:0}
+.case .q-h{display:none}
+.case .quiz-foot .score{display:none}
+.stamp{position:absolute;top:18px;right:-34px;transform:rotate(35deg);background:var(--green);color:#06102a;font-family:'Outfit';font-weight:800;font-size:12px;letter-spacing:.15em;padding:4px 40px;opacity:0;transition:.4s}
+.case.solved{border-color:rgba(91,227,125,.4)}
+.case.solved .stamp{opacity:1}
+.case.wide{grid-column:1/-1}
+.cert{display:none;margin-top:20px;padding:40px 30px;border-radius:24px;text-align:center;background:radial-gradient(circle at 50% 0%,rgba(255,216,77,.18),transparent 60%),linear-gradient(160deg,#141c45,#0b1026);border:2px solid rgba(255,216,77,.5);box-shadow:0 0 0 8px rgba(255,216,77,.06),var(--shadow);position:relative;overflow:hidden}
+.cert.show{display:block;animation:fadeUp .6s}
+.cert .seal{font-size:54px}
+.cert .ck{font-size:12px;font-weight:800;letter-spacing:.25em;text-transform:uppercase;color:var(--pine)}
+.cert .cname{font-family:'Outfit';font-size:clamp(30px,5vw,46px);font-weight:800;margin:10px 0}
+.cert .cstats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+
+/* ---------- Toast / modal / confetti ---------- */
+#toasts{position:fixed;right:18px;bottom:18px;z-index:200;display:flex;flex-direction:column;gap:10px;align-items:flex-end;pointer-events:none}
+.toast{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:rgba(15,21,55,.95);border:1px solid rgba(255,194,75,.5);box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 24px -6px rgba(255,194,75,.5);font-size:14px;font-weight:600;animation:toastIn .5s cubic-bezier(.3,1.5,.5,1);max-width:340px}
+.toast .tx{font-family:'Outfit';font-weight:800;font-size:18px;color:var(--amber);white-space:nowrap}
+.toast.out{animation:toastOut .4s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px) scale(.9)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(40px)}}
+.modal-bg{position:fixed;inset:0;z-index:150;background:rgba(3,5,15,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.show{display:flex;animation:fadeUp .3s}
+.modal{width:min(640px,100%);max-height:86vh;overflow:auto;padding:26px;border-radius:22px;background:#0f1638;border:1px solid var(--line2);box-shadow:var(--shadow)}
+.modal h2{font-size:26px}
+.ml-group{margin-top:18px}
+.ml-group h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.ml-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:14px;color:var(--muted)}
+.ml-item.done{color:#fff;background:rgba(91,227,125,.07)}
+.ml-item .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center;font-size:11px;flex-shrink:0}
+.ml-item.done .ck{background:var(--green);border-color:var(--green);color:#06102a}
+.ml-item .x{margin-left:auto;font-weight:700;color:var(--amber);font-size:13px}
+.levels{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.levels span{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--panel2);color:var(--dim)}
+.levels span.on{background:linear-gradient(135deg,var(--amber),var(--pink));color:#06102a;font-weight:700}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:300;width:100%;height:100%}
+footer{text-align:center;color:var(--dim);font-size:12.5px;padding:0 20px 30px}
+
+/* ---------- Responsive ---------- */
+@media (max-width:960px){
+  .topbar{flex-wrap:wrap;padding:10px 16px}
+  .tabs{order:3;width:100%;margin:0}
+  .xp{margin-left:auto}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .sim-grid,.story,.grid-2{grid-template-columns:1fr}
+  .flip-grid{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  main{padding:20px 16px 70px}
+  .brand-s{display:none}
+  .xp-bar{width:70px}
+  .grid-4,.case-grid,.hyp,.fruit-grid,.treat-grid{grid-template-columns:1fr}
+  .opts{grid-template-columns:1fr;margin-left:0}
+  .why{margin-left:0}
+  .card{padding:18px}
+  .tab{padding:8px 11px;font-size:13.5px}
+  .tab .tl-long{display:none}
+  .dq{font-size:13px;flex-direction:column;gap:6px}
+  .readout{grid-template-columns:1fr 1fr}
+  .flip{height:190px}
+}
+@media (max-width:420px){.brand svg{width:32px;height:32px}.brand-t{font-size:17px}.xp-l{display:none}.xp-badge{width:30px;height:30px}.tab .tp{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{
+  body{background:#fff}
+  body::before,body::after,.topbar,.dq,#toasts,footer{display:none!important}
+  body *{visibility:hidden}
+  #certificate,#certificate *{visibility:visible}
+  #certificate{position:absolute;left:0;top:0;width:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c5"/><stop offset="1" stop-color="#4fb3ff"/></linearGradient></defs>
+      <g class="logo-spin"><path d="M20,20 L36,12 A17,17 0 1,0 36,28 Z" fill="url(#lg)"/><circle cx="17" cy="11" r="2.4" fill="#06102a"/></g>
+      <circle cx="35" cy="20" r="3.4" fill="#ffc24b"/>
+    </svg>
+    <div><div class="brand-t">Enzyme Lab</div><div class="brand-s">The Pineapple Problem</div></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab active" data-tab="phenomenon" role="tab" aria-selected="true"><span class="tn">🍍</span>The Phenomenon <span class="tp" data-tp="phenomenon">0/4</span></button>
+    <button class="tab" data-tab="concept" role="tab" aria-selected="false"><span class="tn">🧠</span>The Concept <span class="tp" data-tp="concept">0/6</span></button>
+    <button class="tab" data-tab="example" role="tab" aria-selected="false"><span class="tn">🧪</span><span class="tl-long">Basic&nbsp;</span>Example <span class="tp" data-tp="example">0/7</span></button>
+    <button class="tab" data-tab="apply" role="tab" aria-selected="false"><span class="tn">🕵️</span>Apply It <span class="tp" data-tp="apply">0/7</span></button>
+  </nav>
+  <button class="xp" id="xpBtn" title="Open your Mission Log">
+    <span class="xp-badge" id="xpIcon">🧫</span>
+    <span class="xp-txt"><span class="xp-l" id="xpLevel">Substrate</span><span class="xp-n" id="xpNum">0 XP</span><span class="xp-bar"><i id="xpFill"></i></span></span>
+  </button>
+</header>
+<div class="dq"><span class="q-tag">🍍 Driving Question</span><span class="qq">Why does fresh pineapple turn Jell-O into soup… but canned pineapple doesn't?</span></div>
+
+<main>
+<!-- ======================================================= -->
+<!-- TAB 1 · PHENOMENON -->
+<!-- ======================================================= -->
+<section class="tab-panel active" id="tab-phenomenon" role="tabpanel">
+  <div class="hero">
+    <div class="kicker" style="color:var(--pine)"><span class="dot" style="background:var(--pine);box-shadow:0 0 12px var(--pine)"></span>Part 1 · The Phenomenon</div>
+    <h1>The Case of the <span class="grad-warm">Jell-O That Wouldn't Jiggle</span></h1>
+    <div class="mission-strip" data-missions="phenomenon"></div>
+  </div>
+
+  <div class="card mt2 story">
+    <div class="story-text">
+      <p>Maya and Jordan each made a pineapple Jell-O dessert for a party. Same gelatin box. Same recipe. Same fridge. Four hours later…</p>
+      <p><b>Jordan's</b> was perfect: firm, shiny, jiggly. 🍮<br><b>Maya's</b> was a sad, sloshy puddle of pineapple soup. 🥣</p>
+      <p>The only difference? Jordan used pineapple <b>from a can</b>. Maya cut up a <b>fresh</b> pineapple.</p>
+      <div class="label-card"><div class="lc-t">⚠️ From the back of the gelatin box</div>"Do not add <b>fresh or frozen pineapple, kiwi, papaya, mango, guava, or figs</b>. Gelatin will not set. Canned fruit may be used."</div>
+    </div>
+    <div class="stage"><svg id="storySvg" viewBox="0 0 640 300" role="img" aria-label="Two bowls of Jell-O: one liquid, one set"></svg></div>
+  </div>
+
+  <!-- 01 Test kitchen -->
+  <div class="sec-head"><div class="sec-num warm">01</div><div><h2>The Test Kitchen</h2><p class="sub">Is it just pineapple? Test each fruit in a bowl of warm gelatin, refrigerate 4 hours, and record what happens.</p></div></div>
+  <div class="card sim-grid">
+    <div>
+      <div class="stage" style="background:radial-gradient(ellipse at 50% 70%,rgba(255,95,162,.10),transparent 70%),rgba(0,0,0,.22)">
+        <svg id="kitchenSvg" viewBox="0 0 460 300" role="img" aria-label="Gelatin test bowl"></svg>
+        <div class="result-badge" id="kBadge"></div>
+        <div class="stage-status" id="kStatus">Choose a fruit to test 👉</div>
+      </div>
+      <div class="table-wrap mt"><table class="data"><thead><tr><th>Fruit</th><th>Processing</th><th>After 4 hrs in fridge</th></tr></thead><tbody id="kTable"></tbody></table><div class="empty" id="kEmpty">No data yet — run your first test!</div></div>
+    </div>
+    <div>
+      <div class="small muted" style="font-weight:600;margin-bottom:8px">Add to warm gelatin:</div>
+      <div class="fruit-grid" id="fruitGrid"></div>
+      <div class="tip mt"><span class="ti">🔬</span><div>Scientists change <b>one variable at a time</b>. Compare <b>fresh</b> pineapple to <b>canned</b> pineapple to <b>boiled</b> pineapple. What's the variable that differs?</div></div>
+    </div>
+  </div>
+
+  <!-- 02 Notice wonder -->
+  <div class="sec-head"><div class="sec-num warm">02</div><div><h2>Notice &amp; Wonder</h2><p class="sub">Great science starts with careful observations and good questions.</p></div></div>
+  <div class="card grid-2">
+    <div><h3 style="font-size:18px">👀 I notice…</h3>
+      <div class="starter-row"><button class="chip" data-st="nw-n">Only the fresh fruits…</button><button class="chip" data-st="nw-n">When the pineapple was heated…</button></div>
+      <textarea id="nwN" rows="4" placeholder="What patterns do you see in your data?"></textarea></div>
+    <div><h3 style="font-size:18px">🤔 I wonder…</h3>
+      <div class="starter-row"><button class="chip" data-st="nw-w">What is in fresh fruit that…</button><button class="chip" data-st="nw-w">Why does heating…</button></div>
+      <textarea id="nwW" rows="4" placeholder="What questions do you have?"></textarea></div>
+    <div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="btn" id="nwSave">💾 Save my thinking</button><span class="small muted" id="nwMsg"></span></div>
+  </div>
+
+  <!-- 03 Gelatin zoom -->
+  <div class="sec-head"><div class="sec-num warm">03</div><div><h2>Zoom In: What IS Gelatin?</h2><p class="sub">To understand why Jell-O fails, we need to see what makes it set in the first place.</p></div></div>
+  <div class="card sim-grid">
+    <div class="stage"><svg id="gelZoom" viewBox="0 0 520 260" role="img" aria-label="Gelatin protein strands"></svg><div class="stage-status" id="gzStatus">🔥 Warm: protein strands float freely — it's a liquid.</div></div>
+    <div>
+      <div class="seg" id="gzSeg"><button class="on" data-g="warm">🔥 Warm (just mixed)</button><button data-g="cool">❄️ After chilling</button></div>
+      <p class="mt">Gelatin is made of <b>collagen</b> — a <b>protein</b> from animal skin and connective tissue. Each gelatin molecule is a long protein chain.</p>
+      <p>In hot water, the chains float apart. As they cool, they tangle and bond into a 3-D <b>net</b> that traps water — like a sponge. That net is what makes Jell-O jiggle. 🍮</p>
+      <p class="muted small">So… what would happen to Jell-O if something <i>cut</i> those protein chains into tiny pieces?</p>
+    </div>
+  </div>
+
+  <!-- 04 Clues -->
+  <div class="sec-head"><div class="sec-num warm">04</div><div><h2>Evidence Board</h2><p class="sub">Clues unlock as you investigate. Collect all three.</p></div></div>
+  <div class="grid-3">
+    <div class="clue locked" id="clue1"><div class="cbody"><div class="cn">Clue #1</div><h4>Gelatin is a protein</h4><p>Jell-O sets because long gelatin <b>protein</b> chains tangle into a net that traps water.</p></div><div class="lock"><span class="li">🔒</span>Test any 2 fruits AND zoom in on gelatin</div></div>
+    <div class="clue locked" id="clue2"><div class="cbody"><div class="cn">Clue #2</div><h4>Canning = high heat</h4><p>During canning, fruit is heated to about <b>100 °C</b> to kill microbes. Canned and boiled pineapple both let Jell-O set.</p></div><div class="lock"><span class="li">🔒</span>Test canned AND boiled pineapple</div></div>
+    <div class="clue locked" id="clue3"><div class="cbody"><div class="cn">Clue #3</div><h4>The "-ase" suspects</h4><p>Fresh pineapple, kiwi, and papaya contain <b>proteases</b> — enzymes that cut proteins. Pineapple's is called <b>bromelain</b>.</p></div><div class="lock"><span class="li">🔒</span>Test all 6 fruits</div></div>
+  </div>
+
+  <!-- 05 Hypothesis -->
+  <div class="sec-head"><div class="sec-num warm">05</div><div><h2>Your Initial Hypothesis</h2><p class="sub">No pressure to be right yet! Pick your best explanation <i>right now</i>. You'll revisit it in "Apply It."</p></div></div>
+  <div class="card">
+    <div class="hyp" id="hypGrid"></div>
+    <p class="small muted mt" id="hypMsg"></p>
+  </div>
+
+  <div class="next-row"><button class="btn warm" data-goto="concept">Next: The Concept 🧠 →</button></div>
+</section>
+
+<!-- ======================================================= -->
+<!-- TAB 2 · CONCEPT -->
+<!-- ======================================================= -->
+<section class="tab-panel" id="tab-concept" role="tabpanel">
+  <div class="hero">
+    <div class="kicker"><span class="dot"></span>Part 2 · The Concept</div>
+    <h1>Enzymes: The <span class="grad">Molecular Machines</span> That Keep You Alive</h1>
+    <p class="lead">Right now, thousands of chemical reactions are happening inside every one of your cells. Without help, many of them would be far too slow to keep you alive — some would take <b>millions of years</b>. With an enzyme, they happen in <b>milliseconds</b>. Here's how.</p>
+    <div class="mission-strip" data-missions="concept"></div>
+  </div>
+
+  <div class="grid-4 mt2">
+    <div class="idea" style="--ic:var(--teal)"><div class="ico">🧬</div><h3>They're proteins</h3><p>Most enzymes are proteins: chains of amino acids folded into a precise 3-D shape. <b>Shape determines function.</b></p></div>
+    <div class="idea" style="--ic:var(--amber)"><div class="ico">⚡</div><h3>They're catalysts</h3><p>Enzymes speed up reactions by <b>lowering the activation energy</b> — the energy "hill" a reaction must get over to start.</p></div>
+    <div class="idea" style="--ic:var(--pink)"><div class="ico">🔑</div><h3>They're specific</h3><p>Each enzyme has an <b>active site</b> that fits only certain substrates — like a key in a lock (but a little flexible).</p></div>
+    <div class="idea" style="--ic:var(--violet)"><div class="ico">♻️</div><h3>They're reusable</h3><p>Enzymes are <b>not used up</b>. One enzyme molecule can catalyze the same reaction thousands of times per second.</p></div>
+  </div>
+  <div class="tip mt"><span class="ti">💡</span><div><b>Name hack:</b> Enzyme names usually end in <b>"-ase"</b> and often hint at their substrate. <i>Lact</i>ase breaks down <i>lact</i>ose. <i>Prote</i>ase breaks down <i>prote</i>ins. Remember Clue #3 from the Jell-O mystery? Now you know what a protease is. 🍍</div></div>
+
+  <!-- 01 Active site -->
+  <div class="sec-head"><div class="sec-num">01</div><div><h2>Inside the Active Site</h2><p class="sub">Send a substrate to the enzyme. Which one fits? How many times can one enzyme work?</p></div></div>
+  <div class="card sim-grid">
+    <div class="stage">
+      <svg id="siteSvg" viewBox="0 0 600 340" role="img" aria-label="Enzyme with active site and substrate">
+        <defs>
+          <linearGradient id="enzG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ef0cf"/><stop offset="1" stop-color="#3a7bd5"/></linearGradient>
+          <linearGradient id="subG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe17a"/><stop offset="1" stop-color="#ffa53b"/></linearGradient>
+          <linearGradient id="prodG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8cc0"/><stop offset="1" stop-color="#b56cff"/></linearGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <g id="enzGroup">
+          <ellipse cx="300" cy="312" rx="130" ry="10" fill="#000" opacity=".25"/>
+          <path id="enzBody" d="M180,202 Q180,170 212,170 L266,170 L300,218 L334,170 L388,170 Q420,170 420,202 L420,270 Q420,302 388,302 L212,302 Q180,302 180,270 Z" fill="url(#enzG)" stroke="#a9fff0" stroke-opacity=".5" stroke-width="2"/>
+          <path d="M200,190 Q205,180 220,180 L250,180" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <rect id="lipL" x="261" y="140" width="12" height="34" rx="6" fill="#3ef0cf" stroke="#a9fff0" stroke-opacity=".6"/>
+          <rect id="lipR" x="327" y="140" width="12" height="34" rx="6" fill="#3ef0cf" stroke="#a9fff0" stroke-opacity=".6"/>
+          <text x="300" y="268" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="20" fill="#06223a">ENZYME</text>
+          <g font-family="Inter" font-size="13" fill="#a9b2da">
+            <line x1="345" y1="196" x2="450" y2="150" stroke="#a9b2da" stroke-dasharray="3 3"/>
+            <text x="455" y="148">Active site</text>
+          </g>
+        </g>
+        <g id="subst" transform="translate(90,90)"></g>
+        <text id="substLbl" x="90" y="140" text-anchor="middle" font-family="Inter" font-size="13" fill="#a9b2da">Substrate</text>
+        <g id="prodL" opacity="0"><polygon points="-30,-22 -2,-22 -2,23" fill="url(#prodG)" stroke="#fff" stroke-opacity=".5"/></g>
+        <g id="prodR" opacity="0"><polygon points="2,-22 30,-22 2,23" fill="url(#prodG)" stroke="#fff" stroke-opacity=".5"/></g>
+        <text id="prodLbl" x="300" y="40" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="16" fill="#ff8cc0" opacity="0">PRODUCTS</text>
+      </svg>
+      <div class="stage-status" id="siteStatus">Pick a substrate on the right 👉</div>
+    </div>
+    <div>
+      <div class="small muted" style="font-weight:600;margin-bottom:8px">Choose a substrate to send in:</div>
+      <div class="sub-pick">
+        <button class="sp" data-shape="tri"><svg viewBox="-35 -35 70 70"><polygon points="-30,-22 30,-22 0,23" fill="url(#subG)"/></svg>Substrate A</button>
+        <button class="sp" data-shape="circ"><svg viewBox="-35 -35 70 70"><circle r="24" fill="#ff8a65"/></svg>Substrate B</button>
+        <button class="sp" data-shape="sq"><svg viewBox="-35 -35 70 70"><rect x="-22" y="-22" width="44" height="44" rx="6" fill="#b388ff"/></svg>Substrate C</button>
+      </div>
+      <div class="counter"><div class="big" id="siteCount">0</div><div class="lbl">reactions catalyzed by this <b>ONE</b> enzyme — and it's still not used up.</div></div>
+      <ol class="steps" id="siteSteps">
+        <li><span>Substrate collides with the active site</span></li>
+        <li><span>Enzyme–substrate complex forms; the enzyme flexes to grip it (<b>induced fit</b>)</span></li>
+        <li><span>Bonds in the substrate are strained and broken</span></li>
+        <li><span>Products are released — the enzyme is unchanged and ready again</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 02 Activation energy -->
+  <div class="sec-head"><div class="sec-num">02</div><div><h2>Lowering the Energy Hill</h2><p class="sub">Every reaction needs a push to get started: the <b>activation energy</b>. Watch what an enzyme does to it.</p></div></div>
+  <div class="card sim-grid">
+    <div class="stage">
+      <svg viewBox="0 0 500 300" role="img" aria-label="Energy diagram">
+        <defs><linearGradient id="eaG" x1="0" x2="1"><stop offset="0" stop-color="#4fb3ff"/><stop offset=".5" stop-color="#ffc24b"/><stop offset="1" stop-color="#ff5fa2"/></linearGradient></defs>
+        <line x1="40" y1="20" x2="40" y2="280" stroke="#6f79a8" stroke-width="2"/>
+        <line x1="40" y1="280" x2="480" y2="280" stroke="#6f79a8" stroke-width="2"/>
+        <text x="22" y="150" transform="rotate(-90 22 150)" text-anchor="middle" font-size="13" fill="#a9b2da" font-family="Inter">Energy →</text>
+        <text x="260" y="298" text-anchor="middle" font-size="13" fill="#a9b2da" font-family="Inter">Progress of reaction →</text>
+        <path id="eaGhost" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="3" stroke-dasharray="6 6" d=""/>
+        <path id="eaCurve" fill="none" stroke="url(#eaG)" stroke-width="5" stroke-linecap="round" d=""/>
+        <line id="eaArrow" x1="240" x2="240" y1="210" y2="60" stroke="#ffc24b" stroke-width="2.5" stroke-dasharray="4 4"/>
+        <polygon id="eaHead" points="234,70 246,70 240,58" fill="#ffc24b"/>
+        <text id="eaText" x="252" y="140" font-family="Outfit" font-weight="700" font-size="16" fill="#ffc24b">Activation energy</text>
+        <text x="70" y="200" font-family="Inter" font-size="12.5" fill="#a9b2da">Reactants</text>
+        <text x="390" y="250" font-family="Inter" font-size="12.5" fill="#a9b2da">Products</text>
+        <circle id="eaBall" r="10" fill="#fff" stroke="#ffc24b" stroke-width="3" opacity="0" filter="url(#glow)"/>
+      </svg>
+      <div class="stage-status" id="eaStatus">No enzyme: the energy hill is HIGH.</div>
+    </div>
+    <div>
+      <div class="readout">
+        <div class="ro"><div class="k">Enzyme</div><div class="v" id="eaState">Absent</div></div>
+        <div class="ro"><div class="k">Energy needed</div><div class="v" id="eaPct">100<small>%</small></div></div>
+      </div>
+      <div class="btn-row mt">
+        <button class="btn" id="eaToggle">➕ Add enzyme</button>
+        <button class="btn warm" id="eaRun">▶ Run reaction</button>
+      </div>
+      <div class="tip mt"><span class="ti">🧗</span><div>Think of the reactants as a hiker who must climb a hill before coasting down. The enzyme doesn't give the hiker more energy — it <b>digs a lower pass through the mountain</b>. Notice the starting and ending energy levels <b>don't change</b>.</div></div>
+    </div>
+  </div>
+
+  <!-- 03 Factors -->
+  <div class="sec-head"><div class="sec-num">03</div><div><h2>What Affects Enzyme Activity?</h2><p class="sub">Because shape = function, anything that changes an enzyme's shape (or how often it meets substrate) changes the reaction rate.</p></div></div>
+  <div class="card">
+    <div class="seg" id="factorSeg"><button class="on" data-f="temp">🌡️ Temperature</button><button data-f="ph">⚗️ pH</button><button data-f="sub">🔢 Substrate amount</button></div>
+    <div class="sim-grid mt">
+      <div class="stage" style="padding:8px 4px 0">
+        <svg id="facSvg" viewBox="0 0 460 260" role="img" aria-label="Rate graph"></svg>
+      </div>
+      <div>
+        <div class="ctrl"><div class="ctrl-h"><span id="facLabel">Temperature</span><output id="facOut">20 °C</output></div>
+          <input type="range" id="facRange" min="0" max="80" value="20" step="1" style="--c1:#4fb3ff;--c2:#ff6b6b" aria-label="Factor value">
+        </div>
+        <div style="display:flex;align-items:center;gap:16px">
+          <svg id="facIcon" viewBox="0 0 120 120" style="width:110px;flex-shrink:0"></svg>
+          <div class="ro" style="flex:1"><div class="k">Reaction rate</div><div class="v" id="facRate">40<small>% of max</small></div></div>
+        </div>
+        <div class="factor-msg" id="facMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 Vocab -->
+  <div class="sec-head"><div class="sec-num">04</div><div><h2>Vocabulary Flip Cards</h2><p class="sub">Say the definition out loud first, then flip to check yourself.</p></div></div>
+  <div class="flip-grid" id="flipGrid"></div>
+
+  <!-- 05 Quiz -->
+  <div class="sec-head"><div class="sec-num">05</div><div><h2>Concept Check</h2><p class="sub">Score 4 or more to earn the mission. Read every explanation — even when you're right.</p></div></div>
+  <div class="card" id="quizConcept"></div>
+
+  <div class="next-row"><button class="btn" data-goto="example">Next: A Basic Example 🧪 →</button></div>
+</section>
+
+<!-- ======================================================= -->
+<!-- TAB 3 · BASIC EXAMPLE -->
+<!-- ======================================================= -->
+<section class="tab-panel" id="tab-example" role="tabpanel">
+  <div class="hero">
+    <div class="kicker" style="color:var(--blue)"><span class="dot" style="background:var(--blue);box-shadow:0 0 12px var(--blue)"></span>Part 3 · A Basic Example</div>
+    <h1>Catalase: Your Cells' <span class="grad">Bodyguard Enzyme</span></h1>
+    <p class="lead">Your cells constantly make <b>hydrogen peroxide (H₂O₂)</b> as a toxic by-product. The enzyme <b>catalase</b> destroys it — and it's one of the fastest enzymes known, breaking down <b>millions</b> of H₂O₂ molecules per second. That's why peroxide fizzes on a cut or a piece of raw liver!</p>
+    <div class="mission-strip" data-missions="example"></div>
+  </div>
+  <div class="equation mt">
+    <span class="eq-s">2 H₂O₂</span><span class="muted" style="font-size:.6em">hydrogen peroxide</span>
+    <span class="arrow">catalase</span>
+    <span class="eq-w">2 H₂O</span><span class="muted" style="font-size:.6em">water</span><span>+</span><span class="eq-o">O₂ 🫧</span><span class="muted" style="font-size:.6em">oxygen gas</span>
+  </div>
+
+  <div class="sec-head"><div class="sec-num">01</div><div><h2>Catalase Simulator</h2><p class="sub">Set the conditions, press Start, and watch the molecules. Record trials to build a data set.</p></div></div>
+  <div class="card sim-grid">
+    <div>
+      <canvas id="catCanvas" class="sim-canvas" aria-label="Catalase molecular simulation"></canvas>
+      <div class="legend">
+        <span><i style="background:linear-gradient(135deg,#3ef0cf,#3a7bd5)"></i>Catalase (enzyme)</span>
+        <span><i style="background:#ff6b6b"></i>H₂O₂ (substrate)</span>
+        <span><i style="background:#4fb3ff"></i>H₂O (product)</span>
+        <span><i style="background:transparent;border:2px solid #c9f3ff"></i>O₂ bubble (product)</span>
+        <span><i style="background:#7d8296"></i>Denatured enzyme</span>
+      </div>
+      <div class="alert" id="catAlert"></div>
+      <div class="readout mt" style="grid-template-columns:repeat(4,1fr)">
+        <div class="ro"><div class="k">Time</div><div class="v" id="cTime">0.0<small>s</small></div></div>
+        <div class="ro"><div class="k">Rate</div><div class="v" id="cRate">0<small>/s</small></div></div>
+        <div class="ro"><div class="k">H₂O₂ left</div><div class="v" id="cSub">0</div></div>
+        <div class="ro"><div class="k">O₂ made</div><div class="v" id="cO2">0</div></div>
+      </div>
+      <div class="ro mt" style="padding:10px 12px"><div class="k" style="margin-bottom:4px">O₂ produced over time <span style="text-transform:none;letter-spacing:0;color:var(--dim)">(dashed = previous run)</span></div><canvas id="catChart" style="display:block;width:100%"></canvas></div>
+    </div>
+    <div>
+      <div class="ctrl"><div class="ctrl-h"><span>🌡️ Temperature</span><output id="oT">37 °C</output></div><input type="range" id="catT" min="0" max="80" value="37" style="--c1:#4fb3ff;--c2:#ff6b6b" aria-label="Temperature"><div class="ctrl-s"><span>0 °C</span><span>body 37 °C</span><span>80 °C</span></div></div>
+      <div class="ctrl"><div class="ctrl-h"><span>⚗️ pH</span><output id="oPH">7.0</output></div><input type="range" id="catPH" min="1" max="14" step="0.5" value="7" style="--c1:#ff6b6b;--c2:#8b7bff" aria-label="pH"><div class="ctrl-s"><span>1 acidic</span><span>7 neutral</span><span>14 basic</span></div></div>
+      <div class="ctrl"><div class="ctrl-h"><span>🧬 Catalase molecules</span><output id="oE">4</output></div><input type="range" id="catE" min="1" max="10" value="4" style="--c1:#2ee6c5;--c2:#4fb3ff" aria-label="Enzyme count"><div class="ctrl-s"><span>Applies on reset</span></div></div>
+      <div class="ctrl"><div class="ctrl-h"><span>🔴 Starting H₂O₂</span><output id="oS">90</output></div><input type="range" id="catS" min="20" max="160" step="10" value="90" style="--c1:#ffc24b;--c2:#ff6b6b" aria-label="Substrate count"><div class="ctrl-s"><span>Applies on reset</span></div></div>
+      <div class="btn-row">
+        <button class="btn" id="catPlay">▶ Start</button>
+        <button class="btn ghost" id="catReset">↺ Reset</button>
+        <button class="btn ghost" id="catAdd">➕ Add H₂O₂</button>
+      </div>
+      <button class="btn warm mt" id="catRec" style="width:100%">📋 Record this trial</button>
+      <p class="small muted" style="margin-top:6px">Records the <b>initial rate</b> (reactions per second during the first 5 seconds).</p>
+      <div class="tube-wrap mt">
+        <svg viewBox="0 0 80 200" aria-label="Foam in test tube">
+          <defs><clipPath id="tubeClip"><path d="M18,10 L18,170 Q18,192 40,192 Q62,192 62,170 L62,10 Z"/></clipPath>
+            <pattern id="foamP" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#eaf6ff"/><circle cx="4" cy="4" r="3.5" fill="#fff" stroke="#bfe3ff"/><circle cx="11" cy="10" r="3" fill="#fff" stroke="#bfe3ff"/></pattern></defs>
+          <g clip-path="url(#tubeClip)"><rect x="0" y="130" width="80" height="70" fill="#ff6b6b" opacity=".35"/><rect id="foam" x="0" y="130" width="80" height="0" fill="url(#foamP)"/></g>
+          <path d="M18,10 L18,170 Q18,192 40,192 Q62,192 62,170 L62,10" fill="none" stroke="#cfe0ff" stroke-width="3" stroke-opacity=".6"/>
+          <line x1="12" y1="10" x2="68" y2="10" stroke="#cfe0ff" stroke-width="3" stroke-opacity=".6" stroke-linecap="round"/>
+        </svg>
+        <div class="small muted">In a real lab you'd measure catalase activity by the <b>height of the foam</b> (trapped O₂ bubbles). This tube fills as your simulation makes O₂.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-head"><div class="sec-num">02</div><div><h2>Your Data</h2><p class="sub">Each recorded trial appears here. Can you find the optimum temperature?</p></div></div>
+  <div class="card grid-2">
+    <div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Temp</th><th>pH</th><th>Enzymes</th><th>Initial rate</th></tr></thead><tbody id="trialBody"></tbody></table><div class="empty" id="trialEmpty">No trials yet. Run the simulator for 5+ seconds, then press "Record this trial."</div></div>
+    <div><div class="small muted" style="font-weight:600">Initial rate vs. temperature</div><canvas id="trialChart" style="display:block;width:100%"></canvas>
+      <div class="legend"><span><i style="background:var(--teal)"></i>pH 6–8</span><span><i style="background:var(--amber)"></i>other pH</span><span><i style="background:var(--pink)"></i>extreme pH (≤3 or ≥11)</span></div></div>
+  </div>
+
+  <div class="sec-head"><div class="sec-num">03</div><div><h2>Analyze Your Results</h2><p class="sub">Use evidence from your simulation runs. Get all four right to complete the mission.</p></div></div>
+  <div class="card" id="quizCat"></div>
+
+  <div class="next-row"><button class="btn pink" data-goto="apply">Next: Apply It — Crack the Case 🕵️ →</button></div>
+</section>
+
+<!-- ======================================================= -->
+<!-- TAB 4 · APPLY -->
+<!-- ======================================================= -->
+<section class="tab-panel" id="tab-apply" role="tabpanel">
+  <div class="hero">
+    <div class="kicker" style="color:var(--pink)"><span class="dot" style="background:var(--pink);box-shadow:0 0 12px var(--pink)"></span>Part 4 · Apply It</div>
+    <h1>Crack the Case: <span class="grad-warm">Solve the Pineapple Problem</span></h1>
+    <p class="lead">You know how enzymes work. You've seen catalase in action. Now shrink down to the molecular level, test your ideas, and explain the phenomenon like a scientist.</p>
+    <div class="mission-strip" data-missions="apply"></div>
+  </div>
+
+  <div class="sec-head"><div class="sec-num warm">01</div><div><h2>Molecular Model: Bromelain vs. Gelatin</h2><p class="sub">Pick how the pineapple was treated, then watch what its enzyme, <b>bromelain</b>, does to the gelatin protein net.</p></div></div>
+  <div class="card sim-grid">
+    <div>
+      <canvas id="gelCanvas" class="sim-canvas" aria-label="Bromelain cutting gelatin strands"></canvas>
+      <div class="legend"><span><i style="background:#ff7ab6"></i>Gelatin protein strand</span><span><i style="background:#ffd84d"></i>Bromelain (protease)</span><span><i style="background:#7d8296"></i>Denatured bromelain</span><span><i style="background:#4fb3ff;opacity:.6"></i>Trapped water</span></div>
+      <div class="mt"><div class="ctrl-h"><span>🕸️ Gelatin net intact</span><output id="gInt">100%</output></div><div class="meter mt" style="margin-top:6px"><i id="gMeter"></i></div></div>
+      <div class="verdict" id="gVerdict"></div>
+    </div>
+    <div>
+      <div class="small muted" style="font-weight:600;margin-bottom:8px">Pineapple treatment:</div>
+      <div class="treat-grid" id="treatGrid"></div>
+      <div class="table-wrap mt"><table class="data"><thead><tr><th>Treatment</th><th>Bromelain</th><th>Jell-O</th></tr></thead><tbody id="gTable"></tbody></table></div>
+      <div class="tip mt"><span class="ti">🧊</span><div><b>Plot twist to watch for:</b> the gelatin box warned against <i>frozen</i> pineapple too. Does cold denature an enzyme the way heat does? Test it!</div></div>
+    </div>
+  </div>
+
+  <div class="sec-head"><div class="sec-num warm">02</div><div><h2>Build Your Explanation (CER)</h2><p class="sub">Construct a scientific explanation for the driving question: Claim → Evidence → Reasoning.</p></div></div>
+  <div class="card">
+    <div class="cer-step"><div class="cer-letter" style="background:linear-gradient(135deg,var(--teal),var(--blue))">C</div><div class="cer-body"><h3>Claim</h3><p class="small muted">Which claim best answers the driving question?</p><div id="cerClaim"></div><div class="fb" id="fbC"></div></div></div>
+    <div class="cer-step"><div class="cer-letter" style="background:linear-gradient(135deg,var(--pine),var(--amber))">E</div><div class="cer-body"><h3>Evidence</h3><p class="small muted">Select <b>all</b> the observations that support the claim — and none that are irrelevant.</p><div id="cerEv"></div><div class="fb" id="fbE"></div></div></div>
+    <div class="cer-step"><div class="cer-letter" style="background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff">R</div><div class="cer-body"><h3>Reasoning</h3><p class="small muted">Connect evidence to claim using science ideas. Click the blocks in a logical order (click a placed block to remove it).</p><div class="chain" id="cerChain"></div><div class="pool" id="cerPool"></div><div class="fb" id="fbR"></div></div></div>
+    <div class="btn-row"><button class="btn pink" id="cerCheck">✅ Check my explanation</button></div>
+    <div class="final-cer" id="cerFinal"></div>
+  </div>
+
+  <div class="sec-head"><div class="sec-num warm">03</div><div><h2>Enzyme Case Files</h2><p class="sub">Enzymes explain way more than Jell-O. Solve each real-world case using what you've learned.</p></div></div>
+  <div class="case-grid" id="caseGrid"></div>
+
+  <div class="sec-head"><div class="sec-num warm">04</div><div><h2>Mission Complete Certificate</h2><p class="sub">Enter your name to generate your certificate. Screenshot it or print it for your teacher.</p></div></div>
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="certName" placeholder="Your first and last name" style="flex:1;min-width:200px" maxlength="40"><button class="btn warm" id="certGo">🏆 Generate certificate</button></div>
+    <div class="cert" id="certificate"></div>
+  </div>
+</section>
+</main>
+<footer>Enzyme Lab · Interactive simulation for Honors Biology · Models are simplified to show key ideas.</footer>
+
+<div id="toasts" aria-live="polite"></div>
+<div class="modal-bg" id="logModal" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 id="logTitle">🗺️ Mission Log</h2><p class="muted small" id="logSum" style="margin:4px 0 0"></p></div><button class="btn ghost sm" id="logClose">✕ Close</button></div>
+    <div class="levels" id="logLevels"></div>
+    <div id="logList"></div>
+    <div style="margin-top:22px;display:flex;justify-content:flex-end"><button class="btn ghost sm" id="logReset">↺ Reset all progress</button></div>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+(()=>{
+'use strict';
+/* =========================================================
+   Utilities
+   ========================================================= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function tween(ms,fn,ez=ease){return new Promise(res=>{const t0=performance.now();function st(now){const t=clamp((now-t0)/ms,0,1);fn(ez(t),t);t<1?requestAnimationFrame(st):res();}requestAnimationFrame(st);});}
+const NS='http://www.w3.org/2000/svg';
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* =========================================================
+   State, missions, XP
+   ========================================================= */
+const STORE='enzymeLab.v1';
+let S={xp:0,done:{},nw:{n:'',w:''},hyp:null,fruits:{},gel:{},name:'',trials:[]};
+try{const raw=localStorage.getItem(STORE);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+
+const MISSIONS=[
+ {k:'c_fit',tab:'concept',xp:30,t:'Catalyze 5 reactions with one enzyme'},
+ {k:'c_wrong',tab:'concept',xp:15,t:'Discover specificity (try a wrong substrate)'},
+ {k:'c_ea',tab:'concept',xp:20,t:'Lower the activation energy'},
+ {k:'c_factors',tab:'concept',xp:30,t:'Explore all 3 factors'},
+ {k:'c_cards',tab:'concept',xp:20,t:'Flip all 8 vocab cards'},
+ {k:'c_quiz',tab:'concept',xp:50,t:'Score 4+ on the Concept Check'},
+ {k:'p_test',tab:'phenomenon',xp:50,t:'Test all 6 fruits'},
+ {k:'p_nw',tab:'phenomenon',xp:20,t:'Record a notice & a wonder'},
+ {k:'p_gel',tab:'phenomenon',xp:15,t:'Zoom in on gelatin'},
+ {k:'p_hyp',tab:'phenomenon',xp:20,t:'Lock in a hypothesis'},
+ {k:'b_run',tab:'example',xp:15,t:'Run the simulator'},
+ {k:'b_cold',tab:'example',xp:20,t:'Record a trial at ≤10 °C'},
+ {k:'b_opt',tab:'example',xp:30,t:'Record a trial at the optimum'},
+ {k:'b_ph',tab:'example',xp:20,t:'Record a trial at extreme pH'},
+ {k:'b_denat',tab:'example',xp:40,t:'Denature catalase, then cool it'},
+ {k:'b_trials',tab:'example',xp:30,t:'Record 5 trials'},
+ {k:'b_quiz',tab:'example',xp:40,t:'Ace the analysis questions'},
+ {k:'a_sim',tab:'apply',xp:50,t:'Test all 4 pineapple treatments'},
+ {k:'a_cer',tab:'apply',xp:60,t:'Build a complete CER'},
+ {k:'a_case1',tab:'apply',xp:15,t:'Case File #1'},
+ {k:'a_case2',tab:'apply',xp:15,t:'Case File #2'},
+ {k:'a_case3',tab:'apply',xp:15,t:'Case File #3'},
+ {k:'a_case4',tab:'apply',xp:15,t:'Case File #4'},
+ {k:'a_case5',tab:'apply',xp:15,t:'Case File #5'},
+];
+const TAB_NAMES={phenomenon:'🍍 The Phenomenon',concept:'🧠 The Concept',example:'🧪 Basic Example',apply:'🕵️ Apply It'};
+const LEVELS=[[0,'Substrate','🧫'],[100,'Active Site Apprentice','🔑'],[250,'Catalyst','⚡'],[420,'Enzyme Expert','🧬'],[600,'Master Biochemist','🏆']];
+const MAXXP=MISSIONS.reduce((a,m)=>a+m.xp,0);
+function levelOf(xp){let i=0;LEVELS.forEach((l,j)=>{if(xp>=l[0])i=j;});return i;}
+
+function award(k){
+  if(S.done[k])return;const m=MISSIONS.find(x=>x.k===k);if(!m)return;
+  const before=levelOf(S.xp);
+  S.done[k]=1;S.xp+=m.xp;save();updateHUD(true);
+  toast(`+${m.xp} XP`,m.t);
+  const after=levelOf(S.xp);
+  if(after>before){setTimeout(()=>{toast(LEVELS[after][2],`Level up! You're now: ${LEVELS[after][1]}`);confetti(140);},700);}
+  if(Object.keys(S.done).length===MISSIONS.length){setTimeout(()=>{toast('🎉','ALL missions complete! Generate your certificate.');confetti(300);},1400);}
+}
+function updateHUD(pulse){
+  const li=levelOf(S.xp),L=LEVELS[li],N=LEVELS[li+1];
+  $('#xpLevel').textContent=L[1];$('#xpIcon').textContent=L[2];
+  $('#xpNum').textContent=`${S.xp} / ${MAXXP} XP`;
+  $('#xpFill').style.width=(N?((S.xp-L[0])/(N[0]-L[0]))*100:100)+'%';
+  if(pulse){const b=$('#xpBtn');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');}
+  Object.keys(TAB_NAMES).forEach(t=>{
+    const ms=MISSIONS.filter(m=>m.tab===t),d=ms.filter(m=>S.done[m.k]).length;
+    const el=$(`[data-tp="${t}"]`);el.textContent=`${d}/${ms.length}`;el.classList.toggle('full',d===ms.length);
+  });
+  $$('.mission-strip').forEach(el=>{
+    const t=el.dataset.missions;
+    el.innerHTML='<span class="ms-label">Missions</span>'+MISSIONS.filter(m=>m.tab===t).map(m=>`<span class="ms ${S.done[m.k]?'done':''}"><span class="ck">${S.done[m.k]?'✓':''}</span>${m.t}<span class="x">+${m.xp}</span></span>`).join('');
+  });
+}
+function toast(big,msg){
+  const d=document.createElement('div');d.className='toast';d.innerHTML=`<span class="tx">${big}</span><span>${msg}</span>`;
+  $('#toasts').appendChild(d);setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400);},3400);
+}
+/* Mission log modal */
+function openLog(){
+  const li=levelOf(S.xp);
+  $('#logSum').textContent=`${S.xp} / ${MAXXP} XP · ${Object.keys(S.done).length} of ${MISSIONS.length} missions complete`;
+  $('#logLevels').innerHTML=LEVELS.map((l,i)=>`<span class="${i<=li?'on':''}">${l[2]} ${l[1]} · ${l[0]}</span>`).join('');
+  $('#logList').innerHTML=Object.entries(TAB_NAMES).map(([t,n])=>`<div class="ml-group"><h4>${n}</h4>${MISSIONS.filter(m=>m.tab===t).map(m=>`<div class="ml-item ${S.done[m.k]?'done':''}"><span class="ck">${S.done[m.k]?'✓':''}</span>${m.t}<span class="x">+${m.xp} XP</span></div>`).join('')}</div>`).join('');
+  $('#logModal').classList.add('show');
+}
+$('#xpBtn').onclick=openLog;
+$('#logClose').onclick=()=>$('#logModal').classList.remove('show');
+$('#logModal').onclick=e=>{if(e.target.id==='logModal')$('#logModal').classList.remove('show');};
+$('#logReset').onclick=()=>{if(confirm('Reset ALL progress, XP, and saved answers? This cannot be undone.')){try{localStorage.removeItem(STORE);}catch(e){}location.reload();}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#logModal').classList.remove('show');});
+
+/* Confetti */
+const cfC=$('#confetti'),cfX=cfC.getContext('2d');let cfP=[],cfOn=false;
+function confetti(n=120){
+  cfC.width=innerWidth;cfC.height=innerHeight;
+  const cols=['#2ee6c5','#4fb3ff','#8b7bff','#ff5fa2','#ffc24b','#ffd84d','#5be37d'];
+  for(let i=0;i<n;i++)cfP.push({x:innerWidth/2+rnd(-120,120),y:innerHeight*.35,vx:rnd(-9,9),vy:rnd(-15,-4),r:rnd(4,8),c:cols[i%cols.length],a:rnd(0,6),va:rnd(-.3,.3),life:1});
+  if(!cfOn){cfOn=true;requestAnimationFrame(cfLoop);}
+}
+function cfLoop(){
+  cfX.clearRect(0,0,cfC.width,cfC.height);
+  cfP.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.life-=.006;cfX.save();cfX.globalAlpha=clamp(p.life,0,1);cfX.translate(p.x,p.y);cfX.rotate(p.a);cfX.fillStyle=p.c;cfX.fillRect(-p.r,-p.r/2,p.r*2,p.r);cfX.restore();});
+  cfP=cfP.filter(p=>p.life>0&&p.y<cfC.height+30);
+  if(cfP.length)requestAnimationFrame(cfLoop);else{cfOn=false;cfX.clearRect(0,0,cfC.width,cfC.height);}
+}
+
+/* =========================================================
+   Tabs
+   ========================================================= */
+let cur='phenomenon';
+function showTab(id){
+  cur=id;
+  $$('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+id));
+  $$('.tab').forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle('active',on);b.setAttribute('aria-selected',on);});
+  window.scrollTo({top:0,behavior:'smooth'});
+  requestAnimationFrame(()=>{if(id==='example'){fitCat();drawTrials();}if(id==='apply')fitGel();});
+}
+$$('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$$('[data-goto]').forEach(b=>b.onclick=()=>showTab(b.dataset.goto));
+
+/* =========================================================
+   Generic quiz renderer
+   ========================================================= */
+function renderQuiz(el,qs,key,need,onSolved){
+  let answered=0,score=0;
+  el.innerHTML=qs.map((q,i)=>`<div class="q" data-i="${i}"><div class="q-h"><span class="q-n">${i+1}</span><p>${q.q}</p></div><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><div class="why"></div></div>`).join('')+`<div class="quiz-foot"><div class="score"></div><button class="btn ghost sm retry" hidden>↺ Try again</button></div>`;
+  $$('.q',el).forEach(qd=>{const i=+qd.dataset.i;$$('.opt',qd).forEach(b=>b.onclick=()=>{
+    if(qd.classList.contains('done'))return;qd.classList.add('done');
+    const j=+b.dataset.j,ok=j===qs[i].a;b.classList.add(ok?'correct':'wrong');
+    if(!ok)$(`.opt[data-j="${qs[i].a}"]`,qd).classList.add('correct');
+    const w=$('.why',qd);w.innerHTML=(ok?'<b>✓ Correct!</b> ':'<b>✗ Not quite.</b> ')+qs[i].w;w.classList.add('show',ok?'ok':'no');
+    answered++;if(ok)score++;
+    if(answered===qs.length){
+      const sc=$('.score',el);sc.innerHTML=`Score: <span style="color:${score>=need?'var(--green)':'var(--amber)'}">${score} / ${qs.length}</span>`;
+      if(score>=need){award(key);onSolved&&onSolved();}
+      if(score<qs.length){const r=$('.retry',el);r.hidden=false;r.onclick=()=>renderQuiz(el,shuffleQs(qs),key,need,onSolved);}
+    }
+  });});
+}
+function shuffleQs(qs){return qs.map(q=>{const idx=shuffle(q.o.map((_,i)=>i));return{...q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)};});}
+
+/* =========================================================
+   TAB 1 · Active site
+   ========================================================= */
+const SHAPES={
+  tri:'<polygon points="-30,-22 30,-22 0,23" fill="url(#subG)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>',
+  circ:'<circle r="24" fill="#ff8a65" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>',
+  sq:'<rect x="-22" y="-22" width="44" height="44" rx="6" fill="#b388ff" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>'
+};
+let siteBusy=false,siteCount=0;
+const sub=$('#subst'),lipL=$('#lipL'),lipR=$('#lipR'),pL=$('#prodL'),pR=$('#prodR');
+function setT(el,x,y,r=0,s=1){el.setAttribute('transform',`translate(${x},${y}) rotate(${r}) scale(${s})`);}
+function setLips(a){lipL.setAttribute('transform',`rotate(${a} 267 172)`);lipR.setAttribute('transform',`rotate(${-a} 333 172)`);}
+function siteStep(n){$$('#siteSteps li').forEach((li,i)=>li.classList.toggle('on',i===n-1));}
+function siteMsg(t,c=''){const s=$('#siteStatus');s.textContent=t;s.className='stage-status '+c;}
+sub.innerHTML=SHAPES.tri;
+async function runSite(shape){
+  if(siteBusy)return;siteBusy=true;$$('.sp').forEach(b=>b.disabled=true);
+  sub.innerHTML=SHAPES[shape];sub.style.opacity=1;$('#substLbl').style.opacity=0;setT(sub,90,90);
+  siteStep(1);siteMsg('Substrate moving toward the active site…');
+  if(shape==='tri'){
+    await tween(850,t=>setT(sub,lerp(90,300,t),lerp(90,192,t)+Math.sin(t*Math.PI)*-40,lerp(-30,0,t)));
+    siteStep(2);siteMsg('Enzyme–substrate complex! The enzyme flexes to grip it (induced fit).','ok');
+    $('#enzBody').setAttribute('filter','url(#glow)');
+    await tween(300,t=>setLips(t*24));
+    await tween(500,t=>setT(sub,300+Math.sin(t*40)*2*(1-t),192));
+    siteStep(3);siteMsg('Bonds strained and broken…','ok');await sleep(400);
+    sub.style.opacity=0;setT(pL,300,192);setT(pR,300,192);pL.setAttribute('opacity',1);pR.setAttribute('opacity',1);
+    $('#enzBody').removeAttribute('filter');
+    siteStep(4);siteMsg('Products released. The enzyme is unchanged — ready for another!','ok');
+    $('#prodLbl').setAttribute('opacity',1);
+    const tl=tween(300,t=>setLips(24*(1-t)));
+    await tween(900,t=>{setT(pL,lerp(300,140,t),lerp(192,70,t),-90*t);setT(pR,lerp(300,460,t),lerp(192,70,t),90*t);pL.setAttribute('opacity',1-t*.6);pR.setAttribute('opacity',1-t*.6);});
+    await tl;siteCount++;$('#siteCount').textContent=siteCount;
+    if(siteCount>=5)award('c_fit');
+    await tween(300,t=>{pL.setAttribute('opacity',.4*(1-t));pR.setAttribute('opacity',.4*(1-t));$('#prodLbl').setAttribute('opacity',1-t);});
+    if(siteCount<5)siteMsg(`Reaction #${siteCount} done. Try again — can one enzyme keep going? (${5-siteCount} more for the mission)`,'ok');
+    else siteMsg(`${siteCount} reactions and the enzyme is STILL unchanged. Enzymes are reusable! ♻️`,'ok');
+  }else{
+    await tween(700,t=>setT(sub,lerp(90,300,t),lerp(90,128,t)));
+    siteMsg('✗ It doesn\'t fit! The active site\'s shape doesn\'t match this substrate.','no');
+    await tween(350,t=>setT(sub,300+Math.sin(t*30)*6*(1-t),128));
+    await tween(700,t=>setT(sub,lerp(300,90,t),lerp(128,90,t)));
+    award('c_wrong');
+    siteMsg('Enzymes are SPECIFIC: only a substrate with the matching shape can bind.','no');
+  }
+  siteStep(0);
+  sub.style.opacity=1;sub.innerHTML=SHAPES[shape];setT(sub,90,90);$('#substLbl').style.opacity=1;
+  siteBusy=false;$$('.sp').forEach(b=>b.disabled=false);
+}
+$$('.sp').forEach(b=>b.onclick=()=>runSite(b.dataset.shape));
+
+/* =========================================================
+   TAB 1 · Activation energy
+   ========================================================= */
+const H_HI=50,H_LO=150;let eaH=H_HI,eaOn=false,eaBusy=false;
+function eaPath(h){return `M40,210 L100,210 C160,210 190,${h} 240,${h} C290,${h} 320,260 380,260 L475,260`;}
+function eaSet(h){eaH=h;$('#eaCurve').setAttribute('d',eaPath(h));$('#eaArrow').setAttribute('y2',h+10);$('#eaHead').setAttribute('points',`234,${h+12} 246,${h+12} 240,${h}`);$('#eaText').setAttribute('y',(210+h)/2+5);$('#eaPct').innerHTML=Math.round((210-h)/(210-H_HI)*100)+'<small>%</small>';}
+eaSet(H_HI);$('#eaGhost').setAttribute('d',eaPath(H_HI));$('#eaGhost').style.opacity=0;
+$('#eaToggle').onclick=async()=>{
+  if(eaBusy)return;eaBusy=true;eaOn=!eaOn;const from=eaH,to=eaOn?H_LO:H_HI;
+  $('#eaGhost').style.opacity=eaOn?1:0;
+  await tween(900,t=>eaSet(lerp(from,to,t)));
+  $('#eaToggle').innerHTML=eaOn?'➖ Remove enzyme':'➕ Add enzyme';$('#eaState').textContent=eaOn?'Present ✓':'Absent';
+  const s=$('#eaStatus');s.textContent=eaOn?'Enzyme added: same start, same end — a much LOWER hill!':'No enzyme: the energy hill is HIGH.';s.className='stage-status '+(eaOn?'ok':'');
+  if(eaOn)award('c_ea');eaBusy=false;
+};
+$('#eaRun').onclick=async()=>{
+  if(eaBusy)return;eaBusy=true;const p=$('#eaCurve'),L=p.getTotalLength(),ball=$('#eaBall'),st=$('#eaStatus');
+  let pk=0,my=1e9;for(let i=0;i<=200;i++){const q=p.getPointAtLength(L*i/200);if(q.y<my){my=q.y;pk=L*i/200;}}
+  const place=l=>{const q=p.getPointAtLength(clamp(l,0,L));ball.setAttribute('cx',q.x);ball.setAttribute('cy',q.y-11);};
+  ball.setAttribute('opacity',1);place(0);
+  if(!eaOn){
+    for(let a=0;a<2;a++){st.textContent=`Attempt ${a+1}: not enough energy…`;st.className='stage-status no';
+      await tween(650,t=>place(pk*.7*t),t=>1-Math.pow(1-t,2));await tween(550,t=>place(pk*.7*(1-t)),t=>t*t);}
+    st.textContent='Attempt 3: finally enough energy to get over the hill!';st.className='stage-status';
+    await tween(1500,t=>place(L*t));st.textContent='Done — but it took a lot of energy and time. Try it WITH the enzyme.';
+  }else{
+    st.textContent='Low hill — the reaction goes on the first try!';st.className='stage-status ok';
+    await tween(1100,t=>place(L*t));st.textContent='Reaction complete — fast! Enzymes make reactions happen quickly at body temperature.';
+  }
+  await sleep(600);ball.setAttribute('opacity',0);eaBusy=false;
+};
+
+/* =========================================================
+   TAB 1 · Factors explorer
+   ========================================================= */
+const FAC={
+  temp:{label:'Temperature',min:0,max:80,step:1,val:20,unit:v=>v+' °C',xl:'Temperature (°C)',ticks:[0,20,40,60,80],c1:'#4fb3ff',c2:'#ff6b6b',
+    f:T=>T<=37?0.06+0.94*Math.pow(T/37,1.6):Math.max(0,1-Math.pow((T-37)/16,2)),
+    den:T=>clamp((T-42)/11,0,1),
+    msg:T=>T<15?['❄️ Cold','Molecules move slowly, so enzyme and substrate <b>collide less often</b>. The rate is low — but the enzyme is <b>not damaged</b>. Warm it up and it works again.','var(--blue)']
+      :T<35?['🌤️ Warming up','Faster-moving molecules → <b>more collisions</b> between enzymes and substrates → faster reaction.','var(--teal)']
+      :T<=40?['🎯 Optimum!','Around <b>37 °C</b> (body temperature), this human enzyme works fastest. Shape is perfect and collisions are frequent.','var(--green)']
+      :T<=50?['🔥 Too hot','Heat breaks the weak bonds holding the enzyme\'s 3-D shape. The <b>active site begins to change shape</b>, so fewer substrates fit.','var(--amber)']
+      :['💀 Denatured','The enzyme has <b>unfolded</b>. Its active site no longer fits the substrate. This is <b>permanent</b> — cooling it down won\'t fix it.','var(--red)'],
+    zones:[[42,80,'Denaturing']]},
+  ph:{label:'pH',min:0,max:14,step:.5,val:7,unit:v=>(+v).toFixed(1),xl:'pH',ticks:[0,2,4,6,8,10,12,14],c1:'#ff6b6b',c2:'#8b7bff',
+    f:x=>Math.exp(-Math.pow(x-7,2)/(2*1.4*1.4)),
+    den:x=>clamp((Math.abs(x-7)-2)/2.5,0,1),
+    msg:x=>Math.abs(x-7)<=1?['🎯 Optimum pH','This enzyme works best near <b>pH 7</b>. Its active site has exactly the right shape and charge.','var(--green)']
+      :Math.abs(x-7)<=3?['⚠️ Off-optimum','Extra H⁺ or OH⁻ ions change charges on the enzyme. The active site <b>shape shifts slightly</b>, so fewer substrates bind.','var(--amber)']
+      :['💀 Extreme pH','Strong acid or base disrupts the bonds holding the enzyme\'s shape. The <b>active site is distorted</b> — little or no activity. <br><span class="muted">Fun fact: different enzymes have different optimums. Pepsin in your stomach works best at pH 2!</span>','var(--red)'],
+    zones:[[0,3.5,'Distorted'],[10.5,14,'Distorted']]},
+  sub:{label:'Substrate concentration',min:0,max:100,step:1,val:10,unit:v=>v+' units',xl:'Substrate concentration',ticks:[0,25,50,75,100],c1:'#ffc24b',c2:'#ff5fa2',
+    f:x=>x/(x+14),den:()=>0,
+    msg:x=>x<20?['🔢 Few substrates','Many active sites are <b>empty</b>, waiting for substrate. Adding more substrate means more collisions → faster rate.','var(--blue)']
+      :x<60?['📈 Rising','More substrate → more enzyme–substrate complexes → faster rate, but the increase is slowing down.','var(--teal)']
+      :['🧱 Saturation','Nearly <b>every active site is busy</b>. Adding more substrate barely helps — the enzymes are working as fast as they can (maximum rate). To go faster, you\'d need <b>more enzyme</b>.','var(--violet)'],
+    zones:[]}
+};
+let fKey='temp';const fSeen=new Set();
+const X0=55,X1=440,Y0=215,Y1=28;
+function facDraw(){
+  const F=FAC[fKey],v=+$('#facRange').value,sx=x=>X0+(x-F.min)/(F.max-F.min)*(X1-X0),sy=y=>Y0-y*(Y0-Y1);
+  let d='';for(let i=0;i<=120;i++){const x=F.min+(F.max-F.min)*i/120;d+=(i?'L':'M')+sx(x).toFixed(1)+','+sy(F.f(x)).toFixed(1);}
+  const r=F.f(v),z=F.zones.map(zz=>`<rect x="${sx(zz[0])}" y="${Y1}" width="${sx(zz[1])-sx(zz[0])}" height="${Y0-Y1}" fill="#ff6b6b" opacity=".08"/><text x="${(sx(zz[0])+sx(zz[1]))/2}" y="${Y1+14}" text-anchor="middle" font-size="11" fill="#ff9d9d" font-family="Inter">${zz[2]}</text>`).join('');
+  $('#facSvg').innerHTML=`<defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="${F.c1}"/><stop offset="1" stop-color="${F.c2}"/></linearGradient><linearGradient id="fga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${F.c1}" stop-opacity=".25"/><stop offset="1" stop-color="${F.c1}" stop-opacity="0"/></linearGradient></defs>
+  ${z}
+  ${[.25,.5,.75,1].map(g=>`<line x1="${X0}" x2="${X1}" y1="${sy(g)}" y2="${sy(g)}" stroke="#fff" stroke-opacity=".06"/>`).join('')}
+  ${fKey==='sub'?`<line x1="${X0}" x2="${X1}" y1="${sy(1)}" y2="${sy(1)}" stroke="#8b7bff" stroke-dasharray="6 5"/><text x="${X1}" y="${sy(1)-6}" text-anchor="end" font-size="11" fill="#b9afff" font-family="Inter">Max rate (all active sites full)</text>`:''}
+  <path d="${d} L${X1},${Y0} L${X0},${Y0} Z" fill="url(#fga)"/>
+  <path d="${d}" fill="none" stroke="url(#fg)" stroke-width="4" stroke-linecap="round"/>
+  <line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#6f79a8" stroke-width="2"/><line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1-10}" stroke="#6f79a8" stroke-width="2"/>
+  ${F.ticks.map(t=>`<text x="${sx(t)}" y="${Y0+18}" text-anchor="middle" font-size="11" fill="#a9b2da" font-family="Inter">${t}</text>`).join('')}
+  <text x="${(X0+X1)/2}" y="252" text-anchor="middle" font-size="12.5" fill="#a9b2da" font-family="Inter">${F.xl}</text>
+  <text x="18" y="${(Y0+Y1)/2}" transform="rotate(-90 18 ${(Y0+Y1)/2})" text-anchor="middle" font-size="12.5" fill="#a9b2da" font-family="Inter">Reaction rate</text>
+  <line x1="${sx(v)}" x2="${sx(v)}" y1="${Y0}" y2="${sy(r)}" stroke="#fff" stroke-opacity=".4" stroke-dasharray="4 4"/>
+  <circle cx="${sx(v)}" cy="${sy(r)}" r="14" fill="#fff" opacity=".15"/><circle cx="${sx(v)}" cy="${sy(r)}" r="8" fill="#fff" stroke="${F.c2}" stroke-width="3"/>`;
+  $('#facOut').textContent=F.unit(v);
+  $('#facRate').innerHTML=Math.round(r*100)+'<small>% of max</small>';
+  const m=F.msg(v);$('#facMsg').innerHTML=`<b style="font-size:16px">${m[0]}</b><br>${m[1]}`;$('#facMsg').style.borderColor=m[2];
+  facIcon(F.den(v),fKey==='sub'?r:null,fKey==='temp'?v:null);
+}
+function facIcon(den,fill,T){
+  const svg=$('#facIcon');
+  if(fill!==null){
+    let h='';for(let i=0;i<9;i++){const x=20+(i%3)*40,y=20+Math.floor(i/3)*40,on=i<Math.round(fill*9);
+      h+=`<path d="M${x},${y} L${x+14},${y-8} A16,16 0 1,0 ${x+14},${y+8} Z" fill="url(#enzG)"/>${on?`<polygon points="${x+9},${y-5} ${x+9},${y+5} ${x+3},${y}" fill="#ffc24b"/>`:''}`;}
+    svg.innerHTML=h+`<text x="60" y="118" text-anchor="middle" font-size="10" fill="#a9b2da" font-family="Inter">${Math.round(fill*9)}/9 sites busy</text>`;return;
+  }
+  const col=`rgb(${Math.round(lerp(62,125,den))},${Math.round(lerp(240,130,den))},${Math.round(lerp(207,150,den))})`;
+  const shake=T!==null?Math.min(3,T/20):1;
+  svg.innerHTML=`<g class="jig" style="animation-duration:${(1.6-shake*.4).toFixed(2)}s">
+   <g opacity="${1-den}"><path d="M60,60 L98,40 A42,42 0 1,0 98,80 Z" fill="url(#enzG)"/><polygon points="92,52 92,68 74,60" fill="#ffc24b" opacity="${den<.2?1:0}"/></g>
+   <g opacity="${den}"><path d="M30,55 Q16,30 44,30 Q55,12 72,28 Q98,20 90,48 Q108,70 84,80 Q76,104 54,90 Q28,100 32,76 Q12,70 30,55 Z" fill="${col}"/><path d="M40,52 q8,-10 16,0 t16,0 t14,4" stroke="#3a3f55" stroke-width="3" fill="none"/></g></g>
+   <text x="60" y="116" text-anchor="middle" font-size="10" fill="#a9b2da" font-family="Inter">${den>.7?'Denatured':den>.1?'Shape changing':'Normal shape'}</text>`;
+}
+function facSet(k){
+  fKey=k;const F=FAC[k],r=$('#facRange');r.min=F.min;r.max=F.max;r.step=F.step;r.value=F.val;r.style.setProperty('--c1',F.c1);r.style.setProperty('--c2',F.c2);
+  $('#facLabel').textContent=F.label;$$('#factorSeg button').forEach(b=>b.classList.toggle('on',b.dataset.f===k));facDraw();
+}
+$$('#factorSeg button').forEach(b=>b.onclick=()=>facSet(b.dataset.f));
+$('#facRange').oninput=()=>{FAC[fKey].val=+$('#facRange').value;fSeen.add(fKey);if(fSeen.size===3)award('c_factors');facDraw();};
+facSet('temp');
+
+/* =========================================================
+   TAB 1 · Flip cards + quiz
+   ========================================================= */
+const VOCAB=[
+ ['🧬','Enzyme','A protein (usually) that speeds up a specific chemical reaction without being used up.'],
+ ['🔴','Substrate','The specific molecule an enzyme acts on. It binds to the active site.'],
+ ['🔑','Active site','The pocket on an enzyme where the substrate binds. Its shape and charges determine specificity.'],
+ ['✨','Product','The new molecule(s) formed when the enzyme finishes the reaction and releases them.'],
+ ['⛰️','Activation energy','The minimum energy needed to start a reaction. Enzymes lower it.'],
+ ['⚡','Catalyst','Anything that speeds up a reaction without being permanently changed. Enzymes are biological catalysts.'],
+ ['🔥','Denaturation','A change in an enzyme\'s 3-D shape (from heat, extreme pH, etc.) that destroys the active site and stops it working.'],
+ ['🎯','Optimum','The temperature or pH at which an enzyme works fastest. Human enzymes: ~37 °C.'],
+];
+const flipped=new Set();
+$('#flipGrid').innerHTML=VOCAB.map((v,i)=>`<button class="flip" data-i="${i}" aria-label="Flip card: ${v[1]}"><div class="flip-in"><div class="flip-f"><div class="fe">${v[0]}</div><div class="fw">${v[1]}</div><div class="fh">tap to flip</div></div><div class="flip-b"><b>${v[1]}</b>${v[2]}</div></div></button>`).join('');
+$$('.flip').forEach(c=>c.onclick=()=>{c.classList.toggle('on');flipped.add(c.dataset.i);if(flipped.size===VOCAB.length)award('c_cards');});
+
+const QC=[
+ {q:'An enzyme speeds up a chemical reaction by…',o:['adding heat energy to the reactants','lowering the activation energy needed','being used up as one of the reactants','changing which products are formed'],a:1,w:'Enzymes provide an easier pathway — a lower energy "hill." They don\'t add energy, aren\'t consumed, and don\'t change the products.'},
+ {q:'Amylase breaks down starch but has no effect on proteins. This is best explained by…',o:['amylase only works in the mouth','proteins are too large to be digested','amylase\'s active site shape fits starch, not proteins','proteins are not a type of food molecule'],a:2,w:'Enzymes are specific. The shape (and chemistry) of the active site matches only certain substrates.'},
+ {q:'After an enzyme catalyzes a reaction, the enzyme…',o:['is destroyed','becomes one of the products','is unchanged and can be used again','turns into the substrate'],a:2,w:'Catalysts are not consumed. One enzyme can be reused thousands of times per second.'},
+ {q:'A human enzyme is heated to 70 °C and then cooled back to 37 °C. Its activity will most likely…',o:['return to normal','be higher than before','remain very low because it was denatured','double because it was "activated"'],a:2,w:'High heat denatures (unfolds) the enzyme. That shape change is permanent, so its active site no longer works, even after cooling.'},
+ {q:'Adding more substrate eventually stops increasing the reaction rate because…',o:['the enzymes become denatured','all active sites are already occupied (saturated)','the substrate blocks the reaction','the products absorb the energy'],a:1,w:'At high substrate concentration, every enzyme is busy. The only way to go faster is to add more enzyme.'},
+];
+renderQuiz($('#quizConcept'),QC,'c_quiz',4);
+
+/* =========================================================
+   TAB 2 · Story illustration
+   ========================================================= */
+function wave(y,a,p,x0,x1,bottom){let d=`M${x0},${bottom} L${x0},${y}`;for(let x=x0;x<x1;x+=p)d+=` q${p/4},${-a} ${p/2},0 t${p/2},0`;return d+` L${x1},${bottom} Z`;}
+function bowlD(cx,top,bot,w){return `M${cx-w},${top} L${cx-w+22},${bot-14} Q${cx-w+24},${bot} ${cx-w+42},${bot} L${cx+w-42},${bot} Q${cx+w-24},${bot} ${cx+w-22},${bot-14} L${cx+w},${top} Z`;}
+function chunk(x,y,r,col,cls){return `<g transform="translate(${x},${y}) rotate(${r})"><g class="${cls}" style="animation-delay:${(-Math.random()*2).toFixed(2)}s"><rect x="-9" y="-7" width="18" height="14" rx="3" fill="${col}" stroke="#fff" stroke-opacity=".5"/><rect x="-6" y="-4" width="5" height="3" rx="1.5" fill="#fff" opacity=".45"/></g></g>`;}
+(function story(){
+  const s=$('#storySvg');let h=`<defs>
+    <linearGradient id="jg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4f7b"/><stop offset="1" stop-color="#c41a4d"/></linearGradient>
+    <clipPath id="cb1"><path d="${bowlD(170,110,240,125)}"/></clipPath><clipPath id="cb2"><path d="${bowlD(470,110,240,125)}"/></clipPath></defs>`;
+  // left: liquid
+  h+=`<ellipse cx="170" cy="250" rx="120" ry="10" fill="#000" opacity=".3"/><g clip-path="url(#cb1)"><g class="slosh slow">`+`<path d="${wave(160,7,80,-40,420,260)}" fill="url(#jg)" opacity=".85"/></g>`;
+  [[120,175],[160,190],[205,170],[140,215],[190,215],[230,200]].forEach(([x,y])=>h+=chunk(x,y,Math.random()*60,'#ffd84d','bob'));
+  h+=`</g><path d="${bowlD(170,110,240,125)}" fill="rgba(255,255,255,.06)" stroke="#dfe7ff" stroke-opacity=".5" stroke-width="2.5"/><path d="M60,120 L75,200" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>`;
+  // right: set
+  h+=`<ellipse cx="470" cy="250" rx="120" ry="10" fill="#000" opacity=".3"/><g class="wob"><g clip-path="url(#cb2)"><path d="M330,260 L330,140 Q470,118 610,140 L610,260 Z" fill="url(#jg)"/><ellipse cx="430" cy="146" rx="60" ry="6" fill="#fff" opacity=".25"/>`;
+  [[420,175],[465,195],[510,172],[440,220],[495,218],[535,200]].forEach(([x,y])=>h+=chunk(x,y,Math.random()*60,'#f3d27a',''));
+  h+=`</g></g><path d="${bowlD(470,110,240,125)}" fill="rgba(255,255,255,.06)" stroke="#dfe7ff" stroke-opacity=".5" stroke-width="2.5"/><path d="M360,120 L375,200" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>`;
+  h+=`<text x="170" y="40" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="20" fill="#fff">Maya: 🍍 fresh</text><text x="170" y="66" text-anchor="middle" font-family="Inter" font-weight="700" font-size="15" fill="#ff8d8d">🥣 Still liquid!</text>
+      <text x="470" y="40" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="20" fill="#fff">Jordan: 🥫 canned</text><text x="470" y="66" text-anchor="middle" font-family="Inter" font-weight="700" font-size="15" fill="#8dffaa">🍮 Perfectly set!</text>
+      <text x="320" y="150" text-anchor="middle" font-family="Outfit" font-weight="800" font-size="40" fill="#ffd84d" opacity=".9">?</text>`;
+  s.innerHTML=h;
+})();
+
+/* =========================================================
+   TAB 2 · Test kitchen
+   ========================================================= */
+const FRUITS=[
+ {id:'freshP',e:'🍍',n:'Fresh pineapple',p:'Fresh (raw)',set:false,c:'#ffd84d'},
+ {id:'cannedP',e:'🥫',n:'Canned pineapple',p:'Canned (heated ~100 °C)',set:true,c:'#f3d27a'},
+ {id:'kiwi',e:'🥝',n:'Fresh kiwi',p:'Fresh (raw)',set:false,c:'#8fd14f'},
+ {id:'papaya',e:'🟠',n:'Fresh papaya',p:'Fresh (raw)',set:false,c:'#ff9a3c'},
+ {id:'straw',e:'🍓',n:'Fresh strawberries',p:'Fresh (raw)',set:true,c:'#ff3b5c'},
+ {id:'boiledP',e:'♨️',n:'Fresh pineapple, boiled 5 min',p:'Boiled at home (100 °C)',set:true,c:'#e6bf45'},
+];
+const KCX=190,KTOP=110,KBOT=262,KW=135;
+function kitchenBase(){
+  $('#kitchenSvg').innerHTML=`<defs><clipPath id="kc"><path d="${bowlD(KCX,KTOP,KBOT,KW)}"/></clipPath>
+    <linearGradient id="kjg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4f7b"/><stop offset="1" stop-color="#c41a4d"/></linearGradient>
+    <linearGradient id="frost" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe8ff" stop-opacity=".55"/><stop offset="1" stop-color="#bfe8ff" stop-opacity=".1"/></linearGradient></defs>
+   <ellipse cx="${KCX}" cy="${KBOT+10}" rx="130" ry="10" fill="#000" opacity=".3"/>
+   <g id="kWob"><g clip-path="url(#kc)"><g id="kFill" transform="translate(0,170)">
+     <g id="kWaveG" class="slosh"><path d="${wave(132,6,80,0,560,300)}" fill="url(#kjg)" opacity=".88"/></g>
+     <path id="kDome" d="M40,300 L40,140 Q${KCX},118 340,140 L340,300 Z" fill="url(#kjg)" opacity="0"/>
+     <ellipse id="kShine" cx="${KCX-40}" cy="146" rx="60" ry="5" fill="#fff" opacity="0"/>
+   </g></g><g id="kChunks"></g></g>
+   <path d="${bowlD(KCX,KTOP,KBOT,KW)}" fill="rgba(255,255,255,.06)" stroke="#dfe7ff" stroke-opacity=".5" stroke-width="2.5"/>
+   <path d="M${KCX-KW+10},${KTOP+10} L${KCX-KW+24},${KTOP+90}" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>
+   <rect id="kFrost" x="20" y="20" width="420" height="270" rx="16" fill="url(#frost)" opacity="0"/>
+   <g id="kClock" opacity="0" transform="translate(395,70)"><circle r="34" fill="#0d1433" stroke="#bfe8ff" stroke-width="3"/>
+     ${Array.from({length:12},(_,i)=>`<line x1="0" y1="-28" x2="0" y2="-24" stroke="#bfe8ff" transform="rotate(${i*30})"/>`).join('')}
+     <line id="kHand" x1="0" y1="0" x2="0" y2="-22" stroke="#ffc24b" stroke-width="3" stroke-linecap="round"/><circle r="3" fill="#ffc24b"/>
+     <text id="kHrs" y="52" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="14" fill="#bfe8ff">0 hr</text></g>
+   <text id="kFruitLbl" x="${KCX}" y="290" text-anchor="middle" font-family="Inter" font-weight="600" font-size="13" fill="#a9b2da"></text>`;
+}
+kitchenBase();
+let kBusy=false;
+function kSetLevel(l){$('#kFill').setAttribute('transform',`translate(0,${(1-l)*170})`);}
+async function runKitchen(f){
+  if(kBusy)return;kBusy=true;$$('.fruit').forEach(b=>b.disabled=true);
+  const badge=$('#kBadge'),st=$('#kStatus');badge.className='result-badge';
+  $('#kWob').classList.remove('wob');$('#kWaveG').style.display='';$('#kDome').setAttribute('opacity',0);$('#kShine').setAttribute('opacity',0);$('#kWaveG').classList.add('slosh');
+  $('#kChunks').innerHTML='';$('#kFrost').setAttribute('opacity',0);$('#kClock').setAttribute('opacity',0);$('#kFruitLbl').textContent=f.n;
+  st.className='stage-status';st.textContent='Pouring warm gelatin…';
+  await tween(1000,t=>kSetLevel(t));
+  st.textContent=`Adding ${f.n.toLowerCase()}…`;
+  const spots=[[KCX-70,190],[KCX-25,210],[KCX+30,185],[KCX+75,205],[KCX-50,235],[KCX+15,238],[KCX+60,240]];
+  const chunks=spots.map(([x,y])=>{const g=document.createElementNS(NS,'g');const r=Math.random()*60;g.innerHTML=chunk(0,0,r,f.c,'');$('#kChunks').appendChild(g);g.setAttribute('transform',`translate(${x},-30)`);return{g,x,y};});
+  await Promise.all(chunks.map((c,i)=>sleep(i*90).then(()=>tween(600,t=>c.g.setAttribute('transform',`translate(${c.x},${lerp(-30,c.y,t)})`),t=>1-Math.pow(1-t,3)))));
+  st.textContent='Refrigerating for 4 hours… ❄️';
+  $('#kClock').setAttribute('opacity',1);
+  await tween(2400,t=>{$('#kHand').setAttribute('transform',`rotate(${t*360*4})`);$('#kHrs').textContent=Math.floor(t*4.01)+' hr';$('#kFrost').setAttribute('opacity',t*.6);});
+  await tween(500,t=>$('#kFrost').setAttribute('opacity',.6*(1-t)));
+  if(f.set){
+    $('#kWaveG').style.display='none';$('#kDome').setAttribute('opacity',1);$('#kShine').setAttribute('opacity',.25);$('#kWob').classList.add('wob');
+    badge.textContent='🍮 SET — firm & jiggly!';badge.className='result-badge show set';st.textContent='The gelatin set normally.';st.className='stage-status ok';
+  }else{
+    $('#kWaveG').classList.add('slosh');
+    $$('#kChunks > g > g > g').forEach(g=>g.classList.add('bob'));
+    badge.textContent='🥣 STILL LIQUID!';badge.className='result-badge show liq';st.textContent='The gelatin never set. Jell-O soup!';st.className='stage-status no';
+  }
+  S.fruits[f.id]=f.set?'set':'liq';save();renderKTable();updateClues(true);
+  if(FRUITS.every(x=>S.fruits[x.id]))award('p_test');
+  kBusy=false;$$('.fruit').forEach(b=>b.disabled=false);
+}
+function renderKTable(){
+  const rows=FRUITS.filter(f=>S.fruits[f.id]);$('#kEmpty').style.display=rows.length?'none':'';
+  $('#kTable').innerHTML=rows.map(f=>`<tr><td>${f.e} ${f.n}</td><td class="muted">${f.p}</td><td><span class="pill ${S.fruits[f.id]}">${S.fruits[f.id]==='set'?'✓ Set':'✗ Liquid'}</span></td></tr>`).join('');
+  $$('.fruit').forEach(b=>b.classList.toggle('tested',!!S.fruits[b.dataset.id]));
+}
+$('#fruitGrid').innerHTML=FRUITS.map(f=>`<button class="fruit" data-id="${f.id}"><span class="fe">${f.e}</span><span>${f.n}<span class="fs">${f.p}</span></span><span class="tick">✓</span></button>`).join('');
+$$('.fruit').forEach(b=>b.onclick=()=>runKitchen(FRUITS.find(f=>f.id===b.dataset.id)));
+renderKTable();
+
+/* Notice & wonder */
+$('#nwN').value=S.nw.n||'';$('#nwW').value=S.nw.w||'';
+$$('[data-st]').forEach(c=>c.onclick=()=>{const ta=c.dataset.st==='nw-n'?$('#nwN'):$('#nwW');ta.value=(ta.value?ta.value.trim()+' ':'')+c.textContent.replace('…',' ');ta.focus();});
+$('#nwSave').onclick=()=>{
+  S.nw={n:$('#nwN').value.trim(),w:$('#nwW').value.trim()};save();
+  if(S.nw.n.length>8&&S.nw.w.length>8){award('p_nw');$('#nwMsg').textContent='✓ Saved! Your ideas will be here when you come back.';}
+  else $('#nwMsg').textContent='Write at least one full sentence in each box to complete the mission.';
+};
+
+/* Gelatin zoom */
+(function gelZoom(){
+  let strands='',net='',water='';
+  for(let i=0;i<7;i++){const y=30+i*32;let d=`M10,${y}`;for(let x=10;x<520;x+=40)d+=` q20,${(i%2?14:-14)} 40,0`;strands+=`<path d="${d}" fill="none" stroke="#ff7ab6" stroke-width="4" stroke-linecap="round" opacity=".9"/>`;}
+  // cool: crosslinks
+  for(let i=0;i<6;i++)for(let x=30;x<500;x+=55){const y=30+i*32+(i%2?7:-7);net+=`<line x1="${x+(i%2?20:0)}" y1="${y}" x2="${x+(i%2?10:15)}" y2="${y+32}" stroke="#ff7ab6" stroke-width="3" opacity=".7"/><circle cx="${x+(i%2?20:0)}" cy="${y}" r="4" fill="#ffd1e6"/>`;}
+  for(let i=0;i<60;i++)water+=`<circle cx="${rnd(10,510)}" cy="${rnd(10,250)}" r="3.2" fill="#4fb3ff" opacity=".55" class="jig" style="animation-delay:${-rnd(0,1)}s;animation-duration:${rnd(.6,1.4).toFixed(2)}s"/>`;
+  $('#gelZoom').innerHTML=`<g id="gzW">${water}</g><g id="gzS" style="transition:transform 1s">${strands.replace(/<path/g,'<path class="bob" style="animation-duration:3s"')}</g><g id="gzN" opacity="0" style="transition:opacity 1s">${net}</g>`;
+})();
+$$('#gzSeg button').forEach(b=>b.onclick=()=>{
+  const cool=b.dataset.g==='cool';$$('#gzSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#gzN').setAttribute('opacity',cool?1:0);$$('#gzS path').forEach(p=>p.classList.toggle('bob',!cool));
+  $$('#gzW circle').forEach(c=>c.style.animationPlayState=cool?'paused':'running');
+  const s=$('#gzStatus');s.textContent=cool?'❄️ Chilled: strands bond into a NET that traps water — it sets! 🍮':'🔥 Warm: protein strands float freely — it\'s a liquid.';s.className='stage-status '+(cool?'ok':'');
+  if(cool){S.gz=1;save();award('p_gel');updateClues(true);}
+});
+
+/* Clues */
+const clueRule=[
+ ()=>Object.keys(S.fruits).length>=2&&S.gz,
+ ()=>S.fruits.cannedP&&S.fruits.boiledP,
+ ()=>FRUITS.every(f=>S.fruits[f.id])
+];
+function updateClues(anim){clueRule.forEach((r,i)=>{const c=$('#clue'+(i+1)),was=!c.classList.contains('locked');if(r()){c.classList.remove('locked');if(anim&&!was){c.classList.add('reveal');toast('🔓',`Clue #${i+1} unlocked on the Evidence Board!`);}}});}
+updateClues(false);
+
+/* Hypothesis */
+const HYPS=[
+ {id:'h1',t:'The <b>acid</b> in fresh pineapple dissolves the gelatin.'},
+ {id:'h2',t:'Fresh fruit contains <b>something that breaks down</b> the gelatin.'},
+ {id:'h3',t:'The fruit adds <b>too much water</b>, so the gelatin is too weak to set.'},
+ {id:'h4',t:'The <b>sugar</b> in fresh fruit interferes with gelatin setting.'},
+];
+function renderHyp(){
+  $('#hypGrid').innerHTML=HYPS.map(h=>`<button data-h="${h.id}" class="${S.hyp===h.id?'on':''}"><span class="hr"></span><span>${h.t}</span></button>`).join('');
+  $$('#hypGrid button').forEach(b=>b.onclick=()=>{S.hyp=b.dataset.h;save();renderHyp();award('p_hyp');});
+  $('#hypMsg').innerHTML=S.hyp?'🔒 Hypothesis locked in! You\'ll test it with a molecular model in <b>Apply It</b>. (You can still change your mind.)':'';
+}
+renderHyp();
+
+/* =========================================================
+   TAB 3 · Catalase simulator
+   ========================================================= */
+const Cat={c:$('#catCanvas'),ctx:null,W:700,H:380,run:false,t:0,E:[],Sb:[],Wt:[],Bb:[],rx:0,stamps:[],hist:[{t:0,o:0}],prev:null,init:null,snap:null,denatSeen:false,coolDone:false,lastUI:0};
+Cat.ctx=Cat.c.getContext('2d');
+const chartC=$('#catChart'),chartX=chartC.getContext('2d');
+const trialC=$('#trialChart'),trialX=trialC.getContext('2d');
+function fitC(c,ctx,h){const w=c.clientWidth||600,dpr=Math.min(2,devicePixelRatio||1);c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);return w;}
+function fitCat(){const h=innerWidth<640?300:380;Cat.W=fitC(Cat.c,Cat.ctx,h);Cat.H=h;fitC(chartC,chartX,130);[...Cat.E,...Cat.Sb].forEach(p=>{p.x=clamp(p.x,25,Cat.W-25);p.y=clamp(p.y,25,Cat.H-25);});}
+const cp=()=>({T:+$('#catT').value,pH:+$('#catPH').value,nE:+$('#catE').value,nS:+$('#catS').value});
+function mkSub(){const a=rnd(0,6.28),s=rnd(.8,1.5);return{x:rnd(20,Cat.W-20),y:rnd(20,Cat.H-20),vx:Math.cos(a)*s,vy:Math.sin(a)*s,rot:rnd(0,6.28),vr:rnd(-.06,.06)};}
+function mkEnz(){const a=rnd(0,6.28);return{x:rnd(40,Cat.W-40),y:rnd(40,Cat.H-40),vx:Math.cos(a)*.4,vy:Math.sin(a)*.4,ang:rnd(0,6.28),busy:0,den:0,seed:rnd(0,100)};}
+function catReset(){
+  const p=cp();if(Cat.hist.length>3)Cat.prev=Cat.hist;
+  Object.assign(Cat,{t:0,rx:0,stamps:[],hist:[{t:0,o:0}],init:null,snap:null,denatSeen:false,coolDone:false,Wt:[],Bb:[],run:false});
+  Cat.E=Array.from({length:p.nE},mkEnz);Cat.Sb=Array.from({length:p.nS},mkSub);Cat.total=p.nS;
+  $('#catPlay').innerHTML='▶ Start';catUI(true);showAlert('');
+}
+const phF=pH=>Math.exp(-Math.pow(pH-7,2)/(2*1.5*1.5));
+const tEff=T=>T<37?0.45+0.55*(T/37):clamp(1-(T-42)/14,0,1);
+function showAlert(txt,cls){const a=$('#catAlert');if(!txt){a.className='alert';return;}a.className='alert show '+cls;a.innerHTML=txt;}
+function catStep(dt){
+  const p=cp(),k=dt*60,sf=0.35+p.T/45,ph=phF(p.pH),te=tEff(p.T);
+  Cat.t+=dt;
+  // enzymes
+  for(const e of Cat.E){
+    if(p.T>48)e.den=Math.min(1,e.den+dt*(p.T-48)/14*.6);
+    e.x+=e.vx*k*sf*.7;e.y+=e.vy*k*sf*.7;e.ang+=.012*k;
+    if(e.x<24||e.x>Cat.W-24)e.vx*=-1;if(e.y<24||e.y>Cat.H-24)e.vy*=-1;
+    e.x=clamp(e.x,24,Cat.W-24);e.y=clamp(e.y,24,Cat.H-24);
+    if(e.busy>0){e.busy-=dt;if(e.busy<=0){
+      Cat.rx++;Cat.stamps.push(Cat.t);
+      const mx=e.x+Math.cos(e.ang)*20,my=e.y+Math.sin(e.ang)*20;
+      Cat.Wt.push({x:mx,y:my,vx:Math.cos(e.ang)*2+rnd(-.5,.5),vy:Math.sin(e.ang)*2+rnd(-.5,.5),life:1.6,rot:rnd(0,6)});
+      if(Cat.rx%2===0)Cat.Bb.push({x:mx,y:my,r:rnd(4,7),vy:-rnd(.9,1.6),w:rnd(0,6),life:1});
+    }}
+  }
+  // substrates
+  const R=22;
+  for(let i=Cat.Sb.length-1;i>=0;i--){
+    const s=Cat.Sb[i];s.x+=s.vx*k*sf;s.y+=s.vy*k*sf;s.rot+=s.vr*k;
+    if(s.x<6||s.x>Cat.W-6)s.vx*=-1;if(s.y<6||s.y>Cat.H-6)s.vy*=-1;s.x=clamp(s.x,6,Cat.W-6);s.y=clamp(s.y,6,Cat.H-6);
+    for(const e of Cat.E){
+      const dx=s.x-e.x,dy=s.y-e.y,d=Math.hypot(dx,dy);
+      if(d<R+5){
+        if(e.busy<=0&&e.den<.95&&Math.random()<ph*te*(1-e.den)){e.busy=.28;Cat.Sb.splice(i,1);break;}
+        const nx=dx/(d||1),ny=dy/(d||1),dot=s.vx*nx+s.vy*ny;if(dot<0){s.vx-=2*dot*nx;s.vy-=2*dot*ny;}
+        s.x=e.x+nx*(R+6);s.y=e.y+ny*(R+6);
+      }
+    }
+  }
+  for(const w of Cat.Wt){w.x+=w.vx*k*.6;w.y+=w.vy*k*.6;w.vx*=.98;w.vy*=.98;w.life-=dt;}
+  Cat.Wt=Cat.Wt.filter(w=>w.life>0);
+  for(const b of Cat.Bb){b.y+=b.vy*k;b.x+=Math.sin(Cat.t*3+b.w)*.4;if(b.y<30)b.life-=dt*2;}
+  Cat.Bb=Cat.Bb.filter(b=>b.life>0&&b.y>-10);
+  if(Cat.t-Cat.hist[Cat.hist.length-1].t>=.25)Cat.hist.push({t:Cat.t,o:Math.floor(Cat.rx/2)});
+  if(Cat.init===null&&Cat.t>=5){Cat.init=Cat.rx/5;Cat.snap={...p,den:Cat.E.every(e=>e.den>.9)};}
+  if(Cat.t>3)award('b_run');
+  // alerts + denat mission
+  const allDen=Cat.E.every(e=>e.den>.9),anyDen=Cat.E.some(e=>e.den>.1);
+  if(allDen)Cat.denatSeen=true;
+  if(Cat.denatSeen&&p.T<=40&&!Cat.coolDone){Cat.coolDone=true;award('b_denat');}
+  if(Cat.coolDone&&p.T<=40)showAlert('🧊 You cooled it back down… but the catalase stayed broken. <b>Denaturation is permanent</b> — the active site never gets its shape back. Press Reset for fresh enzymes.','info');
+  else if(anyDen&&p.T>48)showAlert(`🔥 Catalase is denaturing! High heat is unfolding its 3-D shape. ${allDen?'<b>All enzymes are denatured.</b> Try cooling it back to 37 °C…':''}`,'hot');
+  else if(Cat.Sb.length===0)showAlert('✅ All the H₂O₂ is used up — the reaction stops. Notice the enzymes are still fine! Press ➕ Add H₂O₂ to feed them more substrate.','good');
+  else if(Math.abs(p.pH-7)>=3.5)showAlert('⚗️ Extreme pH is distorting catalase\'s active site — look how its "mouth" has closed up.','hot');
+  else if(p.T<=10)showAlert('❄️ Cold! Molecules move slowly, so collisions are rare. The enzyme isn\'t damaged — just slow.','info');
+  else showAlert('');
+}
+function drawH2O2(ctx,x,y,r){const c=Math.cos(r),s=Math.sin(r);
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x-c*4.5-s*5,y-s*4.5+c*5,2.6,0,7);ctx.arc(x+c*4.5+s*5,y+s*4.5-c*5,2.6,0,7);ctx.fill();
+  ctx.fillStyle='#ff6b6b';ctx.beginPath();ctx.arc(x-c*4.5,y-s*4.5,4.8,0,7);ctx.fill();ctx.beginPath();ctx.arc(x+c*4.5,y+s*4.5,4.8,0,7);ctx.fill();}
+function drawEnz(ctx,e,mouthOpen,R,cols,denCol){
+  const d=e.den;
+  if(d<.5){
+    const m=e.busy>0?.12:mouthOpen*(1-d*1.6);
+    const g=ctx.createLinearGradient(e.x,e.y-R,e.x,e.y+R);g.addColorStop(0,cols[0]);g.addColorStop(1,cols[1]);
+    if(e.busy>0){ctx.shadowColor=cols[0];ctx.shadowBlur=18;}
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.arc(e.x,e.y,R,e.ang+m,e.ang-m+Math.PI*2);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(e.x-R*.35,e.y-R*.45,R*.28,R*.14,-.5,0,7);ctx.fill();
+    if(d>.05){ctx.fillStyle=`rgba(125,130,150,${d*1.6})`;ctx.beginPath();ctx.arc(e.x,e.y,R,0,7);ctx.fill();}
+  }else{
+    ctx.fillStyle=denCol;ctx.beginPath();
+    for(let i=0;i<=14;i++){const a=i/14*Math.PI*2,rr=R*(.8+.35*Math.abs(Math.sin(e.seed+i*2.3)));const x=e.x+Math.cos(a+e.ang*.2)*rr,y=e.y+Math.sin(a+e.ang*.2)*rr;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.closePath();ctx.fill();ctx.strokeStyle='#4a4f66';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(e.x-R*.5,e.y);for(let i=1;i<=4;i++)ctx.lineTo(e.x-R*.5+i*R*.25,e.y+(i%2?-5:5));ctx.stroke();
+  }
+}
+function catDraw(){
+  const {ctx,W,H}=Cat,p=cp();ctx.clearRect(0,0,W,H);
+  const hot=clamp((p.T-37)/43,0,1),cold=clamp((37-p.T)/37,0,1);
+  const g=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,`rgba(${Math.round(40+160*hot)},${Math.round(50+30*cold)},${Math.round(70+150*cold)},.28)`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(const s of Cat.Sb)drawH2O2(ctx,s.x,s.y,s.rot);
+  for(const w of Cat.Wt){ctx.globalAlpha=clamp(w.life,0,1);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(w.x+Math.cos(w.rot)*5.5,w.y+Math.sin(w.rot)*5.5,2.4,0,7);ctx.arc(w.x+Math.cos(w.rot+1.8)*5.5,w.y+Math.sin(w.rot+1.8)*5.5,2.4,0,7);ctx.fill();ctx.fillStyle='#4fb3ff';ctx.beginPath();ctx.arc(w.x,w.y,4.6,0,7);ctx.fill();}
+  ctx.globalAlpha=1;
+  const mouth=.12+.5*phF(p.pH);
+  for(const e of Cat.E){drawEnz(ctx,e,mouth,22,['#3ef0cf','#3a7bd5'],'#7d8296');if(e.busy>0&&e.den<.5)drawH2O2(ctx,e.x+Math.cos(e.ang)*13,e.y+Math.sin(e.ang)*13,e.ang+1.57);}
+  for(const b of Cat.Bb){ctx.globalAlpha=clamp(b.life,0,1);ctx.strokeStyle='#c9f3ff';ctx.lineWidth=2;ctx.fillStyle='rgba(201,243,255,.12)';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x-b.r*.35,b.y-b.r*.35,1.4,0,7);ctx.fill();}
+  ctx.globalAlpha=1;
+  if(!Cat.run&&Cat.t===0){ctx.fillStyle='rgba(7,11,31,.55)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='700 20px Outfit, sans-serif';ctx.textAlign='center';ctx.fillText('Press ▶ Start to run the reaction',W/2,H/2);ctx.font='14px Inter, sans-serif';ctx.fillStyle='#a9b2da';ctx.fillText('Try 37 °C first, then experiment!',W/2,H/2+26);ctx.textAlign='left';}
+}
+function chartDraw(){
+  const w=chartC.clientWidth,h=130,c=chartX;c.clearRect(0,0,w,h);
+  const L=34,B=h-20,T=8,Rr=w-8;
+  const tmax=Math.max(20,Cat.t,Cat.prev?Cat.prev[Cat.prev.length-1].t:0);
+  const omax=Math.max(10,...Cat.hist.map(q=>q.o),...(Cat.prev||[]).map(q=>q.o))*1.1;
+  const sx=t=>L+t/tmax*(Rr-L),sy=o=>B-o/omax*(B-T);
+  c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=1;for(let i=1;i<=3;i++){c.beginPath();c.moveTo(L,sy(omax*i/3.3));c.lineTo(Rr,sy(omax*i/3.3));c.stroke();}
+  c.strokeStyle='#6f79a8';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(Rr,B);c.stroke();
+  c.fillStyle='#a9b2da';c.font='10.5px Inter';c.fillText('O₂',4,T+10);c.fillText(Math.round(omax),4,T+24);c.fillText('0',L-12,B);c.textAlign='right';c.fillText(Math.round(tmax)+' s',Rr,h-4);c.textAlign='left';c.fillText('time',L,h-4);
+  if(Cat.prev){c.setLineDash([5,4]);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();Cat.prev.forEach((q,i)=>i?c.lineTo(sx(q.t),sy(q.o)):c.moveTo(sx(q.t),sy(q.o)));c.stroke();c.setLineDash([]);}
+  const gr=c.createLinearGradient(0,T,0,B);gr.addColorStop(0,'rgba(46,230,197,.35)');gr.addColorStop(1,'rgba(46,230,197,0)');
+  c.beginPath();Cat.hist.forEach((q,i)=>i?c.lineTo(sx(q.t),sy(q.o)):c.moveTo(sx(q.t),sy(q.o)));
+  const last=Cat.hist[Cat.hist.length-1];c.lineTo(sx(last.t),B);c.lineTo(L,B);c.closePath();c.fillStyle=gr;c.fill();
+  c.strokeStyle='#2ee6c5';c.lineWidth=2.5;c.beginPath();Cat.hist.forEach((q,i)=>i?c.lineTo(sx(q.t),sy(q.o)):c.moveTo(sx(q.t),sy(q.o)));c.stroke();
+}
+function catUI(force){
+  const now=performance.now();if(!force&&now-Cat.lastUI<150)return;Cat.lastUI=now;
+  const recent=Cat.stamps.filter(s=>s>Cat.t-2).length/Math.min(2,Math.max(Cat.t,.001));
+  $('#cTime').innerHTML=Cat.t.toFixed(1)+'<small>s</small>';$('#cRate').innerHTML=(Cat.t>0?recent.toFixed(1):'0')+'<small>/s</small>';
+  $('#cSub').textContent=Cat.Sb.length;$('#cO2').textContent=Math.floor(Cat.rx/2);
+  const f=clamp(Math.floor(Cat.rx/2)/60,0,1);$('#foam').setAttribute('y',130-f*120);$('#foam').setAttribute('height',f*120+2);
+  const rb=$('#catRec');rb.textContent=Cat.init===null?`📋 Record this trial (${Cat.t<5?'run '+Math.max(0,5-Cat.t).toFixed(1)+' s more':'…'})`:`📋 Record this trial (initial rate ${Cat.init.toFixed(1)}/s)`;rb.disabled=Cat.init===null;
+}
+['catT','catPH','catE','catS'].forEach(id=>$('#'+id).addEventListener('input',()=>{const p=cp();$('#oT').textContent=p.T+' °C';$('#oPH').textContent=p.pH.toFixed(1);$('#oE').textContent=p.nE;$('#oS').textContent=p.nS;}));
+$('#catE').addEventListener('change',()=>{if(!Cat.run&&Cat.t===0)catReset();});
+$('#catS').addEventListener('change',()=>{if(!Cat.run&&Cat.t===0)catReset();});
+$('#catPlay').onclick=()=>{Cat.run=!Cat.run;$('#catPlay').innerHTML=Cat.run?'⏸ Pause':'▶ Resume';};
+$('#catReset').onclick=catReset;
+$('#catAdd').onclick=()=>{for(let i=0;i<40;i++)Cat.Sb.push(mkSub());catUI(true);};
+$('#catRec').onclick=()=>{
+  if(Cat.init===null){toast('⏱️','Run at least 5 seconds first.');return;}
+  const s=Cat.snap;const tr={T:s.T,pH:s.pH,nE:s.nE,rate:+Cat.init.toFixed(2),den:s.den};
+  S.trials.push(tr);save();renderTrials();
+  if(tr.T<=10)award('b_cold');
+  if(tr.T>=35&&tr.T<=40&&tr.pH>=6.5&&tr.pH<=7.5)award('b_opt');
+  if(tr.pH<=3||tr.pH>=11)award('b_ph');
+  if(S.trials.length>=5)award('b_trials');
+  toast('📋',`Trial #${S.trials.length} recorded: ${tr.rate}/s at ${tr.T} °C, pH ${tr.pH}`);
+  Cat.init=null;Cat.snap=null;catUI(true);$('#catRec').disabled=true;$('#catRec').textContent='📋 Recorded! Reset or change conditions for a new trial';
+};
+function renderTrials(){
+  $('#trialEmpty').style.display=S.trials.length?'none':'';
+  $('#trialBody').innerHTML=S.trials.map((t,i)=>`<tr><td>${i+1}</td><td>${t.T} °C</td><td>${(+t.pH).toFixed(1)}</td><td>${t.nE}</td><td><b>${t.rate}</b>/s ${t.den?'<span class="pill liq">denatured</span>':''}</td></tr>`).join('');
+  drawTrials();
+}
+function drawTrials(){
+  const w=trialC.clientWidth||400,h=220;fitC(trialC,trialX,h);const c=trialX;
+  const L=38,B=h-28,T=12,R=w-10,ymax=Math.max(4,...S.trials.map(t=>t.rate))*1.15;
+  const sx=t=>L+t/80*(R-L),sy=r=>B-r/ymax*(B-T);
+  c.clearRect(0,0,w,h);c.fillStyle='rgba(255,107,107,.07)';c.fillRect(sx(48),T,R-sx(48),B-T);
+  c.fillStyle='rgba(91,227,125,.07)';c.fillRect(sx(35),T,sx(40)-sx(35),B-T);
+  c.strokeStyle='rgba(255,255,255,.07)';for(let i=1;i<=4;i++){c.beginPath();c.moveTo(L,sy(ymax*i/4.4));c.lineTo(R,sy(ymax*i/4.4));c.stroke();}
+  c.strokeStyle='#6f79a8';c.lineWidth=1.5;c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+  c.fillStyle='#a9b2da';c.font='11px Inter';c.textAlign='center';[0,20,40,60,80].forEach(v=>c.fillText(v,sx(v),B+14));c.fillText('Temperature (°C)',(L+R)/2,h-2);
+  c.textAlign='right';[0,.5,1].forEach(f=>c.fillText((ymax*f/1.15).toFixed(1),L-5,sy(ymax*f/1.15)+4));c.textAlign='left';
+  S.trials.forEach(t=>{const ext=t.pH<=3||t.pH>=11,ok=t.pH>=6&&t.pH<=8;c.fillStyle=ext?'#ff5fa2':ok?'#2ee6c5':'#ffc24b';c.beginPath();c.arc(sx(t.T),sy(t.rate),6,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.5;c.stroke();});
+  if(!S.trials.length){c.fillStyle='#6f79a8';c.textAlign='center';c.font='13px Inter';c.fillText('Your trials will be plotted here',(L+R)/2,(T+B)/2);c.textAlign='left';}
+}
+renderTrials();
+const QB=[
+ {q:'Between 10 °C and 37 °C, the catalase reaction speeds up mainly because…',o:['catalase molecules get bigger','molecules move faster, so enzymes and substrates collide more often','heat creates more catalase','H₂O₂ turns into a different substrate'],a:1,w:'Higher temperature = more kinetic energy = more frequent collisions between active sites and substrate molecules.'},
+ {q:'Above about 50 °C, the rate drops to almost zero because…',o:['the substrate evaporates','catalase\'s shape and active site change — it is denatured','the enzymes are moving too fast to see the substrate','oxygen bubbles block the reaction'],a:1,w:'Heat breaks the weak bonds holding the enzyme\'s 3-D shape. A deformed active site can\'t bind H₂O₂.'},
+ {q:'Even at 37 °C and pH 7, the bubbling eventually stops. Why?',o:['The catalase gets used up','The catalase gets tired','The H₂O₂ substrate is used up','The water poisons the enzyme'],a:2,w:'Enzymes are reusable — the substrate is what runs out. Adding more H₂O₂ starts the reaction right back up.'},
+ {q:'You heated catalase to 70 °C, then cooled it back to 37 °C. What happened, and why?',o:['Rate returned to normal — enzymes recover when cooled','Rate stayed near zero — denaturation permanently changed the active site','Rate became faster than ever','Rate stayed the same the whole time'],a:1,w:'Denaturation is (usually) irreversible. Once unfolded, the enzyme doesn\'t refold into a working shape — like you can\'t un-cook an egg.'},
+];
+renderQuiz($('#quizCat'),QB,'b_quiz',4);
+
+/* =========================================================
+   TAB 4 · Bromelain vs gelatin model
+   ========================================================= */
+const Gel={c:$('#gelCanvas'),ctx:null,W:700,H:380,nodes:[],edges:[],enz:[],sparks:[],water:[],t:0,phase:'idle',pt:0,treat:null,total:1};
+Gel.ctx=Gel.c.getContext('2d');
+const TREAT=[
+ {id:'fresh',e:'🍍',n:'Fresh pineapple',s:'Raw, room temperature',pre:null,active:true},
+ {id:'canned',e:'🥫',n:'Canned pineapple',s:'Heated to ~100 °C when canned',pre:'heat',active:false},
+ {id:'frozen',e:'🧊',n:'Frozen, then thawed',s:'Stored at −18 °C',pre:'freeze',active:true},
+ {id:'boiled',e:'♨️',n:'Fresh, boiled 5 min',s:'Heated at home to 100 °C',pre:'heat',active:false},
+];
+function fitGel(){const h=innerWidth<640?300:380;Gel.W=fitC(Gel.c,Gel.ctx,h);Gel.H=h;if(!Gel.nodes.length)gelBuild();Gel.enz.forEach(e=>{e.x=clamp(e.x,20,Gel.W-20);e.y=clamp(e.y,20,Gel.H-20);});}
+function gelBuild(){
+  const cols=15,rows=9;Gel.nodes=[];Gel.edges=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)Gel.nodes.push({fx:.05+.9*c/(cols-1)+rnd(-.012,.012),fy:.08+.84*r/(rows-1)+rnd(-.02,.02),ph:rnd(0,6.28),deg:0,sink:0});
+  const id=(r,c)=>r*cols+c;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(c<cols-1)Gel.edges.push({a:id(r,c),b:id(r,c+1),alive:true});if(r<rows-1)Gel.edges.push({a:id(r,c),b:id(r+1,c),alive:true});}
+  Gel.edges.forEach(e=>{Gel.nodes[e.a].deg++;Gel.nodes[e.b].deg++;});
+  Gel.total=Gel.edges.length;Gel.water=Array.from({length:70},()=>({fx:rnd(0,1),fy:rnd(0,1),vx:rnd(-1,1),vy:rnd(-1,1)}));
+}
+function nodePos(n){const loose=(4-n.deg)*1.6+1;return[n.fx*Gel.W+Math.sin(Gel.t*2+n.ph)*loose,n.fy*Gel.H+Math.cos(Gel.t*1.7+n.ph)*loose+n.sink];}
+function gelStart(tr){
+  if(Gel.phase==='pre'||Gel.phase==='run')return;
+  gelBuild();Gel.treat=tr;Gel.t=0;Gel.pt=0;Gel.sparks=[];
+  Gel.enz=Array.from({length:9},()=>{const a=rnd(0,6.28);return{x:rnd(30,Gel.W-30),y:rnd(30,Gel.H-30),a,busy:0,den:0,frozen:0,seed:rnd(0,100),ang:a};});
+  Gel.phase=tr.pre?'pre':'run';
+  $('#gVerdict').className='verdict';$$('.treat').forEach(b=>b.disabled=true);
+}
+function gelStep(dt){
+  if(Gel.phase==='idle')return;
+  const k=dt*60;Gel.t+=dt;
+  if(Gel.phase==='pre'){
+    Gel.pt+=dt;const f=clamp(Gel.pt/2.2,0,1);
+    if(Gel.treat.pre==='heat')Gel.enz.forEach(e=>e.den=clamp(f*1.3,0,1));
+    if(Gel.treat.pre==='freeze')Gel.enz.forEach(e=>e.frozen=f<.7?1:1-(f-.7)/.3);
+    if(Gel.pt>=2.4){Gel.phase='run';Gel.pt=0;Gel.enz.forEach(e=>e.frozen=0);}
+  }
+  const moving=Gel.phase==='run'||Gel.phase==='done';
+  for(const e of Gel.enz){
+    if(e.frozen>0||Gel.phase==='pre'&&Gel.treat.pre==='freeze')continue;
+    const sp=e.den>.5?.5:1.4;e.a+=rnd(-.15,.15);e.x+=Math.cos(e.a)*sp*k;e.y+=Math.sin(e.a)*sp*k;e.ang=e.a;
+    if(e.x<20||e.x>Gel.W-20){e.a=Math.PI-e.a;e.x=clamp(e.x,20,Gel.W-20);}
+    if(e.y<20||e.y>Gel.H-20){e.a=-e.a;e.y=clamp(e.y,20,Gel.H-20);}
+    if(e.busy>0){e.busy-=dt;continue;}
+    if(Gel.phase!=='run'||e.den>.5)continue;
+    for(const ed of Gel.edges){if(!ed.alive)continue;const[ax,ay]=nodePos(Gel.nodes[ed.a]),[bx,by]=nodePos(Gel.nodes[ed.b]);const mx=(ax+bx)/2,my=(ay+by)/2;
+      if(Math.abs(mx-e.x)<16&&Math.abs(my-e.y)<16&&Math.random()<.3){ed.alive=false;Gel.nodes[ed.a].deg--;Gel.nodes[ed.b].deg--;e.busy=.22;Gel.sparks.push({x:mx,y:my,life:.5});break;}}
+  }
+  Gel.nodes.forEach(n=>{if(n.deg===0)n.sink=Math.min(n.sink+.25*k,Gel.H*(1-n.fy)-6);});
+  Gel.sparks.forEach(s=>s.life-=dt);Gel.sparks=Gel.sparks.filter(s=>s.life>0);
+  const integ=Gel.edges.filter(e=>e.alive).length/Gel.total;
+  Gel.water.forEach(w=>{const m=(1-integ)*.004;w.fx=(w.fx+w.vx*m*k+1)%1;w.fy=(w.fy+w.vy*m*k+1)%1;});
+  $('#gInt').textContent=Math.round(integ*100)+'%';$('#gMeter').style.width=integ*100+'%';
+  if(Gel.phase==='run'&&(integ<.3||Gel.t>(Gel.treat.active?40:10)+(Gel.treat.pre?2.4:0))){Gel.phase='done';gelFinish(integ);}
+}
+function gelFinish(integ){
+  const tr=Gel.treat,v=$('#gVerdict');const set=!tr.active;
+  const why={fresh:'Active bromelain cut the gelatin protein chains into pieces. With no net to trap water, the Jell-O can\'t set.',
+    canned:'The heat of canning <b>denatured</b> bromelain. Its active site lost its shape, so it couldn\'t bind or cut gelatin. The net stayed intact.',
+    frozen:'Surprise! Freezing only <b>slowed the molecules down</b> — it didn\'t change bromelain\'s shape. Once thawed, the enzyme cut the gelatin just like fresh pineapple.',
+    boiled:'Boiling <b>denatured</b> bromelain, the same as canning. A denatured enzyme can\'t cut gelatin, so the Jell-O sets.'}[tr.id];
+  v.className='verdict show '+(set?'set':'liq');
+  v.innerHTML=`<span class="vt">${set?'🍮 Jell-O SETS!':'🥣 Jell-O SOUP!'}</span>${why}`;
+  S.gel[tr.id]={integ:Math.round(integ*100),set};save();renderGelTable();
+  if(TREAT.every(t=>S.gel[t.id]))award('a_sim');
+  $$('.treat').forEach(b=>b.disabled=false);
+}
+function renderGelTable(){
+  $('#gTable').innerHTML=TREAT.filter(t=>S.gel[t.id]).map(t=>`<tr><td>${t.e} ${t.n}</td><td>${t.active?'<span class="pill set">Active</span>':'<span class="pill neu">Denatured</span>'}</td><td><span class="pill ${S.gel[t.id].set?'set':'liq'}">${S.gel[t.id].set?'Sets':'Soup'}</span></td></tr>`).join('')||'<tr><td colspan="3" class="muted small">Run a treatment to collect data.</td></tr>';
+  $$('.treat').forEach(b=>b.classList.toggle('tested',!!S.gel[b.dataset.id]));
+}
+$('#treatGrid').innerHTML=TREAT.map(t=>`<button class="treat" data-id="${t.id}"><div class="tt"><span style="font-size:20px">${t.e}</span>${t.n}</div><div class="ts">${t.s}</div></button>`).join('');
+$$('.treat').forEach(b=>b.onclick=()=>gelStart(TREAT.find(t=>t.id===b.dataset.id)));
+renderGelTable();
+function gelDraw(){
+  const {ctx,W,H}=Gel;ctx.clearRect(0,0,W,H);
+  const integ=Gel.edges.length?Gel.edges.filter(e=>e.alive).length/Gel.total:1;
+  ctx.fillStyle='rgba(79,179,255,.5)';Gel.water.forEach(w=>{ctx.beginPath();ctx.arc(w.fx*W,w.fy*H,2.6,0,7);ctx.fill();});
+  ctx.lineCap='round';ctx.lineWidth=3.2;ctx.strokeStyle='rgba(255,122,182,.85)';
+  ctx.beginPath();for(const e of Gel.edges){if(!e.alive)continue;const[ax,ay]=nodePos(Gel.nodes[e.a]),[bx,by]=nodePos(Gel.nodes[e.b]);ctx.moveTo(ax,ay);ctx.quadraticCurveTo((ax+bx)/2+Math.sin(Gel.t+e.a)*3,(ay+by)/2+Math.cos(Gel.t+e.b)*3,bx,by);}ctx.stroke();
+  ctx.fillStyle='#ffd1e6';for(const n of Gel.nodes){const[x,y]=nodePos(n);ctx.globalAlpha=n.deg?1:.45;ctx.beginPath();ctx.arc(x,y,n.deg?3.2:2.4,0,7);ctx.fill();}ctx.globalAlpha=1;
+  for(const s of Gel.sparks){const r=(1-s.life/.5)*14;ctx.strokeStyle=`rgba(255,216,77,${s.life*2})`;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<6;i++){const a=i/6*Math.PI*2;ctx.moveTo(s.x+Math.cos(a)*r*.4,s.y+Math.sin(a)*r*.4);ctx.lineTo(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r);}ctx.stroke();}
+  for(const e of Gel.enz){
+    drawEnz(ctx,e,.55,15,e.frozen>0?['#d8f3ff','#7fc8ff']:['#ffe680','#ffaa1f'],'#7d8296');
+    if(e.frozen>0){ctx.strokeStyle='rgba(200,240,255,.9)';ctx.lineWidth=1.5;ctx.strokeRect(e.x-19,e.y-19,38,38);}
+  }
+  // overlays
+  ctx.textAlign='center';
+  if(Gel.phase==='idle'){ctx.fillStyle='rgba(7,11,31,.55)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='700 20px Outfit, sans-serif';ctx.fillText('Pick a pineapple treatment to begin 👉',W/2,H/2);ctx.font='14px Inter, sans-serif';ctx.fillStyle='#a9b2da';ctx.fillText('Pink strands = gelatin protein net that traps water',W/2,H/2+26);}
+  if(Gel.phase==='pre'){
+    const heat=Gel.treat.pre==='heat',txt=heat?(Gel.pt<1.2?'♨️ Heating to 100 °C…':'Bromelain is unfolding (denaturing)…'):(Gel.pt<1.6?'🧊 Frozen at −18 °C… molecules barely move':'Thawing…');
+    ctx.fillStyle=heat?'rgba(255,107,107,.14)':'rgba(127,200,255,.16)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(7,11,31,.8)';ctx.fillRect(W/2-190,16,380,40);ctx.fillStyle='#fff';ctx.font='700 17px Outfit, sans-serif';ctx.fillText(txt,W/2,42);
+  }
+  if(Gel.phase==='run'){ctx.fillStyle='rgba(7,11,31,.75)';ctx.fillRect(W/2-150,12,300,32);ctx.fillStyle=Gel.treat.active?'#ffd84d':'#a9b2da';ctx.font='600 14px Inter, sans-serif';ctx.fillText(Gel.treat.active?'✂️ Active bromelain is cutting the strands!':'Denatured bromelain can\'t bind gelatin…',W/2,33);}
+  ctx.textAlign='left';
+}
+
+/* =========================================================
+   TAB 4 · CER
+   ========================================================= */
+const CLAIMS=[
+ {t:'Fresh pineapple is very acidic, and the acid melts the gelatin. Canning removes the acid.',ok:false,why:'Canned pineapple is still acidic — and it sets fine. Acid isn\'t the variable that changed.'},
+ {t:'Fresh pineapple contains an enzyme (bromelain, a protease) that cuts gelatin\'s protein chains so the gel can\'t form. Canning heats the fruit and denatures this enzyme, so canned pineapple can\'t break down the gelatin.',ok:true},
+ {t:'Fresh pineapple adds too much juice, which waters down the gelatin. Canned pineapple is drier.',ok:false,why:'Canned pineapple is packed in juice! And strawberries are juicy but still set. Water isn\'t the explanation.'},
+];
+const EVID=[
+ {t:'Fresh pineapple, kiwi, and papaya all prevented the Jell-O from setting.',ok:true},
+ {t:'Pineapple is a tropical fruit that tastes sweet and sour.',ok:false},
+ {t:'Canned pineapple and boiled fresh pineapple did NOT stop the Jell-O from setting.',ok:true},
+ {t:'Gelatin is made of protein chains that tangle into a net that traps water.',ok:true},
+ {t:'Jell-O comes in many different colors and flavors.',ok:false},
+ {t:'In the molecular model, active bromelain cut the gelatin strands, but heat-denatured bromelain did not.',ok:true},
+];
+const REAS=[
+ 'Enzymes are proteins whose specific 3-D shape forms an active site that fits a particular substrate.',
+ 'Bromelain is a protease: its active site binds gelatin\'s protein chains and breaks them apart.',
+ 'With its protein net cut into pieces, gelatin can\'t trap water, so the Jell-O stays liquid.',
+ 'Canning heats pineapple to about 100 °C, which denatures bromelain: its active site permanently changes shape, so it can no longer cut gelatin.',
+];
+let cerClaim=null,cerEv=new Set(),cerChain=[];const reasPool=shuffle(REAS.map((_,i)=>i));
+function renderCER(){
+  $('#cerClaim').innerHTML=CLAIMS.map((c,i)=>`<button class="choice radio ${cerClaim===i?'on':''}" data-c="${i}"><span class="bx"></span><span>${c.t}</span></button>`).join('');
+  $('#cerEv').innerHTML=EVID.map((e,i)=>`<button class="choice ${cerEv.has(i)?'on':''}" data-e="${i}"><span class="bx">${cerEv.has(i)?'✓':''}</span><span>${e.t}</span></button>`).join('');
+  $('#cerChain').innerHTML=cerChain.map((r,i)=>`<button class="rblock" data-r="${r}"><span class="rn">${i+1}</span><span>${REAS[r]}</span></button>`).join('');
+  $('#cerPool').innerHTML=reasPool.filter(r=>!cerChain.includes(r)).map(r=>`<button class="rblock" data-p="${r}"><span class="rn" style="background:var(--dim)">+</span><span>${REAS[r]}</span></button>`).join('');
+  $$('#cerClaim .choice').forEach(b=>b.onclick=()=>{cerClaim=+b.dataset.c;renderCER();});
+  $$('#cerEv .choice').forEach(b=>b.onclick=()=>{const i=+b.dataset.e;cerEv.has(i)?cerEv.delete(i):cerEv.add(i);renderCER();});
+  $$('#cerChain .rblock').forEach(b=>b.onclick=()=>{cerChain=cerChain.filter(r=>r!==+b.dataset.r);renderCER();});
+  $$('#cerPool .rblock').forEach(b=>b.onclick=()=>{cerChain.push(+b.dataset.p);renderCER();});
+}
+renderCER();
+function fb(id,ok,msg){const f=$(id);f.className='fb show '+(ok?'ok':'no');f.innerHTML=msg;}
+$('#cerCheck').onclick=()=>{
+  const cOk=cerClaim!==null&&CLAIMS[cerClaim].ok;
+  if(cerClaim===null)fb('#fbC',false,'Choose a claim.');else fb('#fbC',cOk,cOk?'✓ Strong claim — it answers BOTH parts of the question (fresh and canned).':'✗ '+CLAIMS[cerClaim].why);
+  $$('#cerClaim .choice').forEach((b,i)=>{b.classList.remove('good','bad');if(i===cerClaim)b.classList.add(cOk?'good':'bad');});
+  const need=EVID.map((e,i)=>e.ok?i:-1).filter(i=>i>=0),missing=need.filter(i=>!cerEv.has(i)).length,wrong=[...cerEv].filter(i=>!EVID[i].ok).length,eOk=!missing&&!wrong;
+  fb('#fbE',eOk,eOk?'✓ Great evidence: data from the Test Kitchen, the gelatin zoom, AND the molecular model.':`✗ ${wrong?`${wrong} selected item${wrong>1?'s are':' is'} irrelevant (true, but doesn't support the claim). `:''}${missing?`You're missing ${missing} relevant piece${missing>1?'s':''} of evidence.`:''}`);
+  $$('#cerEv .choice').forEach((b,i)=>{b.classList.remove('good','bad');if(cerEv.has(i))b.classList.add(EVID[i].ok?'good':'bad');});
+  const rOk=cerChain.length===4&&cerChain.every((r,i)=>r===i);
+  let rMsg;if(cerChain.length<4)rMsg=`✗ Use all four reasoning blocks (${cerChain.length}/4 placed).`;
+  else if(rOk)rMsg='✓ Logical chain: enzyme structure → what bromelain does → why Jell-O fails → why heat fixes it.';
+  else{const firstBad=cerChain.findIndex((r,i)=>r!==i);rMsg=`✗ Block ${firstBad+1} is out of order. Hint: start with the general idea about enzymes, explain what bromelain does to gelatin and its effect, then explain the canning.`;}
+  fb('#fbR',rOk,rMsg);
+  if(cOk&&eOk&&rOk){
+    award('a_cer');confetti(120);
+    const h=HYPS.find(x=>x.id===S.hyp);
+    const refl=!h?'You didn\'t record an initial hypothesis on the Phenomenon tab — but look how far your thinking has come!':S.hyp==='h2'?`Your initial hypothesis was: <i>"${h.t.replace(/<[^>]+>/g,'')}"</i> — you were on the right track! Now you can name the "something": the protease <b>bromelain</b>, and explain <b>why</b> heat stops it.`:`Your initial hypothesis was: <i>"${h.t.replace(/<[^>]+>/g,'')}"</i>. The evidence led you somewhere new — that's exactly how science works. Scientists revise their ideas when the data tell a different story.`;
+    $('#cerFinal').innerHTML=`<h3 style="font-size:20px;margin-bottom:10px">📝 Your Scientific Explanation</h3>
+      <p><b style="color:var(--teal)">Claim:</b> ${CLAIMS[1].t}</p>
+      <p><b style="color:var(--pine)">Evidence:</b> ${need.map(i=>EVID[i].t).join(' ')}</p>
+      <p><b style="color:#c4b8ff">Reasoning:</b> ${REAS.join(' ')}</p>
+      <div class="tip mt"><span class="ti">🔄</span><div>${refl}</div></div>`;
+    $('#cerFinal').classList.add('show');
+  }
+};
+
+/* =========================================================
+   TAB 4 · Case files
+   ========================================================= */
+const phGraph=`<svg viewBox="0 0 320 150" style="width:100%;max-width:360px;display:block;margin:10px 0">
+ <line x1="30" y1="120" x2="310" y2="120" stroke="#6f79a8"/><line x1="30" y1="10" x2="30" y2="120" stroke="#6f79a8"/>
+ ${[0,2,4,6,8,10,12,14].map(v=>`<text x="${30+v*20}" y="135" font-size="10" fill="#a9b2da" text-anchor="middle" font-family="Inter">${v}</text>`).join('')}
+ <text x="170" y="148" font-size="10" fill="#a9b2da" text-anchor="middle" font-family="Inter">pH</text>
+ <text x="14" y="65" font-size="10" fill="#a9b2da" text-anchor="middle" transform="rotate(-90 14 65)" font-family="Inter">Activity</text>
+ <path d="${(()=>{let d='';for(let x=0;x<=14;x+=.25){const y=Math.exp(-Math.pow(x-2,2)/1.2);d+=(x?'L':'M')+(30+x*20)+','+(120-y*100);}return d;})()}" fill="none" stroke="#ff5fa2" stroke-width="3"/>
+ <path d="${(()=>{let d='';for(let x=0;x<=14;x+=.25){const y=Math.exp(-Math.pow(x-8,2)/1.6);d+=(x?'L':'M')+(30+x*20)+','+(120-y*100);}return d;})()}" fill="none" stroke="#4fb3ff" stroke-width="3"/>
+ <text x="${30+2*20}" y="14" font-size="12" font-weight="700" fill="#ff5fa2" text-anchor="middle" font-family="Outfit">Enzyme X</text>
+ <text x="${30+8*20}" y="14" font-size="12" font-weight="700" fill="#4fb3ff" text-anchor="middle" font-family="Outfit">Enzyme Y</text></svg>`;
+const CASES=[
+ {e:'🌡️',t:'The Dangerous Fever',s:'A patient arrives at the ER with a body temperature of <b>42 °C (107.6 °F)</b>. Doctors rush to cool them down immediately.',
+  q:{q:'',o:['High temperature makes enzymes work too fast and use up all the substrate','Enzymes in the body begin to denature, so essential reactions slow or stop','Heat creates harmful new enzymes','Fever makes enzymes multiply out of control'],a:1,w:'Human enzymes are adapted to ~37 °C. At very high temperatures they start losing their shape — and cells can\'t survive without them working.'}},
+ {e:'🥛',t:'The Milk Problem',s:'Sam is lactose intolerant: their body doesn\'t make enough <b>lactase</b>, the enzyme that breaks lactose (milk sugar) into glucose + galactose. A friend suggests taking <b>sucrase</b> pills (the enzyme for table sugar) instead.',
+  q:{q:'',o:['Yes, any sugar-digesting enzyme will work on lactose','Yes, but only if Sam takes twice as many pills','No: sucrase\'s active site fits sucrose, not lactose','No: sucrase only works in the mouth'],a:2,w:'Specificity! The active site shape of sucrase doesn\'t match lactose. Sam needs lactase pills (like Lactaid®).'}},
+ {e:'🧪',t:'Stomach vs. Intestine',s:`<b>Pepsin</b> digests protein in your stomach (pH ≈ 2). <b>Trypsin</b> digests protein in your small intestine (pH ≈ 8). Which curve is pepsin, and what happens when it leaves the stomach?${phGraph}`,
+  q:{q:'',o:['X is pepsin; it stops working in the intestine because the pH is far from its optimum','Y is pepsin; it works even better in the intestine','X is pepsin; it works equally well at every pH','Y is pepsin; it denatures in acid'],a:0,w:'Pepsin\'s optimum matches the acidic stomach. In the basic small intestine, its shape changes and it stops working — that\'s where trypsin takes over.'}},
+ {e:'👕',t:'Laundry Science',s:'"Bio" laundry detergents contain <b>proteases</b> and <b>lipases</b> that digest food and grass stains. The label says: <i>"Wash at 30–40 °C. Do not use hot water."</i>',
+  q:{q:'',o:['Hot water would make the detergent too foamy','At high temperatures, the enzymes would denature and stop removing stains','Enzymes only work in cold water','Hot water dissolves stains on its own, so enzymes aren\'t needed'],a:1,w:'These enzymes have an optimum around 30–40 °C. Very hot water would denature them, wasting the detergent\'s main ingredient.'}},
+ {e:'🥩',t:'The Meat Tenderizer',s:'Meat tenderizer powder contains <b>papain</b>, a protease from papaya. It softens tough steak by breaking down muscle proteins. Your little brother sprinkles some into a bowl of warm Jell-O mix "as a joke."',
+  q:{q:'',o:['The Jell-O sets extra firm because papain adds protein','Nothing — papain only works on meat','The Jell-O won\'t set, because papain cuts gelatin\'s protein chains just like bromelain','The Jell-O sets but turns a different color'],a:2,w:'Papain is a protease, like bromelain. Gelatin is a protein, so papain cuts it apart. Same mechanism, different fruit!'}},
+];
+$('#caseGrid').innerHTML=CASES.map((c,i)=>`<div class="case ${i===2?'wide':''} ${S.done['a_case'+(i+1)]?'solved':''}" id="case${i}"><div class="stamp">SOLVED</div><div class="ct"><div class="ce">${c.e}</div><div><div class="cn">Case File #${i+1}</div><h3>${c.t}</h3></div></div><div class="scen">${c.s}</div><div class="cq"></div></div>`).join('');
+CASES.forEach((c,i)=>renderQuiz($(`#case${i} .cq`),[c.q],'a_case'+(i+1),1,()=>$('#case'+i).classList.add('solved')));
+
+/* Certificate */
+$('#certName').value=S.name||'';
+$('#certGo').onclick=()=>{
+  const n=$('#certName').value.trim();if(!n){$('#certName').focus();toast('✏️','Type your name first.');return;}
+  S.name=n;save();const li=levelOf(S.xp),done=Object.keys(S.done).length;
+  $('#certificate').innerHTML=`<div class="seal">${LEVELS[li][2]}</div><div class="ck">Certificate of Achievement · Enzyme Lab</div>
+   <div class="cname grad-warm">${n.replace(/[<>&]/g,'')}</div>
+   <p class="muted" style="max-width:560px;margin:0 auto">investigated the <b>Pineapple Problem</b>, modeled how enzymes work, and explained why fresh pineapple turns Jell-O into soup.</p>
+   <div class="cstats"><span class="chip">🏅 ${LEVELS[li][1]}</span><span class="chip">⭐ ${S.xp} / ${MAXXP} XP</span><span class="chip">✅ ${done} / ${MISSIONS.length} missions</span><span class="chip">📅 ${new Date().toLocaleDateString()}</span></div>
+   <div class="btn-row" style="justify-content:center;margin-top:22px"><button class="btn ghost sm" onclick="window.print()">🖨️ Print</button></div>
+   ${done<MISSIONS.length?`<p class="small muted mt">Tip: complete all missions to reach <b>Master Biochemist</b>. Click your XP badge (top right) to see what's left.</p>`:''}`;
+  $('#certificate').classList.add('show');confetti(done===MISSIONS.length?260:100);
+};
+
+/* =========================================================
+   Main loop
+   ========================================================= */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(cur==='example'){if(Cat.run)catStep(dt);catDraw();chartDraw();catUI();}
+  if(cur==='apply'){gelStep(dt);gelDraw();}
+  requestAnimationFrame(loop);
+}
+let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(cur==='example'){fitCat();drawTrials();}if(cur==='apply')fitGel();},150);});
+fitCat();catReset();updateHUD(false);requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

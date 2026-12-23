@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alien Light Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04050d; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.18);
+  --ink:#eef1ff; --ink2:#c7cde6; --muted:#8a93b5;
+  --F:#cfe0ff; --G:#fff0c4; --K:#ffc274; --M:#ff8148;
+  --chlA:#22c3a6; --chlB:#b5dc4f; --caro:#ffa62b; --pe:#ff4f6e; --bchl:#8f7bff; --br:#e05cf0;
+  --accent:#ffb347; --accent2:#ff6a3d; --good:#3ee08f; --bad:#ff6b6b; --warn:#ffd166;
+  --spectrum:linear-gradient(90deg,#7a00ff,#3b3bff 18%,#00a8ff 30%,#00e08a 42%,#9dff00 55%,#ffee00 62%,#ff9a00 74%,#ff2a00 88%,#c00000);
+  --radius:18px;
+  --display:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden;background:
+  radial-gradient(900px 500px at 90% -5%,rgba(255,129,72,.14),transparent 60%),
+  radial-gradient(800px 500px at -5% 20%,rgba(120,150,255,.10),transparent 60%),var(--bg)}
+#stars{position:fixed;inset:0;z-index:-1;pointer-events:none}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer}
+h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.02em;margin:0;line-height:1.15}
+p{margin:0 0 .8em}
+sub,sup{line-height:0}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.kicker{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.ap{display:inline-block;font-family:var(--mono);font-size:.66rem;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(255,179,71,.15);color:var(--accent);border:1px solid rgba(255,179,71,.35);vertical-align:middle;letter-spacing:.06em}
+
+header.top{position:sticky;top:0;z-index:50;background:rgba(4,5,13,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;gap:16px;padding:12px 20px;max-width:1200px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6d6,#ffb347 45%,#ff5a2a 75%,#5a1400);flex:none;box-shadow:0 0 26px rgba(255,140,60,.55)}
+.brand-title{font-family:var(--display);font-weight:700;font-size:1.05rem;white-space:nowrap}
+.brand-sub{font-size:.72rem;color:var(--muted);white-space:nowrap}
+.progress{margin-left:auto;display:flex;align-items:center;gap:10px}
+.progress-label{font-size:.72rem;color:var(--muted);font-family:var(--mono)}
+.pips{display:flex;gap:6px}
+.pip{width:26px;height:8px;border-radius:99px;background:rgba(255,255,255,.12);transition:.4s}
+.pip.done{background:linear-gradient(90deg,var(--F),var(--G),var(--K),var(--M));box-shadow:0 0 10px rgba(255,170,90,.6)}
+nav.tabs{display:flex;gap:6px;padding:0 20px 10px;max-width:1200px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--ink2);font-weight:600;font-size:.9rem;transition:.2s}
+.tab .num{font-family:var(--mono);font-size:.7rem;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--panel2);color:var(--muted)}
+.tab:hover{background:var(--panel)}
+.tab.active{background:var(--panel2);border-color:var(--line2);color:#fff}
+.tab.active .num{background:linear-gradient(135deg,#ffd27a,#ff6a3d);color:#000}
+.tab .check{display:none;color:var(--good);font-size:.85rem}
+.tab.complete .check{display:inline}
+
+main{padding:28px 0 60px}
+section.panel{display:none;animation:fadeUp .5s ease both}
+section.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.stack>*+*{margin-top:20px}
+.section-head{margin:40px 0 16px;display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.section-head h2{font-size:clamp(1.4rem,2.6vw,2rem)}
+.section-head p{max-width:680px;color:var(--ink2);margin:6px 0 0}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:.78rem;color:var(--ink2);font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:#fff;font-weight:600;font-size:.92rem;transition:.18s;text-decoration:none}
+.btn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,#ff9a3d,#ff4f6e);border-color:transparent;box-shadow:0 8px 28px rgba(255,110,70,.35)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.small{padding:7px 12px;font-size:.82rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.callout{border-left:3px solid var(--accent);background:rgba(255,179,71,.07);padding:14px 16px;border-radius:0 12px 12px 0;color:var(--ink2)}
+.callout b{color:#fff}
+.big-idea{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:14px;background:linear-gradient(135deg,rgba(255,129,72,.12),rgba(143,123,255,.10));border:1px solid var(--line)}
+.big-idea .ico{font-size:1.4rem;line-height:1}
+.next-row{display:flex;justify-content:flex-end;margin-top:28px}
+textarea{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line2);border-radius:12px;color:var(--ink);padding:12px 14px;font-family:var(--body);font-size:.95rem;resize:vertical}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eq{font-family:var(--mono);background:rgba(0,0,0,.35);border:1px solid var(--line);padding:2px 8px;border-radius:7px;color:#fff;white-space:nowrap}
+
+/* Tab 1 */
+.hero{display:grid;grid-template-columns:1.2fr .8fr;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#06060e;min-height:560px}
+.hero-text{padding:44px 40px;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(600px 400px at 0% 100%,rgba(255,90,42,.16),transparent 70%)}
+.hero h1{font-size:clamp(2rem,4.2vw,3.3rem);margin:14px 0 18px}
+.hero h1 .warm{background:linear-gradient(90deg,#cfe0ff,#fff0c4,#ffc274,#ff8148);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lede{font-size:1.06rem;color:var(--ink2);max-width:560px}
+.hero-photo{position:relative;min-height:340px;overflow:hidden}
+.hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#06060e 0%,transparent 30%)}
+.star-tag{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;font-size:.74rem;background:rgba(0,0,0,.65);padding:6px 10px;border-radius:10px;border:1px solid var(--line2);backdrop-filter:blur(6px);white-space:nowrap}
+.star-tag i{width:10px;height:10px;border-radius:50%}
+.photo-tag{position:absolute;z-index:2;right:12px;bottom:12px;font-size:.7rem;background:rgba(0,0,0,.6);padding:5px 10px;border-radius:8px;color:#ddd}
+.dq{margin-top:22px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line2)}
+.dq .kicker{color:#ff8148}
+.dq h3{font-size:1.15rem;margin-top:6px}
+.evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.flip{perspective:1200px;height:340px;cursor:pointer}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip.flipped .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line)}
+.face.front{background:#000}
+.face.front img{width:100%;height:100%;object-fit:cover;transition:transform 4s ease}
+.flip:hover .face.front img{transform:scale(1.07)}
+.face.front .lbl{position:absolute;left:0;right:0;bottom:0;padding:44px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.9))}
+.face.front .lbl .kicker{color:#fff;opacity:.75;font-size:.64rem}
+.face.front .lbl h4{font-size:1.04rem;margin-top:4px}
+.face.front .tap{position:absolute;top:10px;right:10px;font-size:.68rem;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:8px;font-family:var(--mono)}
+.face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#21130e,#0b0f1e);padding:18px;display:flex;flex-direction:column;gap:8px;font-size:.87rem;line-height:1.45;color:var(--ink2);overflow-y:auto}
+.face.back h4{color:#fff;font-size:1rem}
+.face.back .q{margin-top:auto;padding:10px 12px;border-radius:10px;background:rgba(255,129,72,.12);border:1px solid rgba(255,129,72,.35);color:#ffe0d0;font-size:.84rem}
+.face.back .q b{color:#fff}
+.nw{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.nw label{display:block;font-weight:600;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.chip{padding:10px 16px;border-radius:99px;border:2px solid var(--line2);background:transparent;color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:.2s;font-size:.9rem}
+.chip .dot{width:14px;height:14px;border-radius:50%}
+.chip.on{border-color:#fff;background:rgba(255,255,255,.12);box-shadow:0 0 18px var(--glow,transparent)}
+.chip:disabled{cursor:default}
+.locked-note{font-size:.88rem;color:var(--good);margin-top:6px;display:none}
+
+/* Tab 2 */
+.em-bar{display:flex;height:60px;border-radius:14px;overflow:hidden;border:1px solid var(--line2);margin:14px 0 8px}
+.em-seg{flex:1;border:none;color:#fff;font-weight:700;font-size:.76rem;padding:4px;font-family:var(--display);transition:.2s}
+.em-seg:hover{filter:brightness(1.25)}
+.em-seg.sel{box-shadow:inset 0 0 0 3px #fff}
+.em-seg[data-k=vis]{flex:1.4;background:var(--spectrum);color:#000;text-shadow:0 0 6px rgba(255,255,255,.8)}
+.em-info{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:12px;min-height:84px}
+.em-info .big{font-size:2.4rem}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.stat{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.stat .k{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono)}
+.stat .v{font-family:var(--mono);font-size:1.12rem;font-weight:700;margin-top:2px;overflow-wrap:anywhere}
+.slider-row{display:flex;align-items:center;gap:14px;margin-top:14px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:99px;background:var(--spectrum);outline:none;border:1px solid var(--line2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid #111;box-shadow:0 0 0 2px #fff,0 4px 14px rgba(0,0,0,.5);cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #111;cursor:grab}
+#temp{background:linear-gradient(90deg,#ff6a2a,#ffb35c 25%,#fff0d0 45%,#f4f6ff 60%,#bcd2ff 100%)}
+.bb-shell{display:grid;grid-template-columns:1fr 300px;gap:20px}
+.starball{width:120px;height:120px;border-radius:50%;margin:6px auto 12px;transition:background .2s,box-shadow .2s}
+.seg{display:inline-flex;background:rgba(0,0,0,.3);border:1px solid var(--line2);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:none;background:transparent;color:var(--ink2);padding:7px 12px;border-radius:9px;font-weight:600;font-size:.84rem}
+.seg button.on{background:rgba(255,255,255,.14);color:#fff}
+.pigments{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pig{border-radius:16px;padding:16px;border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden}
+.pig::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c)}
+.pig .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.pig .sw{width:30px;height:30px;border-radius:9px;background:var(--c);box-shadow:0 0 18px var(--c);flex:none}
+.pig h4{font-size:1rem}
+.pig .role{font-size:.7rem;font-family:var(--mono);color:var(--c);text-transform:uppercase;letter-spacing:.06em}
+.pig p{font-size:.86rem;color:var(--ink2);margin:6px 0 0}
+.photo-fig{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;position:relative;margin:0}
+.photo-fig img{width:100%;height:100%;object-fit:cover}
+.photo-fig figcaption{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.88));font-size:.82rem;color:#ddd}
+.sim{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.sim svg{width:100%;height:auto;display:block;background:radial-gradient(400px 260px at 50% 50%,rgba(34,195,166,.08),transparent),#03050c;border-radius:16px;border:1px solid var(--line)}
+.colorbtns{display:flex;flex-wrap:wrap;gap:8px}
+.cbtn{padding:8px 12px;border-radius:11px;border:2px solid transparent;font-weight:700;font-size:.8rem;color:#000;transition:.15s}
+.cbtn.sel{border-color:#fff;box-shadow:0 0 16px var(--g);transform:scale(1.05)}
+.log{font-size:.86rem;color:var(--ink2);margin-top:12px;min-height:66px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.quiz{display:grid;gap:14px}
+.qcard{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.qcard h4{font-size:1rem;font-family:var(--body);font-weight:600;margin-bottom:12px;letter-spacing:0;line-height:1.45}
+.qcard .num{font-family:var(--mono);color:var(--accent);margin-right:6px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:11px 14px;border-radius:11px;border:1px solid var(--line2);background:rgba(0,0,0,.22);color:var(--ink);font-size:.92rem;transition:.15s;line-height:1.4}
+.opt:hover:not(:disabled){background:rgba(255,255,255,.07)}
+.opt.right{border-color:var(--good);background:rgba(62,224,143,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.1)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;font-size:.88rem;color:var(--ink2);display:none;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04)}
+.fb.show{display:block;animation:fadeUp .3s}
+.fb b.ok{color:var(--good)} .fb b.no{color:var(--bad)}
+
+/* Graphs */
+.graph-shell{display:grid;grid-template-columns:1fr 310px;gap:20px}
+.graph-card{padding:14px 14px 8px;background:#03050c;border:1px solid var(--line);border-radius:20px;position:relative}
+.graph-card svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.axis text{fill:var(--muted);font-family:var(--mono);font-size:12px}
+.axis line{stroke:rgba(255,255,255,.25)}
+.gridline{stroke:rgba(255,255,255,.06)}
+.axis-title{fill:var(--ink2);font-family:var(--body);font-size:14px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.lg{display:flex;align-items:center;gap:8px;padding:6px 11px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-size:.82rem;font-weight:600;transition:.15s}
+.lg i{width:20px;height:4px;border-radius:2px;background:var(--c)}
+.lg.dashed i{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 9px)}
+.lg.off{opacity:.4}
+.lg.off i{background:var(--muted)}
+.starsel{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sbtn{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:var(--ink2);font-size:.82rem;font-weight:600}
+.sbtn i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.sbtn.on{background:rgba(255,255,255,.12);color:#fff;border-color:#fff}
+.readout{display:flex;flex-direction:column;gap:12px}
+.lambda-big{display:flex;align-items:center;gap:14px}
+.lambda-big .sw{width:56px;height:56px;border-radius:16px;flex:none}
+.lambda-big .v{font-family:var(--mono);font-size:1.9rem;font-weight:700;line-height:1}
+.lambda-big .n{font-size:.86rem;color:var(--ink2);margin-top:4px}
+.rbar{display:grid;grid-template-columns:118px 1fr 40px;gap:10px;align-items:center;font-size:.82rem}
+.rbar .track{height:9px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.rbar .track i{display:block;height:100%;border-radius:99px;background:var(--c)}
+.rbar .val{font-family:var(--mono);text-align:right;font-weight:700}
+.rbar.off{opacity:.28}
+.guide{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gstep{text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:.2s}
+.gstep .s{font-family:var(--mono);font-size:.7rem;color:var(--accent);letter-spacing:.1em}
+.gstep h4{font-size:.96rem;margin:4px 0}
+.gstep p{font-size:.8rem;color:var(--muted);margin:0}
+.gstep.on{border-color:var(--accent);background:rgba(255,179,71,.1);box-shadow:0 0 0 1px var(--accent) inset}
+.challenge{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.challenge .badge{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;background:var(--panel2)}
+.challenge.solved{border-color:rgba(62,224,143,.5);background:rgba(62,224,143,.06)}
+.challenge.solved .badge{background:var(--good);color:#000}
+.challenge .msg{font-size:.85rem;margin-top:4px;color:var(--ink2)}
+.hint-line{font-size:.82rem;color:var(--muted);margin-top:8px}
+.capbox{padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(255,179,71,.1),rgba(143,123,255,.08));border:1px solid var(--line2)}
+.capbox .big{font-family:var(--mono);font-size:2rem;font-weight:700}
+.meter{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#ff8148,#ff4f6e);transition:width .3s}
+
+/* Match-up */
+.plantbank{display:flex;flex-wrap:wrap;gap:10px}
+.plant{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 12px;border-radius:14px;border:2px solid var(--line2);background:rgba(0,0,0,.25);color:var(--ink);font-size:.8rem;font-weight:600;min-width:86px;transition:.15s}
+.plant svg{width:44px;height:44px}
+.plant:hover{background:rgba(255,255,255,.06)}
+.plant.sel{border-color:var(--accent);box-shadow:0 0 18px rgba(255,179,71,.45);transform:translateY(-2px)}
+.plant.used{opacity:.35}
+.mrow{display:grid;grid-template-columns:170px 1fr 150px;gap:14px;align-items:center;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--panel);transition:.2s}
+.mrow.ok{border-color:var(--good);background:rgba(62,224,143,.05)} .mrow.no{border-color:var(--bad)}
+.mstar{display:flex;align-items:center;gap:12px}
+.mstar .ball{width:46px;height:46px;border-radius:50%;flex:none}
+.mstar b{display:block;font-family:var(--display)}
+.mstar span{font-size:.78rem;color:var(--muted)}
+.mrow svg.mspec{width:100%;height:auto;display:block}
+.slot{height:112px;border-radius:14px;border:2px dashed var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.78rem;color:var(--muted);cursor:pointer;background:rgba(0,0,0,.22);text-align:center;padding:6px;font-family:inherit}
+.slot:hover{border-color:var(--accent)}
+.slot.filled{border-style:solid;color:#fff;font-weight:600}
+.slot svg{width:52px;height:52px}
+.mfb{grid-column:1/-1;font-size:.88rem;color:var(--ink2);display:none;padding-top:4px}
+.mfb.show{display:block;animation:fadeUp .3s}
+@media (max-width:820px){.mrow{grid-template-columns:1fr 120px}.mrow .mstar{grid-column:1/-1}.slot{height:100px}}
+/* Tab 4 */
+.bar-shell{display:grid;grid-template-columns:1fr 320px;gap:20px}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swatch{height:100px;border-radius:14px;border:1px solid var(--line2);display:grid;place-items:center;transition:background .6s}
+.swatch svg{width:58px;height:58px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
+.swlab{font-size:.72rem;color:var(--muted);text-align:center;margin-top:5px;font-family:var(--mono)}
+.score-ring{font-family:var(--mono);font-size:2.3rem;font-weight:700}
+.bar-hint{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:.78rem;background:rgba(255,179,71,.18);border:1px solid rgba(255,179,71,.5);color:#fff;padding:5px 12px;border-radius:99px;pointer-events:none;white-space:nowrap;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-3px)}}
+
+/* Tab 5 */
+.lab{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+.scene{border-radius:20px;overflow:hidden;border:1px solid var(--line2);background:#000;position:relative}
+.scene svg{width:100%;height:auto;display:block}
+.scene .vtoggle{position:absolute;top:12px;left:12px}
+.scene .vtoggle button{font-size:.74rem;padding:5px 10px}
+.goal-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.goal{padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);text-align:center;font-size:.78rem}
+.goal .gk{font-family:var(--mono);font-weight:700;font-size:1rem}
+.goal.met{border-color:var(--good);background:rgba(62,224,143,.08)}
+.pigpick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pp{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-size:.84rem;font-weight:600;text-align:left}
+.pp i{width:14px;height:14px;border-radius:4px;background:var(--c);flex:none}
+.pp.on{border-color:var(--c);background:rgba(255,255,255,.08);box-shadow:0 0 0 1px var(--c) inset}
+.status{padding:12px 14px;border-radius:12px;font-size:.9rem;margin-top:12px;border:1px solid var(--line)}
+.cer{display:grid;gap:16px}
+.cer .step{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.cer .step h4{display:flex;align-items:center;gap:10px;font-size:1.05rem;margin-bottom:10px;flex-wrap:wrap}
+.cer .step h4 .tag{font-family:var(--mono);font-size:.7rem;padding:3px 8px;border-radius:6px;background:var(--accent);color:#000}
+.ev{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:11px;border:1px solid var(--line2);margin-bottom:8px;cursor:pointer;font-size:.9rem;color:var(--ink2)}
+.ev:hover{background:rgba(255,255,255,.04)}
+.ev input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.ev.good{border-color:var(--good)} .ev.badpick{border-color:var(--bad)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(150%);background:linear-gradient(135deg,#2a1710,#0f1428);border:1px solid var(--line2);padding:14px 20px;border-radius:16px;z-index:100;display:flex;align-items:center;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.2,.9,.3,1.3);width:max-content;max-width:calc(100% - 32px)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast .t1{font-weight:700;font-family:var(--display)}
+.toast .t2{font-size:.82rem;color:var(--muted)}
+.toast .medal{font-size:1.8rem}
+.confetti{position:fixed;width:9px;height:14px;top:-20px;z-index:99;pointer-events:none;border-radius:2px}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:.76rem;color:var(--muted)}
+footer details summary{cursor:pointer;color:var(--ink2);font-weight:600;font-size:.82rem}
+footer ul{padding-left:18px;margin:10px 0 0}
+
+@media (max-width:1000px){
+  .graph-shell,.bar-shell,.bb-shell{grid-template-columns:1fr}
+  .guide{grid-template-columns:repeat(2,1fr)}
+  .pigments{grid-template-columns:1fr 1fr}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr}
+  .hero-photo{min-height:340px;order:-1}
+  .hero-photo::after{background:linear-gradient(0deg,#06060e 0%,transparent 40%)}
+  .hero-text{padding:28px 22px}
+  .grid2,.nw,.sim,.lab,.compare{grid-template-columns:1fr}
+  .evidence{grid-template-columns:1fr 1fr}
+  .calc{grid-template-columns:1fr 1fr}
+  .brand-sub,.progress-label{display:none}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  .evidence,.pigments,.guide{grid-template-columns:1fr}
+  .flip{height:300px}
+  .em-seg{font-size:.58rem}
+  .goal-row{grid-template-columns:1fr 1fr}
+  .topbar{padding:10px 16px}
+  .brand-title{font-size:.92rem}
+  .pip{width:16px}
+  .pigpick{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<header class="top">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <div class="brand-title">Alien Light Lab</div>
+        <div class="brand-sub">Starlight, pigments &amp; absorption spectra · AP Biology</div>
+      </div>
+    </div>
+    <div class="progress" aria-label="Mission progress">
+      <span class="progress-label" id="progLabel">0 / 5 missions</span>
+      <div class="pips" id="pips"></div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-tab="t1"><span class="num">01</span>The Phenomenon<span class="check">✓</span></button>
+    <button class="tab" role="tab" data-tab="t2"><span class="num">02</span>Starlight &amp; Pigments<span class="check">✓</span></button>
+    <button class="tab" role="tab" data-tab="t3"><span class="num">03</span>Absorption Spectrum<span class="check">✓</span></button>
+    <button class="tab" role="tab" data-tab="t4"><span class="num">04</span>Reflection Bar Graph<span class="check">✓</span></button>
+    <button class="tab" role="tab" data-tab="t5"><span class="num">05</span>Design Alien Life<span class="check">✓</span></button>
+  </nav>
+</header>
+
+<main class="wrap">
+
+<!-- ================= TAB 1 ================= -->
+<section class="panel active" id="t1" role="tabpanel">
+  <div class="hero">
+    <div class="hero-text">
+      <span class="kicker">● Phenomenon · Look up</span>
+      <h1>Stars aren't all the same color. <span class="warm">Would alien plants be?</span></h1>
+      <p class="lede">Look closely at Orion: <b style="color:#ff9a5c">Betelgeuse</b> glows orange-red, while <b style="color:#bcd2ff">Rigel</b> shines blue-white. Astronomers have found thousands of planets orbiting stars that are cooler, redder, hotter or bluer than our Sun. Earth's plants evolved under one particular star. On a planet bathed in different light, what color would photosynthetic life be?</p>
+      <div class="dq">
+        <div class="kicker">Driving question</div>
+        <h3>How does a star's light determine which pigments photosynthetic organisms use, and what color those organisms appear?</h3>
+      </div>
+      <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn primary" href="#evidence" onclick="document.getElementById('evidence').scrollIntoView({behavior:'smooth'});return false;">Examine the evidence ↓</a>
+        <span class="pill">AP Bio · Unit 3: Cellular Energetics</span>
+      </div>
+    </div>
+    <div class="hero-photo">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Orion_Head_to_Toe.jpg/1280px-Orion_Head_to_Toe.jpg" alt="Deep-sky photograph of the Orion constellation showing orange Betelgeuse at upper left and blue-white Rigel at lower right among red nebulae">
+      <span class="star-tag" style="left:12px;bottom:12px;flex-direction:column;align-items:flex-start;gap:4px;white-space:normal"><span style="display:flex;align-items:center;gap:8px"><i style="background:#ff9a5c;box-shadow:0 0 8px #ff9a5c"></i>Upper left: Betelgeuse, ~3,600 K</span><span style="display:flex;align-items:center;gap:8px"><i style="background:#bcd2ff;box-shadow:0 0 8px #bcd2ff"></i>Lower right: Rigel, ~12,000 K</span><span class="muted" style="font-size:.66rem">Real photo · Orion constellation</span></span>
+    </div>
+  </div>
+
+  <div class="section-head" id="evidence">
+    <div>
+      <span class="kicker">Evidence board</span>
+      <h2>Six real observations. Flip each card.</h2>
+      <p>The first three are about <b>stars</b>; the last three are about <b>life on Earth that doesn't use green-plant pigments</b>. Look for the connection.</p>
+    </div>
+    <span class="pill" id="flipCount">0 / 6 investigated</span>
+  </div>
+  <div class="evidence" id="evGrid">
+    <div class="flip" tabindex="0" role="button"><div class="flip-inner">
+      <div class="face front"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Albireo_through_Celestron_C8.jpg/1280px-Albireo_through_Celestron_C8.jpg" alt="Telescope view of Albireo, a gold star beside a blue star" style="transform:scale(1.6)"><span class="tap">TAP ↻</span><div class="lbl"><span class="kicker">Evidence A · Stars</span><h4>Albireo: a gold star and a blue star</h4></div></div>
+      <div class="face back"><h4>Color = temperature</h4><p>Through a backyard telescope, Albireo splits into a <b>gold</b> star (~4,300 K) and a <b>blue</b> star (~13,000 K).</p><p>A star's color reveals its surface temperature: hotter stars emit more short-wavelength (blue) light, cooler stars more long-wavelength (red and infrared) light.</p><div class="q"><b>Wonder:</b> Would plants on a planet around the gold star receive less blue light?</div></div>
+    </div></div>
+    <div class="flip" tabindex="0" role="button"><div class="flip-inner">
+      <div class="face front"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/9/95/New_shot_of_Proxima_Centauri%2C_our_nearest_neighbour.jpg" alt="Hubble Space Telescope image of Proxima Centauri, a bright star with diffraction spikes"><span class="tap">TAP ↻</span><div class="lbl"><span class="kicker">Evidence B · Stars</span><h4>Proxima Centauri, our nearest star</h4></div></div>
+      <div class="face back"><h4>A red dwarf with a planet</h4><p>Proxima Centauri (4.2 light-years away) is an <b>M-dwarf</b> star, only ~3,000 K. Its planet <b>Proxima b</b> orbits in the zone where liquid water could exist.</p><p>About <b>3 of every 4 stars</b> in the Milky Way are M dwarfs. <i>Careful:</i> this Hubble image is processed. To the eye the star would look orange-red.</p><div class="q"><b>Wonder:</b> Most of an M dwarf's light is infrared. Could life use it?</div></div>
+    </div></div>
+    <div class="flip" tabindex="0" role="button"><div class="flip-inner">
+      <div class="face front"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/1280px-The_Earth_seen_from_Apollo_17.jpg" alt="Earth photographed from Apollo 17 showing Africa, clouds and oceans"><span class="tap">TAP ↻</span><div class="lbl"><span class="kicker">Evidence C · Earth</span><h4>Earth from Apollo 17</h4></div></div>
+      <div class="face back"><h4>Life tuned to a G star</h4><p>Our Sun is a <b>G-type</b> star (~5,800 K). Its light peaks in the visible range, and Earth's land plants use <b>chlorophyll a and b</b>, reflecting green.</p><p>In 1990, the Galileo spacecraft detected a sharp jump in Earth's reflected <b>near-infrared</b> light: the "<b>red edge</b>" of vegetation, a sign of life seen from space.</p><div class="q"><b>Wonder:</b> Could we spot an alien "red edge" at a different wavelength?</div></div>
+    </div></div>
+    <div class="flip" tabindex="0" role="button"><div class="flip-inner">
+      <div class="face front"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Aerial_view_of_San_Francisco_Bay_Area_salt_ponds_dllu.jpg/1280px-Aerial_view_of_San_Francisco_Bay_Area_salt_ponds_dllu.jpg" alt="Aerial view of San Francisco Bay salt ponds colored pink, red and purple"><span class="tap">TAP ↻</span><div class="lbl"><span class="kicker">Evidence D · Earth</span><h4>Pink salt ponds, San Francisco Bay</h4></div></div>
+      <div class="face back"><h4>Not every pigment is green</h4><p>These ponds are colored by salt-loving microbes: the alga <i>Dunaliella</i> (packed with orange β-carotene) and <b>haloarchaea</b>, which contain red carotenoids and <b>bacteriorhodopsin</b>, a purple protein that absorbs <b>green</b> light to pump protons and make ATP.</p><div class="q"><b>Wonder:</b> If a pigment absorbs green light, what color would it reflect?</div></div>
+    </div></div>
+    <div class="flip" tabindex="0" role="button"><div class="flip-inner">
+      <div class="face front"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Delicate_red_seaweed_in_Fiji_%2837579261004%29.jpg/1280px-Delicate_red_seaweed_in_Fiji_%2837579261004%29.jpg" alt="Delicate pink-red seaweed underwater in Fiji"><span class="tap">TAP ↻</span><div class="lbl"><span class="kicker">Evidence E · Earth</span><h4>Red seaweed on a Fiji reef</h4></div></div>
+      <div class="face back"><h4>Adapted to filtered light</h4><p>Water absorbs red light first, so only blue-green light reaches deeper reefs. Red algae add <b>phycoerythrin</b>, an accessory pigment that absorbs <b>green-yellow (~540–570 nm)</b> light and passes the energy to chlorophyll a.</p><p>Because they absorb green and reflect red, they look red.</p><div class="q"><b>Wonder:</b> Do pigments evolve to match the light that's available?</div></div>
+    </div></div>
+    <div class="flip" tabindex="0" role="button"><div class="flip-inner">
+      <div class="face front"><img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Winogradsky-S%C3%A4ule-_Anoxygene_Phototrophe_Bakterien.jpg/1280px-Winogradsky-S%C3%A4ule-_Anoxygene_Phototrophe_Bakterien.jpg" alt="A Winogradsky column of mud and water with green, purple and red patches of photosynthetic bacteria" style="object-position:center 45%"><span class="tap">TAP ↻</span><div class="lbl"><span class="kicker">Evidence F · Earth</span><h4>Purple bacteria in a mud column</h4></div></div>
+      <div class="face back"><h4>Photosynthesis with infrared</h4><p>In this Winogradsky column, purple and green patches are <b>anoxygenic</b> photosynthetic bacteria. Their <b>bacteriochlorophyll a</b> absorbs <b>near-infrared light (~800–870 nm)</b> that plants can't use.</p><p>They don't split water or release O<sub>2</sub>: infrared photons carry less energy per photon.</p><div class="q"><b>Wonder:</b> Would life around an infrared-rich M dwarf look like this?</div></div>
+    </div></div>
+  </div>
+
+  <div class="section-head"><div><span class="kicker">Notice, wonder &amp; predict</span><h2>Record your initial model</h2><p>Saved in this browser. You'll revisit it in Mission 5.</p></div></div>
+  <div class="card">
+    <div class="nw">
+      <div><label for="notice">I notice…</label><textarea id="notice" rows="4" placeholder="e.g. Organisms that live in different light conditions use different pigments…"></textarea></div>
+      <div><label for="wonder">I wonder…</label><textarea id="wonder" rows="4" placeholder="e.g. Is there a lower limit to how much energy a photon needs to drive photosynthesis?"></textarea></div>
+    </div>
+    <div style="margin-top:22px">
+      <h3 style="font-size:1.15rem">🔮 Prediction: Proxima b</h3>
+      <p class="muted" style="margin-top:4px">If photosynthetic life evolved on <b>Proxima b</b> (orbiting a ~3,000 K red dwarf), what color do you predict it would appear? Pick <b>one</b>.</p>
+      <div class="chips" id="predChips"></div>
+      <textarea id="predWhy" rows="2" placeholder="Because… (one sentence of reasoning)"></textarea>
+      <div style="margin-top:12px"><button class="btn primary" id="lockPred">Lock in prediction 🔒</button></div>
+      <div class="locked-note" id="lockedNote">✓ Prediction locked. You'll test it in Missions 3–5.</div>
+    </div>
+  </div>
+  <div class="next-row"><button class="btn" data-go="t2">Next: Starlight &amp; Pigments →</button></div>
+</section>
+
+<!-- ================= TAB 2 ================= -->
+<section class="panel" id="t2" role="tabpanel">
+  <div class="section-head" style="margin-top:6px"><div>
+    <span class="kicker">Part A · Light is energy</span>
+    <h2>Light is electromagnetic energy</h2>
+    <p>Light is a form of <b>electromagnetic energy</b> that travels from stars to planets in small packets called <b>photons</b>. The colors we see are only a small slice of a much wider spectrum. <b>Shorter</b> wavelengths (violet, blue) carry <b>more</b> energy; <b>longer</b> wavelengths (red, infrared) carry <b>less</b>.</p>
+  </div></div>
+  <div class="card">
+    <div class="em-bar" id="emBar">
+      <button class="em-seg" data-k="radio" style="background:#25304a">Radio</button>
+      <button class="em-seg" data-k="micro" style="background:#2d2f59">Micro&shy;wave</button>
+      <button class="em-seg" data-k="ir" style="background:#5a1f2a">Infrared</button>
+      <button class="em-seg sel" data-k="vis">VISIBLE</button>
+      <button class="em-seg" data-k="uv" style="background:#3b1d6b">UV</button>
+      <button class="em-seg" data-k="xray" style="background:#232a6b">X-ray</button>
+      <button class="em-seg" data-k="gamma" style="background:#14185a">Gamma</button>
+    </div>
+    <div class="mono muted" style="display:flex;justify-content:space-between;font-size:.68rem"><span>← long λ · low energy</span><span>short λ · high energy →</span></div>
+    <div class="em-info" id="emInfo"></div>
+  </div>
+
+  <div class="section-head"><div>
+    <span class="kicker">Part B · Star color</span>
+    <h2>Hotter stars glow bluer; cooler stars glow redder</h2>
+    <p>A star's color depends on its surface <b>temperature</b>. Drag the slider (or tap F, G, K, M) and watch where each star's light is strongest compared with the band plants use for photosynthesis (400–700 nm).</p>
+  </div></div>
+  <div class="bb-shell">
+    <div class="graph-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 4px 8px">
+        <span class="mono muted" style="font-size:.74rem">PRESETS:</span>
+        <div class="starsel" id="bbPresets"></div>
+      </div>
+      <svg id="bbSvg" viewBox="0 0 820 400"></svg>
+      <div class="slider-row" style="padding:0 6px 8px"><span class="mono muted" style="font-size:.78rem">2,500 K</span><input type="range" id="temp" min="2500" max="10000" step="1" value="5772" aria-label="Star surface temperature"><span class="mono muted" style="font-size:.78rem">10,000 K</span></div>
+    </div>
+    <div class="card" style="padding:18px">
+      <div class="starball" id="starball"></div>
+      <div style="text-align:center;font-family:var(--display);font-weight:700;font-size:1.2rem" id="bbT">5,772 K</div>
+      <div style="text-align:center;color:var(--ink2);font-size:.88rem;margin-bottom:12px" id="bbName">G-type star, like the Sun</div>
+      <div style="display:grid;gap:8px">
+        <div class="stat"><div class="k">Light is strongest in…</div><div class="v" id="bbPk">Green</div></div>
+        <div class="stat"><div class="k">Share of light plants can use</div><div class="v" id="bbPar">26%</div><div class="meter"><i id="bbParBar"></i></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:16px"><b>Key idea:</b> Our Sun's light is strongest in the visible range. A red dwarf like Proxima Centauri is much cooler, so most of its light is <b>near-infrared</b>: invisible to us and mostly unusable by chlorophyll. Life there would need different pigments.</div>
+
+  <div class="section-head"><div>
+    <span class="kicker">Part C · Pigments &amp; photosystems</span>
+    <h2>The toolkit for catching light</h2>
+    <p>A <b>pigment</b> absorbs certain wavelengths of light and reflects or transmits the rest, and that's the color we see. Life on Earth has evolved several pigment families:</p>
+  </div></div>
+  <div class="pigments">
+    <div class="pig" style="--c:var(--chlA)"><div class="hd"><div class="sw"></div><div><h4>Chlorophyll a</h4><div class="role">Reaction center · all oxygenic phototrophs</div></div></div><p>Peaks ~430 &amp; ~662 nm. The <b>special pair</b> in PSII (P680) and PSI (P700) transfers an excited electron to the primary electron acceptor.</p></div>
+    <div class="pig" style="--c:var(--chlB)"><div class="hd"><div class="sw"></div><div><h4>Chlorophyll b</h4><div class="role">Antenna · plants &amp; green algae</div></div></div><p>Peaks ~453 &amp; ~642 nm, filling gaps in chlorophyll a's absorption. Passes captured energy to chlorophyll a.</p></div>
+    <div class="pig" style="--c:var(--caro)"><div class="hd"><div class="sw"></div><div><h4>Carotenoids</h4><div class="role">Antenna + photoprotection</div></div></div><p>Absorb ~420–500 nm. Pass energy to chlorophyll and protect it from damage by too much light.</p></div>
+    <div class="pig" style="--c:var(--pe)"><div class="hd"><div class="sw"></div><div><h4>Phycoerythrin</h4><div class="role">Phycobilin · red algae &amp; cyanobacteria</div></div></div><p>Absorbs green-yellow (~495–570 nm), the "green gap" left by chlorophyll. Organized in phycobilisome antennas.</p></div>
+    <div class="pig" style="--c:var(--bchl)"><div class="hd"><div class="sw"></div><div><h4>Bacteriochlorophyll a</h4><div class="role">Anoxygenic purple bacteria</div></div></div><p>In membranes, absorbs <b>near-infrared (~800–870 nm)</b> and a little at ~590 nm. Low-energy photons, so no water splitting and no O₂.</p></div>
+    <div class="pig" style="--c:var(--br)"><div class="hd"><div class="sw"></div><div><h4>Bacteriorhodopsin</h4><div class="role">Retinal pump · haloarchaea</div></div></div><p>Absorbs broadly around ~570 nm (green-yellow), so it looks purple. A light-driven <b>proton pump</b> that builds a gradient for ATP synthase. No electron transport.</p></div>
+  </div>
+
+  <div class="section-head"><div>
+    <span class="kicker">Simulation · Light-harvesting complex</span>
+    <h2>Follow a photon through Photosystem II</h2>
+    <p>Antenna pigments absorb a photon, and the <b>excitation energy</b> hops pigment-to-pigment by <b>resonance energy transfer</b>. Each hop goes "downhill" toward pigments absorbing longer wavelengths, funneling energy to the reaction center, where P680 ejects an electron.</p>
+  </div></div>
+  <div class="sim">
+    <svg id="psSvg" viewBox="0 0 560 400" aria-label="Photosystem simulation"></svg>
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:8px">Choose a photon</div>
+      <div class="colorbtns" id="psColors"></div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" id="psFire">Fire photon ⚡</button><button class="btn small" id="psAuto">Fire 10</button></div>
+      <div class="log" id="psLog">Pick a photon color and fire it at the antenna complex.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px">
+        <div class="stat"><div class="k">e⁻ to acceptor</div><div class="v" id="psE" style="color:var(--good)">0</div></div>
+        <div class="stat"><div class="k">Reflected</div><div class="v" id="psR" style="color:var(--warn)">0</div></div>
+        <div class="stat"><div class="k">Hops (heat)</div><div class="v" id="psH" style="color:var(--bad)">0</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:16px"><b>The red drop &amp; Emerson enhancement.</b> In the 1950s, Robert Emerson found that photosynthetic O₂ production falls sharply above ~680 nm, even though chlorophyll still absorbs there (the <b>red drop</b>). Shining shorter-wavelength light <i>together with</i> far-red light restored the rate beyond the sum of either alone. This was key evidence that <b>two photosystems</b> (PSII and PSI) work in series. You'll find the red drop on the graph in Mission 3.</div>
+
+  <div class="section-head"><div><span class="kicker">Mission 2 · AP-style check</span><h2>Quick check</h2></div><span class="pill" id="q2score">0 / 4 correct</span></div>
+  <div class="quiz" id="quiz2"></div>
+  <div class="next-row"><button class="btn" data-go="t3">Next: Absorption Spectrum →</button></div>
+</section>
+
+<!-- ================= TAB 3 ================= -->
+<section class="panel" id="t3" role="tabpanel">
+  <div class="section-head" style="margin-top:6px"><div>
+    <span class="kicker">Mission 3 · Data analysis</span>
+    <h2>Absorption spectra vs. starlight</h2>
+    <p>Each curve shows how strongly a pigment absorbs each wavelength (350–950 nm, into the near-infrared). Add a <b>star's photon spectrum</b> to see which pigments are best matched to the light available. <b>Drag across the graph</b> to scan.</p>
+  </div></div>
+  <div class="legend" id="legend3"></div>
+  <div class="legend"><span class="mono muted" style="font-size:.74rem;margin-right:4px">STAR OVERLAY:</span><div class="starsel" id="starSel3"></div></div>
+  <div class="graph-shell">
+    <div class="graph-card"><svg id="absSvg" viewBox="0 0 820 480" role="img" aria-label="Absorption spectra graph; use arrow keys to move cursor" tabindex="0"></svg></div>
+    <div class="readout">
+      <div class="card" style="padding:16px">
+        <div class="lambda-big"><div class="sw" id="rdSw"></div><div><div class="v" id="rdV">662 nm</div><div class="n" id="rdN"></div></div></div>
+        <div style="margin-top:14px;display:grid;gap:8px" id="rdBars"></div>
+        <p class="hint-line">⌨️ Click the graph, then ← → (Shift = 10 nm).</p>
+      </div>
+      <div class="capbox" id="capBox">
+        <div class="mono muted" style="font-size:.7rem;letter-spacing:.08em">PHOTONS CAPTURED (350–1000 nm)</div>
+        <div class="big" id="capV">—</div>
+        <div class="meter"><i id="capBar"></i></div>
+        <div style="font-size:.82rem;color:var(--ink2);margin-top:8px" id="capTxt">Choose a star overlay to calculate how many of its photons the switched-on pigments absorb together.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head" style="margin-top:28px"><div><span class="kicker">Skill builder</span><h2>Reading an absorption spectrum</h2></div></div>
+  <div class="guide" id="guide">
+    <button class="gstep" data-g="1"><div class="s">STEP 1</div><h4>Variables &amp; units</h4><p>Independent vs. dependent variable</p></button>
+    <button class="gstep" data-g="2"><div class="s">STEP 2</div><h4>Peaks (λ<sub>max</sub>)</h4><p>Where each pigment absorbs most</p></button>
+    <button class="gstep" data-g="3"><div class="s">STEP 3</div><h4>Gaps</h4><p>What's left unabsorbed?</p></button>
+    <button class="gstep" data-g="4"><div class="s">STEP 4</div><h4>Absorption vs. action</h4><p>Does absorbed = used?</p></button>
+  </div>
+  <div class="callout" id="guideTxt" style="margin-top:12px">Tap a step to highlight that part of the graph.</div>
+
+  <div class="section-head"><div><span class="kicker">Mission 3 · Graph challenges</span><h2>Position the cursor, then Check</h2><p>Solve at least <b>5 of 6</b>, then finish the alien plant match-up below. Some challenges need a pigment, star overlay or the action spectrum switched on.</p></div><span class="pill" id="chScore">0 / 6 solved</span></div>
+  <div class="stack" id="challenges"></div>
+  <div class="section-head"><div><span class="kicker">Mission 3 · Alien plant match-up</span><h2>What color would plants be around each star?</h2><p>Each row shows a star's light (shaded) and the absorption spectrum of a <b>hypothetical plant</b> that evolved under it (white line). Figure out the plant's color: which light is <b>not</b> absorbed, and so is reflected? <b>Tap a plant, then tap a row's box.</b> Two plants are decoys.</p></div><span class="pill" id="mScore">0 / 4 matched</span></div>
+  <div class="card" style="padding:16px"><div class="mono muted" style="font-size:.7rem;letter-spacing:.1em;margin-bottom:10px">PLANT BANK</div><div class="plantbank" id="plantBank"></div></div>
+  <div class="stack" id="matchRows" style="margin-top:14px"></div>
+  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" id="checkMatch">Check my matches</button><button class="btn small" id="resetMatch">Clear all</button></div>
+  <div class="callout" id="matchWrap" style="margin-top:14px;display:none"><b>Pattern:</b> plants evolve pigments that absorb where their star's light is <b>strongest</b>, and their color is the light left over. Hotter, bluer stars → plants absorb blue and look warm-colored; cooler, redder stars → plants absorb reds and look blue or even black. (These are scientists' hypotheses. No alien plant has been observed yet!)</div>
+  <div class="next-row"><button class="btn" data-go="t4">Next: Reflection Bar Graph →</button></div>
+</section>
+
+<!-- ================= TAB 4 ================= -->
+<section class="panel" id="t4" role="tabpanel">
+  <div class="section-head" style="margin-top:6px"><div>
+    <span class="kicker">Mission 4 · Flip the graph</span>
+    <h2>What percentage of light does chlorophyll reflect?</h2>
+    <p>Light that isn't absorbed is reflected or transmitted, and that's what reaches a telescope or your eye. Notice the extra <b>far-red / near-IR</b> bar: it's the key to detecting life on exoplanets. <b>Predict first</b>: drag the bars.</p>
+  </div>
+  <div class="seg" id="orgMode"><button data-m="plant" class="on">🌿 Land plant</button><button data-m="alga">🌊 Red alga</button><button data-m="bact">🟣 Purple bacterium</button></div></div>
+  <div class="bar-shell">
+    <div class="graph-card"><span class="bar-hint" id="barHint">↕ Drag bars to predict</span><svg id="barSvg" viewBox="0 0 820 470" role="img" aria-label="Bar graph of percent light reflected"></svg></div>
+    <div class="readout">
+      <div class="card" style="padding:16px">
+        <div style="font-size:.84rem;color:var(--ink2);margin-bottom:10px" id="orgDesc"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="revealBtn">Reveal model data ✨</button><button class="btn small" id="resetBars">Reset</button></div>
+        <div id="scoreBox" style="margin-top:14px;display:none"><div class="mono muted" style="font-size:.72rem;letter-spacing:.08em">PREDICTION ACCURACY</div><div class="score-ring" id="scoreVal">0%</div><div style="font-size:.85rem;color:var(--ink2)" id="scoreMsg"></div></div>
+      </div>
+      <div class="card" style="padding:16px">
+        <div style="font-weight:600;margin-bottom:10px">👁 Apparent color</div>
+        <div class="swatches"><div><div class="swatch" id="sw1"></div><div class="swlab">under the Sun</div></div><div><div class="swatch" id="sw2"></div><div class="swlab">under Proxima Cen*</div></div></div>
+        <p class="hint-line">*Raw color as a daylight-balanced camera would record it. Every object looks warmer under a red dwarf.</p>
+      </div>
+      <div class="card" style="padding:14px"><div style="font-weight:600;font-size:.9rem;margin-bottom:6px">🔗 Linked absorbance</div><svg id="miniAbs" viewBox="0 0 300 130" style="width:100%;height:auto"></svg><p class="hint-line" style="margin-top:4px">Hover or tap a bar: high absorbance ⇄ low reflection.</p></div>
+    </div>
+  </div>
+  <div class="big-idea" style="margin-top:20px"><span class="ico">🔭</span><div><b>The red edge: a biosignature.</b> Chlorophyll stops absorbing abruptly near 700 nm, and leaf tissue scatters near-infrared strongly, so a vegetated planet's reflectance <b>jumps</b> between red and near-IR. Astronomers plan to search exoplanet spectra for such an edge. Around a different star, life using different pigments could show its edge at a <b>different wavelength</b>.</div></div>
+  <div class="section-head"><div><span class="kicker">Mission 4 · Interpret</span><h2>Analyze the data</h2><p>Reveal the data for the organism each question names.</p></div><span class="pill" id="q4score">0 / 4 correct</span></div>
+  <div class="quiz" id="quiz4"></div>
+  <div class="next-row"><button class="btn" data-go="t5">Next: Design Alien Life →</button></div>
+</section>
+
+<!-- ================= TAB 5 ================= -->
+<section class="panel" id="t5" role="tabpanel">
+  <div class="section-head" style="margin-top:6px"><div>
+    <span class="kicker">Mission 5 · Model &amp; argue</span>
+    <h2>Evolve a photosynthesizer for each star</h2>
+    <p>Choose a star, then give your organism up to <b>3 pigments</b> (each costs protein and energy to build). Reach the capture goal for <b>all four stars</b>. Rule: your organism must keep <b>chlorophyll a</b>, because we want oxygen-producing life that could create a detectable O₂ atmosphere.</p>
+  </div></div>
+  <div class="legend"><span class="mono muted" style="font-size:.74rem;margin-right:4px">HOST STAR:</span><div class="starsel" id="starSel5"></div></div>
+  <div class="lab">
+    <div class="stack">
+      <div class="scene"><svg id="scene" viewBox="0 0 600 360"></svg><div class="vtoggle seg" id="viewMode"><button data-v="raw" class="on">Camera (raw)</button><button data-v="native">Native eye (adapted)</button></div></div>
+      <div class="graph-card" style="padding:10px"><svg id="labSpec" viewBox="0 0 600 220"></svg></div>
+    </div>
+    <div class="card">
+      <div id="starInfo" style="font-size:.9rem;color:var(--ink2);margin-bottom:12px"></div>
+      <div style="font-weight:600;margin-bottom:8px">Pigments <span class="muted" style="font-weight:500;font-size:.82rem">(max 3)</span></div>
+      <div class="pigpick" id="pigPick"></div>
+      <div class="capbox" style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="mono muted" style="font-size:.7rem;letter-spacing:.08em">PHOTONS CAPTURED</span><span class="mono" style="font-size:.8rem" id="goalTxt"></span></div>
+        <div class="big" id="labCap">0%</div><div class="meter"><i id="labBar"></i></div>
+      </div>
+      <div class="goal-row" id="goals"></div>
+      <div class="status" id="labStatus"></div>
+    </div>
+  </div>
+
+  <div class="section-head"><div><span class="kicker">Revisit your prediction</span><h2>Model vs. your Mission 1 idea</h2></div></div>
+  <div class="compare">
+    <div class="card"><b>Your prediction for Proxima b</b><div id="predShow" style="margin-top:10px"></div></div>
+    <div class="card"><b>What the model suggests</b><p style="margin:10px 0 0;color:var(--ink2);font-size:.95rem">Under a ~3,000 K star only ~3% of photons fall in 400–700 nm (vs. ~23% for the Sun). Organisms that absorb across the visible <i>and</i> near-IR capture far more photons, and reflect little visible light, so they would look <b>dark, nearly black</b> (or purple/red if they rely on IR pigments alone). Researchers at NASA (Kiang et al., 2007) reached similar hypotheses.</p></div>
+  </div>
+
+  <div class="section-head"><div><span class="kicker">Mission 5 · Scientific argument</span><h2>Claim · Evidence · Reasoning</h2><p>Question: <b>What color would photosynthetic organisms most likely be on a planet orbiting an M-dwarf star like Proxima Centauri, and why?</b></p></div></div>
+  <div class="cer">
+    <div class="step"><h4><span class="tag">C</span>Claim</h4><div class="opts" id="claimOpts">
+      <button class="opt" data-c="0">Green, like Earth plants, because chlorophyll is the only pigment that can drive photosynthesis.</button>
+      <button class="opt" data-c="1">Dark (near-black, possibly purple-tinged), because selection would favor pigments that absorb broadly across visible and near-infrared wavelengths, where most of the star's photons are, reflecting little visible light.</button>
+      <button class="opt" data-c="2">Bright blue, because cool red-dwarf stars emit mostly blue light.</button>
+    </div><div class="fb" id="claimFb"></div></div>
+    <div class="step"><h4><span class="tag">E</span>Evidence <span class="muted" style="font-family:var(--body);font-size:.82rem;font-weight:500">select all that are accurate AND support the claim</span></h4><div id="evList"></div><button class="btn small" id="checkEv">Check evidence</button><div class="fb" id="evFb"></div></div>
+    <div class="step"><h4><span class="tag">R</span>Reasoning</h4>
+      <p class="muted" style="font-size:.9rem">Explain the scientific principles that connect the evidence to the claim. Use: <b>wavelength, photon, energy, pigment, absorb, reflect, photosystem</b>, and address the trade-off for oxygen production.</p>
+      <textarea id="reasoning" rows="6" placeholder="A cool ~3,000 K red dwarf gives off most of its light as… Pigments in a photosystem absorb… Pigments absorbing near-IR would… However, near-IR photons carry less energy, so…"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn small" id="checkR">Check my vocabulary</button><button class="btn primary small" id="copyCER">📋 Copy my full CER</button></div>
+      <div class="fb" id="rFb"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Model notes:</b> Star light curves are simplified models based on each star's surface temperature, ignoring any planet's atmosphere. Pigment curves are smoothed teaching models with peaks at published wavelengths (chl a ≈ 430/662 nm; chl b ≈ 453/642; β-carotene ≈ 450/478; phycoerythrin ≈ 498/540/566; bacteriochlorophyll a in vivo ≈ 800/850–870; bacteriorhodopsin ≈ 568). "Photons captured" assumes a thick layer of pigment, counted over 350–1000 nm. Reflection bars come from the same model; real leaves reflect less visible light and ~50% of near-IR because of tissue scattering. Alien-pigment ideas follow N. Kiang et al., <i>Astrobiology</i> 7(1), 2007.</p>
+  <details><summary>Photo credits (Wikimedia Commons)</summary><ul>
+    <li>"Orion Head to Toe" · Rogelio Bernal Andreo · CC BY-SA 3.0</li>
+    <li>"Albireo through Celestron C8" · Topoignaz · CC BY-SA 4.0</li>
+    <li>"New shot of Proxima Centauri, our nearest neighbour" · ESA/Hubble &amp; NASA · CC BY 4.0</li>
+    <li>"Best image of Alpha Centauri A and B" · ESA/Hubble &amp; NASA · CC BY 4.0</li>
+    <li>"The Earth seen from Apollo 17" · NASA · Public domain</li>
+    <li>"Aerial view of San Francisco Bay Area salt ponds" · Daniel L. Lu · CC BY-SA 4.0</li>
+    <li>"Delicate red seaweed in Fiji" · Derek Keats · CC BY 2.0</li>
+    <li>"Winogradsky-Säule: Anoxygene phototrophe Bakterien" · Blu igel · CC BY-SA 4.0</li>
+  </ul></details>
+</div></footer>
+
+<div class="toast" id="toast"><span class="medal" id="toastIco">🏅</span><div><div class="t1" id="toastT1"></div><div class="t2" id="toastT2"></div></div></div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,attrs,t){const e=el("text",attrs,parent);e.textContent=t;return e;}
+const store={get(k,d){try{const v=localStorage.getItem("all_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("all_"+k,JSON.stringify(v))}catch(e){}}};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>n.toLocaleString("en-US");
+
+/* background starfield */
+(function(){const c=$("#stars"),x=c.getContext("2d");function draw(){c.width=innerWidth;c.height=innerHeight;x.clearRect(0,0,c.width,c.height);const cols=["#cfe0ff","#fff0c4","#ffc274","#ff8148","#ffffff"];for(let i=0;i<220;i++){x.globalAlpha=Math.random()*.6+.1;x.fillStyle=cols[i%5];x.beginPath();x.arc(Math.random()*c.width,Math.random()*c.height,Math.random()*1.2+.2,0,7);x.fill();}}draw();addEventListener("resize",draw);})();
+
+/* ================= SCIENCE MODEL ================= */
+const g=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2);
+const RAW={
+ a:x=>0.35*g(x,410,18)+1.0*g(x,430,11)+0.06*g(x,470,30)+0.09*g(x,578,12)+0.14*g(x,617,13)+0.92*g(x,662,10)+0.22*g(x,684,11)+0.015*g(x,550,200),
+ b:x=>0.3*g(x,432,18)+1.0*g(x,453,12)+0.07*g(x,480,25)+0.11*g(x,595,14)+0.42*g(x,642,10)+0.015*g(x,550,200),
+ c:x=>0.6*g(x,426,9)+1.0*g(x,450,12)+0.86*g(x,478,11)+0.2*g(x,455,35),
+ pe:x=>0.55*g(x,498,10)+0.85*g(x,540,13)+1.0*g(x,566,12)+0.08*g(x,370,25),
+ bchl:x=>0.6*g(x,375,16)+0.28*g(x,590,14)+0.72*g(x,800,10)+1.0*g(x,855,16)+0.05*g(x,600,150),
+ br:x=>1.0*g(x,568,38)+0.12*g(x,380,25)};
+const PIG={};
+const PMETA={a:["Chlorophyll a","#22c3a6"],b:["Chlorophyll b","#b5dc4f"],c:["Carotenoids","#ffa62b"],pe:["Phycoerythrin","#ff4f6e"],bchl:["Bacteriochl. a","#8f7bff"],br:["Bacteriorhodopsin","#e05cf0"]};
+for(const k in RAW){let m=0;for(let x=340;x<=1000;x++)m=Math.max(m,RAW[k](x));PIG[k]={f:x=>RAW[k](x)/m,name:PMETA[k][0],c:PMETA[k][1]};}
+const rawAct=x=>(0.18+0.62*PIG.a.f(x)+0.28*PIG.b.f(x)+0.32*PIG.c.f(x))/(1+Math.exp((x-688)/5));
+let mAct=0;for(let x=380;x<=760;x++)mAct=Math.max(mAct,rawAct(x));
+const act=x=>x<380?rawAct(380)/mAct*Math.max(0,(x-340)/40):rawAct(x)/mAct;
+PIG.act={f:act,name:"Action spectrum",c:"#e9ecff"};
+const K=4;
+const C2=1.4388e7;
+const photon=(T,x)=>Math.pow(x,-4)/(Math.exp(C2/(x*T))-1);
+const energy=(T,x)=>Math.pow(x,-5)/(Math.exp(C2/(x*T))-1);
+const STARS={
+ F:{T:6530,name:"Procyon A",type:"F-type",c:"#cfe0ff",goal:68,d:"11.5 light-years away · hotter and bluer than the Sun"},
+ G:{T:5772,name:"The Sun",type:"G-type",c:"#fff0c4",goal:65,d:"our star · light peaks in the visible"},
+ K:{T:4400,name:"61 Cygni A",type:"K-type",c:"#ffc274",goal:60,d:"11.4 light-years away · orange dwarf"},
+ M:{T:3042,name:"Proxima Centauri",type:"M-type",c:"#ff8148",goal:50,d:"4.2 light-years · red dwarf with planet Proxima b"}};
+function capture(set,T){let s=0,c=0;for(let x=350;x<=1000;x+=2){const n=photon(T,x);let A=0;for(const k of set)A+=PIG[k].f(x);s+=n*(1-Math.pow(10,-K*A));c+=n}return 100*s/c;}
+function parFrac(T){let a=0,b=0;for(let x=100;x<=5000;x+=2){const p=photon(T,x);b+=p;if(x>=400&&x<=700)a+=p}return 100*a/b;}
+
+/* --- color science: CIE 1931 (Wyman 2013 fit) --- */
+const gp=(x,m,s1,s2)=>{const t=(x-m)/(x<m?s1:s2);return Math.exp(-.5*t*t)};
+const xb=x=>1.056*gp(x,599.8,37.9,31)+0.362*gp(x,442,16,26.7)-0.065*gp(x,501.1,20.4,26.2);
+const yb=x=>0.821*gp(x,568.8,46.9,40.5)+0.286*gp(x,530.9,16.3,31.1);
+const zb=x=>1.217*gp(x,437,11.8,36)+0.681*gp(x,459,26,13.8);
+const gam=c=>{c=Math.max(0,c);return c<=.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-.055};
+function xyz2rgb(X,Y,Z){const r=3.2406*X-1.5372*Y-0.4986*Z,gg=-0.9689*X+1.8758*Y+0.0415*Z,b=0.0557*X-0.2040*Y+1.0570*Z;return [r,gg,b];}
+function toCss(lin,norm){let [r,gg,b]=lin;if(norm){const m=Math.max(r,gg,b);if(m>0){r/=m;gg/=m;b/=m}}return `rgb(${[r,gg,b].map(c=>Math.round(255*clamp(gam(c),0,1))).join(",")})`;}
+function specXYZ(fn){let X=0,Y=0,Z=0;for(let x=380;x<=750;x+=2){const s=fn(x);X+=s*xb(x);Y+=s*yb(x);Z+=s*zb(x)}return [X,Y,Z];}
+function starColor(T){const [X,Y,Z]=specXYZ(x=>energy(T,x));return toCss(xyz2rgb(X/Y,1,Z/Y),true);}
+// reflectance color under star T. mode raw = daylight camera (D65 white), native = von Kries adapted to star
+function surfColor(R,T,mode){const [Xw,Yw,Zw]=specXYZ(x=>energy(T,x));const [X,Y,Z]=specXYZ(x=>energy(T,x)*R(x));
+  let Xn=X/Yw,Yn=Y/Yw,Zn=Z/Yw;if(mode==="native"){Xn=X/Xw*0.9505;Yn=Y/Yw;Zn=Z/Zw*1.089;}return toCss(xyz2rgb(Xn*.92,Yn*.92,Zn*.92),false);}
+const reflFor=set=>x=>{let A=0;for(const k of set)A+=PIG[k].f(x);return Math.pow(10,-K*A)};
+function wl2rgb(w){let r=0,gg=0,b=0;if(w<380)w=380;if(w<440){r=-(w-440)/60;b=1}else if(w<490){gg=(w-440)/50;b=1}else if(w<510){gg=1;b=-(w-510)/20}else if(w<580){r=(w-510)/70;gg=1}else if(w<645){r=1;gg=-(w-645)/65}else{r=1}
+  let f=w<420?.3+.7*(w-380)/40:w>700?Math.max(.12,.3+.7*(780-w)/80):1;if(w>780)f=.12;return [r,gg,b].map(c=>Math.round(255*Math.pow(c*f,.8)));}
+const wlColor=w=>{const c=wl2rgb(w);return `rgb(${c[0]},${c[1]},${c[2]})`};
+function region(w){if(w<400)return "Near-UV";if(w<450)return "Violet";if(w<490)return "Blue";if(w<560)return "Green";if(w<590)return "Yellow";if(w<635)return "Orange";if(w<700)return "Red";if(w<750)return "Far-red";return "Near-infrared";}
+
+/* ================= PROGRESS ================= */
+const MISSIONS={t1:"Phenomenon logged",t2:"Photon physicist",t3:"Spectrum analyst",t4:"Biosignature hunter",t5:"Xenobiologist"};
+const MEDALS={t1:"🔭",t2:"⚛️",t3:"📈",t4:"🛰️",t5:"👽"};
+let done=store.get("done",{});
+Object.keys(MISSIONS).forEach(k=>{const p=document.createElement("div");p.className="pip";p.dataset.k=k;p.title=MISSIONS[k];$("#pips").appendChild(p)});
+function renderProgress(){let n=0;$$(".pip").forEach(p=>{const d=!!done[p.dataset.k];p.classList.toggle("done",d);if(d)n++});$("#progLabel").textContent=n+" / 5 missions";$$(".tab").forEach(t=>t.classList.toggle("complete",!!done[t.dataset.tab]));}
+function complete(k){if(done[k])return;done[k]=true;store.set("done",done);renderProgress();const n=Object.keys(done).length;toast(MEDALS[k],"Mission complete: "+MISSIONS[k],n===5?"All 5 missions done. Welcome to astrobiology! 🎉":(5-n)+" to go");confetti();}
+renderProgress();
+let tt;function toast(i,a,b){$("#toastIco").textContent=i;$("#toastT1").textContent=a;$("#toastT2").textContent=b;$("#toast").classList.add("show");clearTimeout(tt);tt=setTimeout(()=>$("#toast").classList.remove("show"),3800);}
+function confetti(){const cols=["#cfe0ff","#fff0c4","#ffc274","#ff8148","#22c3a6","#8f7bff","#ff4f6e"];for(let i=0;i<70;i++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=cols[i%cols.length];document.body.appendChild(c);c.animate([{transform:"translate(0,0) rotate(0)"},{transform:`translate(${(Math.random()-.5)*200}px,${innerHeight+40}px) rotate(${Math.random()*720}deg)`}],{duration:1800+Math.random()*1600,easing:"cubic-bezier(.2,.6,.4,1)"}).onfinish=()=>c.remove();}}
+
+/* ================= TABS ================= */
+function go(id){$$(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===id));const at=$(".tab.active");if(at)at.scrollIntoView({block:"nearest",inline:"center"});$$("section.panel").forEach(s=>s.classList.toggle("active",s.id===id));window.scrollTo({top:0,behavior:"smooth"});store.set("tab",id);
+  if(id==="t2"){drawBB();drawPS();}if(id==="t3")drawAbs();if(id==="t4")drawBars();if(id==="t5"){updateLab();showPred();}}
+$$(".tab").forEach(t=>t.addEventListener("click",()=>go(t.dataset.tab)));
+$$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+addEventListener("resize",()=>{});
+
+/* ================= TAB 1 ================= */
+const flipped=new Set(store.get("flipped",[]));
+function updFlip(){$("#flipCount").textContent=flipped.size+" / 6 investigated";}
+$$("#evGrid .flip").forEach((f,i)=>{const act=()=>{f.classList.toggle("flipped");flipped.add(i);store.set("flipped",[...flipped]);updFlip();checkT1();};f.addEventListener("click",act);f.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act();}});});
+updFlip();
+["notice","wonder","predWhy"].forEach(id=>{const t=$("#"+id);t.value=store.get(id,"");t.addEventListener("input",()=>store.set(id,t.value));});
+const PREDS=[["Green","#3ccf5a"],["Red / orange","#ff6a3d"],["Yellow","#ffd23f"],["Blue","#3b7bff"],["Purple","#a05cf0"],["Black / very dark","#222"]];
+let pred=store.get("pred",null),locked=store.get("locked",false);
+PREDS.forEach(([n,c])=>{const b=document.createElement("button");b.className="chip";b.style.setProperty("--glow",c);b.innerHTML=`<span class="dot" style="background:${c};border:1px solid #666"></span>${n}`;b.dataset.n=n;b.onclick=()=>{if(locked)return;pred=n;store.set("pred",pred);renderPred();};$("#predChips").appendChild(b);});
+function renderPred(){$$("#predChips .chip").forEach(c=>{c.classList.toggle("on",c.dataset.n===pred);c.disabled=locked});$("#lockPred").style.display=locked?"none":"";$("#lockedNote").style.display=locked?"block":"none";$("#predWhy").disabled=locked;}
+$("#lockPred").onclick=()=>{if(!pred){toast("🔮","Pick a color first","Then lock your prediction");return}locked=true;store.set("locked",true);renderPred();checkT1();};
+renderPred();
+function checkT1(){if(flipped.size>=6&&locked)complete("t1");}
+
+/* ================= TAB 2 ================= */
+const EM={radio:["📻","Radio waves","The longest wavelengths and lowest energy. Used for music, Wi-Fi and phone signals."],micro:["🍿","Microwaves","Used to heat food. Far too little energy to power photosynthesis."],ir:["🌡️","Infrared","Felt as heat. Some bacteria use near-infrared light (700–1,000 nm), but it carries too little energy for plant-style photosynthesis that releases oxygen."],vis:["🌈","Visible light (~400–700 nm)","The light our eyes see, and the range plants use for photosynthesis."],uv:["🕶️","Ultraviolet","More energy than visible light, enough to damage DNA (sunburn). Carotenoids help protect plants."],xray:["🦴","X-rays","High-energy waves that pass through soft tissue, used in medical imaging."],gamma:["☢️","Gamma rays","The shortest wavelengths and highest energy, from nuclear reactions."]};
+function showEM(k){$$(".em-seg").forEach(s=>s.classList.toggle("sel",s.dataset.k===k));const e=EM[k];$("#emInfo").innerHTML=`<div class="big">${e[0]}</div><div><h4 style="font-size:1.1rem">${e[1]}</h4><p style="margin:4px 0 0;color:var(--ink2)">${e[2]}</p></div>`;}
+$$(".em-seg").forEach(s=>s.onclick=()=>showEM(s.dataset.k));showEM("vis");
+
+/* Blackbody */
+const bbMode="E";
+const BB={W:820,H:400,l:56,r:20,t:20,b:58,x0:200,x1:2000};
+const bx=x=>BB.l+(x-BB.x0)/(BB.x1-BB.x0)*(BB.W-BB.l-BB.r),byy=y=>BB.t+(1-y)*(BB.H-BB.t-BB.b);
+function tName(T){if(T<3700)return "M-type red dwarf (e.g. Proxima Centauri)";if(T<5200)return "K-type orange dwarf (e.g. 61 Cygni A)";if(T<6000)return "G-type star, like the Sun";if(T<7500)return "F-type star (e.g. Procyon A)";return "A-type star (e.g. Sirius, 9,940 K)";}
+function drawBB(){const s=$("#bbSvg");s.innerHTML="";const T=+$("#temp").value;const fn=bbMode==="E"?energy:photon;
+  const defs=el("defs",{},s);const lg=el("linearGradient",{id:"vis",x1:0,x2:1},defs);for(let x=400;x<=700;x+=20)el("stop",{offset:(x-400)/300,"stop-color":wlColor(x)},lg);
+  const fl=el("linearGradient",{id:"bbfill",x1:0,x2:0,y1:0,y2:1},defs);el("stop",{offset:0,"stop-color":starColor(T),"stop-opacity":.45},fl);el("stop",{offset:1,"stop-color":starColor(T),"stop-opacity":0},fl);
+  el("rect",{x:bx(400),y:BB.t,width:bx(700)-bx(400),height:BB.H-BB.t-BB.b,fill:"url(#vis)",opacity:.16},s);
+  txt(s,{x:(bx(400)+bx(700))/2,y:BB.H-BB.b-10,fill:"#fff","font-size":12,"text-anchor":"middle","font-family":"JetBrains Mono","font-weight":700},"PAR");
+  const axg=el("g",{class:"axis"},s);
+  for(let x=200;x<=2000;x+=200){el("line",{x1:bx(x),x2:bx(x),y1:BB.t,y2:BB.H-BB.b,class:"gridline"},axg);txt(axg,{x:bx(x),y:BB.H-BB.b+18,"text-anchor":"middle"},x);}
+  el("line",{x1:BB.l,x2:BB.W-BB.r,y1:BB.H-BB.b,y2:BB.H-BB.b},axg);el("line",{x1:BB.l,x2:BB.l,y1:BB.t,y2:BB.H-BB.b},axg);
+  txt(s,{x:(BB.l+BB.W-BB.r)/2,y:BB.H-12,class:"axis-title","text-anchor":"middle"},"Wavelength (nm)");
+  txt(s,{x:-(BB.t+BB.H-BB.b)/2,y:18,class:"axis-title","text-anchor":"middle",transform:"rotate(-90)"},"Brightness of light (relative)");
+  // reference Sun curve, normalized to the Sun's peak; current normalized to its own peak
+  const norm=T0=>{let m=0;for(let x=200;x<=2000;x+=5)m=Math.max(m,fn(T0,x));return m};
+  const mS=norm(5772),mT=norm(T);
+  let d="",dS="";for(let x=200;x<=2000;x+=5){d+=(x===200?"M":"L")+bx(x).toFixed(1)+" "+byy(fn(T,x)/mT).toFixed(1);dS+=(x===200?"M":"L")+bx(x).toFixed(1)+" "+byy(fn(5772,x)/mS).toFixed(1);}
+  if(Math.abs(T-5772)>40)el("path",{d:dS,fill:"none",stroke:"#fff0c4","stroke-width":1.5,"stroke-dasharray":"5 5",opacity:.5},s);
+  el("path",{d:d+`L${bx(2000)} ${byy(0)} L${bx(200)} ${byy(0)}Z`,fill:"url(#bbfill)"},s);
+  el("path",{d,fill:"none",stroke:starColor(T),"stroke-width":3.5},s);
+  const pk=(bbMode==="E"?2.898e6:3.670e6)/T;if(pk<=2000){el("line",{x1:bx(pk),x2:bx(pk),y1:byy(1),y2:byy(0),stroke:"#fff","stroke-width":1.5,"stroke-dasharray":"3 4"},s);el("circle",{cx:bx(pk),cy:byy(1),r:6,fill:"#fff"},s);txt(s,{x:bx(pk)+(pk>1700?-10:10),y:byy(1)+4,fill:"#fff","font-size":13,"font-family":"JetBrains Mono","font-weight":700,"text-anchor":pk>1700?"end":"start"},"peak "+Math.round(pk)+" nm");}
+  if(Math.abs(T-5772)>40)txt(s,{x:BB.W-BB.r-6,y:BB.t+16,fill:"#fff0c4","font-size":11,"text-anchor":"end","font-family":"Inter",opacity:.7},"– – Sun (5,772 K) for comparison");
+  const sc=starColor(T);$("#starball").style.background=`radial-gradient(circle at 38% 35%,#fff,${sc} 45%,${sc} 70%,rgba(0,0,0,0) 72%)`;$("#starball").style.boxShadow=`0 0 60px ${sc}`;
+  $("#bbT").textContent=fmt(T)+" K";$("#bbName").textContent=tName(T);$("#bbPk").textContent=region(2.898e6/T);const pf=parFrac(T);$("#bbPar").textContent=pf.toFixed(0)+"%";$("#bbParBar").style.width=pf*2.5+"%";
+  $$("#bbPresets .sbtn").forEach(b=>b.classList.toggle("on",+b.dataset.t===T));}
+$("#temp").addEventListener("input",drawBB);
+Object.entries(STARS).forEach(([k,S])=>{const b=document.createElement("button");b.className="sbtn";b.dataset.t=S.T;b.style.setProperty("--c",S.c);b.innerHTML=`<i></i>${k}`;b.title=S.name;b.onclick=()=>{$("#temp").value=S.T;drawBB();};$("#bbPresets").appendChild(b);});
+
+/* Photosystem sim */
+const PSC=[["Blue 450",450],["Green 540",540],["Red 680",680],["Far-red 720",720],["IR 850",850]];
+let psW=450,psE=0,psR=0,psH=0,busy=false;
+PSC.forEach(([n,w],i)=>{const b=document.createElement("button");b.className="cbtn"+(i===0?" sel":"");b.textContent=n;b.style.background=w>760?"#5a1a1a":wlColor(w);if(w>700)b.style.color="#fff";b.style.setProperty("--g",wlColor(Math.min(w,700)));b.onclick=()=>{psW=w;$$("#psColors .cbtn").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");};$("#psColors").appendChild(b);});
+const RING=[];
+function drawPS(){const s=$("#psSvg");if(!s)return;s.innerHTML="";RING.length=0;
+  el("rect",{x:20,y:250,width:520,height:60,rx:20,fill:"rgba(120,180,255,.06)",stroke:"rgba(120,180,255,.2)"},s);
+  txt(s,{x:30,y:330,fill:"#8a93b5","font-size":11,"font-family":"Inter"},"thylakoid membrane");
+  const cx=280,cy=200;
+  [[150,"c",14],[110,"b",10],[70,"a",8]].forEach(([r,k,n])=>{el("circle",{cx,cy,r,fill:"none",stroke:PIG[k].c,"stroke-opacity":.18,"stroke-dasharray":"3 5"},s);for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(k==="b"?.2:0);const x=cx+r*Math.cos(a),y=cy+r*.62*Math.sin(a);const c=el("circle",{cx:x,cy:y,r:k==="c"?9:11,fill:PIG[k].c,opacity:.85,stroke:"#000","stroke-width":1},s);RING.push({k,x,y,c});}});
+  el("circle",{cx,cy,r:22,fill:"#0f3b33",stroke:"#3ee08f","stroke-width":2.5},s);
+  txt(s,{x:cx,y:cy+4,fill:"#fff","font-size":12,"text-anchor":"middle","font-family":"JetBrains Mono","font-weight":700},"P680");
+  el("rect",{x:cx+150,y:cy-118,width:96,height:30,rx:8,fill:"#1c2340",stroke:"#8a93b5"},s);txt(s,{x:cx+198,y:cy-99,fill:"#c7cde6","font-size":11,"text-anchor":"middle","font-family":"Inter"},"e⁻ acceptor");
+  [["Carotenoids","c",30],["Chl b","b",50],["Chl a","a",70]].forEach(([n,k,y])=>{el("circle",{cx:30,cy:y,r:6,fill:PIG[k].c},s);txt(s,{x:42,y:y+4,fill:"#c7cde6","font-size":12,"font-family":"Inter"},n);});
+  el("g",{id:"psFx"},s);}
+function psLog(h){$("#psLog").innerHTML=h;}
+function firePS(cb){if(busy)return;busy=true;const s=$("#psSvg"),fx=$("#psFx");const w=psW;const cx=280,cy=200;
+  // which pigment absorbs? choose by relative absorbance
+  const order=["c","b","a"];const probs=order.map(k=>PIG[k].f(w)*(k==="a"?1:.8));const tot=probs.reduce((a,b)=>a+b,0);const pAbs=1-Math.pow(10,-K*0.6*tot);
+  const absorbed=Math.random()<pAbs;let target;
+  if(absorbed){let r=Math.random()*tot,ki=0;for(;ki<3;ki++){r-=probs[ki];if(r<=0)break}const k=order[Math.min(ki,2)];const cand=RING.filter(p=>p.k===k);target=cand[Math.floor(Math.random()*cand.length)];}
+  const ph=el("circle",{cx:20,cy:20,r:7,fill:w>760?"#ff3a3a":wlColor(w)},fx);ph.style.filter=`drop-shadow(0 0 8px ${wlColor(Math.min(w,700))})`;
+  const tx=absorbed?target.x:cx+40,ty=absorbed?target.y:cy-20;
+  ph.animate([{transform:"translate(0,0)"},{transform:`translate(${tx-20}px,${ty-20}px)`}],{duration:600,fill:"forwards"}).onfinish=()=>{
+    if(!absorbed){ph.animate([{transform:`translate(${tx-20}px,${ty-20}px)`,opacity:1},{transform:`translate(${560}px,${-20}px)`,opacity:.2}],{duration:600,fill:"forwards"}).onfinish=()=>{ph.remove();psR++;upd();psLog(`<b style="color:var(--warn)">${w} nm photon not absorbed.</b> ${w===540?"Green falls in the gap between chlorophyll and carotenoid peaks, so it's reflected or transmitted.":w>=720?"Infrared light is beyond what chlorophyll absorbs. Bacteriochlorophyll could catch it.":"Unlucky: not every photon is caught."}`);busy=false;cb&&cb();};return;}
+    ph.remove();target.c.animate([{r:11,opacity:1},{r:18,opacity:1},{r:11,opacity:.85}],{duration:400});
+    // hop path: target -> (b) -> (a) -> center
+    const path=[target];const k0=target.k;if(k0==="c"){const b=RING.filter(p=>p.k==="b");path.push(b[Math.floor(Math.random()*b.length)]);}if(k0!=="a"){const a=RING.filter(p=>p.k==="a");path.push(a[Math.floor(Math.random()*a.length)]);}
+    const exc=el("circle",{cx:target.x,cy:target.y,r:6,fill:"#fff"},fx);exc.style.filter="drop-shadow(0 0 10px #fff)";
+    let i=0;const hop=()=>{const from=path[i],to=path[i+1]||{x:cx,y:cy};const a=exc.animate([{transform:"translate(0,0)"},{transform:`translate(${to.x-from.x}px,${to.y-from.y}px)`}],{duration:380,fill:"forwards"});
+      if(path[i+1]){const h=txt(fx,{x:(from.x+to.x)/2,y:(from.y+to.y)/2-6,fill:"#ff8a7a","font-size":10,"font-family":"JetBrains Mono","text-anchor":"middle"},"heat");h.animate([{opacity:1},{opacity:0,transform:"translateY(-14px)"}],{duration:700,fill:"forwards"}).onfinish=()=>h.remove();}
+      a.onfinish=()=>{exc.remove();i++;if(path[i]){const e2=el("circle",{cx:path[i].x,cy:path[i].y,r:6,fill:"#fff"},fx);e2.style.filter="drop-shadow(0 0 10px #fff)";exc.remove();Object.assign(exc,{});fxCur=e2;hopFrom(e2);}else arrive();};};
+    let fxCur=exc;function hopFrom(e2){const from=path[i],to=path[i+1]||{x:cx,y:cy};const a=e2.animate([{transform:"translate(0,0)"},{transform:`translate(${to.x-from.x}px,${to.y-from.y}px)`}],{duration:380,fill:"forwards"});a.onfinish=()=>{e2.remove();i++;if(path[i]){const e3=el("circle",{cx:path[i].x,cy:path[i].y,r:6,fill:"#fff"},fx);e3.style.filter="drop-shadow(0 0 10px #fff)";hopFrom(e3);}else arrive();};}
+    function arrive(){const e=el("circle",{cx,cy,r:6,fill:"#3ee08f"},fx);e.animate([{transform:"translate(0,0)"},{transform:`translate(${198}px,${-103}px)`}],{duration:500,fill:"forwards"}).onfinish=()=>e.remove();
+      psE++;psH+=path.length-1+(w<500?1:0);upd();psLog(`<b style="color:var(--good)">${w} nm photon absorbed by ${PIG[k0].name}.</b> Excitation hopped ${path.length-1} time${path.length===2?"":"s"} downhill (${path.map(p=>PIG[p.k].name.replace("Chlorophyll","Chl")).join(" → ")} → P680). P680* passed an electron to the primary acceptor. ${w<500?"Note: a blue photon's extra energy beyond 680 nm is lost as heat, so blue and red photons each excite one electron.":""}`);busy=false;cb&&cb();}
+    hop();
+  };}
+function upd(){$("#psE").textContent=psE;$("#psR").textContent=psR;$("#psH").textContent=psH;}
+$("#psFire").onclick=()=>firePS();
+$("#psAuto").onclick=()=>{let n=0;const nxt=()=>{if(n++<10)setTimeout(()=>firePS(nxt),60)};nxt();};
+drawPS();
+
+/* Quiz builder */
+function buildQuiz(box,qs,scoreEl,key,onAll){const st=store.get(key,{});
+  qs.forEach((q,qi)=>{const card=document.createElement("div");card.className="qcard";card.innerHTML=`<h4><span class="num">Q${qi+1}</span>${q.q}</h4><div class="opts"></div><div class="fb"></div>`;const opts=card.querySelector(".opts"),fb=card.querySelector(".fb");
+    q.o.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.innerHTML=o;b.onclick=()=>{if(q.gate&&!q.gate()){toast("🔒","Reveal the data first",q.gateMsg||"");return}ans(oi)};opts.appendChild(b);});
+    function ans(oi){const bs=opts.querySelectorAll(".opt");if(oi===q.a){bs.forEach(x=>x.disabled=true);bs[oi].classList.add("right");fb.innerHTML=`<b class="ok">Correct.</b> ${q.e}`;fb.classList.add("show");st[qi]="r";store.set(key,st);const n=Object.keys(st).length;scoreEl.textContent=n+" / "+qs.length+" correct";if(n===qs.length&&onAll)onAll();}else{bs[oi].classList.add("wrong");bs[oi].disabled=true;fb.innerHTML=`<b class="no">Not quite.</b> ${q.h}`;fb.classList.add("show");}}
+    if(st[qi])ans(q.a);box.appendChild(card);});
+  scoreEl.textContent=Object.keys(st).length+" / "+qs.length+" correct";}
+buildQuiz($("#quiz2"),[
+ {q:"Proxima Centauri is a cool (~3,000 K) red dwarf. Using the Star color explorer, where is most of its light?",o:["Blue light","Green light","Red light","Near-infrared light, which we can't see"],a:3,e:"Cooler stars give off light at longer wavelengths. Most of a red dwarf's light is near-infrared, beyond what chlorophyll can absorb.",h:"Set the slider to the M preset and look where the curve is highest."},
+ {q:"Which Earth pigment would be most useful for life on a planet orbiting a red dwarf?",o:["Chlorophyll b, because it absorbs blue light","Carotenoids, because they absorb blue-green light","Bacteriochlorophyll a, because it absorbs near-infrared light (~800–870 nm)","Phycoerythrin, because it absorbs green light"],a:2,e:"Bacteriochlorophyll absorbs near-infrared, exactly where a red dwarf gives off most of its light.",h:"Match the pigment's absorption to where the red dwarf's light is strongest."},
+ {q:"Why does excitation energy flow from carotenoids → chlorophyll b → chlorophyll a → P680 rather than in the reverse direction?",o:["Larger molecules pull energy toward them","Each successive pigment absorbs at a slightly longer wavelength (lower energy), so transfer is energetically downhill; a little energy is lost as heat at each step","The thylakoid membrane pumps energy inward using ATP","Electrons physically travel between antenna pigments"],a:1,e:"Resonance energy transfer moves excitation, not electrons, toward lower-energy pigments. The small heat loss makes the funnel effectively one-way. Only at the reaction center is an electron actually transferred.",h:"Compare the absorption peaks of each pigment: which absorbs the longest wavelength?"},
+ {q:"Emerson observed that far-red light (>690 nm) alone gives a low photosynthetic rate, but adding 650 nm light raised the rate above the sum of both alone. What does this support?",o:["Chlorophyll can't absorb far-red light at all","Two photosystems with different absorption properties operate in series (PSII and PSI)","Far-red light damages chloroplasts","Carotenoids are the main photosynthetic pigment"],a:1,e:"P700 (PSI) can use far-red light, but PSII (P680) needs shorter wavelengths. Maximum rate requires both photosystems to be excited: the Z-scheme.",h:"The enhancement only occurs when two wavelengths are combined. What does that imply about the number of light reactions?"}
+],$("#q2score"),"q2",()=>complete("t2"));
+
+/* ================= TAB 3 ================= */
+const AG={W:820,H:480,l:66,r:66,t:26,b:96,x0:350,x1:950};
+const ax=x=>AG.l+(x-AG.x0)/(AG.x1-AG.x0)*(AG.W-AG.l-AG.r),ay=y=>AG.t+(1-y/1.1)*(AG.H-AG.t-AG.b),ix=px=>AG.x0+(px-AG.l)/(AG.W-AG.l-AG.r)*(AG.x1-AG.x0);
+let show=store.get("show3",{a:true,b:true,c:true,pe:false,bchl:false,br:false,act:false}),star3=null,cursor=662,guide=0;
+["a","b","c","pe","bchl","br","act"].forEach(k=>{const b=document.createElement("button");b.className="lg"+(k==="act"?" dashed":"")+(show[k]?"":" off");b.style.setProperty("--c",PIG[k].c);b.innerHTML=`<i></i>${PIG[k].name}`;b.onclick=()=>{show[k]=!show[k];b.classList.toggle("off",!show[k]);store.set("show3",show);drawAbs();};$("#legend3").appendChild(b);});
+function starButtons(box,onPick,allowNone){if(allowNone){const b=document.createElement("button");b.className="sbtn on";b.dataset.k="";b.innerHTML="None";b.onclick=()=>pick("");box.appendChild(b);}
+  Object.entries(STARS).forEach(([k,S])=>{const b=document.createElement("button");b.className="sbtn";b.dataset.k=k;b.style.setProperty("--c",S.c);b.innerHTML=`<i></i>${k} · ${S.name}`;b.onclick=()=>pick(k);box.appendChild(b);});
+  function pick(k){box.querySelectorAll(".sbtn").forEach(x=>x.classList.toggle("on",x.dataset.k===k));onPick(k);}return pick;}
+starButtons($("#starSel3"),k=>{star3=k||null;drawAbs();},true);
+function pathFor(f){let d="";for(let x=AG.x0;x<=AG.x1;x+=2)d+=(x===AG.x0?"M":"L")+ax(x).toFixed(1)+" "+ay(f(x)).toFixed(1);return d;}
+function starNorm(T){let m=0;for(let x=AG.x0;x<=AG.x1;x+=2)m=Math.max(m,photon(T,x));return x=>photon(T,x)/m;}
+function drawAbs(){const s=$("#absSvg");if(!s)return;s.innerHTML="";
+  const defs=el("defs",{},s);const lg=el("linearGradient",{id:"spec3",x1:0,x2:1},defs);for(let x=350;x<=950;x+=10)el("stop",{offset:((x-350)/600).toFixed(3),"stop-color":x>760?"#2a0c0c":wlColor(x)},lg);
+  const flt=el("filter",{id:"glow",x:"-20%",y:"-20%",width:"140%",height:"140%"},defs);el("feGaussianBlur",{stdDeviation:2.5,result:"b"},flt);const fm=el("feMerge",{},flt);el("feMergeNode",{in:"b"},fm);el("feMergeNode",{in:"SourceGraphic"},fm);
+  // regions
+  el("rect",{x:ax(400),y:AG.t,width:ax(700)-ax(400),height:AG.H-AG.t-AG.b,fill:"#fff",opacity:.025},s);
+  txt(s,{x:ax(550),y:AG.t+14,fill:"#8a93b5","font-size":11,"text-anchor":"middle","font-family":"JetBrains Mono"},"VISIBLE / PAR");
+  txt(s,{x:ax(850),y:AG.t+14,fill:"#8a93b5","font-size":11,"text-anchor":"middle","font-family":"JetBrains Mono"},"NEAR-INFRARED");
+  if(guide===3){el("rect",{x:ax(500),y:AG.t,width:ax(600)-ax(500),height:AG.H-AG.t-AG.b,fill:"#22d36b",opacity:.1},s);el("rect",{x:ax(705),y:AG.t,width:ax(950)-ax(705),height:AG.H-AG.t-AG.b,fill:"#ff3a3a",opacity:.07},s);txt(s,{x:ax(550),y:AG.t+34,fill:"#7dffb0","font-size":13,"text-anchor":"middle","font-family":"Sora","font-weight":700},"green gap");txt(s,{x:ax(828),y:AG.t+34,fill:"#ff9a8a","font-size":13,"text-anchor":"middle","font-family":"Sora","font-weight":700},"NIR gap (for plants)");}
+  // star overlay
+  if(star3){const S=STARS[star3];const f=starNorm(S.T);const d=pathFor(x=>f(x)*1.0);const sg=el("linearGradient",{id:"sg",x1:0,x2:0,y1:0,y2:1},defs);el("stop",{offset:0,"stop-color":S.c,"stop-opacity":.32},sg);el("stop",{offset:1,"stop-color":S.c,"stop-opacity":.02},sg);
+    el("path",{d:d+`L${ax(AG.x1)} ${ay(0)} L${ax(AG.x0)} ${ay(0)}Z`,fill:"url(#sg)"},s);el("path",{d,fill:"none",stroke:S.c,"stroke-width":2,"stroke-dasharray":"2 4",opacity:.9},s);
+    const ra=el("g",{class:"axis"},s);for(let y=0;y<=1.0001;y+=.25)txt(ra,{x:AG.W-AG.r+8,y:ay(y)+4},y.toFixed(2));
+    txt(s,{x:AG.W-14,y:(AG.t+AG.H-AG.b)/2,class:"axis-title","text-anchor":"middle",transform:`rotate(90 ${AG.W-14} ${(AG.t+AG.H-AG.b)/2})`,fill:S.c},S.name+" light (relative)");}
+  const axg=el("g",{class:"axis"},s);
+  for(let y=0;y<=1.0001;y+=.2){el("line",{x1:AG.l,x2:AG.W-AG.r,y1:ay(y),y2:ay(y),class:"gridline"},axg);txt(axg,{x:AG.l-10,y:ay(y)+4,"text-anchor":"end"},y.toFixed(1));}
+  for(let x=350;x<=950;x+=50){el("line",{x1:ax(x),x2:ax(x),y1:AG.t,y2:AG.H-AG.b,class:"gridline"},axg);if(x%100===50||x===350||x===950||true)txt(axg,{x:ax(x),y:AG.H-AG.b+44,"text-anchor":"middle"},x);}
+  el("line",{x1:AG.l,x2:AG.W-AG.r,y1:AG.H-AG.b,y2:AG.H-AG.b},axg);el("line",{x1:AG.l,x2:AG.l,y1:AG.t,y2:AG.H-AG.b},axg);
+  el("rect",{x:AG.l,y:AG.H-AG.b+6,width:AG.W-AG.l-AG.r,height:20,rx:5,fill:"url(#spec3)"},s);
+  const xt=txt(s,{x:(AG.l+AG.W-AG.r)/2,y:AG.H-18,class:"axis-title","text-anchor":"middle"},"Wavelength, λ (nm): independent variable");
+  const yt=txt(s,{x:-(AG.t+AG.H-AG.b)/2,y:18,class:"axis-title","text-anchor":"middle",transform:"rotate(-90)"},"Relative absorbance: dependent variable");
+  if(guide===1){[xt,yt].forEach(t=>t.setAttribute("fill","#ffd27a"));el("rect",{x:AG.l,y:AG.H-AG.b,width:AG.W-AG.l-AG.r,height:AG.b-4,fill:"none",stroke:"#ffb347","stroke-width":2,"stroke-dasharray":"6 5",rx:8},s);el("rect",{x:2,y:AG.t,width:AG.l-6,height:AG.H-AG.t-AG.b,fill:"none",stroke:"#ffb347","stroke-width":2,"stroke-dasharray":"6 5",rx:8},s);}
+  ["br","bchl","pe","c","b","a"].forEach(k=>{if(!show[k])return;el("path",{d:pathFor(PIG[k].f),fill:"none",stroke:PIG[k].c,"stroke-width":3,filter:"url(#glow)","stroke-linejoin":"round"},s);});
+  if(show.act)el("path",{d:pathFor(act),fill:"none",stroke:"#e9ecff","stroke-width":2.4,"stroke-dasharray":"8 6",opacity:.9},s);
+  if(guide===2){[["a",430],["a",662],["b",453],["b",642],["c",450],["c",478],["pe",566],["bchl",855],["br",568]].forEach(([k,x])=>{if(!show[k])return;const y=ay(PIG[k].f(x));el("circle",{cx:ax(x),cy:y,r:7,fill:"none",stroke:"#fff","stroke-width":2},s);txt(s,{x:ax(x),y:y-12,fill:"#fff","font-size":11,"text-anchor":"middle","font-family":"JetBrains Mono","font-weight":700},x);});}
+  if(guide===4&&show.act&&show.a){el("rect",{x:ax(683),y:AG.t,width:ax(700)-ax(683),height:AG.H-AG.t-AG.b,fill:"#ff4f6e",opacity:.18},s);txt(s,{x:ax(700)+6,y:ay(.55),fill:"#ff9aaa","font-size":13,"font-family":"Sora","font-weight":700},"← red drop");}
+  const cx=ax(cursor);const cg=el("g",{},s);el("line",{x1:cx,x2:cx,y1:AG.t,y2:AG.H-AG.b+26,stroke:"#fff","stroke-width":1.6,"stroke-dasharray":"4 4"},cg);
+  Object.keys(show).forEach(k=>{if(!show[k])return;el("circle",{cx,cy:ay(PIG[k].f(cursor)),r:6,fill:k==="act"?"#03050c":PIG[k].c,stroke:k==="act"?"#e9ecff":"#03050c","stroke-width":2.5},cg);});
+  if(star3){const f=starNorm(STARS[star3].T);el("rect",{x:cx-5,y:ay(f(cursor))-5,width:10,height:10,fill:STARS[star3].c,transform:`rotate(45 ${cx} ${ay(f(cursor))})`},cg);}
+  el("rect",{x:cx-28,y:AG.H-AG.b+30,width:56,height:22,rx:7,fill:"#fff"},cg);txt(cg,{x:cx,y:AG.H-AG.b+45,"text-anchor":"middle","font-family":"JetBrains Mono","font-size":12,"font-weight":700,fill:"#000"},cursor+" nm");
+  el("rect",{x:AG.l,y:AG.t-12,width:AG.W-AG.l-AG.r,height:AG.H-AG.t-AG.b+70,fill:"transparent",style:"cursor:ew-resize"},s);
+  readout();}
+function readout(){$("#rdV").textContent=cursor+" nm";$("#rdN").textContent=region(cursor)+" light";const c=cursor>760?"#3a0e0e":wlColor(cursor);$("#rdSw").style.background=c;$("#rdSw").style.boxShadow=`0 0 26px ${c}`;
+  const box=$("#rdBars");box.innerHTML="";Object.keys(show).forEach(k=>{const v=PIG[k].f(cursor);const d=document.createElement("div");d.className="rbar"+(show[k]?"":" off");d.style.setProperty("--c",PIG[k].c);d.innerHTML=`<span>${k==="act"?"O₂ rate (action)":PIG[k].name}</span><span class="track"><i style="width:${v*100}%"></i></span><span class="val">${v.toFixed(2)}</span>`;box.appendChild(d);});
+  if(star3){const f=starNorm(STARS[star3].T);const d=document.createElement("div");d.className="rbar";d.style.setProperty("--c",STARS[star3].c);d.innerHTML=`<span>★ Star light</span><span class="track"><i style="width:${f(cursor)*100}%"></i></span><span class="val">${f(cursor).toFixed(2)}</span>`;box.appendChild(d);}
+  const set=["a","b","c","pe","bchl","br"].filter(k=>show[k]);
+  if(star3){const v=capture(set,STARS[star3].T);$("#capV").textContent=v.toFixed(0)+"%";$("#capBar").style.width=v+"%";$("#capTxt").innerHTML=set.length?`Pigments switched on (${set.map(k=>PIG[k].name).join(", ")}) absorb <b>${v.toFixed(0)}%</b> of ${STARS[star3].name}'s photons. Try other stars and pigment combinations.`:"Switch on at least one pigment.";}
+  else{$("#capV").textContent="—";$("#capBar").style.width="0";$("#capTxt").textContent="Choose a star overlay to calculate how many of its photons the switched-on pigments absorb together.";}}
+(function(){const s=$("#absSvg");let drag=false;const setC=e=>{const r=s.getBoundingClientRect();cursor=Math.round(clamp(ix((e.clientX-r.left)/r.width*AG.W),AG.x0,AG.x1));drawAbs();};
+  s.addEventListener("pointerdown",e=>{drag=true;s.setPointerCapture(e.pointerId);setC(e)});s.addEventListener("pointermove",e=>{if(drag)setC(e)});s.addEventListener("pointerup",()=>drag=false);s.addEventListener("pointercancel",()=>drag=false);
+  s.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();cursor=clamp(cursor+(e.key==="ArrowRight"?1:-1)*(e.shiftKey?10:1),AG.x0,AG.x1);drawAbs();}});})();
+const GUIDE={1:"<b>Independent variable (x):</b> wavelength of light in nm, chosen by the experimenter (a spectrophotometer scans it). <b>Dependent variable (y):</b> relative absorbance, how much light the pigment absorbs at that wavelength, scaled so each pigment's maximum = 1.0.",
+ 2:"<b>Peaks (λ<sub>max</sub>)</b> are the wavelengths each pigment absorbs best. Chl a: 430 &amp; 662 nm; Chl b: 453 &amp; 642; carotenoids: 450 &amp; 478; phycoerythrin: ~566; bacteriochlorophyll a: ~855 (near-IR); bacteriorhodopsin: ~568. Switch more pigments on in the legend.",
+ 3:"<b>Gaps</b> are wavelengths no pigment absorbs well. Land plants leave a <b>green gap</b> (500–600 nm) and an <b>NIR gap</b> (>700 nm). Phycoerythrin fills the green gap in red algae; bacteriochlorophyll fills the NIR gap in purple bacteria. Add a star overlay: which gap holds the most photons for an M dwarf?",
+ 4:"<b>Absorption ≠ use.</b> The action spectrum (dashed) measures photosynthetic rate (e.g. O₂ released) at each wavelength. It tracks the combined pigments, evidence that accessory pigments' energy is used. But above ~685 nm the rate collapses faster than chl a absorbance: the <b>red drop</b>, because PSII can't be driven by far-red photons alone."};
+$$(".gstep").forEach(b=>b.onclick=()=>{const n=+b.dataset.g;guide=guide===n?0:n;$$(".gstep").forEach(x=>x.classList.toggle("on",+x.dataset.g===guide));$("#guideTxt").innerHTML=guide?GUIDE[n]:"Tap a step to highlight that part of the graph.";if(guide===4&&!show.act){show.act=true;$$("#legend3 .lg")[6].classList.remove("off");}if(guide===2||guide===3){["pe","bchl","br"].forEach((k,i)=>{if(!show[k]){show[k]=true;$$("#legend3 .lg")[3+i].classList.remove("off");}});}drawAbs();});
+const CH=[
+ {q:"Find chlorophyll a's <b>red absorption peak</b>.",ok:x=>Math.abs(x-662)<=5,hint:x=>x<640?"Move right into the red region (635–700 nm).":"Close. Find the very top of the teal curve's red peak."},
+ {q:"Find the <b>red drop</b>: a wavelength where chlorophyll a absorbance is still ≥ 0.10 but the action spectrum (O₂ rate) is below 0.15.",ok:x=>show.act&&PIG.a.f(x)>=0.1&&act(x)<0.15,hint:x=>!show.act?"Turn on the dashed Action spectrum line first.":`At ${x} nm: chl a ${PIG.a.f(x).toFixed(2)}, O₂ rate ${act(x).toFixed(2)}. Look just beyond the red peak, ~685–700 nm.`},
+ {q:"Find a wavelength where <b>phycoerythrin absorbs > 0.8</b> but <b>chlorophyll a < 0.1</b>, i.e. where red algae fill chlorophyll's green gap.",ok:x=>PIG.pe.f(x)>0.8&&PIG.a.f(x)<0.1,hint:x=>`At ${x} nm: phycoerythrin ${PIG.pe.f(x).toFixed(2)}, chl a ${PIG.a.f(x).toFixed(2)}. Turn on phycoerythrin and search 520–580 nm.`},
+ {q:"Find <b>bacteriochlorophyll a's</b> strongest absorption peak.",ok:x=>Math.abs(x-855)<=8,hint:x=>x<780?"It's beyond the visible range, in the near-infrared.":"Turn on Bacteriochl. a and find the tallest point."},
+ {q:"Overlay the <b>Sun (G)</b>. Find where the Sun's <b>light</b> (dotted curve) is highest on this graph (~±15 nm). Which pigment's peak is nearby?",ok:x=>star3==="G"&&Math.abs(x-636)<=15,hint:x=>star3!=="G"?"Select the G · The Sun star overlay first.":"Follow the dotted star curve to its top (the diamond marker on the cursor shows flux)."},
+ {q:"Overlay <b>Proxima Centauri (M)</b>. Find a wavelength where its light is > 0.8, chlorophyll a absorbs < 0.05, but bacteriochlorophyll a absorbs > 0.5.",ok:x=>star3==="M"&&starNorm(STARS.M.T)(x)>0.8&&PIG.a.f(x)<0.05&&PIG.bchl.f(x)>0.5,hint:x=>star3!=="M"?"Select the M · Proxima Centauri overlay first.":`At ${x} nm: star light ${starNorm(STARS.M.T)(x).toFixed(2)}, chl a ${PIG.a.f(x).toFixed(2)}, bchl ${PIG.bchl.f(x).toFixed(2)}. Search the near-IR.`}];
+let solved=store.get("ch",[]);
+CH.forEach((c,i)=>{const d=document.createElement("div");d.className="challenge"+(solved.includes(i)?" solved":"");d.innerHTML=`<div class="badge">${solved.includes(i)?"✓":i+1}</div><div><div>${c.q}</div><div class="msg"></div></div><button class="btn small">Check</button>`;
+  d.querySelector("button").onclick=()=>{const m=d.querySelector(".msg");if(c.ok(cursor)){d.classList.add("solved");d.querySelector(".badge").textContent="✓";m.innerHTML=`<span style="color:var(--good)">✓ Correct at ${cursor} nm.${i===4?" Chlorophyll a's red peak (662 nm) sits near the Sun's photon peak, maximizing photons captured per pigment.":""}</span>`;if(!solved.includes(i)){solved.push(i);store.set("ch",solved);}updCh();}else m.innerHTML=`<span style="color:var(--warn)">Cursor at ${cursor} nm. ${c.hint(cursor)}</span>`;};$("#challenges").appendChild(d);});
+let matched=store.get("matched",false);
+function updCh(){$("#chScore").textContent=solved.length+" / 6 solved";if(solved.length>=5&&matched)complete("t3");else if(solved.length>=5&&!matched&&!updCh.told){updCh.told=1;toast("🪴","Challenges done!","Finish the alien plant match-up to complete Mission 3");}}
+/* --- Alien plant match-up --- */
+const sig=(x,m,w)=>1/(1+Math.exp(-(x-m)/w));
+let mG=0;for(let x=380;x<=760;x++)mG=Math.max(mG,0.75*PIG.a.f(x)+0.35*PIG.b.f(x));
+const MATCH=[
+ {k:"F",ans:"orange",f:x=>0.95*(1-sig(x,568,7))+0.03,why:"This plant absorbs violet through yellow-green, where a hot F star's light is strongest, and reflects orange-red light, so it looks <b>orange</b>."},
+ {k:"G",ans:"green",f:x=>(0.75*PIG.a.f(x)+0.35*PIG.b.f(x))/mG*0.95+0.02,why:"Absorbs blue and red but not green, so it looks <b>green</b>. These are Earth's plants! Curiously, they don't absorb the very brightest part of sunlight (green). Scientists still debate why."},
+ {k:"K",ans:"blue",f:x=>0.95*sig(x,497,7)+0.03,why:"Absorbs green through red, where an orange K star's light is strongest, and reflects only violet-blue light, so it looks <b>blue</b>."},
+ {k:"M",ans:"black",f:x=>0.93+0.015*Math.sin(x/23),why:"Under a dim red dwarf, visible light is scarce, so this plant absorbs <i>all</i> of it. Almost nothing is reflected, so it looks <b>black</b>. It would also need near-infrared pigments."}];
+const PLANTS=[["green","Green","#3ccf5a"],["orange","Orange","#ff8a2a"],["blue","Blue","#3b7bff"],["black","Black","#141418"],["white","White","#f2f2f2"],["purple","Purple","#a05cf0"]];
+const plantSvg=c=>`<svg viewBox="0 0 48 48"><path d="M24 44V20" stroke="#6b8f5a" stroke-width="3" stroke-linecap="round"/><path d="M24 30C14 30 8 22 8 14c9 0 16 6 16 16Z" fill="${c}" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M24 24c0-10 7-17 17-17 0 10-7 17-17 17Z" fill="${c}" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/></svg>`;
+let mPick=null,mPlace=store.get("mPlace",{F:null,G:null,K:null,M:null});
+function drawMatch(){const bank=$("#plantBank");bank.innerHTML="";const used=Object.values(mPlace);
+  PLANTS.forEach(([id,n,c])=>{const b=document.createElement("button");b.className="plant"+(mPick===id?" sel":"")+(used.includes(id)?" used":"");b.innerHTML=plantSvg(c)+n;b.onclick=()=>{mPick=mPick===id?null:id;drawMatch();};bank.appendChild(b);});
+  const rows=$("#matchRows");rows.innerHTML="";
+  MATCH.forEach(m=>{const S=STARS[m.k];const r=document.createElement("div");r.className="mrow";r.dataset.k=m.k;
+    const pid=mPlace[m.k],P=PLANTS.find(p=>p[0]===pid);
+    r.innerHTML=`<div class="mstar"><div class="ball" style="background:radial-gradient(circle at 38% 35%,#fff,${starColor(S.T)} 50%,${starColor(S.T)});box-shadow:0 0 22px ${starColor(S.T)}"></div><div><b style="color:${S.c}">${S.type} star</b><span>${S.name} · ${fmt(S.T)} K</span></div></div><svg class="mspec" viewBox="0 0 520 166"></svg><button class="slot${P?" filled":""}">${P?plantSvg(P[2])+P[1]:"Tap a plant,<br>then tap here"}</button><div class="mfb"></div>`;
+    const sv=r.querySelector("svg.mspec");drawMSpec(sv,m,S);
+    r.querySelector(".slot").onclick=()=>{if(mPick){for(const k in mPlace)if(mPlace[k]===mPick)mPlace[k]=null;mPlace[m.k]=mPick;mPick=null;}else if(mPlace[m.k]){mPlace[m.k]=null;}else{toast("🌱","Pick a plant first","Tap a plant in the bank, then tap this box");return}store.set("mPlace",mPlace);drawMatch();};
+    rows.appendChild(r);});
+  $("#mScore").textContent=(matched?4:0)+" / 4 matched";if(matched)showMatchResults();}
+function drawMSpec(sv,m,S){const L=34,R=510,T=10,B=112;const mx=x=>L+(x-380)/380*(R-L),my=y=>T+(1-y)*(B-T);
+  const id="mg"+m.k;const defs=el("defs",{},sv);const lg=el("linearGradient",{id,x1:0,x2:1},defs);for(let x=380;x<=760;x+=20)el("stop",{offset:(x-380)/380,"stop-color":x>720?"#3a0c0c":wlColor(x)},lg);
+  let mxE=0;for(let x=380;x<=760;x+=4)mxE=Math.max(mxE,energy(S.T,x));
+  let d="";for(let x=380;x<=760;x+=4)d+=(x===380?"M":"L")+mx(x).toFixed(1)+" "+my(energy(S.T,x)/mxE*0.95).toFixed(1);
+  el("path",{d:d+`L${mx(760)} ${my(0)} L${mx(380)} ${my(0)}Z`,fill:S.c,opacity:.16},sv);el("path",{d,fill:"none",stroke:S.c,"stroke-width":1.5,"stroke-dasharray":"3 4",opacity:.8},sv);
+  let d2="";for(let x=380;x<=760;x+=2)d2+=(x===380?"M":"L")+mx(x).toFixed(1)+" "+my(Math.min(1,m.f(x))).toFixed(1);
+  el("path",{d:d2,fill:"none",stroke:"#fff","stroke-width":3,"stroke-linejoin":"round"},sv);
+  el("line",{x1:L,x2:R,y1:B,y2:B,stroke:"rgba(255,255,255,.3)"},sv);el("line",{x1:L,x2:L,y1:T,y2:B,stroke:"rgba(255,255,255,.3)"},sv);
+  el("rect",{x:L,y:B+4,width:R-L,height:10,rx:3,fill:`url(#${id})`},sv);
+  [400,500,600,700].forEach(x=>txt(sv,{x:mx(x),y:B+30,fill:"#8a93b5","font-size":11,"text-anchor":"middle","font-family":"JetBrains Mono"},x));
+  txt(sv,{x:-(T+B)/2,y:12,fill:"#8a93b5","font-size":10,"text-anchor":"middle","font-family":"Inter",transform:"rotate(-90)"},"absorbance");
+  txt(sv,{x:R,y:B+46,fill:"#8a93b5","font-size":10,"text-anchor":"end","font-family":"Inter"},"wavelength (nm)");
+  txt(sv,{x:L,y:B+46,fill:"#fff","font-size":10,"font-family":"Inter"},"— plant absorbance");
+  txt(sv,{x:L+110,y:B+46,fill:S.c,"font-size":10,"font-family":"Inter"},"▒ star's light");}
+function showMatchResults(){$$("#matchRows .mrow").forEach(r=>{const m=MATCH.find(x=>x.k===r.dataset.k);const ok=mPlace[m.k]===m.ans;r.classList.toggle("ok",ok);r.classList.toggle("no",!ok);const fb=r.querySelector(".mfb");fb.classList.add("show");fb.innerHTML=ok?"✅ "+m.why:mPlace[m.k]?"❌ Not quite. Find where the white absorbance line is <b>low</b>: those colors are reflected, and they set the plant's color.":"Place a plant here.";});}
+$("#checkMatch").onclick=()=>{const filled=Object.values(mPlace).filter(Boolean).length;if(filled<4){toast("🪴","Fill all four rows first",filled+" / 4 placed");return}
+  showMatchResults();const n=MATCH.filter(m=>mPlace[m.k]===m.ans).length;$("#mScore").textContent=n+" / 4 matched";
+  if(n===4){if(!matched){matched=true;store.set("matched",true);toast("🪐","All four alien plants matched!",solved.length>=5?"":"Now finish the graph challenges above");}$("#matchWrap").style.display="block";updCh();}};
+$("#resetMatch").onclick=()=>{mPlace={F:null,G:null,K:null,M:null};store.set("mPlace",mPlace);mPick=null;drawMatch();if(!matched)$("#mScore").textContent="0 / 4 matched";};
+drawMatch();if(matched)$("#matchWrap").style.display="block";
+updCh();
+
+/* ================= TAB 4 ================= */
+const spxRaw=x=>0.75*g(x,465,13)+1.0*g(x,493,14)+0.85*g(x,528,14)+0.25*g(x,500,40);let mSpx=0;for(let x=380;x<=700;x++)mSpx=Math.max(mSpx,spxRaw(x));PIG.spx={f:x=>spxRaw(x)/mSpx,name:"Spirilloxanthin",c:"#d0507a"};
+const BANDS=[{n:"Violet",a:400,b:450,c:"#8a3cff"},{n:"Blue",a:450,b:490,c:"#2f6bff"},{n:"Green",a:490,b:560,c:"#22d36b"},{n:"Yellow",a:560,b:590,c:"#ffe32b"},{n:"Orange",a:590,b:635,c:"#ff8a1c"},{n:"Red",a:635,b:700,c:"#ff2d2d"},{n:"Far-red/NIR",a:700,b:800,c:"#8a2a3a"}];
+const ORG={plant:{set:["a","b","c"],d:"<b>Land plant:</b> chlorophyll a + b + carotenoids."},alga:{set:["a","c","pe"],d:"<b>Red alga:</b> chlorophyll a + carotenoids + phycoerythrin (no chl b)."},bact:{set:["bchl","spx"],d:"<b>Purple bacterium:</b> bacteriochlorophyll a + spirilloxanthin (a purple-bacterial carotenoid absorbing ~460–530 nm). Anoxygenic."}};
+const bandR=(set,B)=>{const R=reflFor(set);let s=0,c=0;for(let x=B.a;x<B.b;x++){s+=R(x);c++}return Math.round(100*s/c)};
+const REFL={};for(const k in ORG)REFL[k]=BANDS.map(B=>bandR(ORG[k].set,B));
+let org="plant",rev=store.get("rev",{plant:false,alga:false,bact:false}),predB=store.get("predB",{plant:Array(7).fill(50),alga:Array(7).fill(50),bact:Array(7).fill(50)}),hov=-1,animT;
+const shown={};for(const k in ORG)shown[k]=rev[k]?REFL[k].slice():predB[k].slice();
+const BG={W:820,H:470,l:66,r:20,t:30,b:80};const byb=v=>BG.t+(1-v/100)*(BG.H-BG.t-BG.b);const bw=()=>(BG.W-BG.l-BG.r)/7;
+function drawBars(){const s=$("#barSvg");if(!s)return;s.innerHTML="";const defs=el("defs",{},s);
+  BANDS.forEach((B,i)=>{const gr=el("linearGradient",{id:"bb"+i,x1:0,x2:0,y1:0,y2:1},defs);el("stop",{offset:0,"stop-color":i===6?"#c0405a":B.c},gr);el("stop",{offset:1,"stop-color":B.c,"stop-opacity":.45},gr);});
+  const flt=el("filter",{id:"bgl",x:"-30%",y:"-30%",width:"160%",height:"160%"},defs);el("feGaussianBlur",{stdDeviation:6,result:"b"},flt);const fm=el("feMerge",{},flt);el("feMergeNode",{in:"b"},fm);el("feMergeNode",{in:"SourceGraphic"},fm);
+  const axg=el("g",{class:"axis"},s);for(let v=0;v<=100;v+=20){el("line",{x1:BG.l,x2:BG.W-BG.r,y1:byb(v),y2:byb(v),class:"gridline"},axg);txt(axg,{x:BG.l-10,y:byb(v)+4,"text-anchor":"end"},v);}
+  el("line",{x1:BG.l,x2:BG.W-BG.r,y1:byb(0),y2:byb(0)},axg);el("line",{x1:BG.l,x2:BG.l,y1:BG.t,y2:byb(0)},axg);
+  el("line",{x1:BG.l+6*bw(),x2:BG.l+6*bw(),y1:BG.t,y2:byb(0)+44,stroke:"rgba(255,255,255,.25)","stroke-dasharray":"4 4"},s);
+  txt(s,{x:BG.l+6.5*bw(),y:BG.t-10,fill:"#8a93b5","font-size":11,"text-anchor":"middle","font-family":"JetBrains Mono"},"invisible to us");
+  txt(s,{x:-(BG.t+byb(0))/2,y:18,class:"axis-title","text-anchor":"middle",transform:"rotate(-90)"},"Light reflected (%)");
+  txt(s,{x:(BG.l+BG.W-BG.r)/2,y:BG.H-10,class:"axis-title","text-anchor":"middle"},"Wavelength band (nm)");
+  const W=bw(),rv=rev[org];
+  BANDS.forEach((B,i)=>{const x=BG.l+i*W+W*.16,w=W*.68,v=shown[org][i];const g0=el("g",{},s);
+    if(hov===i)el("rect",{x:BG.l+i*W+2,y:BG.t,width:W-4,height:byb(0)-BG.t,fill:"#fff",opacity:.04,rx:8},g0);
+    el("rect",{x,y:byb(v),width:w,height:Math.max(0,byb(0)-byb(v)),rx:8,fill:`url(#bb${i})`,filter:rv?"url(#bgl)":"",opacity:rv?1:.8},g0);
+    if(!rv)el("rect",{x:x+w/2-16,y:byb(v)-7,width:32,height:10,rx:5,fill:"#fff",opacity:.9},g0);
+    if(rv)el("line",{x1:x-4,x2:x+w+4,y1:byb(predB[org][i]),y2:byb(predB[org][i]),stroke:"#fff","stroke-width":2.5,"stroke-dasharray":"5 4"},g0);
+    txt(g0,{x:x+w/2,y:byb(v)-14,"text-anchor":"middle",fill:"#fff","font-family":"JetBrains Mono","font-weight":700,"font-size":14},Math.round(v)+"%");
+    txt(g0,{x:x+w/2,y:byb(0)+22,"text-anchor":"middle",fill:i===6?"#ff7a8a":B.c,"font-family":"Sora","font-weight":700,"font-size":i===6?12:14},B.n);
+    txt(g0,{x:x+w/2,y:byb(0)+40,"text-anchor":"middle",fill:"#8a93b5","font-family":"JetBrains Mono","font-size":11},B.a+"–"+B.b);});
+  if(rv){const lg=el("g",{transform:`translate(${BG.l+14},${BG.t-10})`},s);el("line",{x1:0,x2:24,y1:0,y2:0,stroke:"#fff","stroke-width":2.5,"stroke-dasharray":"5 4"},lg);txt(lg,{x:30,y:4,fill:"#c7cde6","font-size":12,"font-family":"Inter"},"= your prediction");}
+  $("#barHint").style.display=rv?"none":"";$("#orgDesc").innerHTML=ORG[org].d;
+  // swatches
+  const R=rv?reflFor(ORG[org].set):(x=>{for(let i=0;i<7;i++)if(x<BANDS[i].b||i===6)return shown[org][i]/100});
+  [["#sw1",5772],["#sw2",3042]].forEach(([id,T])=>{const c=surfColor(R,T,"raw");$(id).style.background=`radial-gradient(circle at 50% 40%,${c},#000 140%)`;$(id).innerHTML=`<svg viewBox="0 0 100 100"><path d="M18 82C18 40 42 16 86 14 84 58 60 82 18 82Z" fill="${c}" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/><path d="M18 82 64 36" stroke="rgba(255,255,255,.6)" stroke-width="2.5"/></svg>`;});
+  drawMini();}
+(function(){const s=$("#barSvg");let drag=-1;const idx=e=>{const r=s.getBoundingClientRect();return clamp(Math.floor(((e.clientX-r.left)/r.width*BG.W-BG.l)/bw()),0,6)};const val=e=>{const r=s.getBoundingClientRect();return Math.round(clamp((1-((e.clientY-r.top)/r.height*BG.H-BG.t)/(BG.H-BG.t-BG.b))*100,0,100))};
+  s.addEventListener("pointerdown",e=>{const i=idx(e);hov=i;if(rev[org]){drawBars();return}drag=i;s.setPointerCapture(e.pointerId);predB[org][i]=val(e);shown[org][i]=predB[org][i];drawBars();});
+  s.addEventListener("pointermove",e=>{if(drag>=0){predB[org][drag]=val(e);shown[org][drag]=predB[org][drag];drawBars();}else{const i=idx(e);if(i!==hov){hov=i;drawBars();}}});
+  const end=()=>{if(drag>=0)store.set("predB",predB);drag=-1};s.addEventListener("pointerup",end);s.addEventListener("pointercancel",end);s.addEventListener("pointerleave",()=>{if(drag<0){hov=-1;drawBars();}});})();
+function animTo(t){const from=shown[org].slice(),t0=performance.now(),o=org;cancelAnimationFrame(animT);const step=n=>{const p=Math.min(1,(n-t0)/1100),e=1-Math.pow(1-p,3);shown[o]=from.map((f,i)=>f+(t[i]-f)*e);if(o===org)drawBars();if(p<1)animT=requestAnimationFrame(step);};animT=requestAnimationFrame(step);}
+function showScore(){if(!rev[org]){$("#scoreBox").style.display="none";return}const err=REFL[org].reduce((s,v,i)=>s+Math.abs(v-predB[org][i]),0)/7;const sc=Math.max(0,Math.round(100-err*1.4));$("#scoreBox").style.display="block";$("#scoreVal").textContent=sc+"%";$("#scoreVal").style.color=sc>=75?"var(--good)":sc>=50?"var(--warn)":"var(--bad)";
+  $("#scoreMsg").innerHTML={plant:"Key pattern: low violet/blue and red, highest reflection in green, and a <b>big jump in the far-red/NIR</b> (the red edge).",alga:"Phycoerythrin absorbs the green-yellow light chlorophyll misses, so reflection shifts toward <b>red</b>.",bact:"Bacteriochlorophyll absorbs NIR and ~590 nm, and spirilloxanthin absorbs blue-green, so mainly <b>violet + red</b> are reflected, and it looks <b>purple</b>. No red edge at 700 nm!"}[org];}
+$("#revealBtn").onclick=()=>{rev[org]=true;store.set("rev",rev);animTo(REFL[org]);showScore();$("#revealBtn").disabled=true;};
+$("#resetBars").onclick=()=>{predB[org]=Array(7).fill(50);rev[org]=false;store.set("predB",predB);store.set("rev",rev);shown[org]=predB[org].slice();$("#revealBtn").disabled=false;showScore();drawBars();};
+$$("#orgMode button").forEach(b=>b.onclick=()=>{$$("#orgMode button").forEach(x=>x.classList.remove("on"));b.classList.add("on");org=b.dataset.m;$("#revealBtn").disabled=rev[org];showScore();drawBars();});
+function drawMini(){const s=$("#miniAbs");s.innerHTML="";const L=10,R=290,T=8,Bm=106;const mx=x=>L+(x-400)/400*(R-L),my=y=>T+(1-y)*(Bm-T);
+  const defs=el("defs",{},s);const lg=el("linearGradient",{id:"ms",x1:0,x2:1},defs);for(let x=400;x<=800;x+=20)el("stop",{offset:(x-400)/400,"stop-color":x>760?"#2a0c0c":wlColor(x)},lg);
+  if(hov>=0){const B=BANDS[hov];el("rect",{x:mx(B.a),y:T,width:mx(B.b)-mx(B.a),height:Bm-T,fill:B.c,opacity:.22},s);}
+  const set=ORG[org].set;const f=x=>Math.min(1,set.reduce((a,k)=>a+PIG[k].f(x),0));let d="";for(let x=400;x<=800;x+=2)d+=(x===400?"M":"L")+mx(x).toFixed(1)+" "+my(f(x)).toFixed(1);
+  el("path",{d,fill:"none",stroke:"#ffb347","stroke-width":2.5},s);el("rect",{x:L,y:Bm+4,width:R-L,height:8,rx:3,fill:"url(#ms)"},s);
+  txt(s,{x:R,y:T+10,"text-anchor":"end",fill:"#8a93b5","font-size":10,"font-family":"Inter"},"combined absorbance (400–800 nm)");}
+buildQuiz($("#quiz4"),[
+ {q:"<b>Land plant:</b> which visible band has the highest reflectance, and why?",o:["Red, because chlorophyll's red peak reflects red","Green, because it falls in the gap between chlorophyll's blue and red absorption peaks","Violet, because it has the most energy","All visible bands are reflected equally"],a:1,gate:()=>rev.plant,gateMsg:"Reveal the Land plant data",e:`Green ≈ ${REFL.plant[2]}%. Unabsorbed green is reflected, so plants look green.`,h:"Find the tallest visible bar, then check the absorption spectrum at those wavelengths."},
+ {q:"<b>Land plant:</b> compare the Red (635–700) and Far-red/NIR (700–800) bars. This sharp change is called the red edge. Why is it a useful biosignature?",o:["Rocks and water also show the same sharp jump","Few non-living surfaces show such a steep reflectance increase at ~700 nm; it signals chlorophyll-like pigments","It proves the planet has liquid water","It shows the planet is very hot"],a:1,gate:()=>rev.plant,gateMsg:"Reveal the Land plant data",e:`Reflectance jumps from ~${REFL.plant[5]}% to ~${REFL.plant[6]}%. That sudden edge is distinctive of photosynthetic pigments. It was seen from Earth by the Galileo spacecraft.`,h:"What makes a signal useful for detecting life? It should be hard to produce without life."},
+ {q:"<b>Red alga:</b> compared to the land plant, how does adding phycoerythrin change the Green and Yellow bars?",o:["Green and yellow reflectance decrease because phycoerythrin absorbs those wavelengths","Green and yellow reflectance increase","Nothing changes in the visible","Only the NIR bar changes"],a:0,gate:()=>rev.alga,gateMsg:"Reveal the Red alga data",e:`Green drops to ~${REFL.alga[2]}% and yellow to ~${REFL.alga[3]}%. Absorbing green-yellow light is an adaptation to deeper water where mostly blue-green light penetrates.`,h:"Look at phycoerythrin's peaks on the Mission 3 graph."},
+ {q:"<b>Purple bacterium:</b> where would its \"edge\" (jump in reflectance) be, compared to land plants?",o:["At the same place, ~700 nm","At a longer wavelength, beyond ~900 nm, because bacteriochlorophyll absorbs NIR up to ~870 nm","At a shorter wavelength, ~450 nm","It has no absorption anywhere"],a:1,gate:()=>rev.bact,gateMsg:"Reveal the Purple bacterium data",e:`Its NIR reflectance is only ~${REFL.bact[6]}% (bacteriochlorophyll absorbs ~800–870 nm). An alien biosphere's edge could likewise be shifted. Astronomers can't assume Earth's 700 nm edge.`,h:"Check the Far-red/NIR bar, and bacteriochlorophyll's peak on the absorption graph."}
+],$("#q4score"),"q4",()=>complete("t4"));
+$("#revealBtn").disabled=rev[org];showScore();
+
+/* ================= TAB 5 ================= */
+let star5="M",picks=store.get("picks",{F:["a","b","c"],G:["a","b","c"],K:["a","b","c"],M:["a","b","c"]}),view="raw";
+const pick5=starButtons($("#starSel5"),k=>{star5=k;updateLab();},false);
+["a","b","c","pe","bchl","br"].forEach(k=>{const b=document.createElement("button");b.className="pp";b.dataset.k=k;b.style.setProperty("--c",PIG[k].c);b.innerHTML=`<i></i>${PIG[k].name}`;b.onclick=()=>{const p=picks[star5];const i=p.indexOf(k);if(i>=0){if(k==="a"){toast("🫧","Chlorophyll a is required","Keep it for oxygen-producing photosynthesis");return}p.splice(i,1)}else{if(p.length>=3){toast("✋","Max 3 pigments","Remove one first: each costs energy to make");return}p.push(k)}store.set("picks",picks);updateLab();};$("#pigPick").appendChild(b);});
+$$("#viewMode button").forEach(b=>b.onclick=()=>{$$("#viewMode button").forEach(x=>x.classList.remove("on"));b.classList.add("on");view=b.dataset.v;updateLab();});
+Object.entries(STARS).forEach(([k,S])=>{const d=document.createElement("div");d.className="goal";d.dataset.k=k;d.innerHTML=`<div style="color:${S.c};font-weight:700">${k}-star</div><div class="gk">—</div><div class="muted">goal ${S.goal}%</div>`;$("#goals").appendChild(d);});
+function drawScene(S,set){const s=$("#scene");s.innerHTML="";const T=S.T;const R=reflFor(set);
+  const sky=view==="raw"?surfColor(x=>0.55,T,"raw"):surfColor(x=>0.55,T,"native");const leaf=surfColor(R,T,view);const ground=surfColor(x=>0.12+0.1*(x>550?1:0),T,view);
+  const defs=el("defs",{},s);const sg=el("linearGradient",{id:"sky",x1:0,x2:0,y1:0,y2:1},defs);el("stop",{offset:0,"stop-color":"#05060f"},sg);el("stop",{offset:1,"stop-color":sky},sg);
+  const sr=el("radialGradient",{id:"sun"},defs);el("stop",{offset:0,"stop-color":"#fff"},sr);el("stop",{offset:.45,"stop-color":starColor(T)},sr);el("stop",{offset:1,"stop-color":starColor(T),"stop-opacity":0},sr);
+  el("rect",{x:0,y:0,width:600,height:360,fill:"url(#sky)"},s);
+  const size={F:22,G:26,K:36,M:64}[star5];el("circle",{cx:450,cy:80,r:size*2.4,fill:"url(#sun)",opacity:.9},s);el("circle",{cx:450,cy:80,r:size,fill:starColor(T)},s);
+  el("path",{d:"M0 250 Q150 225 300 245 T600 238 L600 360 L0 360Z",fill:ground},s);
+  const rnd=(i)=>((Math.sin(i*91.7)*43758.5)%1+1)%1;
+  for(let i=0;i<9;i++){const x=40+i*66+rnd(i)*20,base=262+rnd(i+3)*60,h=60+rnd(i+7)*70,lean=(rnd(i+11)-.5)*30;
+    el("path",{d:`M${x} ${base} Q${x+lean} ${base-h*.6} ${x+lean*1.4} ${base-h}`,stroke:leaf,"stroke-width":4,fill:"none"},s);
+    for(let j=0;j<4;j++){const t=.35+j*.17,yy=base-h*t,xx=x+lean*t*1.2,sd=j%2?1:-1,sz=16+rnd(i*7+j)*14;el("path",{d:`M${xx} ${yy} q${sd*sz*.6} ${-sz*.9} ${sd*sz*1.7} ${-sz*.3} q${-sd*sz*.6} ${sz*.7} ${-sd*sz*1.7} ${sz*.3}Z`,fill:leaf,stroke:"rgba(0,0,0,.35)","stroke-width":1},s);}
+    el("ellipse",{cx:x+lean*1.4,cy:base-h-4,rx:10,ry:7,fill:leaf},s);}
+  const lbl=el("g",{transform:"translate(16,330)"},s);el("rect",{x:0,y:-18,width:260,height:28,rx:8,fill:"rgba(0,0,0,.55)"},lbl);txt(lbl,{x:12,y:1,fill:"#fff","font-size":13,"font-family":"Inter","font-weight":600},`${S.name} · ${fmt(T)} K`);}
+function drawLabSpec(S,set){const s=$("#labSpec");s.innerHTML="";const L=40,R=590,T=14,B=180;const mx=x=>L+(x-350)/650*(R-L),my=y=>T+(1-y)*(B-T);
+  const defs=el("defs",{},s);const lg=el("linearGradient",{id:"ls",x1:0,x2:1},defs);for(let x=350;x<=1000;x+=10)el("stop",{offset:(x-350)/650,"stop-color":x>760?"#2a0c0c":wlColor(x)},lg);
+  let m=0;for(let x=350;x<=1000;x+=2)m=Math.max(m,photon(S.T,x));const f=x=>photon(S.T,x)/m;const absF=x=>{let A=0;for(const k of set)A+=PIG[k].f(x);return 1-Math.pow(10,-K*A)};
+  let d1="",d2="";for(let x=350;x<=1000;x+=2){d1+=(x===350?"M":"L")+mx(x).toFixed(1)+" "+my(f(x)).toFixed(1);d2+=(x===350?"M":"L")+mx(x).toFixed(1)+" "+my(f(x)*absF(x)).toFixed(1);}
+  el("path",{d:d1+`L${mx(1000)} ${my(0)} L${mx(350)} ${my(0)}Z`,fill:S.c,opacity:.12},s);
+  el("path",{d:d2+`L${mx(1000)} ${my(0)} L${mx(350)} ${my(0)}Z`,fill:"#3ee08f",opacity:.35},s);
+  el("path",{d:d1,fill:"none",stroke:S.c,"stroke-width":2},s);
+  let d3="";for(let x=350;x<=1000;x+=2)d3+=(x===350?"M":"L")+mx(x).toFixed(1)+" "+my(absF(x)).toFixed(1);el("path",{d:d3,fill:"none",stroke:"#fff","stroke-width":1.4,"stroke-dasharray":"4 4",opacity:.6},s);
+  el("rect",{x:L,y:B+4,width:R-L,height:8,rx:3,fill:"url(#ls)"},s);
+  const ag=el("g",{class:"axis"},s);for(let x=400;x<=1000;x+=100)txt(ag,{x:mx(x),y:B+28,"text-anchor":"middle"},x);
+  txt(s,{x:L,y:T+2,fill:S.c,"font-size":11,"font-family":"Inter"},"■ star photons");txt(s,{x:L+120,y:T+2,fill:"#3ee08f","font-size":11,"font-family":"Inter"},"■ photons captured");txt(s,{x:L+270,y:T+2,fill:"#c7cde6","font-size":11,"font-family":"Inter"},"- - organism absorptance");}
+function updateLab(){if(!$("#scene"))return;const S=STARS[star5],set=picks[star5];$$("#pigPick .pp").forEach(b=>b.classList.toggle("on",set.includes(b.dataset.k)));
+  $$("#starSel5 .sbtn").forEach(b=>b.classList.toggle("on",b.dataset.k===star5));
+  $("#starInfo").innerHTML=`<b style="color:${S.c}">${S.type} · ${S.name}</b> (${fmt(S.T)} K): ${S.d}. <span class="mono">${parFrac(S.T).toFixed(0)}%</span> of its photons fall in 400–700 nm.`;
+  const v=capture(set,S.T);$("#labCap").textContent=v.toFixed(0)+"%";$("#labBar").style.width=v+"%";$("#goalTxt").textContent="goal ≥ "+S.goal+"%";$("#goalTxt").style.color=v>=S.goal?"var(--good)":"var(--muted)";
+  drawScene(S,set);drawLabSpec(S,set);
+  let met=0;$$("#goals .goal").forEach(gd=>{const k=gd.dataset.k;const c=capture(picks[k],STARS[k].T);gd.querySelector(".gk").textContent=c.toFixed(0)+"%";const ok=c>=STARS[k].goal;gd.classList.toggle("met",ok);if(ok)met++;});
+  const st=$("#labStatus");const hasIR=set.includes("bchl");
+  if(v>=S.goal){st.style.background="rgba(62,224,143,.1)";st.innerHTML=`🌱 <b>Goal met for the ${S.type} star!</b> ${hasIR?"Note the trade-off: near-infrared light carries too little energy to split water by itself, so this organism would need extra photosystems in series, or use IR for anoxygenic side-pathways.":"Your pigments match where this star's photons are."} ${met<4?`(${met}/4 stars done. Pick another star.)`:""}`;}
+  else{st.style.background="rgba(255,179,71,.08)";st.innerHTML=`🔍 ${v.toFixed(0)}% captured. Look at the spectrum below: where are this star's photons going <b>uncaptured</b> (outlined but not green)? Which pigment absorbs there?`;}
+  if(met===4)complete("t5");}
+function showPred(){const b=$("#predShow");if(!pred){b.innerHTML='<span class="muted">No prediction locked. Go back to Mission 1.</span>';return}const p=PREDS.find(x=>x[0]===pred);const good=["Black / very dark","Purple","Red / orange"].includes(pred);
+  b.innerHTML=`<span class="chip on" style="--glow:${p[1]}"><span class="dot" style="background:${p[1]};border:1px solid #666"></span>${pred}</span><p style="margin:10px 0 0;font-size:.9rem;color:var(--ink2)">${store.get("predWhy","")?"<i>“"+store.get("predWhy","").replace(/</g,"&lt;")+"”</i><br>":""}${pred==="Black / very dark"?"Strongly supported by the model: broad absorbers capture the most photons and reflect little visible light.":good?"Partially supported. IR-reliant organisms (like purple bacteria) can look purple/red, but organisms absorbing across the visible as well would look darker still.":"The model doesn't support this well. Check how few of an M dwarf's photons are in the visible range. Revising a model with evidence is good science!"}</p>`;}
+
+/* CER */
+let cer=store.get("cer",{c:-1,ev:[],r:""});
+$$("#claimOpts .opt").forEach(b=>b.onclick=()=>{const c=+b.dataset.c;cer.c=c;store.set("cer",cer);$$("#claimOpts .opt").forEach(x=>x.classList.remove("right","wrong"));b.classList.add(c===1?"right":"wrong");const fb=$("#claimFb");fb.classList.add("show");fb.innerHTML=c===1?'<b class="ok">Strong, evidence-based claim.</b> It is still a hypothesis, which is how astrobiologists phrase it too.':c===0?'<b class="no">Check Evidence D–F.</b> Earth life already uses phycobilins, bacteriochlorophylls and rhodopsins.':'<b class="no">Check the Star color explorer.</b> A cool red dwarf\'s light is mostly red and infrared, not blue.';});
+if(cer.c>=0)$$("#claimOpts .opt")[cer.c].click();
+const EVS=[{t:"A cool ~3,000 K red dwarf gives off most of its light as near-infrared, not visible light.",ok:true},{t:"Only ~3% of Proxima Centauri's photons fall in 400–700 nm, versus ~23% for the Sun.",ok:true},{t:"In the model, Earth's chlorophyll a + b + carotenoids capture ~25% of an M dwarf's photons vs. ~46% of the Sun's.",ok:true},{t:"Adding bacteriochlorophyll a (absorbs ~800–870 nm) raises photon capture under the M dwarf above 50%.",ok:true},{t:"Earth organisms such as red algae and purple bacteria have evolved pigments matched to the light in their environment.",ok:true},{t:"Proxima Centauri appears white in the Hubble image, so its light is similar to the Sun's.",ok:false},{t:"Cooler stars emit more energetic photons, so less absorption is needed.",ok:false}];
+EVS.forEach((e,i)=>{const l=document.createElement("label");l.className="ev";l.innerHTML=`<input type="checkbox" ${cer.ev.includes(i)?"checked":""}><span>${e.t}</span>`;l.querySelector("input").onchange=ev=>{if(ev.target.checked){if(!cer.ev.includes(i))cer.ev.push(i)}else cer.ev=cer.ev.filter(x=>x!==i);store.set("cer",cer);};$("#evList").appendChild(l);});
+$("#checkEv").onclick=()=>{let r=0,w=0;$$("#evList .ev").forEach((l,i)=>{const c=l.querySelector("input").checked;l.classList.remove("good","badpick");if(c&&EVS[i].ok){l.classList.add("good");r++}if(c&&!EVS[i].ok){l.classList.add("badpick");w++}});const fb=$("#evFb");fb.classList.add("show");const tot=EVS.filter(e=>e.ok).length;
+  fb.innerHTML=r===tot&&!w?'<b class="ok">Excellent evidence set.</b> You combined star data, model data and comparative biology.':w?`<b class="no">${w} selection${w>1?"s are":" is"} inaccurate.</b> Image processing can change apparent star color, and cooler stars emit <i>lower</i>-energy photons.`:`<b class="no">${r} of ${tot} found.</b> Look for evidence from Missions 2, 3 and Evidence D–F.`;};
+const rt=$("#reasoning");rt.value=cer.r||"";rt.addEventListener("input",()=>{cer.r=rt.value;store.set("cer",cer);});
+$("#checkR").onclick=()=>{const t=rt.value.toLowerCase();const terms=["wavelength","photon","energy","pigment","absorb","reflect","photosystem"];const miss=terms.filter(w=>!t.includes(w));const tradeoff=/oxygen|o2|o₂|water|anoxygenic|split/.test(t);const fb=$("#rFb");fb.classList.add("show");
+  fb.innerHTML=(miss.length?`Used <b>${7-miss.length}/7</b> key terms. Missing: <b>${miss.join(", ")}</b>. `:'<b class="ok">All key terms used.</b> ')+(tradeoff?"✓ You addressed the oxygen / water-splitting trade-off.":"⚠ Address the trade-off: near-IR photons carry less energy. Can they split water to release O₂?")+(t.length<250?" Aim for a fuller explanation (5+ sentences).":"");};
+$("#copyCER").onclick=async()=>{const claim=cer.c>=0?$$("#claimOpts .opt")[cer.c].textContent:"(none)";const ev=cer.ev.map(i=>"• "+EVS[i].t).join("\n")||"(none)";
+  const out=`ALIEN LIGHT LAB: CER\nQ: What color would photosynthetic organisms most likely be on a planet orbiting an M-dwarf star like Proxima Centauri, and why?\n\nCLAIM: ${claim}\n\nEVIDENCE:\n${ev}\n\nREASONING: ${rt.value||"(not written)"}\n\nInitial prediction: ${pred||"none"}: ${store.get("predWhy","")}\nNotice: ${store.get("notice","")}\nWonder: ${store.get("wonder","")}\nGrow-model photon capture: ${Object.keys(STARS).map(k=>k+" "+capture(picks[k],STARS[k].T).toFixed(0)+"% ("+picks[k].map(p=>PIG[p].name).join("+")+")").join("; ")}`;
+  try{await navigator.clipboard.writeText(out);toast("📋","Copied!","Paste into your class assignment.")}catch(e){const ta=document.createElement("textarea");ta.value=out;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("📋","Copied!","Paste into your class assignment.")}catch(_){toast("⚠️","Couldn't copy","Select your text manually.")}ta.remove();}};
+
+/* init */
+drawBB();
+const st0=store.get("tab","t1");if(st0!=="t1")go(st0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Molarity Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27%23e0284a%27/%3E%3Cpath d=%27M8 3.6h8a1.6 1.6 0 0 1 1.6 1.6v8.2a3.6 3.6 0 0 1-3.6 3.6h-4a3.6 3.6 0 0 1-3.6-3.6V5.2A1.6 1.6 0 0 1 8 3.6z%27 fill=%27%23fff%27/%3E%3Cpath d=%27M12 17v4%27 stroke=%27%23fff%27 stroke-width=%272%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b1a;--bg2:#0d1430;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.085);
+  --line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.2);--text:#eef1ff;--muted:#a6afd3;--dim:#76809f;
+  --lemon:#ffd447;--teal:#2de2c0;--blue:#45a3ff;--violet:#9b7bff;--pink:#ff5fa2;--good:#36d987;--bad:#ff6b6b;
+  --radius:22px;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--display:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.6;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(1100px 600px at 8% -8%,rgba(69,163,255,.17),transparent 60%),
+  radial-gradient(900px 520px at 100% 18%,rgba(155,123,255,.13),transparent 60%),
+  radial-gradient(900px 700px at 50% 115%,rgba(45,226,192,.11),transparent 60%)}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--teal)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+section{position:relative;z-index:1;padding:88px 0 40px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(32px,5vw,54px)}
+h3{font-size:22px}
+p{margin:.4em 0 1em}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono)}
+.grad{background:linear-gradient(100deg,#fff 0%,#bfe6ff 35%,var(--teal) 70%,var(--lemon) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 12.5px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:14px}
+.eyebrow::before{content:"";width:26px;height:2px;background:currentColor;border-radius:2px}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:760px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:var(--radius);padding:22px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 20px 60px -30px rgba(0,0,0,.7)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.stack{display:grid;gap:18px}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--panel2);padding:11px 18px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.13)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(120deg,var(--teal),var(--blue));color:#04122a;border:none;box-shadow:0 10px 30px -10px rgba(45,226,192,.7)}
+.btn.lemon{background:linear-gradient(120deg,#ffe680,var(--lemon));color:#2b2100;border:none;box-shadow:0 10px 30px -10px rgba(255,212,71,.6)}
+.btn.sm{padding:7px 13px;font-size:13.5px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;font-weight:600;white-space:nowrap}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- top bar */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(7,11,26,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:16px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px var(--display);white-space:nowrap;text-decoration:none;color:var(--text)}
+.brand .logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(140deg,#ff5f7a,#e0284a 55%,#9b1235);display:grid;place-items:center;box-shadow:0 6px 18px -6px rgba(255,80,110,.7),inset 0 1px 0 rgba(255,255,255,.35)}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.nav::-webkit-scrollbar{display:none}
+.nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;white-space:nowrap;transition:.2s}
+.nav a:hover{color:var(--text);background:var(--panel)}
+.nav a.active{color:#04122a;background:var(--teal)}
+.ring{position:relative;width:44px;height:44px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 11px var(--mono)}
+.iconbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;flex:none;font-size:17px}
+
+/* ---------- hero */
+#hero{padding:70px 0 60px;min-height:min(92vh,860px);display:flex;align-items:center;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(64px,11vw,140px);line-height:1;padding-bottom:.06em;letter-spacing:-.045em}
+.hero .q{font:500 clamp(19px,2.3vw,25px)/1.35 var(--display);color:#d6dcff;margin:20px 0 26px;max-width:620px}
+.formula-pill{display:inline-flex;align-items:center;gap:14px;padding:14px 22px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--line2);font:700 clamp(18px,2.4vw,24px) var(--mono);margin-bottom:28px}
+.formula-pill .f{display:inline-flex;flex-direction:column;align-items:center;font-size:.72em;line-height:1.25}
+.formula-pill .f span:first-child{border-bottom:2px solid var(--teal);padding:0 6px 2px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero-stats{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}
+.hero-stats div{font-size:13px;color:var(--muted)}
+.hero-stats b{display:block;font:700 26px var(--display);color:var(--text)}
+.photo{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 40px 80px -30px rgba(0,0,0,.8);background:linear-gradient(135deg,#2a2f4a,#14182d)}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo.noimg img{display:none}
+.photo.noimg{min-height:260px}
+.photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 12px;font-size:12px;color:#dfe5ff;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.photo figcaption a{color:#dfe5ff}
+.hero-photo{transform:rotate(2deg);aspect-ratio:3/4;max-height:560px}
+.float-tag{position:absolute;padding:8px 13px;border-radius:14px;background:rgba(10,16,40,.78);border:1px solid var(--line2);font-weight:700;font-size:13.5px;backdrop-filter:blur(8px);animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.scroll-hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);color:var(--dim);font-size:12px;letter-spacing:.2em;text-transform:uppercase;z-index:2;animation:bob 2.4s infinite}
+
+/* ---------- why */
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}
+.use{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.use .ico{font-size:26px;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.07);flex:none}
+.use b{font-family:var(--display);font-size:17px}
+.use p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+
+/* ---------- phenomenon */
+#phenomenon{padding-top:80px}
+#phenomenon::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 75% 30%,rgba(255,70,100,.13),transparent 65%);pointer-events:none}
+.phen-tag{display:inline-flex;align-items:center;gap:8px;font:700 12px var(--mono);letter-spacing:.12em;padding:6px 12px;border-radius:999px;background:rgba(255,95,122,.16);color:#ff8fa3;margin-bottom:12px;border:1px solid rgba(255,95,122,.35)}
+.phen-tag i{width:8px;height:8px;border-radius:50%;background:#ff5f7a;box-shadow:0 0 10px #ff5f7a;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.phen-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:22px}
+.bagpick{display:flex;flex-wrap:wrap;gap:8px}
+.bagpick button{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:9px 14px;font-weight:600;font-size:14px;text-align:left;line-height:1.25;transition:.2s}
+.bagpick button small{display:block;font:600 11.5px var(--mono);color:var(--muted)}
+.bagpick button.on{border-color:#ff7d93;background:rgba(255,95,122,.16)}
+.bagpick button .tick{color:var(--good);margin-left:4px}
+.predict{margin:14px 0 12px}
+.predict .lbl{font-weight:600;font-size:14.5px;margin-bottom:8px}
+.teaser{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.teaser .num{font:700 clamp(30px,5vw,46px)/1 var(--mono);color:var(--lemon)}
+.nw{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.nw label{display:block;font:700 15px var(--display);margin-bottom:6px}
+.dq{font:600 clamp(19px,2.4vw,24px)/1.35 var(--display);padding:22px 24px;border-radius:20px;background:linear-gradient(135deg,rgba(255,95,122,.14),rgba(69,163,255,.1));border:1px solid rgba(255,95,122,.35)}
+.dq small{display:block;font:700 12px var(--mono);letter-spacing:.12em;color:#ff8fa3;margin-bottom:8px}
+@media (max-width:960px){.phen-grid,.nw{grid-template-columns:1fr}}
+
+/* ---------- section headers */
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.sec-progress{font:600 13px var(--mono);color:var(--muted);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.sec-progress b{color:var(--teal)}
+.model-tag{display:inline-block;font:700 12px var(--mono);letter-spacing:.1em;padding:5px 10px;border-radius:8px;background:rgba(255,212,71,.15);color:var(--lemon);margin-bottom:10px}
+
+/* ---------- sim panels */
+.sim{padding:16px}
+.sim-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sim-title h3{font-size:19px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.canvas-frame{border-radius:16px;background:radial-gradient(120% 90% at 50% 0%,rgba(69,163,255,.1),rgba(0,0,0,.25));border:1px solid var(--line);overflow:hidden}
+.labels2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;text-align:center}
+.lab-label b{font-family:var(--display);font-size:17px;display:block}
+.lab-label span{font-size:13.5px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.stat{padding:12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);text-align:center}
+.stat small{display:block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.stat b{font:700 22px var(--mono)}
+.stat.hl{border-color:rgba(45,226,192,.5);box-shadow:0 0 0 3px rgba(45,226,192,.1) inset}
+.statgroup h4{margin:12px 0 0;font:600 14px var(--display);color:var(--muted)}
+.callout{padding:14px 16px;border-radius:14px;border:1px dashed var(--line2);background:rgba(255,255,255,.03);font-size:14.5px;color:#d7ddff}
+.callout b{color:var(--lemon)}
+
+/* ---------- questions */
+.qcard{position:relative;padding:20px 20px 18px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid var(--line);transition:border-color .3s,box-shadow .3s}
+.qcard.done{border-color:rgba(54,217,135,.45);box-shadow:0 0 0 1px rgba(54,217,135,.15),0 18px 40px -26px rgba(54,217,135,.5)}
+.qnum{display:inline-flex;align-items:center;gap:8px;font:700 12px var(--mono);color:var(--violet);letter-spacing:.06em;margin-bottom:8px}
+.qnum .badge{display:none;color:var(--good)}
+.qcard.done .qnum .badge,.card.done .qnum .badge{display:inline}
+.qprompt{font-size:16.5px;font-weight:500;margin-bottom:12px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:11px 14px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:15px;transition:.2s;display:flex;gap:10px;align-items:center}
+.opt:hover{border-color:var(--line2);background:rgba(255,255,255,.08)}
+.opt .k{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font:700 12px var(--mono);background:rgba(255,255,255,.08);flex:none}
+.opt.sel{border-color:var(--blue);background:rgba(69,163,255,.14)}
+.opt.right{border-color:var(--good);background:rgba(54,217,135,.15)}
+.opt.right .k{background:var(--good);color:#032}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.12);animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.opts.inline{display:flex;flex-wrap:wrap}
+.fb{margin-top:12px;padding:12px 14px;border-radius:13px;font-size:14.5px;display:none}
+.fb.show{display:block;animation:pop .35s}
+.fb.good{background:rgba(54,217,135,.12);border:1px solid rgba(54,217,135,.35)}
+.fb.bad{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3)}
+.fb.info{background:rgba(69,163,255,.1);border:1px solid rgba(69,163,255,.3)}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+textarea,input[type=text],input[type=number]{width:100%;font:inherit;color:var(--text);background:rgba(0,0,0,.3);border:1px solid var(--line2);border-radius:13px;padding:11px 13px;outline:none;transition:border-color .2s,box-shadow .2s}
+textarea{min-height:84px;resize:vertical}
+textarea:focus,input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,226,192,.18)}
+.numrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.numrow input{max-width:170px;font-family:var(--mono);font-size:18px}
+.unit{font:700 18px var(--mono);color:var(--muted)}
+.checklist{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.checklist li{display:flex;gap:8px;align-items:center;font-size:14px}
+.checklist input{width:18px;height:18px;accent-color:var(--good)}
+.qrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* unit train */
+.train{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--mono);font-size:15px;margin:8px 0}
+.car{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px}
+.car.hl{border-color:var(--teal);background:rgba(45,226,192,.12);color:#c9fff3}
+.car.ans{border-color:var(--lemon);background:rgba(255,212,71,.14);color:#fff0b3;font-weight:700}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.35}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px 2px;margin-bottom:2px}
+.op{color:var(--dim);font-weight:700}
+.x{position:relative;display:inline-block}
+.x::after{content:"";position:absolute;left:-3px;right:-3px;top:52%;height:2px;background:var(--bad);transform:rotate(-14deg) scaleX(0);transform-origin:left;animation:strike .45s .5s forwards}
+@keyframes strike{to{transform:rotate(-14deg) scaleX(1)}}
+.step{opacity:0;transform:translateY(8px);animation:rise .5s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.sol h5{margin:12px 0 2px;font:600 13px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+
+/* model 2 */
+.beakers{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.bk{padding:10px 8px 12px;border-radius:18px;border:1px solid var(--line);background:var(--panel);text-align:center;transition:.25s;cursor:pointer}
+.bk:hover{transform:translateY(-3px);border-color:var(--line2)}
+.bk.sel{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,226,192,.15)}
+.bk b{display:block;font:700 15px var(--display);margin-top:4px}
+.bk span{font-size:12px;color:var(--muted);display:block;line-height:1.35}
+.bk .type{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-top:6px}
+.insp{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.bigeq{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font:700 clamp(20px,3vw,30px) var(--mono)}
+.bigeq .frac{font-size:.8em}
+.bigeq .M{color:var(--lemon);font-size:1.15em}
+table.rt{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14.5px}
+table.rt th{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);text-align:left;padding:0 8px}
+table.rt td{padding:8px;background:rgba(255,255,255,.04)}
+table.rt td:first-child{border-radius:10px 0 0 10px}
+table.rt td:last-child{border-radius:0 10px 10px 0}
+table.rt input{padding:7px 9px;font-family:var(--mono);max-width:110px}
+table.rt .ok{color:var(--good);font-weight:700}
+.eqb{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font:700 22px var(--mono)}
+.slotfrac{display:inline-flex;flex-direction:column;gap:6px;align-items:center}
+.slotfrac hr{width:100%;border:none;border-top:2px solid var(--text);margin:0}
+.slot{min-width:200px;min-height:42px;border-radius:12px;border:2px dashed var(--line2);display:grid;place-items:center;font:600 14.5px var(--body);padding:6px 12px;cursor:pointer;transition:.2s}
+.slot.filled{border-style:solid;border-color:var(--blue);background:rgba(69,163,255,.12)}
+.slot.focus{border-color:var(--teal)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tile{padding:9px 13px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.06);font-weight:600;font-size:14px;transition:.2s}
+.tile:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
+
+/* builder */
+.builder{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
+.ctrl{margin-bottom:16px}
+.ctrl label{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:6px}
+.ctrl label span{font-family:var(--mono);color:var(--teal)}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.seg button{border:none;background:none;padding:7px 14px;border-radius:999px;font-weight:600;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--panel2);color:var(--text);box-shadow:0 0 0 1px var(--line2) inset}
+.solutes{display:flex;flex-wrap:wrap;gap:8px}
+.solutes button{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 12px;font-size:13.5px;font-weight:600;display:flex;gap:7px;align-items:center}
+.solutes button.on{border-color:var(--teal);background:rgba(45,226,192,.12)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--teal) var(--p,50%),rgba(255,255,255,.12) var(--p,50%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--teal);box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:grab}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--teal);cursor:grab}
+.rangerow{display:flex;gap:10px;align-items:center}
+.rangerow input[type=number]{width:104px;padding:7px 9px;font-family:var(--mono);flex:none}
+.calc{display:grid;gap:8px;margin:6px 0 14px}
+.calc .line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:600 14.5px var(--mono);color:var(--muted)}
+.calc .line b{color:var(--text)}
+.Mbig{display:flex;align-items:baseline;gap:10px;font:700 clamp(40px,6vw,64px)/1 var(--mono);color:var(--lemon);text-shadow:0 0 30px rgba(255,212,71,.35)}
+.Mbig small{font-size:20px;color:var(--muted)}
+.gauge{position:relative;height:14px;border-radius:99px;background:linear-gradient(90deg,#1e3c6e,#2e8fff,#2de2c0,#ffd447,#ff5fa2);margin:12px 0 6px}
+.gauge i{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid #0b1430;transform:translate(-50%,-50%);transition:left .3s;box-shadow:0 0 0 3px rgba(255,255,255,.3)}
+.gauge-l{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);font-weight:600}
+.challenge{border:1px solid rgba(255,212,71,.35);background:linear-gradient(135deg,rgba(255,212,71,.1),rgba(255,95,162,.06));border-radius:18px;padding:16px;margin-top:16px}
+.challenge h4{margin:0 0 6px;font:700 16px var(--display);color:var(--lemon)}
+.stars{letter-spacing:4px;font-size:18px}
+
+/* molecules */
+.molgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}
+.molpick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.molpick button{border:1px solid var(--line);background:var(--panel);padding:8px 13px;border-radius:12px;font-weight:600;font-size:14px}
+.molpick button.on{border-color:var(--violet);background:rgba(155,123,255,.18)}
+.molinfo h3{font-size:28px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14.5px;margin:12px 0}
+.kv dt{color:var(--dim);font-weight:600}
+.kv dd{margin:0;font-family:var(--mono)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.molphoto{margin:14px 0 0;aspect-ratio:16/10}
+.hint-drag{font-size:12.5px;color:var(--dim);text-align:center;margin-top:6px}
+
+/* lab */
+.labgrid{display:grid;grid-template-columns:1.35fr 1fr;gap:22px}
+.steps{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:12px;border:1px solid transparent;color:var(--dim);font-size:14.5px;transition:.3s}
+.steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--mono);background:rgba(255,255,255,.07);flex:none}
+.steps li.now{color:var(--text);border-color:var(--line2);background:rgba(255,255,255,.05)}
+.steps li.now::before{background:var(--teal);color:#032}
+.steps li.past{color:var(--muted)}
+.steps li.past::before{content:"✓";background:rgba(54,217,135,.25);color:var(--good)}
+.result{padding:14px 16px;border-radius:14px;font:600 15px var(--mono);display:none;margin-top:10px}
+.result.show{display:block;animation:pop .4s}
+.result.bad{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.4)}
+.result.good{background:rgba(54,217,135,.12);border:1px solid rgba(54,217,135,.4)}
+
+/* draw */
+.drawgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.drawbox{max-width:340px;margin:0 auto;width:100%}
+
+/* finish */
+.cert{position:relative;padding:40px 30px;border-radius:26px;text-align:center;background:linear-gradient(#0c1330,#0c1330) padding-box,linear-gradient(120deg,var(--teal),var(--blue),var(--violet),var(--lemon)) border-box;border:3px solid transparent;overflow:hidden}
+.cert h3{font-size:clamp(28px,4vw,42px);margin:6px 0}
+.cert .who{font:700 clamp(26px,4vw,40px) var(--display);color:var(--lemon);border-bottom:2px solid var(--line2);display:inline-block;padding:0 20px 6px;min-width:60%}
+.secbars{display:grid;gap:12px}
+.secbar small{display:flex;justify-content:space-between;font-weight:600;font-size:13.5px;margin-bottom:4px}
+.secbar .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.secbar .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--blue));transition:width .6s}
+
+footer{position:relative;z-index:1;padding:40px 0 60px;color:var(--dim);font-size:13px;border-top:1px solid var(--line);margin-top:60px}
+footer a{color:var(--muted)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);z-index:90;padding:12px 20px;border-radius:999px;background:#13204a;border:1px solid var(--line2);font-weight:600;box-shadow:0 20px 40px rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:transform .4s cubic-bezier(.2,.9,.3,1.3),opacity .3s,visibility .3s;max-width:calc(100vw - 32px);text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+
+@media (max-width:960px){
+  .hero-grid,.why-grid,.grid2,.builder,.molgrid,.labgrid,.drawgrid{grid-template-columns:1fr}
+  .beakers{grid-template-columns:repeat(3,1fr)}
+  .grid3{grid-template-columns:1fr}
+  .hero-photo{max-width:420px;margin:0 auto;transform:rotate(1.5deg)}
+  .insp{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+  section{padding:64px 0 28px}
+  .beakers{grid-template-columns:repeat(2,1fr)}
+  .brand span.t{display:none}
+  .stats{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .stat b{font-size:17px}
+  .slot{min-width:150px}
+  .card{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+@media print{
+  .topbar,section:not(#finish),footer,#confetti,#toast,.no-print{display:none!important}
+  body{background:#fff}body::before{display:none}
+  .cert{color:#111;background:#fff;border:3px solid #333}.cert .who{color:#111}
+}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="toast"></div>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#hero" title="Molarity Lab: the IV bag phenomenon"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 1.8h4"/><path d="M8 3.6h8a1.6 1.6 0 0 1 1.6 1.6v8.2a3.6 3.6 0 0 1-3.6 3.6h-4a3.6 3.6 0 0 1-3.6-3.6V5.2A1.6 1.6 0 0 1 8 3.6z" fill="rgba(255,255,255,.18)"/><path d="M6.6 8.4h10.8"/><path d="M10 11h4M10 13.4h2.6"/><path d="M12 17v2.2"/><path d="M12 20.4c-.9 0-1.4-.6-1.4-1.2 0-.7 1.4-2 1.4-2s1.4 1.3 1.4 2c0 .6-.5 1.2-1.4 1.2z" fill="#fff"/></svg></span><span class="t">Molarity Lab</span></a>
+    <nav class="nav" id="nav">
+      <a href="#phenomenon">Phenomenon</a>
+      <a href="#why">Why?</a>
+      <a href="#model1">Model 1</a>
+      <a href="#model2">Model 2</a>
+      <a href="#builder">Solution Lab</a>
+      <a href="#molecules">Molecules</a>
+      <a href="#practice">Practice</a>
+      <a href="#extension">Extension</a>
+      <a href="#finish">Finish</a>
+    </nav>
+    <button class="iconbtn" id="soundBtn" title="Sound on/off" aria-label="Toggle sound">🔊</button>
+    <div class="ring" title="Checkpoints completed">
+      <svg width="44" height="44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="4"/><circle id="ringArc" cx="22" cy="22" r="18" fill="none" stroke="url(#rg)" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" style="transition:stroke-dashoffset .6s"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#2de2c0"/><stop offset="1" stop-color="#ffd447"/></linearGradient></defs></svg>
+      <b id="ringTxt">0</b>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section id="hero" class="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">POGIL · Interactive Chemistry</div>
+      <h1 class="grad">Molarity</h1>
+      <p class="q">How can the concentration of a solution be expressed <em>quantitatively</em>?</p>
+      <div class="formula-pill">M =
+        <span class="f"><span>moles of solute</span><span>liters of solution</span></span>
+      </div>
+      <div class="hero-cta">
+        <a class="btn primary" href="#phenomenon">Start with the phenomenon →</a>
+        <a class="btn" href="#builder">Jump to the Solution Lab</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>7</b>live simulations</div>
+        <div><b>8</b>3D molecules</div>
+        <div><b>28</b>checkpoints</div>
+      </div>
+    </div>
+    <figure class="photo hero-photo" style="margin:0">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Lemonade_2.jpg/960px-Lemonade_2.jpg" alt="A jar of lemonade with ice and mint beside two glasses of lemonade" onerror="this.parentNode.classList.add('noimg')">
+      <span class="float-tag" style="top:18px;left:16px">🍋 solute: lemonade mix</span>
+      <span class="float-tag" style="top:70px;right:16px;animation-delay:-2s">💧 solvent: water</span>
+      <figcaption>Same pitcher, same concentration in every glass. Photo: <a href="https://commons.wikimedia.org/wiki/File:Lemonade_2.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption>
+    </figure>
+  </div>
+  <div class="scroll-hint">scroll ↓</div>
+</section>
+
+<!-- ================= PHENOMENON ================= -->
+<section id="phenomenon">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="phen-tag"><i></i>PHENOMENON</div>
+      <h2>Why can’t a hospital just drip <span class="grad">pure water</span> into your veins?</h2>
+      <p class="lede">Hospitals drip millions of liters of <b>“normal saline”</b> into patients every day. It’s just salt dissolved in water, but the amount of salt has to be exactly right: <b>9.0 g of NaCl in every liter</b>. Too little or too much and your red blood cells are in trouble. Pick an IV bag and find out what happens.</p></div>
+    </div>
+
+    <div class="phen-grid">
+      <div class="card sim reveal">
+        <div class="sim-title"><h3>🩸 IV Drip Simulator</h3><span class="chip" id="phTried">0 / 3 bags tested</span></div>
+        <div class="bagpick" id="phBags"></div>
+        <div class="predict">
+          <div class="lbl">1️⃣ Predict: what will happen to the red blood cell?</div>
+          <div class="opts inline" id="phPred">
+            <button class="opt" data-p="0"><span class="k">A</span><span>Swell &amp; burst</span></button>
+            <button class="opt" data-p="1"><span class="k">B</span><span>Stay healthy</span></button>
+            <button class="opt" data-p="2"><span class="k">C</span><span>Shrivel up</span></button>
+          </div>
+        </div>
+        <div class="canvas-frame" style="background:radial-gradient(90% 90% at 70% 50%,rgba(120,20,40,.35),rgba(0,0,0,.3))"><canvas id="phenCanvas"></canvas></div>
+        <div class="toolbar"><button class="btn primary" id="phStart">2️⃣ ▶ Start the IV drip</button><button class="btn sm" id="phReset">↺ Reset</button></div>
+        <div class="stats"><div class="stat"><small>IV fluid</small><b id="phOut">0.154 M</b></div><div class="stat"><small>Inside the cell</small><b>≈ 0.154 M</b></div><div class="stat hl"><small>Water moves</small><b id="phFlow">?</b></div></div>
+        <div class="fb" id="phFb"></div>
+      </div>
+      <div class="stack reveal">
+        <figure class="photo" style="margin:0;aspect-ratio:4/3">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Training_to_Save_Lives_DVIDS157154.jpg/960px-Training_to_Save_Lives_DVIDS157154.jpg" alt="A medic holds up a bag of IV saline with its drip chamber and tubing" style="object-position:50% 25%" onerror="this.parentNode.classList.add('noimg')">
+          <figcaption>A medic prepares a bag of IV saline. Photo: <a href="https://commons.wikimedia.org/wiki/File:Training_to_Save_Lives_DVIDS157154.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption>
+        </figure>
+        <figure class="photo" style="margin:0;aspect-ratio:4/3">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/SEM_blood_cells.jpg/960px-SEM_blood_cells.jpg" alt="Scanning electron microscope image of human blood showing many disc-shaped red blood cells" onerror="this.parentNode.classList.add('noimg')">
+          <figcaption>Real human blood under an electron microscope. The smooth, dimpled discs are red blood cells, the cells in the simulator. Photo: <a href="https://commons.wikimedia.org/wiki/File:SEM_blood_cells.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:22px">
+      <h3 style="margin-bottom:12px">🤔 Notice &amp; Wonder</h3>
+      <div class="nw">
+        <div><label for="nw1">I notice…</label><textarea id="nw1" placeholder="What did you observe in the three IV bags?"></textarea></div>
+        <div><label for="nw2">I wonder…</label><textarea id="nw2" placeholder="What questions do you have now?"></textarea></div>
+      </div>
+    </div>
+
+    <div class="grid2 reveal" style="margin-top:22px;align-items:stretch">
+      <div class="dq"><small>OUR DRIVING QUESTION</small>“Just right” is a <em>specific</em> concentration. How do nurses, drug companies and even lemonade makers describe and measure concentration with an exact <span class="grad">number</span>?</div>
+      <div class="card">
+        <div class="eyebrow" style="margin-bottom:8px">Come back at the end</div>
+        <div class="teaser"><div><div class="muted" style="font-size:14.5px">Normal saline = 9.0 g NaCl per 1.0 L of solution. What is its molarity?</div><div class="num" id="tzNum">? M</div></div>
+          <button class="btn sm lemon" id="tzBtn">I finished the activity: show me!</button></div>
+        <div id="tzSol"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHY ================= -->
+<section id="why">
+  <div class="wrap why-grid">
+    <div class="reveal">
+      <div class="eyebrow">Why?</div>
+      <h2>Every glass should taste <span class="grad">the same.</span></h2>
+      <p class="lede">When you buy your favorite lemonade, you expect it to be just as sweet as last time. When doctors prescribe an ointment, they expect the same amount of medicine in every tube. Companies make that happen by tracking <b>molarity</b>, a ratio of solute particles to the volume of solution.</p>
+    </div>
+    <div class="stack reveal">
+      <div class="use"><div class="ico">🍋</div><div><b>Food &amp; drinks</b><p>Same recipe ratio in every batch means the same taste in every bottle.</p></div></div>
+      <div class="use"><div class="ico">💊</div><div><b>Medicine</b><p>An IV bag or eye drop must deliver an exact, safe concentration.</p></div></div>
+      <div class="use"><div class="ico">🧪</div><div><b>The chemistry lab</b><p>Reactions depend on how many particles are in each liter, not just how much you poured.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODEL 1 ================= -->
+<section id="model1">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="model-tag">MODEL 1</div><h2>Lemonade Mixtures</h2>
+      <p class="lede">Both pitchers contain <b>2 liters of solution</b>. Each glowing dot <span style="color:var(--lemon)">●</span> is one dissolved lemonade mix particle (solute). Watch them move, then freeze them to count.</p></div>
+      <div class="sec-progress" data-secprog="m1"></div>
+    </div>
+
+    <div class="card sim reveal">
+      <div class="sim-title"><h3>Two pitchers, same volume</h3>
+        <div class="toolbar" style="margin:0"><button class="btn sm lemon" id="m1Freeze">❄️ Freeze &amp; count</button></div></div>
+      <div class="canvas-frame"><canvas id="m1canvas"></canvas></div>
+      <div class="labels2">
+        <div class="lab-label"><b>Lemonade Solution 1</b><span>2 L of solution · <span id="m1c1">? particles</span></span></div>
+        <div class="lab-label"><b>Lemonade Solution 2</b><span>2 L of solution · <span id="m1c2">? particles</span></span></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:22px">
+      <div class="stack">
+        <div class="qcard reveal" data-q="1a"></div>
+        <div class="qcard reveal" data-q="1b"></div>
+        <div class="qcard reveal" data-q="1c"></div>
+      </div>
+      <div class="stack">
+        <div class="qcard reveal" data-q="2a"></div>
+        <div class="qcard reveal" data-q="2b"></div>
+        <div class="qcard reveal" data-q="3"></div>
+      </div>
+    </div>
+
+    <div class="card sim reveal" style="margin-top:28px">
+      <div class="sim-title"><h3>🥤 Pour Lab: pour a glass of the concentrated lemonade</h3>
+        <div class="toolbar" style="margin:0">
+          <button class="btn sm primary" id="pourBtn">Pour a glass (0.5 L)</button>
+          <button class="btn sm" id="drinkBtn" disabled>Drink it</button>
+          <button class="btn sm" id="refillBtn">↺ Refill</button>
+        </div></div>
+      <p class="muted" style="margin:0 0 10px;font-size:14.5px">Solution 2 has been poured into a dispenser. Pour a glass and compare the number of particles with the number of particles <em>per liter</em>.</p>
+      <div class="grid2" style="gap:16px;align-items:center">
+        <div class="canvas-frame"><canvas id="pourCanvas"></canvas></div>
+        <div>
+          <div class="statgroup"><h4>Dispenser</h4>
+            <div class="stats"><div class="stat"><small>Particles</small><b id="dN">32</b></div><div class="stat"><small>Volume</small><b id="dV">2.0 L</b></div><div class="stat hl"><small>Per liter</small><b id="dC">16</b></div></div></div>
+          <div class="statgroup"><h4>Glass</h4>
+            <div class="stats"><div class="stat"><small>Particles</small><b id="gN">0</b></div><div class="stat"><small>Volume</small><b id="gV">0.0 L</b></div><div class="stat hl"><small>Per liter</small><b id="gC">n/a</b></div></div></div>
+          <div class="callout" style="margin-top:14px" id="pourMsg">💡 Predict before you pour: will the glass be <b>less sweet</b>, <b>sweeter</b>, or <b>just as sweet</b>?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:22px">
+      <div class="qcard reveal" data-q="4a"></div>
+      <div class="qcard reveal" data-q="4b"></div>
+    </div>
+    <div class="qcard reveal" data-q="5" style="margin-top:18px"></div>
+  </div>
+</section>
+
+<!-- ================= MODEL 2 ================= -->
+<section id="model2">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="model-tag">MODEL 2</div><h2>Chemical Solutions</h2>
+      <p class="lede">Five beakers. The magnified circle beside each one shows the solute particles in a tiny, equal-sized drop of solution. <b>M = molarity</b> (“3 M” is read as “three molar”). Tap a beaker to analyze it.</p></div>
+      <div class="sec-progress" data-secprog="m2"></div>
+    </div>
+    <div class="beakers reveal" id="beakers"></div>
+
+    <div class="card reveal" style="margin-top:18px">
+      <div class="insp">
+        <div style="width:min(260px,100%)"><div class="canvas-frame"><canvas id="inspCanvas"></canvas></div></div>
+        <div id="insp"></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:22px">
+      <div class="stack">
+        <div class="qcard reveal" data-q="6"></div>
+        <div class="qcard reveal" data-q="7"></div>
+      </div>
+      <div class="qcard reveal" data-q="8a"></div>
+    </div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="qcard reveal" data-q="8b"></div>
+      <div class="qcard reveal" data-q="10"></div>
+    </div>
+    <div class="qcard reveal" data-q="9" style="margin-top:18px"></div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="qcard reveal" data-q="11"></div>
+      <div class="qcard reveal" data-q="12"></div>
+    </div>
+    <div class="qcard reveal" data-q="13" style="margin-top:18px"></div>
+  </div>
+</section>
+
+<!-- ================= BUILDER ================= -->
+<section id="builder">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">Simulation</div><h2>The Solution Lab</h2>
+      <p class="lede">Pick a solute, add it, and set the final volume of solution. Watch the particles dissolve and see the molarity calculated live. Then take on the challenges.</p></div>
+    </div>
+    <div class="builder card reveal">
+      <div>
+        <div class="canvas-frame"><canvas id="bCanvas"></canvas></div>
+        <div class="hint-drag">The big beaker shows the <b>total amount</b> of solute. The magnifier shows <b>concentration</b>, the particles in one tiny drop.</div>
+        <div class="challenge">
+          <h4>🏆 Challenge <span id="chIdx"></span></h4>
+          <div id="chText" style="font-size:15px"></div>
+          <div class="toolbar"><button class="btn sm lemon" id="chCheck">Check my solution</button><button class="btn sm" id="chNext">Next challenge →</button><span class="stars" id="chStars"></span></div>
+          <div class="fb" id="chFb"></div>
+        </div>
+      </div>
+      <div>
+        <div class="ctrl"><label>Solute</label><div class="solutes" id="bSolutes"></div></div>
+        <div class="ctrl"><label>Measure solute in <span></span></label>
+          <div class="seg" id="bMode"><button data-m="g" class="on">grams</button><button data-m="mol">moles</button></div></div>
+        <div class="ctrl"><label>Amount of solute <span id="bAmtL"></span></label>
+          <div class="rangerow"><input type="range" id="bAmt"><input type="number" id="bAmtN" step="any" aria-label="Amount of solute"></div></div>
+        <div class="ctrl"><label>Volume of solution <span id="bVolL"></span></label>
+          <div class="rangerow"><input type="range" id="bVol" min="20" max="1000" step="5"><input type="number" id="bVolN" min="20" max="1000" step="any" aria-label="Volume in mL"></div></div>
+        <div class="calc" id="bCalc"></div>
+        <div class="Mbig"><span id="bM">0.00</span><small>M</small></div>
+        <div class="gauge"><i id="bG"></i></div>
+        <div class="gauge-l"><span>← dilute</span><span>concentrated →</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MOLECULES ================= -->
+<section id="molecules">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">Meet the particles</div><h2>The Molecules in this Activity</h2>
+      <p class="lede">3D models built from real atomic coordinates published by <a href="https://pubchem.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubChem</a> (NIH). Drag to rotate them.</p></div>
+    </div>
+    <div class="molgrid reveal">
+      <div class="card sim">
+        <div class="molpick" id="molPick"></div>
+        <div class="canvas-frame" style="background:radial-gradient(80% 80% at 50% 40%,rgba(155,123,255,.18),rgba(0,0,0,.35))"><canvas id="molCanvas" style="cursor:grab"></canvas></div>
+        <div class="hint-drag">🖱️ Drag to rotate · it spins on its own when you let go</div>
+        <div class="legend" id="molLegend"></div>
+      </div>
+      <div class="card molinfo" id="molInfo"></div>
+    </div>
+
+    <div class="card sim reveal" style="margin-top:22px">
+      <div class="sim-title"><h3>🔬 Watch it dissolve</h3>
+        <div class="toolbar" style="margin:0">
+          <div class="seg" id="dsMode"><button data-m="ionic" class="on">NaCl (ionic)</button><button data-m="mol">Sucrose (molecular)</button></div>
+          <button class="btn sm" id="dsReset">↺ Restart</button></div></div>
+      <div class="canvas-frame" style="background:linear-gradient(#0d2a52,#071733)"><canvas id="dsCanvas"></canvas></div>
+      <p class="muted" style="margin:10px 0 0;font-size:14.5px" id="dsCap"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRACTICE ================= -->
+<section id="practice">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">Apply it</div><h2>Calculate Molarity</h2>
+      <p class="lede">Use M = mol ÷ L. Get stuck? Hints reveal one step at a time, and wrong answers are diagnosed so you can see where the mistake happened.</p></div>
+      <div class="sec-progress" data-secprog="pr"></div>
+    </div>
+    <div class="grid2">
+      <div class="qcard reveal" data-q="14"></div>
+      <div class="qcard reveal" data-q="15"></div>
+    </div>
+    <div class="card reveal" style="margin-top:22px">
+      <div class="callout" style="margin-bottom:16px">⚠️ <b>Question 16 setup:</b> A 0.5 M KCl solution contains 74.55 g of KCl (molar mass 74.55 g/mol) in 2000 mL of solution.</div>
+      <div class="grid2">
+        <div class="qcard" data-q="16a"></div>
+        <div class="qcard" data-q="16b"></div>
+      </div>
+    </div>
+    <div class="qcard reveal" data-q="17" style="margin-top:22px"></div>
+
+    <div class="card reveal" style="margin-top:22px">
+      <div class="qnum">QUESTION 18 <span class="badge">✓ COMPLETE</span></div>
+      <div class="drawgrid" id="q18wrap"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXTENSION ================= -->
+<section id="extension">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">Extension</div><h2>Think Like a Chemist</h2></div>
+      <div class="sec-progress" data-secprog="ex"></div>
+    </div>
+
+    <div class="grid2 reveal">
+      <figure class="photo" style="margin:0;aspect-ratio:4/3">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Copper%28II%29_chloride_solutions.JPG/960px-Copper%28II%29_chloride_solutions.JPG" alt="A row of copper(II) chloride solutions from pale blue to deep green" onerror="this.parentNode.classList.add('noimg')">
+        <figcaption>Real copper(II) chloride solutions: the color deepens as concentration rises. Photo: <a href="https://commons.wikimedia.org/wiki/File:Copper(II)_chloride_solutions.JPG" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption>
+      </figure>
+      <div class="card">
+        <div class="labels2" style="margin:0 0 6px"><div class="lab-label"><b>Beaker A</b><span>? M ?</span></div><div class="lab-label"><b>Beaker B</b><span>? M ?</span></div></div>
+        <div class="canvas-frame"><canvas id="q19Canvas"></canvas></div>
+        <div class="qcard" data-q="19" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+    <div class="qcard reveal" data-q="20" style="margin-top:22px"></div>
+
+    <div class="card sim reveal" style="margin-top:22px">
+      <div class="sim-title"><h3>🧫 Question 21: The Lab Mistake</h3>
+        <div class="seg" id="labMode"><button data-m="wrong" class="on">Student's method</button><button data-m="right">Correct method</button></div></div>
+      <p class="muted" style="margin:0 0 12px;font-size:14.5px">A student needs 50 mL of 1 M sucrose (C₁₂H₂₂O₁₁, 342.3 g/mol), so they need 17.1 g of sucrose. Step through their procedure and watch the volume.</p>
+      <div class="labgrid">
+        <div>
+          <div class="canvas-frame"><canvas id="labCanvas"></canvas></div>
+          <div class="toolbar"><button class="btn sm" id="labBack">◀ Back</button><button class="btn sm primary" id="labNext">Next step ▶</button><button class="btn sm" id="labAuto">▶▶ Play all</button></div>
+        </div>
+        <div>
+          <ol class="steps" id="labSteps"></ol>
+          <div class="result" id="labResult"></div>
+          <figure class="photo" id="flaskPhoto" style="margin:12px 0 0;aspect-ratio:16/10;display:none">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Brand_volumetric_flask_100ml.jpg/960px-Brand_volumetric_flask_100ml.jpg" alt="A 100 mL volumetric flask with a fill line etched on its neck" style="object-fit:contain;background:#f4f4f4" onerror="this.parentNode.classList.add('noimg')">
+            <figcaption>A real volumetric flask: the etched ring on the neck marks one exact volume of <b>solution</b>. Photo: <a href="https://commons.wikimedia.org/wiki/File:Brand_volumetric_flask_100ml.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:22px">
+      <div class="qcard reveal" data-q="21a"></div>
+      <div class="qcard reveal" data-q="21b"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINISH ================= -->
+<section id="finish">
+  <div class="wrap">
+    <div class="sec-head reveal no-print"><div><div class="eyebrow">Wrap-up</div><h2>Your Progress</h2></div></div>
+    <div class="grid2">
+      <div class="card reveal no-print">
+        <div class="secbars" id="secbars"></div>
+        <div class="callout" style="margin-top:18px"><b>Big idea:</b> “Concentrated” and “dilute” are comparisons. <b>Molarity</b> puts a number on concentration: <span class="mono">M = moles of solute ÷ liters of solution</span>. Both parts matter: grams must become moles, mL must become L, and the volume is the volume of the whole <em>solution</em>.</div>
+        <div class="ctrl" style="margin-top:18px"><label for="stuName">Your name for the certificate</label><input type="text" id="stuName" placeholder="Type your name" maxlength="40"></div>
+        <div class="toolbar"><button class="btn primary" id="printBtn">🖨️ Print certificate</button><button class="btn sm" id="resetBtn">Reset my progress</button></div>
+      </div>
+      <div class="cert reveal" id="cert">
+        <div class="eyebrow" style="justify-content:center">Certificate of Achievement</div>
+        <h3 class="grad">Molarity Master</h3>
+        <p class="muted">This certifies that</p>
+        <div class="who" id="certName">Your Name</div>
+        <p class="muted" style="margin-top:14px">completed <b id="certCount" style="color:var(--text)">0</b> of 28 checkpoints in the Molarity Lab and can express concentration quantitatively.</p>
+        <div class="formula-pill" style="margin:8px 0 0">M = <span class="f"><span>mol solute</span><span>L solution</span></span></div>
+        <p class="muted mono" style="font-size:12px;margin-top:14px" id="certDate"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Interactive companion to the POGIL™ activity “Molarity” (<em>POGIL Activities for High School Chemistry</em>). 3D molecular structures: <a href="https://pubchem.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubChem</a>, NIH. Photos via Wikimedia Commons:
+      <a href="https://commons.wikimedia.org/wiki/File:Lemonade_2.jpg" target="_blank" rel="noopener">Lemonade 2</a>,
+      <a href="https://commons.wikimedia.org/wiki/File:Copper(II)_chloride_solutions.JPG" target="_blank" rel="noopener">Copper(II) chloride solutions</a>,
+      <a href="https://commons.wikimedia.org/wiki/File:Brand_volumetric_flask_100ml.jpg" target="_blank" rel="noopener">Volumetric flask</a>,
+      <a href="https://commons.wikimedia.org/wiki/File:Sucrose_crystals.JPG" target="_blank" rel="noopener">Sucrose crystals</a>,
+      <a href="https://commons.wikimedia.org/wiki/File:Training_to_Save_Lives_DVIDS157154.jpg" target="_blank" rel="noopener">IV saline training (DVIDS)</a>,
+      <a href="https://commons.wikimedia.org/wiki/File:SEM_blood_cells.jpg" target="_blank" rel="noopener">SEM blood cells</a> (see each file page for author &amp; license). Progress is saved only in this browser.</p>
+  </div>
+</footer>
+
+<script>
+(()=>{
+'use strict';
+/* =====================================================================
+   UTILITIES
+   ===================================================================== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, rand=(a,b)=>a+Math.random()*(b-a);
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const TAU=Math.PI*2;
+const store={get(k,d){try{const v=localStorage.getItem('molarityLab:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+             set(k,v){try{localStorage.setItem('molarityLab:'+k,JSON.stringify(v))}catch(e){}}};
+function hexRGB(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function rgba(h,a){const[r,g,b]=hexRGB(h);return`rgba(${r},${g},${b},${a})`}
+function shade(h,f){const c=hexRGB(h).map(v=>Math.round(f<0?v*(1+f):v+(255-v)*f));return`rgb(${c[0]},${c[1]},${c[2]})`}
+const fmt=(v,d)=>Number(v).toFixed(d);
+function sig(v,n=3){if(!isFinite(v))return'∞';if(v===0)return'0';const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(v))));return v.toFixed(Math.min(d,5))}
+
+/* Canvas with a fixed logical coordinate system that scales to its container */
+function stage(canvas,W,H){
+  const ctx=canvas.getContext('2d');canvas.style.aspectRatio=W+' / '+H;
+  const s={ctx,W,H,canvas};
+  function fit(){const dpr=Math.min(window.devicePixelRatio||1,2);const cw=canvas.getBoundingClientRect().width||W;
+    canvas.width=Math.max(1,Math.round(cw*dpr));canvas.height=Math.max(1,Math.round(cw*H/W*dpr));ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
+  fit();if('ResizeObserver'in window)new ResizeObserver(fit).observe(canvas);else addEventListener('resize',fit);
+  s.local=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
+  s.clear=()=>ctx.clearRect(0,0,W,H);
+  return s;
+}
+
+/* Animation loop that only runs simulations currently on screen */
+const loops=[];
+function addLoop(el,fn){const o={fn,vis:false};loops.push(o);
+  if('IntersectionObserver'in window)new IntersectionObserver(es=>{o.vis=es[0].isIntersecting},{rootMargin:'120px'}).observe(el);else o.vis=true;
+  setTimeout(()=>{try{fn(0,performance.now())}catch(e){console.error(e)}},60);return o}
+let last=performance.now();
+function frame(t){const dt=clamp((t-last)/16.667,0,3);last=t;for(const o of loops)if(o.vis){try{o.fn(dt,t)}catch(e){console.error(e);o.vis=false}}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* Glowing particle sprites */
+const spriteCache={};
+function sprite(color,r,glow=true){const k=color+'|'+r+'|'+glow;if(spriteCache[k])return spriteCache[k];
+  const pad=glow?r*1.6:1,m=r+pad,S=Math.ceil(m*2*2),c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.scale(2,2);
+  if(glow){const gg=g.createRadialGradient(m,m,r*.4,m,m,m);gg.addColorStop(0,rgba(color,.55));gg.addColorStop(1,rgba(color,0));g.fillStyle=gg;g.beginPath();g.arc(m,m,m,0,TAU);g.fill()}
+  const b=g.createRadialGradient(m-r*.35,m-r*.4,r*.1,m,m,r);b.addColorStop(0,'#ffffff');b.addColorStop(.35,color);b.addColorStop(1,shade(color,-.5));
+  g.fillStyle=b;g.beginPath();g.arc(m,m,r,0,TAU);g.fill();
+  return spriteCache[k]={c,m}}
+function drawSprite(ctx,sp,x,y){ctx.drawImage(sp.c,x-sp.m,y-sp.m,sp.m*2,sp.m*2)}
+
+/* Brownian particles */
+function newP(reg){return{x:rand(reg.x,reg.x+reg.w),y:rand(reg.y,reg.y+reg.h),vx:rand(-.5,.5),vy:rand(-.5,.5)}}
+function jig(p,dt,sp=1){p.vx+=rand(-.16,.16)*sp;p.vy+=rand(-.16,.16)*sp;const m=.75*sp,v=Math.hypot(p.vx,p.vy);if(v>m){p.vx*=m/v;p.vy*=m/v}p.x+=p.vx*dt;p.y+=p.vy*dt}
+function bound(p,r){if(p.x<r.x){p.x=r.x;p.vx=Math.abs(p.vx)}else if(p.x>r.x+r.w){p.x=r.x+r.w;p.vx=-Math.abs(p.vx)}
+  if(p.y<r.y){p.y=r.y;p.vy=Math.abs(p.vy)}else if(p.y>r.y+r.h){p.y=r.y+r.h;p.vy=-Math.abs(p.vy)}}
+function boundC(p,cx,cy,R){const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy);if(d>R){const nx=dx/d,ny=dy/d;p.x=cx+nx*R;p.y=cy+ny*R;const dot=p.vx*nx+p.vy*ny;if(dot>0){p.vx-=2*dot*nx;p.vy-=2*dot*ny}}}
+function spread(ps,minD,dt){for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const a=ps[i],b=ps[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;if(d<minD){const f=(minD-d)/d*.04*dt;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}}}
+function rescaleY(ps,oldR,newR){for(const p of ps){const t=(p.y-oldR.y)/(oldR.h||1);p.y=newR.y+clamp(t,0,1)*newR.h}}
+function randInCircle(cx,cy,R){const a=rand(0,TAU),r=R*Math.sqrt(Math.random());return{x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,vx:rand(-.5,.5),vy:rand(-.5,.5)}}
+
+/* ---------- Sound & celebration */
+let soundOn=store.get('sound',true),AC=null;
+function sound(ok){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;const notes=ok?[523.25,659.25,783.99,1046.5]:[233,196];
+  notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'sine':'triangle';o.frequency.value=f;const s=t+i*(ok?.07:.11);
+  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(ok?.07:.06,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+.32);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.35)})}catch(e){}}
+const sBtn=$('#soundBtn');function sIcon(){sBtn.textContent=soundOn?'🔊':'🔇'}sIcon();
+sBtn.onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);sIcon();if(soundOn)sound(true)};
+
+const toastEl=$('#toast');let toastT;
+function toast(msg){toastEl.innerHTML=msg;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),2600)}
+
+const conf=(()=>{const cv=$('#confetti'),ctx=cv.getContext('2d');let ps=[],run=false;
+  function size(){const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0)}size();addEventListener('resize',size);
+  const cols=['#2de2c0','#45a3ff','#9b7bff','#ffd447','#ff5fa2','#ffffff'];
+  function burst(x,y,n=60,spreadv=1){for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(3,9)*spreadv;ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-rand(2,6),r:rand(4,8),c:cols[i%cols.length],rot:rand(0,TAU),vr:rand(-.3,.3),life:rand(60,110),shape:Math.random()<.5})}
+    if(!run){run=true;requestAnimationFrame(step)}}
+  function step(){ctx.clearRect(0,0,innerWidth,innerHeight);ps=ps.filter(p=>p.life>0);for(const p of ps){p.vy+=.22;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life--;
+      ctx.save();ctx.globalAlpha=clamp(p.life/40,0,1);ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;if(p.shape)ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);else{ctx.beginPath();ctx.arc(0,0,p.r/2.4,0,TAU);ctx.fill()}ctx.restore()}
+    if(ps.length)requestAnimationFrame(step);else{run=false;ctx.clearRect(0,0,innerWidth,innerHeight)}}
+  return{burst,big(){for(let i=0;i<5;i++)setTimeout(()=>burst(rand(.15,.85)*innerWidth,rand(.15,.5)*innerHeight,90,1.3),i*220)}}})();
+function celebrateAt(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect();conf.burst(r.left+r.width/2,r.top+Math.min(60,r.height/2),46)}
+
+/* =====================================================================
+   PROGRESS
+   ===================================================================== */
+const SECTIONS={m1:['1a','1b','1c','2a','2b','3','4a','4b','5'],m2:['6','7','8a','8b','9','10','11','12','13'],pr:['14','15','16a','16b','17','18'],ex:['19','20','21a','21b']};
+const SECNAMES={m1:'Model 1 · Lemonade',m2:'Model 2 · Chemical Solutions',pr:'Calculations',ex:'Extension'};
+const ALL=Object.values(SECTIONS).flat();
+let done=new Set(store.get('done',[]).filter(id=>ALL.includes(id)));
+function markDone(id,el){const isNew=!done.has(id);done.add(id);store.set('done',[...done]);
+  const card=$(`[data-q="${id}"]`)||el;if(card)card.classList.add('done');
+  
+  updateProgress();if(isNew){sound(true);celebrateAt(el||card||document.body);if(done.size===ALL.length){setTimeout(()=>{conf.big();toast('🏆 All 28 checkpoints complete! You are a Molarity Master!')},500)}}}
+function updateProgress(){const n=done.size,T=ALL.length;$('#ringArc').style.strokeDashoffset=113.1*(1-n/T);$('#ringTxt').textContent=n;
+  $$('[data-secprog]').forEach(el=>{const ids=SECTIONS[el.dataset.secprog];const k=ids.filter(i=>done.has(i)).length;el.innerHTML=`<b>${k}</b> / ${ids.length} checkpoints`});
+  $('#secbars').innerHTML=Object.entries(SECTIONS).map(([k,ids])=>{const c=ids.filter(i=>done.has(i)).length;return`<div class="secbar"><small><span>${SECNAMES[k]}</span><span class="mono">${c}/${ids.length}</span></small><div class="bar"><i style="width:${c/ids.length*100}%"></i></div></div>`}).join('');
+  $('#certCount').textContent=n;
+  $$('[data-q]').forEach(c=>c.classList.toggle('done',done.has(c.dataset.q)));$('#q18wrap').closest('.card').classList.toggle('done',done.has('18'));}
+
+/* =====================================================================
+   QUESTIONS
+   ===================================================================== */
+const Q={
+'1a':{type:'mc',n:'1a',prompt:'What is the <b>solvent</b> in this scenario?',opts:['Water','Lemonade mix','The pitcher','Ice'],ans:0,
+  fb:['Yes! Water does the dissolving, so it is the <b>solvent</b>. The footnote says the pitchers were filled with water.','The mix is the substance being dissolved, so it is the <em>solute</em>, not the solvent.','The pitcher is just the container. Think about the liquid that dissolves the mix.','There is no ice in Model 1. Re-read the footnote.']},
+'1b':{type:'mc',n:'1b',prompt:'What is the <b>solute</b> in this scenario?',opts:['Water','Lemonade mix','The pitcher','Air bubbles'],ans:1,
+  fb:['Water is the solvent: it does the dissolving.','Correct! The lemonade mix is the <b>solute</b>, the substance that gets dissolved.','The pitcher is the container, not part of the solution.','Not in this model. What gets dissolved?']},
+'1c':{type:'mc',n:'1c',prompt:'What represents one dissolved lemonade mix particle?',opts:['A dot ●','The yellow color of the liquid','The height of the liquid','The pitcher handle'],ans:0,
+  fb:['Right: each dot is one solute particle. Try “Freeze & count” to count them!','The color is the whole solution. Look at the key under Model 1.','Height shows volume, not particles.','The handle is part of the container.']},
+'2a':{type:'mc',n:'2a',prompt:'Lemonade Solution 1 has ____ volume of solution as Solution 2.',opts:['more','less','the same'],inline:true,ans:2,
+  fb:['Look at the liquid levels and the footnote.','Look at the liquid levels and the footnote.','Yes, <b>the same</b>. Both pitchers are filled to the same level, and the footnote says each holds <b>2 liters of solution</b>.']},
+'2b':{type:'mc',n:'2b',prompt:'Lemonade Solution 1 has ____ quantity of solute as Solution 2.',opts:['more','less','the same'],inline:true,ans:1,
+  fb:['Freeze the pitchers and count the dots in each one.','Correct, <b>less</b>. Solution 1 has <b>12</b> particles and Solution 2 has <b>32</b>. Fewer particles means less solute.','Freeze the pitchers and count. Are the numbers really equal?']},
+'3':{type:'multi',n:'3',prompt:'Solution 2 is <b>concentrated</b> and Solution 1 is <b>dilute</b>. Select the <b>TWO</b> ways to tell a concentrated solution from a dilute one.',
+  opts:['It has more solute particles in the same volume of solution','Its solute particles are packed closer together, with more particles per liter','It always has a bigger volume','Its solvent is a different substance'],ans:[0,1],
+  good:'Exactly. In a concentrated solution, <b>more solute</b> is in the <b>same volume</b>, so the particles are crowded closer together.',bad:'Not quite. Both pitchers have the same volume and the same solvent. What is different about the dots?'},
+'4a':{type:'mc',n:'4a',prompt:'A glass is filled from the concentrated lemonade. Is the solution in the glass the <b>same concentration</b> as the solution in the pitcher?',opts:['Yes, it is the same concentration','No, the glass is more dilute','No, the glass is more concentrated'],ans:0,
+  fb:['Yes! Use the Pour Lab: the particles <em>per liter</em> in the glass match the dispenser exactly.','Pour a glass in the Pour Lab and compare the “per liter” values.','Pour a glass in the Pour Lab and compare the “per liter” values.']},
+'4b':{type:'mc',n:'4b',prompt:'Does the glass contain the same <b>number</b> of solute particles as the pitcher? How can part (a) still be true?',opts:['Yes, it has the same number of particles','No. It has fewer particles, but also proportionally less volume, so the ratio is the same','No, it has more particles'],ans:1,
+  fb:['Count them: the glass gets 8 of the 32 particles.','Exactly. ¼ of the volume holds ¼ of the particles (8 of 32). Concentration depends on <b>both</b> amount of solute and amount of solution.','A glass can’t hold more particles than it took from the pitcher!']},
+'5':{type:'mc',n:'5',prompt:'Do the terms “concentrated” and “dilute” give any <b>specific</b> information about the quantities of solute or solvent?',opts:['Yes, “concentrated” means exactly 1 mole per liter','No. They are relative, comparison words with no specific amounts','Yes, “dilute” means there is no solute at all'],ans:1,
+  fb:['There is no fixed number behind “concentrated”. That’s exactly the problem molarity solves!','Right. They only compare one solution to another. To be <b>quantitative</b>, chemists need a number. Enter <b>molarity</b> (Model 2).','A dilute solution still contains solute, just less per volume.']},
+'6':{type:'multi',n:'6',prompt:'Select every beaker in Model 2 that is considered <b>“concentrated.”</b>',opts:['#1','#2','#3','#4','#5'],inline:true,ans:[2,3,4],
+  good:'Yes: beakers <b>#3, #4 and #5</b> are all 3 M. Notice #5 counts too, even though it has the least liquid!',bad:'Check the labels. Which beakers are 3 M? Don’t skip one just because it looks small.'},
+'7':{type:'mc',n:'7',prompt:'What does the letter <b>“M”</b> stand for in Model 2?',opts:['Mass','Molarity','Molecules','Mixture'],ans:1,
+  fb:['Mass would be measured in grams.','Yes. <b>M = molarity</b>. “3 M” is read “three molar.”','Close in spirit, but the unit has a specific name.','Not quite. Check the key under Model 2.']},
+'8a':{type:'table',n:'8a'},
+'8b':{type:'mc',n:'8b',prompt:'How does the ratio <span class="mono">moles ÷ liters</span> compare to the molarity of each solution?',opts:['It is equal to the molarity','It is double the molarity','There is no relationship'],ans:0,
+  fb:['Yes. The ratio <b>is</b> the molarity: 0.18 mol ÷ 0.06 L = 3 → 3 M.','Check beaker #1: 0.06 ÷ 0.06 = 1, and it is labeled 1 M.','Compare your table values with the labels on each beaker.']},
+'9':{type:'eq',n:'9'},
+'10':{type:'mc',n:'10',prompt:'Which type of solution will have a <b>larger</b> molarity value?',opts:['Dilute','Concentrated'],inline:true,ans:1,
+  fb:['Dilute solutions have fewer moles per liter, so a smaller M.','Correct. More moles per liter means a larger molarity (3 M > 1 M).']},
+'11':{type:'mc',n:'11',prompt:'Beakers 3–5 all contain 3 M solutions. Which quantity is the <b>same</b> in all of them?',opts:['Number of moles of solute','Volume of solution','Ratio of moles of solute to liters of solution'],ans:2,
+  fb:['Beaker 5 has 0.06 mol, but beakers 3 and 4 have 0.18 mol.','Beaker 5 is only 0.02 L; the others are 0.06 L.','Yes! The <b>ratio</b> is 3 mol/L in every one, and that ratio <em>is</em> the molarity.']},
+'12':{type:'explain',n:'12',prompt:'Explain how beaker 5, with <b>fewer</b> moles of glucose, can have the <b>same</b> molarity as beaker 4.',
+  model:'Beaker 5 has ⅓ as many moles as beaker 4 (0.06 vs 0.18 mol), but it also has ⅓ the volume (0.02 vs 0.06 L). Both the top and bottom of the ratio shrink by the same factor, so the ratio stays the same: 0.06 ÷ 0.02 = 3 M, just like 0.18 ÷ 0.06 = 3 M.',
+  check:['I said beaker 5 has fewer moles','I said beaker 5 also has less volume, by the same factor','I said the ratio (mol/L) stays 3 M']},
+'13':{type:'explain',n:'13',prompt:'Can molarity be determined by knowing <b>either</b> the number of moles alone <b>or</b> the volume of solution alone? Explain.',
+  model:'No. Molarity is a ratio, moles of solute ÷ liters of solution, so you need both numbers. Beakers 4 and 5 have different moles but the same molarity, and beakers 2 and 4 have the same volume but different molarities. One number alone can’t tell you the concentration.',
+  check:['I answered “No”','I said molarity is a ratio that needs BOTH moles and volume','I used evidence from Model 2']},
+'14':{type:'num',n:'14',prompt:'Calculate the molarity of a solution containing <b>1.5 moles of NaCl</b> in <b>0.50 liters</b> of solution.',ans:3.0,tol:.02,
+  hints:['Molarity = moles of solute ÷ liters of solution.','Both values are already in the right units (mol and L), so no conversions are needed!','1.5 mol ÷ 0.50 L = ?'],
+  traps:[{v:.333,m:'Looks like you divided liters by moles. Molarity = <b>moles ÷ liters</b>.'},{v:.75,m:'Looks like you multiplied. Molarity is a <b>ratio</b>, so divide.'}],
+  sol:`<div class="train"><span class="car">1.5 mol NaCl</span><span class="op">÷</span><span class="car">0.50 L</span><span class="op">=</span><span class="car ans">3.0 M</span></div>`},
+'15':{type:'num',n:'15',prompt:'Calculate the molarity of a solution containing <b>0.40 moles of acetic acid</b> in <b>0.250 liters</b> of solution.',ans:1.6,tol:.02,
+  hints:['Molarity = moles of solute ÷ liters of solution.','Units are already mol and L. Just divide.','0.40 mol ÷ 0.250 L = ?'],
+  traps:[{v:.625,m:'You divided liters by moles. Flip it: <b>moles ÷ liters</b>.'},{v:.1,m:'You multiplied. Molarity is a ratio, so divide.'}],
+  sol:`<div class="train"><span class="car">0.40 mol HC₂H₃O₂</span><span class="op">÷</span><span class="car">0.250 L</span><span class="op">=</span><span class="car ans">1.6 M</span></div>`},
+'16a':{type:'mc',n:'16a',prompt:'Does the ratio <span class="mono">74.55 g KCl / 2000 mL</span> give the correct molarity (0.5 M)?',opts:['Yes, 74.55 ÷ 2000 = 0.5','No, the units are wrong. Molarity needs moles and liters'],ans:1,
+  fb:['Try it: 74.55 ÷ 2000 = 0.037, not 0.5! The units are g/mL, not mol/L.','Right. 74.55 ÷ 2000 = 0.037 <b>g/mL</b>. Molarity must be <b>mol/L</b>, so both quantities need converting.']},
+'16b':{type:'num',n:'16b',prompt:'Convert to the correct units and calculate the molarity of the KCl solution.',ans:.5,tol:.02,
+  hints:['Convert grams → moles: divide by the molar mass (74.55 g/mol).','Convert mL → L: divide by 1000.','1.000 mol ÷ 2.000 L = ?'],
+  traps:[{v:.0373,m:'That is g/mL. Convert grams → <b>moles</b> and mL → <b>liters</b> first.'},{v:37.3,m:'That is g/L. Convert grams to <b>moles</b> using the molar mass.'},{v:.0005,m:'That is mol/mL. Convert 2000 mL to <b>2.000 L</b>.'}],
+  sol:`<h5>Step 1 · grams → moles</h5><div class="train"><span class="car">74.55 <span class="x">g</span> KCl</span><span class="op">×</span><span class="car"><span class="frac"><span>1 mol</span><span>74.55 <span class="x">g</span></span></span></span><span class="op">=</span><span class="car hl">1.000 mol</span></div>
+  <h5>Step 2 · mL → L</h5><div class="train"><span class="car">2000 <span class="x">mL</span></span><span class="op">×</span><span class="car"><span class="frac"><span>1 L</span><span>1000 <span class="x">mL</span></span></span></span><span class="op">=</span><span class="car hl">2.000 L</span></div>
+  <h5>Step 3 · divide</h5><div class="train"><span class="car hl">1.000 mol</span><span class="op">÷</span><span class="car hl">2.000 L</span><span class="op">=</span><span class="car ans">0.500 M</span></div>`},
+'17':{type:'num',n:'17',prompt:'Calculate the molarity of a solution containing <b>2.5 g of CuCl₂</b> in <b>1 L</b> of solution. Include units.',ans:.0186,tol:.06,
+  hints:['First find the molar mass of CuCl₂: Cu = 63.55, Cl = 35.45 g/mol. Don’t forget there are <b>two</b> Cl atoms.','63.55 + 2(35.45) = 134.45 g/mol. Now convert 2.5 g → moles.','2.5 g ÷ 134.45 g/mol = 0.0186 mol. Divide by 1 L.'],
+  traps:[{v:2.5,m:'2.5 is in g/L. Molarity needs <b>moles</b>, so divide grams by the molar mass first.'},{v:.02525,m:'Check your molar mass: CuCl₂ has <b>two</b> chlorine atoms. 63.55 + 2(35.45) = 134.45 g/mol.'},{v:336.1,m:'You multiplied by the molar mass. To go from grams → moles, <b>divide</b> by it.'}],
+  sol:`<h5>Step 1 · molar mass</h5><div class="train"><span class="car">Cu 63.55</span><span class="op">+</span><span class="car">2 × Cl 35.45</span><span class="op">=</span><span class="car hl">134.45 g/mol</span></div>
+  <h5>Step 2 · grams → moles</h5><div class="train"><span class="car">2.5 <span class="x">g</span> CuCl₂</span><span class="op">×</span><span class="car"><span class="frac"><span>1 mol</span><span>134.45 <span class="x">g</span></span></span></span><span class="op">=</span><span class="car hl">0.0186 mol</span></div>
+  <h5>Step 3 · divide by liters</h5><div class="train"><span class="car hl">0.0186 mol</span><span class="op">÷</span><span class="car">1 L</span><span class="op">=</span><span class="car ans">0.019 M</span></div>`},
+'19':{type:'mc',n:'19',prompt:'Beaker A is <b>3 M glucose</b>. Beaker B is <b>1 M CuCl₂</b>. A student says B is more concentrated because it’s darker. Which is actually more concentrated?',opts:['Beaker B, because darker means more concentrated','Beaker A. 3 M is greater than 1 M, even though glucose is colorless','They are equally concentrated'],ans:1,
+  fb:['That’s the student’s mistake! Glucose solutions are colorless at <em>any</em> concentration.','Right. Color depends on the <b>identity</b> of the solute, not just the amount. Color only helps when comparing solutions of the <em>same</em> colored substance (like the CuCl₂ photo), and even then it isn’t a precise number.','Compare the molarity numbers: 3 M vs 1 M.']},
+'20':{type:'num',n:'20',prompt:'Calculate the molarity of a KCl solution if <b>37.3 g of KCl</b> are dissolved in water to give a final solution volume of <b>500 mL</b>.',ans:1.00,tol:.02,
+  hints:['Molar mass of KCl = 39.10 + 35.45 = 74.55 g/mol.','37.3 g ÷ 74.55 g/mol = 0.500 mol. And 500 mL = 0.500 L.','0.500 mol ÷ 0.500 L = ?'],
+  traps:[{v:.0746,m:'That is g/mL. Convert to <b>moles</b> and <b>liters</b> first.'},{v:74.6,m:'That is g/L. Convert grams to <b>moles</b>.'},{v:.001,m:'That’s mol/mL. Use <b>0.500 L</b>, not 500 mL.'},{v:.5,m:'Halfway there! 0.500 is the number of <b>moles</b>. Now divide by the volume in liters.'}],
+  sol:`<h5>Step 1 · grams → moles</h5><div class="train"><span class="car">37.3 <span class="x">g</span> KCl</span><span class="op">×</span><span class="car"><span class="frac"><span>1 mol</span><span>74.55 <span class="x">g</span></span></span></span><span class="op">=</span><span class="car hl">0.500 mol</span></div>
+  <h5>Step 2 · mL → L</h5><div class="train"><span class="car">500 <span class="x">mL</span></span><span class="op">×</span><span class="car"><span class="frac"><span>1 L</span><span>1000 <span class="x">mL</span></span></span></span><span class="op">=</span><span class="car hl">0.500 L</span></div>
+  <h5>Step 3 · divide</h5><div class="train"><span class="car hl">0.500 mol</span><span class="op">÷</span><span class="car hl">0.500 L</span><span class="op">=</span><span class="car ans">1.00 M</span></div>`},
+'21a':{type:'mc',n:'21a',prompt:'What part of the molarity equation did the student overlook when mixing the solution?',opts:['The moles of solute. 17.1 g was the wrong mass','The volume of <b>solution</b>. They measured 50 mL of solvent (water), not 50 mL of total solution','The molar mass of water'],ans:1,
+  fb:['17.1 g ÷ 342.3 g/mol = 0.0500 mol, which is exactly right for 50 mL of 1 M.','Exactly. Molarity uses liters of <b>solution</b>. Dissolved sucrose takes up space, so 50 mL water + sugar became 62 mL of solution → only 0.81 M.','Water’s molar mass isn’t part of the molarity equation.']},
+'21b':{type:'explain',n:'21b',prompt:'What steps should the student take in lab to correctly prepare the 1 M solution? (Try the “Correct method” animation above.)',
+  model:'1) Mass 17.1 g of sucrose. 2) Put it in a 50 mL volumetric flask. 3) Add <em>less</em> than 50 mL of water (about 30 mL) and swirl until it dissolves. 4) Add more water until the bottom of the meniscus reaches the 50 mL line, so the total volume of <b>solution</b> is 50 mL. 5) Stopper and invert to mix.',
+  check:['Dissolve the sucrose in LESS than 50 mL of water first','Add water until the total SOLUTION volume is 50 mL','Use a volumetric flask (or graduated container) to measure the final volume']}
+};
+
+const KEYS='ABCDEFGH';
+function qHeader(id,label){return`<div class="qnum">QUESTION ${label||id.toUpperCase()} <span class="badge">✓ COMPLETE</span></div>`}
+function renderQ(card){const id=card.dataset.q,q=Q[id];if(!q)return;
+  if(q.type==='mc'||q.type==='multi'){
+    card.innerHTML=qHeader(id)+`<div class="qprompt">${q.prompt}</div><div class="opts ${q.inline?'inline':''}">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${KEYS[i]}</span><span>${o}</span></button>`).join('')}</div>${q.type==='multi'?'<div class="qrow"><button class="btn sm primary chk">Check</button></div>':''}<div class="fb"></div>`;
+    const fb=$('.fb',card),opts=$$('.opt',card);
+    if(q.type==='mc')opts.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;opts.forEach(o=>o.classList.remove('right','wrong','sel'));
+      if(i===q.ans){b.classList.add('right');fb.className='fb show good';fb.innerHTML='✅ '+q.fb[i];markDone(id,b)}
+      else{b.classList.add('wrong');fb.className='fb show bad';fb.innerHTML='🤔 '+(q.fb?q.fb[i]:'Try again!');sound(false)}});
+    else{opts.forEach(b=>b.onclick=()=>{b.classList.toggle('sel');b.classList.remove('right','wrong')});
+      $('.chk',card).onclick=e=>{const sel=opts.filter(o=>o.classList.contains('sel')).map(o=>+o.dataset.i).sort().join();
+        if(sel===q.ans.slice().sort().join()){opts.forEach(o=>{if(o.classList.contains('sel'))o.classList.add('right')});fb.className='fb show good';fb.innerHTML='✅ '+q.good;markDone(id,e.target)}
+        else{fb.className='fb show bad';fb.innerHTML='🤔 '+q.bad;sound(false);opts.forEach(o=>{if(o.classList.contains('sel')&&!q.ans.includes(+o.dataset.i))o.classList.add('wrong')})}}}
+  }
+  else if(q.type==='explain'){
+    card.innerHTML=qHeader(id)+`<div class="qprompt">${q.prompt}</div><textarea placeholder="Type your explanation here…"></textarea><div class="qrow"><button class="btn sm primary chk" disabled>Compare with a model answer</button></div><div class="fb info"></div>`;
+    const ta=$('textarea',card),btn=$('.chk',card),fb=$('.fb',card);ta.value=store.get('txt'+id,'');btn.disabled=ta.value.trim().length<12;
+    ta.oninput=()=>{btn.disabled=ta.value.trim().length<12;store.set('txt'+id,ta.value)};
+    btn.onclick=()=>{fb.className='fb show info';fb.innerHTML=`<b>Model answer:</b> ${q.model}<div style="margin-top:10px;font-weight:600">Check your own answer. Did you include…</div><ul class="checklist">${q.check.map(c=>`<li><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox"> ${c}</label></li>`).join('')}</ul><div class="muted" style="font-size:13px;margin-top:8px">Missing something? Edit your answer above. That’s how scientists revise!</div>`;markDone(id,btn)};
+  }
+  else if(q.type==='num'){
+    card.innerHTML=qHeader(id)+`<div class="qprompt">${q.prompt}</div><div class="numrow"><input type="text" inputmode="decimal" placeholder="your answer" aria-label="Answer"><span class="unit">M</span><button class="btn sm primary chk">Check</button><button class="btn sm hint">💡 Hint</button><button class="btn sm show">Show solution</button></div><div class="fb"></div><div class="sol"></div>`;
+    const inp=$('input',card),fb=$('.fb',card),sol=$('.sol',card);let h=0;
+    const check=e=>{const v=parseFloat(inp.value.replace(/,/g,'').replace(/[^0-9.\-eE]/g,''));if(isNaN(v)){fb.className='fb show bad';fb.innerHTML='Enter a number first.';return}
+      if(Math.abs(v-q.ans)<=Math.abs(q.ans)*q.tol){fb.className='fb show good';fb.innerHTML=`✅ Correct! <b>${sig(q.ans,q.ans<.1?3:3)} M</b>. Nice work.`;showSol();markDone(id,e&&e.target||inp);return}
+      const t=(q.traps||[]).find(t=>Math.abs(v-t.v)<=Math.abs(t.v)*.06);fb.className='fb show bad';fb.innerHTML='🤔 '+(t?t.m:'Not quite. Check your units and try a hint.');sound(false)};
+    function showSol(){sol.innerHTML='<div style="margin-top:12px">'+q.sol+'</div>';$$('h5,.train',sol).forEach((el,i)=>{el.classList.add('step');el.style.animationDelay=(i*.35)+'s'})}
+    $('.chk',card).onclick=check;inp.onkeydown=e=>{if(e.key==='Enter')check(e)};
+    $('.hint',card).onclick=()=>{if(h<q.hints.length){fb.className='fb show info';fb.innerHTML=q.hints.slice(0,++h).map((x,i)=>`<div>💡 <b>Hint ${i+1}:</b> ${x}</div>`).join('')}};
+    $('.show',card).onclick=()=>{showSol();fb.className='fb show info';fb.innerHTML='Study the steps, then try entering the answer yourself to earn the checkpoint.'};
+  }
+}
+$$('[data-q]').forEach(renderQ);
+
+/* =====================================================================
+   HERO BACKGROUND
+   ===================================================================== */
+(function hero(){const cv=$('#heroCanvas'),ctx=cv.getContext('2d');let W,H,ps=[];
+  const cols=['#2de2c0','#45a3ff','#9b7bff','#ffd447','#ffffff'];
+  function size(){const d=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+    const n=Math.round(clamp(W*H/14000,30,110));ps=Array.from({length:n},()=>({x:rand(0,W),y:rand(0,H),r:rand(1.5,4.5),vy:rand(-.35,-.08),vx:rand(-.12,.12),c:cols[Math.floor(rand(0,cols.length))],ph:rand(0,TAU)}))}
+  size();addEventListener('resize',size);
+  addLoop(cv,(dt,t)=>{ctx.clearRect(0,0,W,H);
+    for(const p of ps){p.x+=p.vx*dt+Math.sin(t/1400+p.ph)*.15;p.y+=p.vy*dt;if(p.y<-10){p.y=H+10;p.x=rand(0,W)}}
+    ctx.lineWidth=1;for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const a=ps[i],b=ps[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<90){ctx.strokeStyle=`rgba(140,180,255,${(1-d/90)*.12})`;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+    for(const p of ps){ctx.globalAlpha=.55+.45*Math.sin(t/900+p.ph);drawSprite(ctx,sprite(p.c,Math.round(p.r)),p.x,p.y)}ctx.globalAlpha=1})})();
+
+/* =====================================================================
+   PHENOMENON: IV drip & a red blood cell
+   ===================================================================== */
+(function phenomenon(){const S=stage($('#phenCanvas'),760,400),ctx=S.ctx;
+  const SOLS=[
+    {name:'Pure water',sub:'0 M NaCl',label:'STERILE WATER',tag:'0 M',n:0,fluid:'rgba(185,225,255,.32)',out:'0 M'},
+    {name:'Normal saline',sub:'0.154 M NaCl',label:'0.9% NaCl',tag:'0.154 M',n:10,fluid:'rgba(205,232,255,.42)',out:'0.154 M'},
+    {name:'Seawater',sub:'≈ 0.6 M NaCl',label:'SEAWATER',tag:'≈ 0.6 M',n:38,fluid:'rgba(110,200,205,.45)',out:'≈ 0.6 M'}];
+  const OUTCOME=[0,1,2];
+  const C={x:548,y:200,R:180},R0=68;
+  let si=1,pred=null,run=false,t=0,s=1,cren=0,burst=null,flows=[],ions=[],inside=[],waters=[],spawn=0,reported=false;
+  const tried=new Set(store.get('phTried',[]));
+  const bagBox=$('#phBags');
+  bagBox.innerHTML=SOLS.map((b,i)=>`<button data-i="${i}">${b.name}<small>${b.sub}</small></button>`).join('');
+  function paintBags(){$$('button',bagBox).forEach((b,i)=>{b.classList.toggle('on',i===si);b.querySelector('.tick')?.remove();if(tried.has(i))b.insertAdjacentHTML('beforeend','<span class="tick">✓</span>')});
+    $('#phTried').textContent=`${tried.size} / 3 bags tested`;$('#phOut').textContent=SOLS[si].out}
+  $$('button',bagBox).forEach(b=>b.onclick=()=>{si=+b.dataset.i;pred=null;$$('#phPred .opt').forEach(o=>o.classList.remove('sel','right','wrong'));reset()});
+  $$('#phPred .opt').forEach(o=>o.onclick=()=>{if(run)return;pred=+o.dataset.p;$$('#phPred .opt').forEach(x=>x.classList.toggle('sel',x===o))});
+  $('#phStart').onclick=()=>{if(run||burst)reset();run=true;$('#phStart').disabled=true;
+    if(pred==null)toast('Tip: make a prediction first. Scientists always do!')};
+  $('#phReset').onclick=reset;
+  function outsidePt(){let p;do{p=randInCircle(C.x,C.y,C.R-12)}while(Math.hypot(p.x-C.x,p.y-C.y)<R0*1.3+12);return p}
+  function reset(){run=false;t=0;s=1;cren=0;burst=null;flows=[];reported=false;spawn=0;$('#phStart').disabled=false;
+    ions=Array.from({length:SOLS[si].n},(_,i)=>Object.assign(outsidePt(),{plus:i%2===0}));
+    inside=Array.from({length:10},(_,i)=>{const p=randInCircle(C.x,C.y,R0*.55);p.plus=i%2===0;return p});
+    waters=Array.from({length:44},()=>Object.assign(outsidePt(),{a:rand(0,TAU),va:rand(-.03,.03)}));
+    $('#phFlow').textContent='?';$('#phFb').className='fb';paintBags()}
+  reset();
+  function report(){if(reported)return;reported=true;tried.add(si);store.set('phTried',[...tried]);paintBags();$('#phStart').disabled=false;
+    const exp=OUTCOME[si];$$('#phPred .opt').forEach(o=>{const p=+o.dataset.p;if(p===exp)o.classList.add('right');else if(p===pred)o.classList.add('wrong')});
+    const lead=pred==null?'':pred===exp?'🎯 <b>Your prediction was right!</b> ':'🔁 <b>Not what you predicted.</b> That’s how scientists learn! ';
+    const msg=[`💥 The cell <b>burst</b>! Pure water has <b>no</b> dissolved particles, but the inside of a red blood cell does. Water moves toward the side with the <b>higher concentration</b> of dissolved particles, so it rushed <b>into</b> the cell until it popped. Doctors call this <em>hemolysis</em>.`,
+      `✅ The cell stayed healthy. Normal saline has the <b>same concentration</b> of dissolved particles as the inside of the cell, so water moves in and out <b>equally</b>. That’s why it’s called “normal.”`,
+      `🥀 The cell <b>shriveled</b>. Seawater is about <b>4×</b> more concentrated than the inside of the cell, so water was pulled <b>out</b>. That’s also why drinking seawater dehydrates you!`][si];
+    const fb=$('#phFb');fb.className='fb show '+(si===1?'good':'info');
+    fb.innerHTML=lead+msg+(tried.size===3?'<div style="margin-top:8px">🧪 <b>You tested all three bags.</b> The only difference between them was <em>how much salt was dissolved in each liter</em>. Let’s learn to describe that with a number. Scroll on ↓</div>':`<div class="muted" style="margin-top:6px">Try another bag (${3-tried.size} left).</div>`);
+    if(pred===exp){sound(true);celebrateAt($('#phStart'))}else sound(false)}
+  function bag(){const x=40,y=40,w=136,h=196,cx=x+w/2;const rr=(a,b,c,d,r)=>{ctx.beginPath();ctx.roundRect?ctx.roundRect(a,b,c,d,r):ctx.rect(a,b,c,d)};
+    ctx.strokeStyle='rgba(220,235,255,.55)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,y-6,9,Math.PI,0);ctx.stroke();
+    rr(x,y,w,h,20);ctx.fillStyle='rgba(255,255,255,.06)';ctx.fill();
+    ctx.save();rr(x,y,w,h,20);ctx.clip();const lvl=y+34+Math.min(60,t*.05);ctx.fillStyle=SOLS[si].fluid;ctx.fillRect(x,lvl,w,h);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x,lvl,w,2);
+    const sh=ctx.createLinearGradient(x+10,0,x+40,0);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.5,'rgba(255,255,255,.18)');sh.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=sh;ctx.fillRect(x+10,y,30,h);ctx.restore();
+    rr(x,y,w,h,20);ctx.strokeStyle='rgba(220,235,255,.7)';ctx.lineWidth=2.5;ctx.stroke();
+    rr(x+18,y+70,w-36,70,8);ctx.fillStyle='rgba(255,255,255,.92)';ctx.fill();
+    ctx.fillStyle='#c0182a';ctx.fillRect(x+18,y+70,w-36,14);ctx.fillStyle='#fff';ctx.font='700 9px Inter';ctx.textAlign='center';ctx.fillText('IV SOLUTION · 1 L',cx,y+80);
+    ctx.fillStyle='#111';ctx.font='800 15px Inter';ctx.fillText(SOLS[si].label,cx,y+106);ctx.font='700 12px JetBrains Mono';ctx.fillStyle='#444';ctx.fillText(SOLS[si].tag,cx,y+126);
+    ctx.fillStyle='rgba(220,235,255,.6)';ctx.fillRect(cx-7,y+h,14,16);
+    rr(cx-13,y+h+16,26,48,7);ctx.fillStyle='rgba(255,255,255,.05)';ctx.fill();ctx.strokeStyle='rgba(220,235,255,.65)';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle=SOLS[si].fluid;ctx.fillRect(cx-11,y+h+48,22,14);
+    if(run&&!burst){const d=(t*1.6)%30;ctx.fillStyle='rgba(200,230,255,.9)';ctx.beginPath();ctx.arc(cx,y+h+20+d,3,0,TAU);ctx.fill()}
+    const tube=()=>{ctx.beginPath();ctx.moveTo(cx,y+h+64);ctx.bezierCurveTo(cx,390,300,392,C.x-C.R*.8,C.y+C.R*.6)};
+    tube();ctx.strokeStyle='rgba(220,235,255,.4)';ctx.lineWidth=7;ctx.lineCap='round';ctx.stroke();
+    tube();ctx.strokeStyle=run?'rgba(190,225,255,.85)':'rgba(190,225,255,.25)';ctx.lineWidth=2.5;if(run){ctx.setLineDash([6,10]);ctx.lineDashOffset=-t*1.2}ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='700 14px Inter';ctx.textAlign='center';ctx.fillText(SOLS[si].name.toUpperCase(),cx,22)}
+  function cellPath(r){ctx.beginPath();const k=60;for(let i=0;i<=k;i++){const th=i/k*TAU;const rr=r*(1+cren*.11*Math.sin(13*th+t*.02)+(burst?0:Math.sin(th*3+t*.03)*.012));const px=C.x+Math.cos(th)*rr,py=C.y+Math.sin(th)*rr*.96;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath()}
+  function water(x,y,a,al){ctx.globalAlpha=al;for(const d of[-.92,.92]){ctx.fillStyle='#e9eeff';ctx.beginPath();ctx.arc(x+Math.cos(a+d)*6,y+Math.sin(a+d)*6,2.4,0,TAU);ctx.fill()}ctx.fillStyle='#ff5252';ctx.beginPath();ctx.arc(x,y,4,0,TAU);ctx.fill();ctx.globalAlpha=1}
+  function ion(p,sc=1){const r=(p.plus?5:6.5)*sc;drawSprite(ctx,sprite(p.plus?'#a35cff':'#3ee66b',Math.round(r)),p.x,p.y)}
+  addLoop(S.canvas,dt=>{S.clear();
+    if(run){t+=dt;
+      if(si===0&&!burst){s+=.0017*dt;if(s>=1.42){burst={t:0,frags:Array.from({length:14},(_,i)=>({a:i/14*TAU+rand(-.1,.1),v:rand(1.2,2.6),rot:rand(-.05,.05)}))};report()}}
+      if(si===1){s=1+Math.sin(t/18)*.012;if(t>260)report()}
+      if(si===2){s=Math.max(.7,s-.0013*dt);cren=clamp((1-s)/.3,0,1);if(s<=.701)report()}
+      if(!burst&&!(si===2&&s<=.701)){spawn+=dt;if(spawn>(si===1?7:5)){spawn=0;const inward=si===0||(si===1&&Math.random()<.5);flows.push({a:rand(0,TAU),f:0,inward})}}}
+    const cr=R0*s;
+    $('#phFlow').textContent=!run&&!reported?'?':si===0?'IN →●':si===1?'⇄ equal':'●→ OUT';
+    bag();
+    ctx.save();ctx.beginPath();ctx.arc(C.x,C.y,C.R,0,TAU);const bg=ctx.createRadialGradient(C.x,C.y,20,C.x,C.y,C.R);bg.addColorStop(0,'#2a0d18');bg.addColorStop(1,'#16070d');ctx.fillStyle=bg;ctx.fill();ctx.clip();
+    for(const w of waters){jig(w,dt,.8);w.a+=w.va*dt;boundC(w,C.x,C.y,C.R-8);water(w.x,w.y,w.a,.4)}
+    for(const p of ions){jig(p,dt,.8);boundC(p,C.x,C.y,C.R-10);const d=Math.hypot(p.x-C.x,p.y-C.y);if(!burst&&d<cr+12){p.x=C.x+(p.x-C.x)/d*(cr+12);p.y=C.y+(p.y-C.y)/d*(cr+12)}ion(p)}
+    // water flowing across the membrane
+    flows=flows.filter(f=>f.f<1);for(const f of flows){f.f+=.018*dt;const r0=f.inward?cr+48:cr*.35,r1=f.inward?cr*.35:cr+48;const r=lerp(r0,r1,ease(f.f));const x=C.x+Math.cos(f.a)*r,y=C.y+Math.sin(f.a)*r;
+      ctx.globalAlpha=Math.sin(f.f*Math.PI);ctx.strokeStyle='rgba(120,200,255,.6)';ctx.lineWidth=2;const r2=r+(f.inward?10:-10);ctx.beginPath();ctx.moveTo(C.x+Math.cos(f.a)*r2,C.y+Math.sin(f.a)*r2);ctx.lineTo(x,y);ctx.stroke();
+      drawSprite(ctx,sprite('#6cc4ff',4),x,y);ctx.globalAlpha=1}
+    if(!burst){
+      cellPath(cr);const pal=clamp(1-(s-1)*3.2,0,1);const g=ctx.createRadialGradient(C.x-cr*.25,C.y-cr*.3,cr*.05,C.x,C.y,cr);
+      g.addColorStop(0,`rgba(${Math.round(lerp(225,255,pal))},${Math.round(lerp(70,150,pal))},${Math.round(lerp(80,150,pal))},1)`);g.addColorStop(.5,'#d42437');g.addColorStop(.85,'#a3101f');g.addColorStop(1,'#6d0915');
+      ctx.fillStyle=g;ctx.shadowColor='rgba(255,40,70,.55)';ctx.shadowBlur=30;ctx.fill();ctx.shadowBlur=0;
+      ctx.strokeStyle='rgba(255,170,180,.75)';ctx.lineWidth=2.5;ctx.stroke();
+      if(pal>.05){ctx.beginPath();ctx.ellipse(C.x,C.y,cr*.42,cr*.38,0,0,TAU);ctx.fillStyle=`rgba(255,180,185,${.22*pal})`;ctx.fill()}
+      ctx.save();cellPath(cr-3);ctx.clip();for(const p of inside){jig(p,dt,.6);boundC(p,C.x,C.y,cr*.62);ion(p,.85)}ctx.restore()}
+    else{burst.t+=dt;const k=clamp(burst.t/90,0,1);
+      ctx.fillStyle=`rgba(200,20,45,${.35*(1-k*.6)})`;ctx.beginPath();ctx.arc(C.x,C.y,cr*(1+k*1.3),0,TAU);ctx.fill();
+      for(const f of burst.frags){const d=cr+f.v*burst.t*1.2;ctx.save();ctx.translate(C.x+Math.cos(f.a)*d,C.y+Math.sin(f.a)*d);ctx.rotate(f.a+f.rot*burst.t);ctx.strokeStyle=`rgba(255,150,165,${1-k})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,cr*.45,-.2,.2);ctx.stroke();ctx.restore()}
+      for(const p of inside){jig(p,dt,1.2);boundC(p,C.x,C.y,C.R-10);ion(p,.85)}
+      ctx.globalAlpha=clamp(burst.t/20,0,1);ctx.fillStyle='#fff';ctx.font='800 28px Space Grotesk';ctx.textAlign='center';ctx.fillText('💥 HEMOLYSIS',C.x,C.y-6);ctx.font='600 16px Inter';ctx.fillText('the red blood cell burst',C.x,C.y+20);ctx.globalAlpha=1}
+    ctx.restore();
+    ctx.beginPath();ctx.arc(C.x,C.y,C.R,0,TAU);ctx.strokeStyle='rgba(255,200,210,.75)';ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='700 13px Inter';ctx.textAlign='center';ctx.fillText('INSIDE A BLOOD VESSEL',C.x,C.y-C.R-8);
+    ctx.textAlign='left';ctx.font='600 13px Inter';const lx=706;
+    [['#a35cff','Na⁺'],['#3ee66b','Cl⁻'],['#ff5252','H₂O']].forEach(([c,l],i)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(lx,22+i*19,5,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillText(l,lx+10,27+i*19)});
+    if(!run&&!reported){ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='600 15px Inter';ctx.textAlign='center';ctx.fillText('Predict, then press Start',C.x,C.y+C.R-18)}
+    if(si===2&&reported){ctx.fillStyle='#fff';ctx.font='800 20px Space Grotesk';ctx.textAlign='center';ctx.fillText('🥀 shriveled (crenated)',C.x,C.y+cr+34)}})})();
+(function phenExtras(){['nw1','nw2'].forEach(id=>{const ta=$('#'+id);ta.value=store.get(id,'');ta.oninput=()=>store.set(id,ta.value)});
+  $('#tzBtn').onclick=()=>{$('#tzNum').textContent='0.154 M';countUp($('#tzNum'),.154,3,900);setTimeout(()=>{$('#tzNum').textContent='0.154 M'},950);
+    $('#tzSol').innerHTML=`<div style="margin-top:12px"><div class="train step"><span class="car">9.0 <span class="x">g</span> NaCl</span><span class="op">×</span><span class="car"><span class="frac"><span>1 mol</span><span>58.44 <span class="x">g</span></span></span></span><span class="op">=</span><span class="car hl">0.154 mol</span></div>
+      <div class="train step" style="animation-delay:.4s"><span class="car hl">0.154 mol</span><span class="op">÷</span><span class="car">1.0 L</span><span class="op">=</span><span class="car ans">0.154 M</span></div>
+      <div class="muted step" style="animation-delay:.8s;font-size:14px">That number is what keeps every red blood cell healthy, and now you can calculate it.</div></div>`;sound(true)}})();
+
+/* reveal on scroll + nav scroll-spy */
+(function(){if(!('IntersectionObserver'in window)){$$('.reveal').forEach(e=>e.classList.add('in'));return}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+  $$('.reveal').forEach(e=>io.observe(e));
+  const links=$$('#nav a');const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));
+      const a=links.find(a=>a.classList.contains('active'));if(a&&a.scrollIntoView&&innerWidth<900){const nav=$('#nav');nav.scrollTo({left:a.offsetLeft-20,behavior:'smooth'})}}}),{rootMargin:'-45% 0px -50% 0px'});
+  $$('section[id]').forEach(s=>spy.observe(s));})();
+
+/* =====================================================================
+   SHARED VESSEL DRAWING
+   ===================================================================== */
+const LEMON='#ffc928';
+function pitcherPath(ctx){ctx.beginPath();ctx.moveTo(34,40);ctx.lineTo(200,40);ctx.lineTo(192,272);ctx.quadraticCurveTo(190,290,172,290);ctx.lineTo(68,290);ctx.quadraticCurveTo(50,290,48,272);ctx.lineTo(42,72);ctx.lineTo(12,32);ctx.closePath()}
+function drawPitcher(ctx,ox,oy,levelY,parts,opts={}){ctx.save();ctx.translate(ox,oy);
+  // handle
+  ctx.lineWidth=11;ctx.lineCap='round';ctx.strokeStyle='rgba(220,235,255,.18)';ctx.beginPath();ctx.moveTo(198,78);ctx.bezierCurveTo(258,78,262,220,192,236);ctx.stroke();
+  ctx.lineWidth=2;ctx.strokeStyle='rgba(220,235,255,.5)';ctx.stroke();
+  // glass body
+  pitcherPath(ctx);ctx.fillStyle='rgba(255,255,255,.04)';ctx.fill();
+  ctx.save();pitcherPath(ctx);ctx.clip();
+  const g=ctx.createLinearGradient(0,levelY,0,290);g.addColorStop(0,'rgba(255,232,120,.55)');g.addColorStop(1,'rgba(255,196,40,.62)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,levelY);const t=performance.now()/600;for(let x=0;x<=240;x+=10)ctx.lineTo(x,levelY+Math.sin(x/22+t)*1.6);ctx.lineTo(240,300);ctx.lineTo(0,300);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(255,250,210,.8)';ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<=240;x+=10)ctx[x?'lineTo':'moveTo'](x,levelY+Math.sin(x/22+t)*1.6);ctx.stroke();
+  for(const p of parts)drawSprite(ctx,sprite(LEMON,5),p.x,p.y);
+  if(opts.numbers){ctx.font='700 11px JetBrains Mono, monospace';ctx.textAlign='center';parts.forEach((p,i)=>{ctx.fillStyle='rgba(0,0,0,.65)';ctx.beginPath();ctx.arc(p.x,p.y-13,9,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(i+1,p.x,p.y-9)})}
+  // shine
+  const sh=ctx.createLinearGradient(50,0,110,0);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.5,'rgba(255,255,255,.16)');sh.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=sh;ctx.fillRect(58,44,46,240);
+  ctx.restore();
+  pitcherPath(ctx);ctx.strokeStyle='rgba(220,235,255,.65)';ctx.lineWidth=3;ctx.lineJoin='round';ctx.stroke();
+  // 2 L mark
+  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(176,70);ctx.lineTo(196,70);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='600 12px Inter, sans-serif';ctx.textAlign='right';ctx.fillText('2 L',172,74);
+  ctx.restore()}
+
+function beakerPath(ctx,x,y,w,h){ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x,y+8);ctx.lineTo(x,y+h-12);ctx.quadraticCurveTo(x,y+h,x+12,y+h);ctx.lineTo(x+w-12,y+h);ctx.quadraticCurveTo(x+w,y+h,x+w,y+h-12);ctx.lineTo(x+w,y);}
+function drawBeaker(ctx,x,y,w,h,levelY,tint,o={}){
+  ctx.save();beakerPath(ctx,x,y,w,h);ctx.closePath();ctx.fillStyle='rgba(255,255,255,.035)';ctx.fill();ctx.clip();
+  if(levelY<y+h){const g=ctx.createLinearGradient(0,levelY,0,y+h);g.addColorStop(0,tint.replace(/[\d.]+\)$/,m=>(parseFloat(m)*.8)+')'));g.addColorStop(1,tint);ctx.fillStyle=g;ctx.fillRect(x-10,levelY,w+20,y+h-levelY+2);
+    ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x,levelY,w,2)}
+  if(o.inside)o.inside();
+  const sh=ctx.createLinearGradient(x+8,0,x+30,0);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.5,'rgba(255,255,255,.13)');sh.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=sh;ctx.fillRect(x+6,y+10,26,h-20);
+  ctx.restore();
+  ctx.save();beakerPath(ctx,x,y,w,h);ctx.strokeStyle='rgba(220,235,255,.7)';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+  if(o.ticks){ctx.font=`600 ${o.font||11}px Inter, sans-serif`;ctx.fillStyle='rgba(230,240,255,.75)';ctx.strokeStyle='rgba(230,240,255,.55)';ctx.lineWidth=1.3;ctx.textAlign='left';
+    for(const t of o.ticks){const ty=o.yOf(t.v);ctx.beginPath();ctx.moveTo(x+w-(t.major?22:12),ty);ctx.lineTo(x+w-3,ty);ctx.stroke();if(t.label)ctx.fillText(t.label,x+w-(t.major?22:12)-ctx.measureText(t.label).width-5,ty+4)}}
+  ctx.restore()}
+
+function drawZoom(ctx,cx,cy,R,tint,parts,color,pr,from){
+  if(from){ctx.save();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.setLineDash([4,4]);ctx.lineWidth=1.2;
+    const a=Math.atan2(cy-from.y,cx-from.x),pa=a+Math.PI/2;ctx.beginPath();
+    ctx.moveTo(from.x+Math.cos(pa)*from.r,from.y+Math.sin(pa)*from.r);ctx.lineTo(cx+Math.cos(pa)*R,cy+Math.sin(pa)*R);
+    ctx.moveTo(from.x-Math.cos(pa)*from.r,from.y-Math.sin(pa)*from.r);ctx.lineTo(cx-Math.cos(pa)*R,cy-Math.sin(pa)*R);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(from.x,from.y,from.r,0,TAU);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()}
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.fillStyle='#0a1430';ctx.fill();ctx.clip();
+  ctx.fillStyle=tint;ctx.fillRect(cx-R,cy-R,2*R,2*R);
+  const v=ctx.createRadialGradient(cx-R*.3,cy-R*.3,R*.1,cx,cy,R);v.addColorStop(0,'rgba(255,255,255,.12)');v.addColorStop(1,'rgba(0,0,0,.25)');ctx.fillStyle=v;ctx.fillRect(cx-R,cy-R,2*R,2*R);
+  for(const p of parts)drawSprite(ctx,sprite(color,pr),p.x,p.y);
+  ctx.restore();ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.strokeStyle='rgba(230,240,255,.85)';ctx.lineWidth=3;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,R+5,0,TAU);ctx.strokeStyle='rgba(230,240,255,.15)';ctx.lineWidth=6;ctx.stroke()}
+
+/* =====================================================================
+   MODEL 1: two pitchers
+   ===================================================================== */
+(function model1(){const S=stage($('#m1canvas'),640,346),ctx=S.ctx;
+  const reg={x:58,y:80,w:124,h:200};
+  const pits=[{ox:52,n:12},{ox:372,n:32}].map(p=>({...p,parts:Array.from({length:p.n},()=>newP(reg))}));
+  let frozen=false;const btn=$('#m1Freeze');
+  btn.onclick=()=>{frozen=!frozen;btn.innerHTML=frozen?'▶ Resume motion':'❄️ Freeze &amp; count';
+    $('#m1c1').textContent=frozen?'12 particles':'? particles';$('#m1c2').textContent=frozen?'32 particles':'? particles';
+    if(frozen)toast('Solution 1: <b>12</b> particles · Solution 2: <b>32</b> particles. Same 2 L volume!')};
+  addLoop(S.canvas,dt=>{S.clear();
+    for(const p of pits){if(!frozen){for(const q of p.parts){jig(q,dt);bound(q,reg)}spread(p.parts,14,dt)}
+      drawPitcher(ctx,p.ox,20,70,p.parts,{numbers:frozen})}
+    ctx.font='700 15px Space Grotesk, sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillText('dilute',52+120,334);ctx.fillText('concentrated',372+120,334)})})();
+
+/* =====================================================================
+   POUR LAB
+   ===================================================================== */
+(function pour(){const S=stage($('#pourCanvas'),560,420),ctx=S.ctx;
+  const D={ox:90,oy:24,cap:2.4},jarTop=D.oy+20,jarBot=D.oy+236;
+  const nozzle={x:D.ox+251,y:D.oy+244};
+  const G={x0:nozzle.x-50,x1:nozzle.x+50,top:276,bot:408,cap:.6};
+  let dVol,gVol,dParts,gParts,travel,pouring=null,drinking=null;
+  const dLevel=()=>jarBot-dVol/D.cap*(jarBot-jarTop), gLevel=()=>G.bot-6-gVol/G.cap*(G.bot-G.top-14);
+  const dReg=()=>{const t=dLevel()+8;return{x:D.ox+14,y:t,w:192,h:Math.max(2,jarBot-6-t)}};
+  const gReg=()=>{const t=gLevel()+6;return{x:G.x0+14,y:t,w:72,h:Math.max(2,G.bot-12-t)}};
+  function reset(){dVol=2;gVol=0;travel=[];pouring=null;drinking=null;const r=dReg();dParts=Array.from({length:32},()=>newP(r));gParts=[];ui();$('#pourMsg').innerHTML='💡 Predict before you pour: will the glass be <b>less sweet</b>, <b>sweeter</b>, or <b>just as sweet</b>?'}
+  function ui(){const dn=dParts.length,gn=gParts.length;$('#dN').textContent=dn;$('#dV').textContent=fmt(dVol,2)+' L';$('#dC').textContent=pouring?'…':dVol>.01?fmt(dn/dVol,1):'n/a';
+    $('#gN').textContent=gn;$('#gV').textContent=fmt(gVol,2)+' L';$('#gC').textContent=pouring?'…':gVol>.05?fmt(gn/gVol,1):'n/a';
+    $('#pourBtn').disabled=!!pouring||gVol>0||dVol<.45||!!drinking;$('#drinkBtn').disabled=!!pouring||gVol<=0||!!drinking}
+  $('#refillBtn').onclick=reset;
+  $('#pourBtn').onclick=()=>{const k=Math.round(dParts.length*.5/dVol);const idx=dParts.map((p,i)=>i).sort(()=>Math.random()-.5).slice(0,k);
+    const chosen=idx.map(i=>dParts[i]);dParts=dParts.filter(p=>!chosen.includes(p));
+    pouring={t:0,dur:150,v0:dVol,g0:gVol};travel=chosen.map((p,i)=>({p,start:i*(95/k)+8,t:0,from:{x:p.x,y:p.y}}));ui()};
+  $('#drinkBtn').onclick=()=>{drinking={t:0}};
+  reset();
+  function drawDisp(){const x=D.ox,y=D.oy;
+    // stand
+    const wg=ctx.createLinearGradient(0,y+240,0,G.bot);wg.addColorStop(0,'#5a3d26');wg.addColorStop(1,'#2e1f14');ctx.fillStyle=wg;ctx.beginPath();ctx.roundRect?ctx.roundRect(x+6,y+240,208,G.bot-y-240,8):ctx.rect(x+6,y+240,208,G.bot-y-240);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(x+6,y+240,208,6);
+    // jar
+    const jar=()=>{ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y+14,220,226,24):ctx.rect(x,y+14,220,226)};
+    jar();ctx.fillStyle='rgba(255,255,255,.04)';ctx.fill();
+    ctx.save();jar();ctx.clip();const L=dLevel(),g=ctx.createLinearGradient(0,L,0,jarBot);g.addColorStop(0,'rgba(255,232,120,.55)');g.addColorStop(1,'rgba(255,196,40,.65)');
+    ctx.fillStyle=g;ctx.fillRect(x,L,220,jarBot-L+10);ctx.fillStyle='rgba(255,250,210,.7)';ctx.fillRect(x,L,220,2);
+    for(const p of dParts)drawSprite(ctx,sprite(LEMON,5),p.x,p.y);
+    const sh=ctx.createLinearGradient(x+14,0,x+60,0);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.5,'rgba(255,255,255,.15)');sh.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=sh;ctx.fillRect(x+14,y+20,46,216);ctx.restore();
+    jar();ctx.strokeStyle='rgba(220,235,255,.65)';ctx.lineWidth=3;ctx.stroke();
+    // lid
+    ctx.fillStyle='#c9a34a';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-6,y,232,20,8):ctx.rect(x-6,y,232,20);ctx.fill();ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(x,y+3,220,3);
+    // spigot
+    ctx.fillStyle='#d9dee8';ctx.fillRect(x+218,y+212,40,12);ctx.fillRect(x+245,y+222,12,22);ctx.fillStyle='#ff5fa2';ctx.beginPath();ctx.roundRect?ctx.roundRect(x+236,y+198,22,14,4):ctx.rect(x+236,y+198,22,14);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='700 13px Space Grotesk, sans-serif';ctx.textAlign='center';ctx.fillText('Solution 2',x+110,y+272);ctx.font='600 11px Inter, sans-serif';ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillText('concentrated',x+110,y+288)}
+  function glassPath(){ctx.beginPath();ctx.moveTo(G.x0,G.top);ctx.lineTo(G.x1,G.top);ctx.lineTo(G.x1-8,G.bot);ctx.lineTo(G.x0+8,G.bot);ctx.closePath()}
+  function drawGlass(){glassPath();ctx.fillStyle='rgba(255,255,255,.04)';ctx.fill();ctx.save();glassPath();ctx.clip();
+    if(gVol>0){const L=gLevel(),g=ctx.createLinearGradient(0,L,0,G.bot);g.addColorStop(0,'rgba(255,232,120,.55)');g.addColorStop(1,'rgba(255,196,40,.65)');ctx.fillStyle=g;ctx.fillRect(G.x0,L,100,G.bot-L);ctx.fillStyle='rgba(255,250,210,.7)';ctx.fillRect(G.x0,L,100,2)}
+    for(const p of gParts){ctx.globalAlpha=p.a==null?1:p.a;drawSprite(ctx,sprite(LEMON,5),p.x,p.y)}ctx.globalAlpha=1;ctx.restore();
+    glassPath();ctx.strokeStyle='rgba(220,235,255,.7)';ctx.lineWidth=2.5;ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1.3;const m=G.bot-6-.5/G.cap*(G.bot-G.top-14);ctx.beginPath();ctx.moveTo(G.x1-26,m);ctx.lineTo(G.x1-8,m);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='600 10px Inter';ctx.textAlign='right';ctx.fillText('0.5 L',G.x1-28,m+3)}
+  addLoop(S.canvas,dt=>{S.clear();
+    if(pouring){pouring.t+=dt;const f=clamp(pouring.t/pouring.dur,0,1);const oldD=dReg(),oldG=gReg();dVol=pouring.v0-.5*f;gVol=pouring.g0+.5*f;rescaleY(dParts,oldD,dReg());if(gParts.length)rescaleY(gParts,oldG,gReg());}
+    if(drinking){drinking.t+=dt;const f=clamp(drinking.t/60,0,1);gVol=.5*(1-f);for(const p of gParts){p.a=1-f;p.y-=1.2*dt}
+      if(f>=1){gParts=[];gVol=0;drinking=null;ui();$('#pourMsg').innerHTML='😋 Ahh. Pour another glass. Does the dispenser’s concentration change as it empties?'}}
+    const dr=dReg(),gr=gReg();for(const p of dParts){jig(p,dt);bound(p,dr)}spread(dParts,13,dt);
+    if(!drinking){for(const p of gParts){jig(p,dt);bound(p,gr)}spread(gParts,13,dt)}
+    drawDisp();
+    // stream
+    if(pouring&&pouring.t<pouring.dur){const top=nozzle.y,bot=gLevel();const w=5+Math.sin(performance.now()/60)*.8;const g=ctx.createLinearGradient(0,top,0,bot);g.addColorStop(0,'rgba(255,220,90,.85)');g.addColorStop(1,'rgba(255,200,50,.6)');ctx.fillStyle=g;ctx.fillRect(nozzle.x-w/2,top,w,bot-top)}
+    drawGlass();
+    // travelling particles
+    if(pouring){for(const tr of travel){if(tr.done)continue;if(pouring.t<tr.start){drawSprite(ctx,sprite(LEMON,5),tr.p.x,tr.p.y);continue}
+        tr.t+=dt/40;const pts=[tr.from,{x:D.ox+205,y:D.oy+218},{x:nozzle.x,y:D.oy+218},{x:nozzle.x,y:nozzle.y},{x:nozzle.x,y:gLevel()+10}];
+        const seg=Math.min(3,Math.floor(tr.t)),f=ease(clamp(tr.t-seg,0,1)),a=pts[seg],b=pts[seg+1];tr.p.x=lerp(a.x,b.x,f);tr.p.y=lerp(a.y,b.y,f);
+        drawSprite(ctx,sprite('#fff1a8',6),tr.p.x,tr.p.y);
+        if(tr.t>=4){tr.done=true;tr.p.vx=rand(-.6,.6);tr.p.vy=rand(.2,.8);gParts.push(tr.p)}}
+      if(pouring.t>=pouring.dur&&travel.every(t=>t.done)){pouring=null;travel=[];ui();sound(true);
+        $('#pourMsg').innerHTML=`🎯 The glass got <b>${gParts.length}</b> of the particles but only <b>0.5 L</b>, so it has <b>${fmt(gParts.length/gVol,0)} particles per liter</b>, exactly the same as the dispenser. <b>Same concentration, fewer particles!</b>`}
+      else ui()}
+    })})();
+
+/* =====================================================================
+   MODEL 2: five beakers + inspector
+   ===================================================================== */
+const BEAKERS=[
+ {n:.06,v:.06,M:1,sol:'CuCl₂',type:'dilute',tint:'rgba(70,165,255,.36)',pc:'#7fd0ff'},
+ {n:.06,v:.06,M:1,sol:'Glucose',type:'dilute',tint:'rgba(215,230,255,.09)',pc:'#ffffff'},
+ {n:.18,v:.06,M:3,sol:'CuCl₂',type:'concentrated',tint:'rgba(25,115,240,.72)',pc:'#9be0ff'},
+ {n:.18,v:.06,M:3,sol:'Glucose',type:'concentrated',tint:'rgba(215,230,255,.09)',pc:'#ffffff'},
+ {n:.06,v:.02,M:3,sol:'Glucose',type:'concentrated',tint:'rgba(215,230,255,.09)',pc:'#ffffff'}];
+function beakerScene(canvas,b,num,S0){const S=S0||stage(canvas,240,260),ctx=S.ctx;
+  const bx=22,by=46,bw=120,bh=196,yOf=v=>by+bh-6-v/100*(bh-36);
+  const ticks=[];for(let v=10;v<=100;v+=10)ticks.push({v,major:v%20===0&&v!==80&&v!==40,label:[20,60,100].includes(v)?String(v):''});
+  const level=yOf(b.v*1000);const Z={x:192,y:62,R:42};const N=b.M*3;
+  const zp=Array.from({length:N},()=>randInCircle(Z.x,Z.y,Z.R-8));
+  const mark={x:bx+52,y:(level+by+bh)/2,r:8};
+  // a light dusting of particles in the beaker itself
+  const reg={x:bx+8,y:level+6,w:bw-16,h:by+bh-level-14};const bp=Array.from({length:Math.round(b.n*260)},()=>newP(reg));
+  return{S,draw(dt){S.clear();
+    drawBeaker(ctx,bx,by,bw,bh,level,b.tint,{ticks,yOf,font:10,inside(){ctx.globalAlpha=.55;for(const p of bp){jig(p,dt,.5);bound(p,reg);drawSprite(ctx,sprite(b.pc,1.6,false),p.x,p.y)}ctx.globalAlpha=1}});
+    ctx.font='700 17px Space Grotesk, sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';ctx.textAlign='center';ctx.fillText('#'+num,bx+bw/2-12,by+30);
+    for(const p of zp){jig(p,dt,.8);boundC(p,Z.x,Z.y,Z.R-8)}spread(zp,15,dt);
+    drawZoom(ctx,Z.x,Z.y,Z.R,b.tint,zp,b.pc,5.5,mark)}}}
+(function model2(){const host=$('#beakers');const scenes=[];
+  BEAKERS.forEach((b,i)=>{const d=document.createElement('div');d.className='bk';d.innerHTML=`<canvas></canvas><b>${b.M} M ${b.sol}</b><span>${b.n} mol in ${b.v} L solution</span><div class="type" style="color:${b.type==='dilute'?'var(--blue)':'var(--pink)'}">${b.type}</div>`;host.appendChild(d);
+    const sc=beakerScene($('canvas',d),b,i+1);scenes.push(sc);addLoop(d,dt=>sc.draw(dt));d.onclick=()=>select(i)});
+  let insp=null,sel=-1;const ic=$('#inspCanvas'),iS=stage(ic,240,260);
+  function select(i){sel=i;$$('.bk',host).forEach((e,j)=>e.classList.toggle('sel',j===i));const b=BEAKERS[i];
+    insp=beakerScene(ic,b,i+1,iS);
+    $('#insp').innerHTML=`<div class="eyebrow" style="margin-bottom:6px">Beaker #${i+1} · ${b.type}</div><h3 style="font-size:28px;margin-bottom:12px">${b.M} M ${b.sol} solution</h3>
+      <div class="bigeq"><span class="frac"><span><span id="ia">0.00</span> mol</span><span><span id="ib">0.00</span> L</span></span><span class="op">=</span><span class="M"><span id="ic">0</span> mol/L</span><span class="op">=</span><span class="M">${b.M} M</span></div>
+      <p class="muted" style="margin-top:14px;font-size:14.5px">The magnifier shows <b>${b.M*3}</b> particles per drop. ${b.M===3?'Every 3 M beaker shows the same crowding, whatever its total volume.':'Compare it with a 3 M beaker: same-sized drop, a third as many particles.'}</p>`;
+    countUp($('#ia'),b.n,2,700);countUp($('#ib'),b.v,2,700);setTimeout(()=>countUp($('#ic'),b.M,0,600),500)}
+  addLoop(ic,dt=>{if(insp)insp.draw(dt)});
+  select(3);
+})();
+function countUp(el,to,d,ms){const t0=performance.now();(function f(t){const k=clamp((t-t0)/ms,0,1);el.textContent=fmt(to*ease(k),d);if(k<1)requestAnimationFrame(f)})(t0)}
+
+/* Q8a ratio table */
+(function q8a(){const card=$('[data-q="8a"]');
+  card.innerHTML=qHeader('8a')+`<div class="qprompt">Calculate the ratio <span class="mono">moles of solute ÷ liters of solution</span> for each beaker.</div>
+  <table class="rt"><thead><tr><th>#</th><th>mol</th><th>L</th><th>ratio</th><th>M</th></tr></thead><tbody>${BEAKERS.map((b,i)=>`<tr><td><b>${i+1}</b></td><td class="mono">${b.n}</td><td class="mono">${b.v}</td><td><input type="text" inputmode="decimal" data-i="${i}" aria-label="ratio for beaker ${i+1}"></td><td class="mono mlab" style="opacity:.25">${b.M} M</td></tr>`).join('')}</tbody></table>
+  <div class="qrow"><button class="btn sm primary chk">Check all</button></div><div class="fb"></div>`;
+  $('.chk',card).onclick=e=>{let ok=0;$$('input',card).forEach(inp=>{const i=+inp.dataset.i,v=parseFloat(inp.value),good=Math.abs(v-BEAKERS[i].M)<.02*BEAKERS[i].M;
+      inp.style.borderColor=good?'var(--good)':'var(--bad)';const lab=inp.closest('tr').querySelector('.mlab');lab.style.opacity=good?1:.25;lab.classList.toggle('ok',good);if(good)ok++});
+    const fb=$('.fb',card);if(ok===5){fb.className='fb show good';fb.innerHTML='✅ All five correct! Notice anything about the ratios and the labels?';markDone('8a',e.target)}
+    else{fb.className='fb show bad';fb.innerHTML=`${ok}/5 correct so far. Divide <b>mol ÷ L</b> for each row (e.g., 0.18 ÷ 0.06).`;sound(false)}}})();
+
+/* Q9 equation builder */
+(function q9(){const card=$('[data-q="9"]');const tiles=['grams of solute','moles of solute','mL of solution','liters of solution','liters of solvent (water)'];
+  card.innerHTML=qHeader('9')+`<div class="qprompt">Build the equation for molarity: tap a tile to fill the highlighted slot (tap a slot to empty it).</div>
+  <div class="eqb"><span style="font-size:30px">M =</span><span class="slotfrac"><span class="slot focus" data-s="0">numerator</span><hr><span class="slot" data-s="1">denominator</span></span></div>
+  <div class="tiles">${tiles.map((t,i)=>`<button class="tile" data-t="${i}">${t}</button>`).join('')}</div>
+  <div class="qrow"><button class="btn sm primary chk">Check equation</button></div><div class="fb"></div>`;
+  const slots=$$('.slot',card),val=[null,null];let focus=0;
+  function paint(){slots.forEach((s,i)=>{s.textContent=val[i]==null?(i?'denominator':'numerator'):tiles[val[i]];s.classList.toggle('filled',val[i]!=null);s.classList.toggle('focus',i===focus)})}
+  slots.forEach((s,i)=>s.onclick=()=>{val[i]=null;focus=i;paint()});
+  $$('.tile',card).forEach(t=>t.onclick=()=>{val[focus]=+t.dataset.t;focus=val[0]==null?0:val[1]==null?1:focus;paint()});
+  $('.chk',card).onclick=e=>{const fb=$('.fb',card);let m='';
+    if(val[0]===1&&val[1]===3){fb.className='fb show good';fb.innerHTML='✅ <b>M = moles of solute ÷ liters of solution.</b> Memorize this one!';markDone('9',e.target);return}
+    if(val[0]==null||val[1]==null)m='Fill both slots first.';else if(val[0]===3&&val[1]===1)m='Upside down! Molarity is moles <b>per</b> liter.';
+    else if(val[0]===0)m='Molarity counts particles, so the top must be in <b>moles</b>, not grams.';else if(val[1]===2)m='Close, but molarity uses <b>liters</b>, not milliliters.';
+    else if(val[1]===4)m='So close! Molarity uses the volume of the whole <b>solution</b>, not just the solvent (see Question 21).';else m='Look back at the ratio you calculated in Question 8.';
+    fb.className='fb show bad';fb.innerHTML='🤔 '+m;sound(false)}})();
+
+/* =====================================================================
+   SOLUTION LAB (builder)
+   ===================================================================== */
+const SOLUTES={
+ NaCl:{f:'NaCl',name:'Sodium chloride',mm:58.44,pc:'#d4b8ff',colored:false},
+ KCl:{f:'KCl',name:'Potassium chloride',mm:74.55,pc:'#b48cff',colored:false},
+ CuCl2:{f:'CuCl₂',name:'Copper(II) chloride',mm:134.45,pc:'#8fdcff',colored:true},
+ glucose:{f:'C₆H₁₂O₆',name:'Glucose',mm:180.16,pc:'#ffffff',colored:false},
+ sucrose:{f:'C₁₂H₂₂O₁₁',name:'Sucrose',mm:342.30,pc:'#fff3c4',colored:false},
+ HCl:{f:'HCl',name:'Hydrochloric acid',mm:36.46,pc:'#7dffa8',colored:false}};
+(function builder(){const S=stage($('#bCanvas'),640,420),ctx=S.ctx;
+  const st={sol:'NaCl',mode:'g',mol:.5,vol:500};
+  const bx=56,by=36,bw=250,bh=360,yOf=v=>by+bh-6-v/1000*(bh-40);
+  const ticks=[];for(let v=100;v<=1000;v+=100)ticks.push({v,major:v%200===0,label:v%200===0?v+' mL':''});
+  const Z={x:478,y:200,R:132};
+  let parts=[],zp=[];let reg=null;
+  const M=()=>st.mol/(st.vol/1000);
+  function region(){const L=yOf(st.vol);return{x:bx+8,y:L+6,w:bw-16,h:Math.max(4,by+bh-12-L-6)}}
+  function tint(){const s=SOLUTES[st.sol];if(!s.colored)return'rgba(215,230,255,.08)';const m=M(),k=clamp((m-.5)/3.5,0,1);
+    const r=Math.round(lerp(70,20,k)),g=Math.round(lerp(160,175,k)),b=Math.round(lerp(255,135,k));return`rgba(${r},${g},${b},${clamp(.15+m*.18,.15,.85)})`}
+  const solBox=$('#bSolutes');solBox.innerHTML=Object.entries(SOLUTES).map(([k,s])=>`<button data-k="${k}"><span class="dot" style="width:10px;height:10px;border-radius:50%;background:${s.pc};box-shadow:0 0 8px ${s.pc}"></span>${s.f}</button>`).join('');
+  $$('button',solBox).forEach(b=>b.onclick=()=>{st.sol=b.dataset.k;parts=[];zp=[];sync()});
+  $$('#bMode button').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;sync()});
+  const amt=$('#bAmt'),amtN=$('#bAmtN'),vol=$('#bVol'),volN=$('#bVolN');
+  function setP(r){r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%')}
+  amt.oninput=()=>{const v=+amt.value;st.mol=st.mode==='g'?v/SOLUTES[st.sol].mm:v;sync(true)};
+  amtN.onchange=()=>{const v=Math.max(0,parseFloat(amtN.value)||0);st.mol=st.mode==='g'?v/SOLUTES[st.sol].mm:v;st.mol=Math.min(st.mol,3);sync()};
+  vol.oninput=()=>{st.vol=+vol.value;sync(true)};
+  volN.onchange=()=>{st.vol=clamp(parseFloat(volN.value)||20,20,1000);sync()};
+  function sync(fromSlider){const s=SOLUTES[st.sol];
+    $$('button',solBox).forEach(b=>b.classList.toggle('on',b.dataset.k===st.sol));$$('#bMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));
+    const g=st.mol*s.mm;
+    if(st.mode==='g'){amt.min=0;amt.max=Math.round(2.5*s.mm);amt.step=.1;if(!fromSlider||document.activeElement!==amt)amt.value=g.toFixed(1);amtN.value=g.toFixed(2);$('#bAmtL').textContent=fmt(g,2)+' g'}
+    else{amt.min=0;amt.max=2.5;amt.step=.005;if(!fromSlider||document.activeElement!==amt)amt.value=st.mol;amtN.value=fmt(st.mol,3);$('#bAmtL').textContent=fmt(st.mol,3)+' mol'}
+    if(!fromSlider||document.activeElement!==vol)vol.value=st.vol;volN.value=st.vol;$('#bVolL').textContent=st.vol+' mL';setP(amt);setP(vol);
+    const m=M();
+    $('#bCalc').innerHTML=(st.mode==='g'?`<div class="line"><span>moles =</span><b>${fmt(g,2)} g</b><span>÷</span><b>${s.mm} g/mol</b><span>=</span><b style="color:var(--teal)">${fmt(st.mol,3)} mol</b></div>`:`<div class="line"><span>moles =</span><b style="color:var(--teal)">${fmt(st.mol,3)} mol</b><span>(= ${fmt(g,2)} g of ${s.f})</span></div>`)+
+      `<div class="line"><span>liters =</span><b>${st.vol} mL</b><span>÷</span><b>1000</b><span>=</span><b style="color:var(--teal)">${fmt(st.vol/1000,3)} L</b></div>
+       <div class="line"><span>M =</span><b>${fmt(st.mol,3)} mol</b><span>÷</span><b>${fmt(st.vol/1000,3)} L</b></div>`;
+    $('#bM').textContent=m<10?fmt(m,2):fmt(m,1);$('#bG').style.left=clamp(m/4,0,1)*100+'%';
+    // particle targets
+    const newReg=region();if(reg)rescaleY(parts,reg,newReg);reg=newReg;
+    const nB=Math.min(170,Math.round(st.mol*70));
+    while(parts.length<nB){const p=newP(reg);p.y=reg.y-rand(20,60);p.fall=true;p.vy=rand(1.5,3);parts.push(p)}
+    if(parts.length>nB)parts.length=nB;
+    const nZ=Math.min(60,Math.round(m*3));
+    while(zp.length<nZ){const p=randInCircle(Z.x,Z.y,Z.R-10);p.a=0;zp.push(p)}if(zp.length>nZ)zp.length=nZ;}
+  // challenges
+  const CH=[
+    {t:'Make <b>500 mL</b> of a <b>1.0 M NaCl</b> solution.',sol:'NaCl',M:1,V:500,tip:'You need 0.50 mol of NaCl. How many grams is that?'},
+    {t:'Make <b>250 mL</b> of a <b>0.40 M glucose</b> solution.',sol:'glucose',M:.4,V:250,tip:'0.40 mol/L × 0.250 L = 0.10 mol glucose.'},
+    {t:'You have exactly <b>0.18 mol of CuCl₂</b>. Make a <b>3.0 M</b> solution (just like beaker #3).',sol:'CuCl2',M:3,mol:.18,tip:'Volume = moles ÷ molarity = 0.18 ÷ 3.0 = 0.060 L.'},
+    {t:'Dissolve <b>37.3 g of KCl</b> to make a <b>1.0 M</b> solution (Question 20, in reverse!).',sol:'KCl',M:1,g:37.3,tip:'37.3 g ÷ 74.55 g/mol = 0.500 mol, so you need 0.500 L.'},
+    {t:'Make <b>50 mL</b> of <b>1.0 M sucrose</b> (the solution from Question 21).',sol:'sucrose',M:1,V:50,tip:'0.050 mol × 342.3 g/mol = 17.1 g of sucrose.'},
+    {t:'Make a <b>0.50 M HCl</b> solution with a volume of <b>800 mL</b>.',sol:'HCl',M:.5,V:800,tip:'0.50 × 0.800 = 0.40 mol HCl = 14.6 g.'}];
+  let ci=0;const stars=store.get('stars',[]);
+  function showCh(){const c=CH[ci];$('#chIdx').textContent=`${ci+1} / ${CH.length}`;$('#chText').innerHTML=c.t;$('#chFb').className='fb';$('#chStars').textContent=CH.map((_,i)=>stars.includes(i)?'★':'☆').join('')}
+  $('#chNext').onclick=()=>{ci=(ci+1)%CH.length;showCh()};
+  $('#chCheck').onclick=e=>{const c=CH[ci],fb=$('#chFb');const m=M();let ok=st.sol===c.sol&&Math.abs(m-c.M)<=c.M*.03;let why='';
+    if(st.sol!==c.sol)why=`Switch the solute to <b>${SOLUTES[c.sol].f}</b> first.`;
+    else{if(c.V&&Math.abs(st.vol-c.V)>c.V*.03){ok=false;why=`The volume should be <b>${c.V} mL</b>.`}
+      if(c.mol&&Math.abs(st.mol-c.mol)>c.mol*.03){ok=false;why=`You must use exactly <b>${c.mol} mol</b>. Switch to “moles” to set it precisely.`}
+      if(c.g&&Math.abs(st.mol*SOLUTES[c.sol].mm-c.g)>c.g*.03){ok=false;why=`You must use exactly <b>${c.g} g</b>. Type it into the box.`}
+      if(!why&&!ok)why=`Your solution is <b>${fmt(m,2)} M</b>; the target is <b>${c.M} M</b>.`}
+    if(ok){fb.className='fb show good';fb.innerHTML=`✅ Perfect: <b>${fmt(m,2)} M ${SOLUTES[c.sol].f}</b>! ${c.tip}`;if(!stars.includes(ci)){stars.push(ci);store.set('stars',stars)}sound(true);celebrateAt(e.target);showCh();fb.className='fb show good'}
+    else{fb.className='fb show bad';fb.innerHTML='🤔 '+why+` <span class="muted">Hint: ${c.tip}</span>`;sound(false)}};
+  sync();showCh();
+  addLoop(S.canvas,dt=>{S.clear();const s=SOLUTES[st.sol],L=yOf(st.vol),tn=tint();
+    drawBeaker(ctx,bx,by,bw,bh,L,tn,{ticks,yOf,font:11,inside(){for(const p of parts){if(p.fall){p.y+=p.vy*dt;p.x+=Math.sin(p.y/9)*.3;if(p.y>reg.y+rand(0,reg.h*.5)){p.fall=false;p.vy=rand(-.4,.4)}
+          ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(p.x-2.2,p.y-2.2,4.4,4.4)}else{jig(p,dt,.7);bound(p,reg);drawSprite(ctx,sprite(s.pc,2.6),p.x,p.y)}}}});
+    const mark={x:bx+bw/2+40,y:Math.min(by+bh-28,(L+by+bh)/2),r:13};
+    for(const p of zp){jig(p,dt,.9);boundC(p,Z.x,Z.y,Z.R-10);p.a=Math.min(1,(p.a||0)+.05*dt)}spread(zp,22,dt);
+    ctx.save();drawZoom(ctx,Z.x,Z.y,Z.R,tn,[],s.pc,7,mark);ctx.beginPath();ctx.arc(Z.x,Z.y,Z.R-2,0,TAU);ctx.clip();for(const p of zp){ctx.globalAlpha=p.a;drawSprite(ctx,sprite(s.pc,7),p.x,p.y)}ctx.restore();
+    ctx.font='700 12px Inter, sans-serif';ctx.fillStyle='rgba(255,255,255,.6)';ctx.textAlign='center';ctx.fillText('ONE TINY DROP',Z.x,Z.y+Z.R+22);
+    ctx.font='700 14px JetBrains Mono, monospace';ctx.fillStyle='#ffd447';ctx.fillText(zp.length+' particles',Z.x,Z.y-Z.R-12);
+    if(zp.length===0&&st.mol>0){ctx.font='600 12px Inter';ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillText('too dilute to catch',Z.x,Z.y-6);ctx.fillText('a particle in one drop!',Z.x,Z.y+12)}})})();
+
+/* =====================================================================
+   3D MOLECULE VIEWER (coordinates from PubChem)
+   ===================================================================== */
+const PC={"176":{"a":[["O",-0.3,1.29,0],["O",-0.98,-0.89,0],["C",1.37,-0.35,0],["C",-0.09,-0.05,0],["H",1.84,0.06,-0.9],["H",1.84,0.07,0.9],["H",1.52,-1.44,0.01],["H",-1.26,1.51,0]],"b":[[0,3,1],[0,7,1],[1,3,2],[2,3,1],[2,4,1],[2,5,1],[2,6,1]]},"313":{"a":[["Cl",0,0,0],["H",0.61,-0.21,-1.14]],"b":[[0,1,1]]},"962":{"a":[["O",0,0,0],["H",0.28,0.89,0.25],["H",0.61,-0.24,-0.72]],"b":[[0,1,1],[0,2,1]]},"5793":{"a":[["O",-0.67,1.16,0.26],["O",-0.89,-2.45,-0.34],["O",1.86,-2.07,0.47],["O",2.86,0.54,-0.46],["O",1.12,2.66,0.26],["O",-3.37,0.97,-0.19],["C",-0.37,-1.25,0.23],["C",1.09,-1.07,-0.19],["C",-1.22,-0.06,-0.24],["C",1.61,0.32,0.18],["C",0.64,1.41,-0.25],["C",-2.65,-0.16,0.27],["H",-0.42,-1.35,1.32],["H",1.21,-1.25,-1.27],["H",-1.25,-0.01,-1.33],["H",1.8,0.36,1.26],["H",0.6,1.51,-1.34],["H",-2.69,-0.15,1.37],["H",-3.16,-1.06,-0.09],["H",-0.85,-2.36,-1.31],["H",1.5,-2.94,0.22],["H",2.72,0.5,-1.42],["H",1.49,2.5,1.14],["H",-2.92,1.77,0.14]],"b":[[0,8,1],[0,10,1],[1,6,1],[1,19,1],[2,7,1],[2,20,1],[3,9,1],[3,21,1],[4,10,1],[4,22,1],[5,11,1],[5,23,1],[6,7,1],[6,8,1],[6,12,1],[7,9,1],[7,13,1],[8,11,1],[8,14,1],[9,10,1],[9,15,1],[10,16,1],[11,17,1],[11,18,1]]},"5988":{"a":[["O",-1.47,0.44,-0.92],["O",-0.6,-0.89,0.81],["O",0.93,0.48,-0.31],["O",-3.07,-2.01,1.19],["O",-4.62,0.63,0.73],["O",1.22,0.22,2.57],["O",3.61,-1.73,0.64],["O",3.15,1.83,1.15],["O",-1.96,-1.85,-2.43],["O",-1.38,3.25,-0.89],["O",3.84,0.21,-2.5],["C",-1.49,-0.86,-0.3],["C",-2.93,-1.02,0.19],["C",-3.23,0.37,0.69],["C",-2.55,1.22,-0.38],["C",0.75,-0.75,0.4],["C",1.65,-0.79,1.64],["C",3.11,-0.56,1.27],["C",3.29,0.66,0.35],["C",2.26,0.72,-0.79],["C",-1.09,-1.93,-1.31],["C",-2,2.53,0.17],["C",2.59,-0.19,-1.97],["H",-3.62,-1.27,-0.63],["H",-2.81,0.53,1.69],["H",-3.23,1.44,-1.22],["H",1.06,-1.6,-0.21],["H",1.53,-1.75,2.14],["H",3.69,-0.4,2.2],["H",4.31,0.68,-0.05],["H",2.24,1.75,-1.16],["H",-1.13,-2.93,-0.88],["H",-0.1,-1.77,-1.74],["H",-1.24,2.36,0.94],["H",-2.8,3.15,0.58],["H",1.82,-0.11,-2.74],["H",2.65,-1.24,-1.69],["H",-3.98,-1.95,1.53],["H",-4.74,1.57,0.97],["H",0.28,0.07,2.74],["H",4.55,-1.58,0.43],["H",3.34,2.6,0.59],["H",-1.7,-2.55,-3.05],["H",-0.68,2.68,-1.25],["H",3.75,1.12,-2.81]],"b":[[0,11,1],[0,14,1],[1,11,1],[1,15,1],[2,15,1],[2,19,1],[3,12,1],[3,37,1],[4,13,1],[4,38,1],[5,16,1],[5,39,1],[6,17,1],[6,40,1],[7,18,1],[7,41,1],[8,20,1],[8,42,1],[9,21,1],[9,43,1],[10,22,1],[10,44,1],[11,12,1],[11,20,1],[12,13,1],[12,23,1],[13,14,1],[13,24,1],[14,21,1],[14,25,1],[15,16,1],[15,26,1],[16,17,1],[16,27,1],[17,18,1],[17,28,1],[18,19,1],[18,29,1],[19,22,1],[19,30,1],[20,31,1],[20,32,1],[21,33,1],[21,34,1],[22,35,1],[22,36,1]]}};
+const EL={H:{c:'#f4f6ff',r:.32,n:'Hydrogen'},C:{c:'#5b6070',r:.55,n:'Carbon'},O:{c:'#ff3b3b',r:.52,n:'Oxygen'},Cl:{c:'#3ee66b',r:.78,n:'Chloride / chlorine'},Na:{c:'#a35cff',r:.6,n:'Sodium ion'},K:{c:'#d47bff',r:.78,n:'Potassium ion'},Cu:{c:'#e08a3c',r:.6,n:'Copper(II) ion'}};
+function lattice(cat){const a=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)a.push([((i+j+k)&1)?'Cl':cat,i*2.8,j*2.8,k*2.8]);return{a,b:[],ionic:true}}
+const MOLS={
+ glucose:{label:'Glucose',m:PC['5793'],f:'C₆H₁₂O₆',mm:'180.16 g/mol',kind:'Molecular (covalent)',where:'Beakers #2, #4, #5 (Model 2)',insol:'Stays as whole molecules. 1 mol of glucose gives 1 mol of dissolved particles.',fact:'Your body runs on glucose. Blood sugar is about 0.005 M!'},
+ sucrose:{label:'Sucrose',m:PC['5988'],f:'C₁₂H₂₂O₁₁',mm:'342.30 g/mol',kind:'Molecular (covalent)',where:'Question 21 (17.1 g → 50 mL)',insol:'Stays as whole molecules surrounded by water.',fact:'Table sugar! Each molecule is a glucose and a fructose ring joined by an oxygen bridge.',photo:{src:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Sucrose_crystals.JPG/960px-Sucrose_crystals.JPG',cap:'Real sucrose crystals',link:'https://commons.wikimedia.org/wiki/File:Sucrose_crystals.JPG'}},
+ CuCl2:{label:'CuCl₂',m:{a:[['Cu',0,0,0],['Cl',3.1,.9,.4],['Cl',-2.9,-1.0,-.7]],b:[],ionic:true,charges:{Cu:'2+',Cl:'−'}},f:'CuCl₂',mm:'134.45 g/mol',kind:'Ionic compound',where:'Beakers #1, #3 (Model 2) and Question 17',insol:'Separates into one Cu²⁺ ion and two Cl⁻ ions. The hydrated Cu²⁺ ions make the solution blue.',fact:'The color comes from copper ions surrounded by water molecules. More ions means a deeper color.',photo:{src:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Copper%28II%29_chloride_solutions.JPG/960px-Copper%28II%29_chloride_solutions.JPG',cap:'CuCl₂ solutions at increasing concentration',link:'https://commons.wikimedia.org/wiki/File:Copper(II)_chloride_solutions.JPG'}},
+ NaCl:{label:'NaCl',m:lattice('Na'),f:'NaCl',mm:'58.44 g/mol',kind:'Ionic crystal lattice',where:'Question 14',insol:'The lattice breaks apart into Na⁺ and Cl⁻ ions.',fact:'Seawater is about 0.6 M NaCl.'},
+ KCl:{label:'KCl',m:lattice('K'),f:'KCl',mm:'74.55 g/mol',kind:'Ionic crystal lattice',where:'Questions 16 and 20',insol:'Separates into K⁺ and Cl⁻ ions.',fact:'Used as a salt substitute and in sports drinks to replace potassium.'},
+ acetic:{label:'Acetic acid',m:PC['176'],f:'HC₂H₃O₂',mm:'60.05 g/mol',kind:'Molecular (weak acid)',where:'Question 15',insol:'Mostly stays as whole molecules; a few ionize.',fact:'Vinegar is about 0.8 M acetic acid. That’s the sour smell!'},
+ HCl:{label:'HCl',m:PC['313'],f:'HCl',mm:'36.46 g/mol',kind:'Molecular gas → strong acid',where:'Question 18',insol:'Ionizes completely into H⁺ (as H₃O⁺) and Cl⁻.',fact:'Your stomach acid is roughly 0.1 M HCl.'},
+ water:{label:'Water',m:PC['962'],f:'H₂O',mm:'18.02 g/mol',kind:'Molecular. The solvent!',where:'Every solution in this activity',insol:'It’s the solvent: it surrounds and separates the solute particles.',fact:'Pure water is about 55.5 M water molecules!'}};
+(function viewer(){const S=stage($('#molCanvas'),560,420),ctx=S.ctx;let key='glucose',atoms=[],bonds=[],R=1,yaw=.6,pitch=-.35,vy=.006,drag=null,charges=null,ionic=false;
+  const pick=$('#molPick');pick.innerHTML=Object.entries(MOLS).map(([k,m])=>`<button data-k="${k}">${m.label}</button>`).join('');
+  $$('button',pick).forEach(b=>b.onclick=()=>load(b.dataset.k));
+  function load(k){key=k;const M=MOLS[k];$$('button',pick).forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+    const a=M.m.a;const c=[0,1,2].map(i=>a.reduce((s,x)=>s+x[i+1],0)/a.length);atoms=a.map(x=>({e:x[0],x:x[1]-c[0],y:x[2]-c[1],z:x[3]-c[2]}));bonds=M.m.b;ionic=!!M.m.ionic;charges=M.m.charges||null;
+    R=Math.max(...atoms.map(p=>Math.hypot(p.x,p.y,p.z)+EL[p.e].r))||1;
+    const els=[...new Set(atoms.map(p=>p.e))];
+    $('#molLegend').innerHTML=els.map(e=>`<span><i style="background:${EL[e].c}"></i>${EL[e].n}</span>`).join('')+`<span style="margin-left:auto" class="mono">${atoms.length} ${ionic?'ions':'atoms'}</span>`;
+    $('#molInfo').innerHTML=`<div class="eyebrow">${M.kind}</div><h3>${M.label==='CuCl₂'?'Copper(II) chloride':M.label==='NaCl'?'Sodium chloride':M.label==='KCl'?'Potassium chloride':M.label}</h3>
+      <dl class="kv"><dt>Formula</dt><dd>${M.f}</dd><dt>Molar mass</dt><dd>${M.mm}</dd><dt>In this activity</dt><dd style="font-family:var(--body)">${M.where}</dd><dt>In water</dt><dd style="font-family:var(--body)">${M.insol}</dd></dl>
+      <div class="callout">✨ ${M.fact}</div>
+      ${M.photo?`<figure class="photo molphoto"><img src="${M.photo.src}" alt="${M.photo.cap}" onerror="this.parentNode.classList.add('noimg')"><figcaption>${M.photo.cap}. Photo: <a href="${M.photo.link}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>`:''}`}
+  S.canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};S.canvas.setPointerCapture(e.pointerId);S.canvas.style.cursor='grabbing'});
+  S.canvas.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.01;pitch=clamp(drag.pitch+(e.clientY-drag.y)*.01,-1.5,1.5)});
+  const up=()=>{drag=null;S.canvas.style.cursor='grab'};S.canvas.addEventListener('pointerup',up);S.canvas.addEventListener('pointercancel',up);
+  load('glucose');
+  addLoop(S.canvas,dt=>{S.clear();if(!drag)yaw+=vy*dt;const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    const sc=(ionic?165:200)/R,cx=S.W/2,cyy=S.H/2;
+    const P=atoms.map(a=>{const x1=a.x*cy+a.z*sy,z1=-a.x*sy+a.z*cy,y2=a.y*cp-z1*sp,z2=a.y*sp+z1*cp;const f=1/(1-z2/(R*5));return{a,x:cx+x1*sc*f,y:cyy-y2*sc*f,z:z2,r:EL[a.e].r*sc*f*(ionic?1:.62)}});
+    const items=P.map((p,i)=>({t:'a',z:p.z,i}));for(const b of bonds)items.push({t:'b',z:(P[b[0]].z+P[b[1]].z)/2-.01,b});
+    if(ionic&&!charges){for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const A=atoms[i],B=atoms[j];if(Math.abs(Math.hypot(A.x-B.x,A.y-B.y,A.z-B.z)-2.8)<.05){ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(P[i].x,P[i].y);ctx.lineTo(P[j].x,P[j].y);ctx.stroke()}}}
+    items.sort((a,b)=>a.z-b.z);
+    for(const it of items){if(it.t==='b'){const A=P[it.b[0]],B=P[it.b[1]];const ord=it.b[2];const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+        const offs=ord===2?[-4.5,4.5]:[0];const w=ord===2?5:8;
+        for(const o of offs){const mx=(A.x+B.x)/2,my=(A.y+B.y)/2;
+          ctx.lineCap='round';ctx.lineWidth=w+2.5;ctx.strokeStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.moveTo(A.x+nx*o,A.y+ny*o);ctx.lineTo(B.x+nx*o,B.y+ny*o);ctx.stroke();
+          ctx.lineWidth=w;ctx.strokeStyle=shade(EL[A.a.e].c,-.15);ctx.beginPath();ctx.moveTo(A.x+nx*o,A.y+ny*o);ctx.lineTo(mx+nx*o,my+ny*o);ctx.stroke();
+          ctx.strokeStyle=shade(EL[B.a.e].c,-.15);ctx.beginPath();ctx.moveTo(mx+nx*o,my+ny*o);ctx.lineTo(B.x+nx*o,B.y+ny*o);ctx.stroke()}}
+      else{const p=P[it.i],col=EL[p.a.e].c;const g=ctx.createRadialGradient(p.x-p.r*.35,p.y-p.r*.4,p.r*.08,p.x,p.y,p.r);g.addColorStop(0,'#ffffff');g.addColorStop(.28,col);g.addColorStop(1,shade(col,-.6));
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill();
+        if(ionic){const ch=charges?charges[p.a.e]:(p.a.e==='Cl'?'−':'+');ctx.fillStyle='rgba(0,0,0,.65)';ctx.font=`700 ${Math.round(p.r*.75)}px Inter, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ch,p.x,p.y+1);ctx.textBaseline='alphabetic'}}}
+    if(charges){ctx.font='600 13px Inter';ctx.fillStyle='rgba(255,255,255,.55)';ctx.textAlign='center';ctx.fillText('Dissolved CuCl₂: 1 Cu²⁺ ion + 2 Cl⁻ ions, separated by water',S.W/2,S.H-16)}})})();
+
+/* =====================================================================
+   DISSOLVING ANIMATION
+   ===================================================================== */
+(function dissolve(){const S=stage($('#dsCanvas'),760,330),ctx=S.ctx;let mode='ionic',waters,ions,timer,free;
+  const caps={ionic:'Water molecules (red O, white H) tug ions off the crystal surface. The negative O end of water faces Na⁺ (purple) and the positive H ends face Cl⁻ (green). Each ion drifts away wrapped in its own shell of water until the solute is spread evenly. NaCl and CuCl₂ break into <b>ions</b>.',
+             mol:'Sugar is <b>molecular</b>: whole sucrose molecules leave the crystal, held by hydrogen bonds to water, but they <b>don’t</b> split into ions. Either way, each dissolved particle spreads out evenly through the solution, which is why every drop has the same concentration.'};
+  function init(){waters=Array.from({length:70},()=>({x:rand(0,S.W),y:rand(0,S.H-30),a:rand(0,TAU),va:rand(-.03,.03),vx:rand(-.5,.5),vy:rand(-.5,.5)}));
+    ions=[];const cols=mode==='ionic'?9:6,rows=mode==='ionic'?4:3,sp=mode==='ionic'?24:38;const x0=S.W/2-(cols-1)*sp/2,y0=S.H-22-(rows-1)*sp;
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)ions.push({r,c,x:x0+c*sp,y:y0+r*sp,hx:x0+c*sp,hy:y0+r*sp,free:false,plus:((r+c)&1)===0,vx:0,vy:0,rot:rand(0,TAU),t:0});
+    timer=40;free=0;$('#dsCap').innerHTML=caps[mode]}
+  $$('#dsMode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#dsMode button').forEach(x=>x.classList.toggle('on',x===b));init()});
+  $('#dsReset').onclick=init;init();
+  function exposed(i){const g=new Map(ions.filter(x=>!x.free).map(x=>[x.r+','+x.c,1]));return!g.has((i.r-1)+','+i.c)||!g.has(i.r+','+(i.c-1))||!g.has(i.r+','+(i.c+1))}
+  function water(x,y,a,s=1,al=1){ctx.globalAlpha=al;for(const d of[-.92,.92]){const hx=x+Math.cos(a+d)*7*s,hy=y+Math.sin(a+d)*7*s;ctx.fillStyle='#e9eeff';ctx.beginPath();ctx.arc(hx,hy,3*s,0,TAU);ctx.fill()}
+    ctx.fillStyle='#ff4747';ctx.beginPath();ctx.arc(x,y,5*s,0,TAU);ctx.fill();ctx.globalAlpha=1}
+  function ion(i){if(mode==='ionic'){const r=i.plus?8:11,col=i.plus?'#a35cff':'#3ee66b';const g=ctx.createRadialGradient(i.x-r*.3,i.y-r*.3,1,i.x,i.y,r);g.addColorStop(0,'#fff');g.addColorStop(.3,col);g.addColorStop(1,shade(col,-.5));ctx.fillStyle=g;ctx.beginPath();ctx.arc(i.x,i.y,r,0,TAU);ctx.fill();
+      ctx.fillStyle='rgba(0,0,0,.6)';ctx.font='700 11px Inter';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i.plus?'+':'−',i.x,i.y+.5);ctx.textBaseline='alphabetic'}
+    else{ctx.save();ctx.translate(i.x,i.y);ctx.rotate(i.rot);ctx.strokeStyle='#fff3c4';ctx.lineWidth=2.4;ctx.fillStyle='rgba(255,243,196,.18)';
+      for(const ox of[-8,8]){ctx.beginPath();for(let k=0;k<6;k++){const a=k*TAU/6+(ox<0?0:.5);ctx.lineTo(ox+Math.cos(a)*8,Math.sin(a)*8)}ctx.closePath();ctx.fill();ctx.stroke()}ctx.restore()}}
+  addLoop(S.canvas,dt=>{S.clear();
+    timer-=dt;if(timer<=0){const cand=ions.filter(i=>!i.free&&exposed(i));if(cand.length){const i=cand[Math.floor(rand(0,cand.length))];i.free=true;i.vy=-1.4;i.vx=rand(-1,1);free++}timer=mode==='ionic'?38:55}
+    for(const w of waters){w.vx+=rand(-.15,.15);w.vy+=rand(-.15,.15);w.vx*=.97;w.vy*=.97;w.x+=w.vx*dt*1.6;w.y+=w.vy*dt*1.6;w.a+=w.va*dt;if(w.x<0)w.x=S.W;if(w.x>S.W)w.x=0;if(w.y<0)w.y=S.H-40;if(w.y>S.H-10)w.y=0;water(w.x,w.y,w.a,1,.55)}
+    for(const i of ions){if(i.free){i.t+=dt;i.vx+=rand(-.12,.12);i.vy+=rand(-.12,.12)-(i.y>S.H-120?.03:0);const m=1.1,v=Math.hypot(i.vx,i.vy);if(v>m){i.vx*=m/v;i.vy*=m/v}i.x+=i.vx*dt;i.y+=i.vy*dt;i.rot+=.01*dt;
+        if(i.x<20){i.x=20;i.vx=Math.abs(i.vx)}if(i.x>S.W-20){i.x=S.W-20;i.vx=-Math.abs(i.vx)}if(i.y<20){i.y=20;i.vy=Math.abs(i.vy)}if(i.y>S.H-20){i.y=S.H-20;i.vy=-Math.abs(i.vy)}
+        const n=mode==='ionic'?6:5,R=mode==='ionic'?(i.plus?17:21):24,k=clamp(i.t/30,0,1);
+        for(let s=0;s<n;s++){const th=s*TAU/n+i.t*.012;const ox=i.x+Math.cos(th)*R,oy=i.y+Math.sin(th)*R;
+          if(mode==='ionic'){const a=i.plus?th:th+Math.PI;water(ox+(i.plus?0:Math.cos(th)*3),oy+(i.plus?0:Math.sin(th)*3),a,.85,k)}
+          else{ctx.setLineDash([2,3]);ctx.strokeStyle=`rgba(150,220,255,${.6*k})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(i.x+Math.cos(th)*12,i.y+Math.sin(th)*12);ctx.lineTo(ox,oy);ctx.stroke();ctx.setLineDash([]);water(ox,oy,th,.85,k)}}}
+      else{i.x=i.hx+Math.sin(performance.now()/180+i.c+i.r)*.6}
+      ion(i)}
+    ctx.font='600 12px Inter';ctx.fillStyle='rgba(255,255,255,.6)';ctx.textAlign='left';ctx.fillText(`${free} of ${ions.length} ${mode==='ionic'?'ions':'molecules'} dissolved`,14,22);
+    if(free===ions.length){ctx.textAlign='right';ctx.fillStyle='#2de2c0';ctx.fillText('✓ fully dissolved: evenly spread!',S.W-14,22)}})})();
+
+/* =====================================================================
+   Q18: draw 3 M HCl
+   ===================================================================== */
+(function q18(){const wrap=$('#q18wrap');
+  wrap.innerHTML=`<div><div class="qprompt" style="font-size:16.5px;font-weight:500">What would a <b>3 M HCl</b> solution look like in a beaker containing <b>100 mL</b>? Tap inside the magnifier to add HCl particles (tap a particle to remove it), showing how many particles are in one tiny drop.</div>
+    <p class="muted" style="font-size:14px">Reference: here’s the magnifier from <b>beaker #4 (3 M glucose)</b>:</p><div style="max-width:260px"><div class="canvas-frame"><canvas id="q18ref"></canvas></div></div></div>
+    <div><div class="drawbox"><div class="canvas-frame"><canvas id="q18c" style="cursor:crosshair"></canvas></div></div>
+    <div class="toolbar" style="justify-content:center"><span class="chip"><span class="dot" style="background:#3ee66b"></span><span id="q18n">0</span> particles</span><button class="btn sm" id="q18clr">Clear</button><button class="btn sm primary" id="q18chk">Check</button></div><div class="fb" id="q18fb"></div></div>`;
+  const R=stage($('#q18ref'),260,200),rc=R.ctx;const rp=Array.from({length:9},()=>randInCircle(130,100,70));
+  addLoop(R.canvas,dt=>{R.clear();for(const p of rp){jig(p,dt,.7);boundC(p,130,100,70)}spread(rp,22,dt);drawZoom(rc,130,100,80,'rgba(215,230,255,.09)',rp,'#ffffff',7)});
+  const S=stage($('#q18c'),320,320),ctx=S.ctx;const C={x:160,y:160,R:138};let ps=[];
+  S.canvas.addEventListener('pointerdown',e=>{const p=S.local(e);const hit=ps.findIndex(q=>Math.hypot(q.x-p.x,q.y-p.y)<16);
+    if(hit>=0)ps.splice(hit,1);else if(Math.hypot(p.x-C.x,p.y-C.y)<C.R-12&&ps.length<40)ps.push({x:p.x,y:p.y,vx:0,vy:0,rot:rand(0,TAU),born:performance.now()});
+    $('#q18n').textContent=ps.length});
+  $('#q18clr').onclick=()=>{ps=[];$('#q18n').textContent=0};
+  $('#q18chk').onclick=e=>{const n=ps.length,fb=$('#q18fb');
+    if(n===9){fb.className='fb show good';fb.innerHTML='✅ <b>9 particles</b>, the same crowding as every other 3 M solution! A bigger 100 mL beaker holds more particles <em>in total</em>, but any tiny drop looks the same. Concentration doesn’t depend on the size of the container.';markDone('18',e.target);$('#q18wrap').closest('.card').classList.add('done')}
+    else{fb.className='fb show bad';sound(false);fb.innerHTML='🤔 '+(n===3?'That’s the density of a <b>1 M</b> solution. 3 M should be three times as crowded.':n>9?'Did you scale up for the bigger 100 mL volume? The magnifier shows one tiny drop of fixed size, so only concentration matters, not total volume.':'Compare with the 3 M glucose magnifier. How many particles are in its drop?')}};
+  addLoop(S.canvas,dt=>{S.clear();ctx.save();ctx.beginPath();ctx.arc(C.x,C.y,C.R,0,TAU);ctx.fillStyle='rgba(215,230,255,.06)';ctx.fill();ctx.clip();
+    ctx.strokeStyle='rgba(255,255,255,.05)';for(let x=0;x<320;x+=20){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,320);ctx.stroke();ctx.beginPath();ctx.moveTo(0,x);ctx.lineTo(320,x);ctx.stroke()}
+    for(const p of ps){p.vx+=rand(-.05,.05);p.vy+=rand(-.05,.05);p.vx*=.95;p.vy*=.95;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=.01*dt;boundC(p,C.x,C.y,C.R-14);const k=clamp((performance.now()-p.born)/250,0,1),s=.4+.6*(k<1?1-Math.pow(1-k,3)*1:1);
+      const hx=p.x+Math.cos(p.rot)*11*s,hy=p.y+Math.sin(p.rot)*11*s;ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=3*s;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(hx,hy);ctx.stroke();
+      drawSprite(ctx,sprite('#3ee66b',Math.round(8*s)),p.x,p.y);drawSprite(ctx,sprite('#f4f6ff',Math.max(2,Math.round(4.5*s)),false),hx,hy)}
+    ctx.restore();ctx.beginPath();ctx.arc(C.x,C.y,C.R,0,TAU);ctx.strokeStyle='rgba(230,240,255,.85)';ctx.lineWidth=3;ctx.stroke();
+    if(!ps.length){ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='600 14px Inter';ctx.textAlign='center';ctx.fillText('tap to add HCl',C.x,C.y+5)}})})();
+
+/* =====================================================================
+   Q19: color comparison
+   ===================================================================== */
+(function q19(){const S=stage($('#q19Canvas'),400,230),ctx=S.ctx;
+  const sets=[{x:40,tint:'rgba(215,230,255,.09)',pc:'#ffffff',n:9,lab:'A'},{x:230,tint:'rgba(70,165,255,.4)',pc:'#7fd0ff',n:3,lab:'B'}];
+  sets.forEach(s=>{s.Z={x:s.x+130,y:60,R:38};s.zp=Array.from({length:s.n},()=>randInCircle(s.Z.x,s.Z.y,s.Z.R-8))});
+  addLoop(S.canvas,dt=>{S.clear();for(const s of sets){const bx=s.x,by=40,bw=110,bh=170,L=by+70;
+      drawBeaker(ctx,bx,by,bw,bh,L,s.tint,{});ctx.font='700 22px Space Grotesk';ctx.fillStyle='rgba(255,255,255,.85)';ctx.textAlign='center';ctx.fillText(s.lab,bx+bw/2,by+bh-14);
+      for(const p of s.zp){jig(p,dt,.7);boundC(p,s.Z.x,s.Z.y,s.Z.R-8)}spread(s.zp,14,dt);drawZoom(ctx,s.Z.x,s.Z.y,s.Z.R,s.tint,s.zp,s.pc,5,{x:bx+60,y:L+40,r:8})}})})();
+
+/* =====================================================================
+   Q21: LAB PROCEDURE ANIMATION
+   ===================================================================== */
+(function lab(){const S=stage($('#labCanvas'),720,400),ctx=S.ctx;
+  const STEPS={wrong:['Measure 50 mL of water in a graduated cylinder','Mass 17.1 g of sucrose on the balance','Pour the 50 mL of water into a beaker','Add the sucrose and stir until it dissolves','Pour the solution back into the graduated cylinder'],
+               right:['Mass 17.1 g of sucrose on the balance','Transfer the sucrose into a 50 mL volumetric flask','Add about 30 mL of water and swirl to dissolve','Carefully add water up to the 50 mL line','Stopper the flask and invert to mix']};
+  let mode='wrong',step=-1,p=1,auto=false;
+  const sugar=Array.from({length:34},()=>({u:Math.random(),v:Math.random(),vx:rand(-.3,.3),vy:rand(-.3,.3)}));
+  const crystals=Array.from({length:14},(_,i)=>({dx:rand(-14,14),dy:rand(-6,0),s:rand(3,5.5),r:rand(0,1)}));
+  function list(){$('#labSteps').innerHTML=STEPS[mode].map((t,i)=>`<li class="${i<step||(i===step&&p>=1&&i<4)?'past':''} ${i===step?'now':''}">${t}</li>`).join('');
+    const res=$('#labResult');$('#flaskPhoto').style.display=mode==='right'?'block':'none';
+    if(step===4&&p>=1){res.className='result show '+(mode==='wrong'?'bad':'good');
+      res.innerHTML=mode==='wrong'?`n = 17.1 g ÷ 342.3 g/mol = 0.0500 mol<br>V = <b>62 mL</b> = 0.062 L (not 50 mL!)<br>M = 0.0500 ÷ 0.062 = <b>0.81 M ✗</b><br><span style="font-family:var(--body);font-weight:500">The sugar took up space. They measured 50 mL of <b>solvent</b>, not 50 mL of <b>solution</b>.</span>`:
+        `n = 0.0500 mol sucrose<br>V = <b>50.0 mL of solution</b> = 0.0500 L<br>M = 0.0500 ÷ 0.0500 = <b>1.00 M ✓</b><br><span style="font-family:var(--body);font-weight:500">The flask measures the total volume of <b>solution</b>, so the dissolved sugar’s volume is accounted for.</span>`;
+      if(mode==='right')sound(true)}else res.className='result'}
+  $$('#labMode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#labMode button').forEach(x=>x.classList.toggle('on',x===b));step=-1;p=1;auto=false;list()});
+  $('#labNext').onclick=()=>{if(step<4){step++;p=0;list()}};
+  $('#labBack').onclick=()=>{auto=false;if(step>=0){step--;p=1;list()}};
+  $('#labAuto').onclick=()=>{auto=true;step=0;p=0;list()};
+  list();
+  function state(){const s={cyl:0,beak:0,flask:0,mass:0,pile:'none',fly:0,dis:0,stream:null,reading:false,wob:0,stop:false,inv:0,glow:false};
+    const P=(i)=>i<step?1:i===step?p:0, has=i=>step>=i;
+    if(mode==='wrong'){
+      if(has(0))s.cyl=50*P(0);
+      if(has(1)){s.mass=17.1*P(1);s.pile='balance'}
+      if(has(2)){const f=P(2);s.cyl=50*(1-f);s.beak=50*f;if(step===2&&f<1)s.stream='c2b'}
+      if(has(3)){const f=P(3);s.fly=clamp(f/.3,0,1);s.pile=f<.3?'fly':'vessel';s.mass=f<.3?17.1:0;s.dis=clamp((f-.3)/.7,0,1);s.beak=50+12*s.dis}
+      if(has(4)){const f=P(4);s.beak=62*(1-f);s.cyl=62*f;if(step===4&&f<1)s.stream='b2c';s.reading=f>=1}}
+    else{
+      if(has(0)){s.mass=17.1*P(0);s.pile='balance'}
+      if(has(1)){const f=P(1);s.fly=f;s.pile=f<1?'fly':'vessel';s.mass=f<.05?17.1:0}
+      if(has(2)){const f=P(2);s.flask=30*clamp(f/.55,0,1);if(step===2&&f<.55)s.stream='top';s.wob=f>.55&&f<1?Math.sin(f*60)*.06:0;s.dis=clamp((f-.55)/.45,0,1)}
+      if(has(3)){const f=P(3);s.flask=30+20*f;if(step===3&&f<1)s.stream='drop';s.glow=f>.9}
+      if(has(4)){const f=P(4);s.stop=true;s.inv=Math.sin(f*Math.PI)*Math.PI*(step===4&&f<1?1:0)}}
+    return s}
+  // geometry
+  const CYL={x:62,w:52,top:52,bot:368,yOf:v=>360-v*2.7};
+  const BAL={x:250,y:300};
+  const BK={x:470,y:200,w:150,h:168,yOf:v=>362-v*1.45};
+  const FL={cx:520,cy:300,r:64,nx:506,nw:28,ntop:62,yOf:v=>v<=42?362-(v/42)*124:238-(v-42)/8*90,line:148};
+  function cylinder(s){const{x,w,top,bot}=CYL;ctx.save();ctx.beginPath();ctx.rect(x,top,w,bot-top);ctx.fillStyle='rgba(255,255,255,.035)';ctx.fill();
+    if(s.cyl>0){const L=CYL.yOf(s.cyl);ctx.fillStyle=s.dis>0&&mode==='wrong'&&step>=4?'rgba(200,225,255,.38)':'rgba(120,180,255,.3)';ctx.fillRect(x+2,L,w-4,360-L);
+      ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+2,L);ctx.quadraticCurveTo(x+w/2,L+6,x+w-2,L);ctx.stroke();
+      if(mode==='wrong'&&step>=4){ctx.save();ctx.beginPath();ctx.rect(x+2,L,w-4,360-L);ctx.clip();for(const g of sugar)drawSprite(ctx,sprite('#fff3c4',2,false),x+4+g.u*(w-8),L+4+g.v*(360-L-8));ctx.restore()}}
+    ctx.strokeStyle='rgba(220,235,255,.7)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bot);ctx.lineTo(x+w,bot);ctx.lineTo(x+w,top);ctx.stroke();
+    ctx.fillStyle='rgba(220,235,255,.25)';ctx.fillRect(x-14,bot,w+28,8);
+    ctx.font='600 10px Inter';ctx.fillStyle='rgba(230,240,255,.75)';ctx.textAlign='right';ctx.strokeStyle='rgba(230,240,255,.5)';ctx.lineWidth=1;
+    for(let v=10;v<=100;v+=10){const y=CYL.yOf(v);ctx.beginPath();ctx.moveTo(x+w-(v%20?8:16),y);ctx.lineTo(x+w,y);ctx.stroke();if(v%20===0)ctx.fillText(v,x+w-19,y+4)}
+    if(s.reading){const y=CYL.yOf(62);ctx.fillStyle='#ff6b6b';ctx.font='700 15px JetBrains Mono';ctx.textAlign='left';ctx.fillText('← 62 mL!',x+w+8,y+5)}
+    else if(s.cyl>0){ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='700 13px JetBrains Mono';ctx.textAlign='left';ctx.fillText(fmt(s.cyl,0)+' mL',x+w+8,CYL.yOf(s.cyl)+5)}
+    ctx.restore();ctx.font='600 12px Inter';ctx.fillStyle='rgba(255,255,255,.5)';ctx.textAlign='center';ctx.fillText('graduated cylinder',x+w/2,392)}
+  function balance(s){const{x,y}=BAL;ctx.save();ctx.fillStyle='#1d2647';ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect?ctx.roundRect(x-70,y,140,62,10):ctx.rect(x-70,y,140,62);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#0a0f22';ctx.fillRect(x-42,y+22,84,28);ctx.fillStyle='#36d987';ctx.font='700 17px JetBrains Mono';ctx.textAlign='center';ctx.fillText(fmt(s.mass,1)+' g',x,y+43);
+    ctx.fillStyle='#c9d2ea';ctx.fillRect(x-50,y-8,100,8);ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.moveTo(x-30,y-8);ctx.lineTo(x+30,y-8);ctx.lineTo(x+22,y-18);ctx.lineTo(x-22,y-18);ctx.closePath();ctx.fill();
+    if(s.pile==='balance'){const k=mode==='wrong'&&step===1||mode==='right'&&step===0?p:1;for(const c of crystals.slice(0,Math.ceil(crystals.length*k)))crystal(x+c.dx,y-20+c.dy,c.s,c.r)}
+    ctx.restore();ctx.font='600 12px Inter';ctx.fillStyle='rgba(255,255,255,.5)';ctx.textAlign='center';ctx.fillText('balance',x,392)}
+  function crystal(x,y,s,r){ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='rgba(180,200,255,.8)';ctx.lineWidth=.8;ctx.fillRect(-s/2,-s/2,s,s);ctx.strokeRect(-s/2,-s/2,s,s);ctx.restore()}
+  function flyCrystals(s,tx,ty){const k=ease(s.fly);for(const c of crystals){const sx=BAL.x+c.dx,sy=BAL.y-20+c.dy;const x=lerp(sx,tx+c.dx*.4,k),y=lerp(sy,ty,k)-Math.sin(k*Math.PI)*90;crystal(x,y,c.s,c.r+k*4)}}
+  function beaker(s){const{x,y,w,h}=BK;const L=BK.yOf(s.beak);
+    drawBeaker(ctx,x,y,w,h,s.beak>0?L:y+h+5,'rgba(120,180,255,.32)',{ticks:[20,40,60,80,100].map(v=>({v,major:true,label:String(v)})),yOf:BK.yOf,font:10,inside(){
+      if(s.beak>0&&s.dis>0){const n=Math.round(sugar.length*s.dis);for(const g of sugar.slice(0,n)){g.u=clamp(g.u+g.vx*.004,0,1);g.v=clamp(g.v+g.vy*.004,0,1);if(g.u<=0||g.u>=1)g.vx*=-1;if(g.v<=0||g.v>=1)g.vy*=-1;drawSprite(ctx,sprite('#fff3c4',2.2,false),x+8+g.u*(w-16),L+6+g.v*(y+h-L-12))}}
+      if(s.pile==='vessel'&&s.dis<1){for(const c of crystals.slice(0,Math.ceil(crystals.length*(1-s.dis))))crystal(x+w/2+c.dx*2,y+h-8+c.dy*.5,c.s,c.r)}}});
+    if(s.beak>0){ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='700 13px JetBrains Mono';ctx.textAlign='left';ctx.fillText(fmt(s.beak,0)+' mL',x+w+8,L+5)}
+    if(mode==='wrong'&&step===3&&s.dis>0){ctx.fillStyle='#ffd447';ctx.font='700 12px Inter';ctx.textAlign='center';ctx.fillText('↑ level rising: sugar takes up space!',x+w/2,y-12)}
+    ctx.font='600 12px Inter';ctx.fillStyle='rgba(255,255,255,.5)';ctx.textAlign='center';ctx.fillText('beaker',x+w/2,392)}
+  function flaskPath(){const{cx,cy,r,nx,nw,ntop}=FL;ctx.beginPath();ctx.moveTo(nx,ntop);ctx.lineTo(nx,cy-r+6);ctx.arc(cx,cy,r,-Math.PI/2-.22,Math.PI*1.5+.22,true);ctx.lineTo(nx+nw,cy-r+6);ctx.lineTo(nx+nw,ntop)}
+  function flask(s){const{cx,cy,r,nx,nw,ntop}=FL;ctx.save();ctx.translate(cx,cy);ctx.rotate(s.wob+s.inv);ctx.translate(-cx,-cy);
+    flaskPath();ctx.fillStyle='rgba(255,255,255,.035)';ctx.fill();
+    ctx.save();flaskPath();ctx.closePath();ctx.clip();
+    if(s.flask>0){const L=FL.yOf(s.flask);ctx.fillStyle='rgba(120,180,255,.32)';ctx.fillRect(cx-r-5,L,2*r+10,cy+r-L+5);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(cx-r,L,2*r,2);
+      if(s.dis>0){const n=Math.round(sugar.length*s.dis);for(const g of sugar.slice(0,n)){g.u=clamp(g.u+g.vx*.004,0,1);g.v=clamp(g.v+g.vy*.004,0,1);if(g.u<=0||g.u>=1)g.vx*=-1;if(g.v<=0||g.v>=1)g.vy*=-1;
+        const a=g.u*TAU,rr=Math.sqrt(g.v)*(r-8);const px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr;if(py>L+3)drawSprite(ctx,sprite('#fff3c4',2.2,false),px,py)}}}
+    if(s.pile==='vessel'&&s.dis<1){for(const c of crystals.slice(0,Math.ceil(crystals.length*(1-s.dis))))crystal(cx+c.dx*1.8,cy+r-10+c.dy*.6,c.s,c.r)}
+    ctx.restore();
+    flaskPath();ctx.strokeStyle='rgba(220,235,255,.75)';ctx.lineWidth=2.5;ctx.stroke();
+    ctx.strokeStyle=s.glow?'#ffd447':'rgba(255,255,255,.75)';ctx.lineWidth=s.glow?3:1.6;ctx.beginPath();ctx.ellipse(nx+nw/2,FL.line,nw/2+2,3,0,0,TAU);ctx.stroke();
+    if(s.stop){ctx.fillStyle='#e8ecf6';ctx.fillRect(nx-2,ntop-18,nw+4,20)}
+    ctx.restore();
+    ctx.fillStyle=s.glow?'#ffd447':'rgba(255,255,255,.75)';ctx.font='700 12px JetBrains Mono';ctx.textAlign='left';ctx.fillText('50 mL line',nx+nw+12,FL.line+4);
+    if(s.flask>0&&!s.inv){ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='700 13px JetBrains Mono';ctx.fillText(fmt(s.flask,0)+' mL solution',cx+r+10,Math.max(FL.yOf(s.flask),FL.line+30)+5)}
+    ctx.font='600 12px Inter';ctx.fillStyle='rgba(255,255,255,.5)';ctx.textAlign='center';ctx.fillText('50 mL volumetric flask',cx,392)}
+  function washBottle(on,drip){const x=FL.nx+FL.nw/2,y=8;ctx.save();ctx.globalAlpha=on?1:.0;ctx.fillStyle='rgba(200,230,255,.25)';ctx.strokeStyle='rgba(220,235,255,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(x+20,y,40,40,8):ctx.rect(x+20,y,40,40);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+24,y+12);ctx.lineTo(x+4,y+30);ctx.lineTo(x+2,y+44);ctx.stroke();ctx.restore()}
+  addLoop(S.canvas,dt=>{S.clear();
+    if(step>=0&&p<1){p=Math.min(1,p+dt/(step===3&&mode==='wrong'?220:step===2&&mode==='right'?240:150));if(p>=1){list();if(auto&&step<4)setTimeout(()=>{if(auto&&step<4){step++;p=0;list()}},500);else if(step>=4)auto=false}}
+    const s=state();
+    ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(0,376,S.W,3);
+    balance(s);
+    if(mode==='wrong'){cylinder(s);beaker(s);
+      if(s.stream==='c2b'||s.stream==='b2c'){const a=s.stream==='c2b'?{x:CYL.x+CYL.w,y:CYL.top+4}:{x:BK.x,y:BK.y+4},b=s.stream==='c2b'?{x:BK.x+BK.w/2,y:BK.yOf(s.beak)}:{x:CYL.x+CYL.w/2,y:CYL.yOf(s.cyl)};
+        ctx.strokeStyle='rgba(140,195,255,.7)';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+b.x)/2,Math.min(a.y,b.y)-90,b.x,b.y);ctx.stroke()}
+      if(s.pile==='fly')flyCrystals(s,BK.x+BK.w/2,BK.yOf(s.beak))}
+    else{flask(s);washBottle(s.stream==='top'||s.stream==='drop');
+      if(s.stream==='top'||s.stream==='drop'){const x=FL.nx+FL.nw/2+2,top=52,bot=FL.yOf(s.flask);ctx.fillStyle='rgba(140,195,255,.75)';
+        if(s.stream==='top')ctx.fillRect(x-2,top,4,bot-top);else{const t=(performance.now()/6)%(bot-top);ctx.beginPath();ctx.arc(x,top+t,3,0,TAU);ctx.fill()}}
+      if(s.pile==='fly'){const k=s.fly;if(k<.7){flyCrystals({fly:k/.7},FL.nx+FL.nw/2,FL.ntop-10)}else{const f=(k-.7)/.3;for(const c of crystals)crystal(FL.nx+FL.nw/2+c.dx*.3,lerp(FL.ntop,FL.cy+FL.r-10,ease(f)),c.s,c.r)}}}
+    if(step<0){ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='600 16px Inter';ctx.textAlign='center';ctx.fillText('Press “Next step ▶” to begin',S.W/2,30)}})})();
+
+/* =====================================================================
+   FINISH
+   ===================================================================== */
+(function finish(){const nm=$('#stuName');nm.value=store.get('name','');const upd=()=>{$('#certName').textContent=nm.value.trim()||'Your Name';store.set('name',nm.value)};nm.oninput=upd;upd();
+  $('#certDate').textContent=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+  $('#printBtn').onclick=()=>{try{window.print()}catch(e){toast('Printing is blocked here. Take a screenshot of your certificate instead!')}};
+  $('#resetBtn').onclick=()=>{if(confirm('Reset all of your progress?')){done=new Set();store.set('done',[]);store.set('stars',[]);ALL.forEach(id=>store.set('txt'+id,''));$$('[data-q]').forEach(renderQ);updateProgress();toast('Progress reset')}}})();
+
+updateProgress();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breathless Pond</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#03111a; --bg2:#06202d; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.08);
+  --line:rgba(160,220,240,.14); --ink:#e9f6fa; --muted:#8fb4c3; --dim:#5d8494;
+  --o2:#ff4d62; --h2o:#4cc9f0; --co2:#9aa7b4; --glu:#7ee081; --atp:#ffc94a; --dec:#b77bff;
+  --good:#3ddc97; --warn:#ffb020; --bad:#ff4d62; --cyan:#3fe0ff;
+  --r:20px; --shadow:0 20px 60px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer;border:none;color:inherit;background:none}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1;letter-spacing:-.01em}
+.mono{font-family:"JetBrains Mono",monospace}
+sub{font-size:.7em}
+
+/* ---------- NAV ---------- */
+#nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:18px;padding:10px 22px;background:rgba(3,17,26,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);transform:translateY(-100%);transition:transform .4s}
+#nav.show{transform:none}
+#nav .brand{font-family:Fraunces;font-weight:700;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+#nav .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+#nav .links::-webkit-scrollbar{display:none}
+#nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;white-space:nowrap;transition:.2s}
+#nav a:hover{color:var(--ink);background:var(--panel2)}
+#nav a.on{color:#03111a;background:var(--cyan)}
+#progress{position:absolute;left:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--o2));width:0}
+
+/* ---------- HERO ---------- */
+#hero{position:relative;min-height:100vh;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+#hero .bg{position:absolute;inset:-4%;background-size:cover;background-position:center;animation:kb 28s ease-in-out infinite alternate;z-index:-3;filter:saturate(1.1) contrast(1.05)}
+@keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.14) translate(-2%,-1%)}}
+#hero::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(3,17,26,.2) 0%,rgba(3,17,26,.35) 40%,rgba(3,17,26,.92) 82%,var(--bg) 100%),radial-gradient(ellipse at 80% 10%,rgba(255,150,40,.35),transparent 55%)}
+#heroBubbles{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hero-in{max-width:1180px;margin:0 auto;padding:0 28px 9vh;width:100%}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--atp);background:rgba(255,201,74,.1);border:1px solid rgba(255,201,74,.35);padding:7px 14px;border-radius:99px}
+.kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--o2);box-shadow:0 0 0 0 var(--o2);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,77,98,.7)}100%{box-shadow:0 0 0 12px rgba(255,77,98,0)}}
+#hero h1{font-size:clamp(44px,8.4vw,112px);font-weight:900;margin:22px 0 18px;text-shadow:0 6px 40px rgba(0,0,0,.5)}
+#hero h1 em{font-style:italic;background:linear-gradient(100deg,#ffb35c,#ff4d62 60%,#ff7ab0);-webkit-background-clip:text;background-clip:text;color:transparent}
+#hero p.lead{font-size:clamp(17px,2vw,22px);max-width:720px;color:#cfe6ee}
+.hero-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px;align-items:center}
+.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:14px 24px;border-radius:99px;transition:transform .2s,box-shadow .2s,background .2s}
+.btn.primary{background:linear-gradient(135deg,#3fe0ff,#2a9df4);color:#02121b;box-shadow:0 10px 30px rgba(63,224,255,.35)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(63,224,255,.5)}
+.btn.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+.btn.ghost:hover{background:rgba(255,255,255,.15)}
+.btn.danger{background:linear-gradient(135deg,#ff6a3d,#ff2d55);color:#fff;box-shadow:0 10px 30px rgba(255,45,85,.35)}
+.btn.danger:hover{transform:translateY(-2px)}
+.btn.sm{padding:9px 16px;font-size:13px}
+.photo-credit{position:absolute;right:16px;bottom:12px;font-size:11px;color:rgba(255,255,255,.55)}
+.scroll-cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:26px;height:42px;border:2px solid rgba(255,255,255,.4);border-radius:14px}
+.scroll-cue::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;border-radius:2px;background:#fff;transform:translateX(-50%);animation:cue 1.8s infinite}
+@keyframes cue{0%{opacity:0;top:6px}30%{opacity:1}100%{opacity:0;top:22px}}
+
+/* ---------- SECTIONS ---------- */
+section.chap{position:relative;padding:110px 0 70px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.chap-head{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;margin-bottom:38px}
+.chap-num{font-family:Fraunces;font-size:74px;font-weight:900;line-height:.85;background:linear-gradient(180deg,var(--cyan),rgba(63,224,255,.05));-webkit-background-clip:text;background-clip:text;color:transparent}
+.chap-head .eyebrow{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+.chap-head h2{font-size:clamp(30px,4.4vw,52px);font-weight:800;margin:6px 0 10px}
+.chap-head p{color:var(--muted);max-width:760px;font-size:17px}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.glow-line{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:0 auto;max-width:1180px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
+
+/* ---------- CH1 PHENOMENON ---------- */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.ph{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;box-shadow:var(--shadow);border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s}
+.ph:hover img{transform:scale(1.06)}
+.ph .tag{position:absolute;top:14px;left:14px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:99px;backdrop-filter:blur(8px)}
+.ph .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:13px;color:#d8e8ee}
+.ph .cap b{display:block;font-size:17px;color:#fff;font-family:Fraunces}
+.ph .hot{position:absolute;width:30px;height:30px;border-radius:50%;background:rgba(255,77,98,.25);border:2px solid #fff;cursor:pointer;animation:pulse 1.6s infinite}
+.ph .hot:hover+.tip,.ph .tip.show{opacity:1;transform:translateY(0)}
+.ph .tip{position:absolute;max-width:220px;background:rgba(3,17,26,.92);border:1px solid var(--line);padding:10px 12px;border-radius:12px;font-size:12.5px;opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.stat{padding:22px}
+.stat .big{font-family:Fraunces;font-size:46px;font-weight:900;line-height:1}
+.stat .lbl{color:var(--muted);font-size:14px;margin-top:8px}
+.predict{margin-top:26px;display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:start}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:15px;transition:.2s;display:flex;gap:12px;align-items:center}
+.opt:hover{background:var(--panel2);border-color:rgba(63,224,255,.4);transform:translateX(4px)}
+.opt .l{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;background:rgba(255,255,255,.08)}
+.opt.sel{border-color:var(--cyan);background:rgba(63,224,255,.12)}
+.opt.sel .l{background:var(--cyan);color:#02121b}
+.opt.correct{border-color:var(--good);background:rgba(61,220,151,.12)}
+.opt.correct .l{background:var(--good);color:#02121b}
+.opt.wrong{border-color:var(--bad);background:rgba(255,77,98,.1)}
+.opt.wrong .l{background:var(--bad)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--c1,#3fe0ff) var(--p,50%),rgba(255,255,255,.12) var(--p,50%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--c1,#3fe0ff);box-shadow:0 2px 10px rgba(0,0,0,.4);cursor:grab;transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:active{transform:scale(1.2);cursor:grabbing}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--c1,#3fe0ff);cursor:grab}
+
+/* ---------- CH2 MOLECULES ---------- */
+.mols{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.mol{perspective:900px;height:330px;cursor:pointer}
+.mol .inner{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.mol.flip .inner{transform:rotateY(180deg)}
+.mol .face{position:absolute;inset:0;border-radius:var(--r);backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);overflow:hidden;padding:18px;display:flex;flex-direction:column}
+.mol .front{background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--mc) 28%,transparent),transparent 62%),var(--bg2)}
+.mol .back{transform:rotateY(180deg);background:linear-gradient(160deg,color-mix(in srgb,var(--mc) 22%,var(--bg2)),var(--bg2));font-size:13.5px;color:#d7e9ef;gap:8px}
+.mol .img{flex:1;display:grid;place-items:center;position:relative}
+.mol .img img{max-height:150px;width:auto;filter:drop-shadow(0 18px 24px rgba(0,0,0,.55));animation:bob 5s ease-in-out infinite}
+.mol:nth-child(2) .img img{animation-delay:-1s}.mol:nth-child(3) .img img{animation-delay:-2s}.mol:nth-child(4) .img img{animation-delay:-3s}.mol:nth-child(5) .img img{animation-delay:-4s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+.mol .f{font-family:Fraunces;font-size:30px;font-weight:900;color:var(--mc)}
+.mol .n{font-weight:700}
+.mol .hint{font-size:11.5px;color:var(--dim);margin-top:4px}
+.mol .back h4{font-family:Fraunces;font-size:20px;color:var(--mc)}
+.mol .back .role{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mc)}
+.legend-atoms{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;font-size:13px;color:var(--muted)}
+.legend-atoms span{display:inline-flex;align-items:center;gap:7px}
+.legend-atoms i{width:14px;height:14px;border-radius:50%;display:inline-block;box-shadow:inset -3px -3px 5px rgba(0,0,0,.35)}
+.rxn{margin-top:30px;padding:28px;position:relative;overflow:hidden}
+.rxn-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;position:relative;min-height:150px}
+.rx{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:70px}
+.rx img{height:74px;width:auto;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
+.rx .c{font-family:Fraunces;font-weight:800;font-size:18px}
+.rx .s{font-size:11.5px;color:var(--muted)}
+.op{font-size:28px;color:var(--dim);font-weight:300}
+.mito-core{width:120px;height:80px;border-radius:50%;background:radial-gradient(ellipse at 40% 35%,#ff9a76,#c8443b 60%,#7d1f2a);position:relative;box-shadow:0 0 40px rgba(255,100,80,.4);flex:none}
+.mito-core::before{content:"";position:absolute;inset:12px 14px;border-radius:50%;background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,220,200,.55) 10px 13px);filter:blur(.4px);mask:radial-gradient(ellipse,#000 60%,transparent 72%)}
+.mito-core.go{animation:mpulse .5s ease-in-out 6 alternate}
+@keyframes mpulse{to{transform:scale(1.15);box-shadow:0 0 80px rgba(255,180,80,.8)}}
+.flyer{position:absolute;pointer-events:none;z-index:5;height:46px;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+
+/* ---------- CH3 GAS LAB ---------- */
+.lab{display:grid;grid-template-columns:1.15fr 1fr;gap:22px}
+.canvas-card{padding:0;overflow:hidden;position:relative}
+canvas{display:block;width:100%}
+.lab-ctrl{display:flex;flex-direction:column;gap:18px}
+.therm{display:flex;align-items:center;gap:16px}
+.therm .val{font-family:Fraunces;font-size:54px;font-weight:900;line-height:1;min-width:150px}
+.readouts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ro{padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.ro .k{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ro .v{font-family:"JetBrains Mono";font-size:24px;font-weight:700}
+.explain{font-size:15px;color:#cfe3ea;padding:16px 18px;border-left:3px solid var(--cyan);background:rgba(63,224,255,.06);border-radius:0 14px 14px 0}
+
+/* ---------- CH4 SIMULATOR ---------- */
+.sim{display:grid;grid-template-columns:1fr 340px;gap:18px}
+.stage{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#062a3a}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;flex-wrap:wrap}
+.hud .chip{pointer-events:auto;background:rgba(2,14,22,.7);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:8px 12px;font-size:12px;line-height:1.25}
+.hud .chip b{display:block;font-family:"JetBrains Mono";font-size:18px}
+.do-big{font-family:"JetBrains Mono";font-size:28px!important}
+.alert{position:absolute;left:50%;top:84px;transform:translateX(-50%) translateY(-10px);opacity:0;transition:.4s;background:rgba(255,45,85,.92);color:#fff;font-weight:800;padding:10px 18px;border-radius:99px;font-size:14px;box-shadow:0 10px 30px rgba(255,45,85,.4);white-space:nowrap;pointer-events:none}
+.alert.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.alert.ok{background:rgba(61,220,151,.92);color:#02121b}
+.transport{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;border-top:1px solid var(--line);background:rgba(2,14,22,.6)}
+.tbtn{width:40px;height:40px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;font-size:16px;transition:.2s;border:1px solid var(--line)}
+.tbtn:hover{background:rgba(63,224,255,.2)}
+.tbtn.on{background:var(--cyan);color:#02121b}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--panel2);color:var(--ink)}
+.clock{font-family:"JetBrains Mono";font-size:13px;color:var(--muted);margin-left:auto}
+.panel{display:flex;flex-direction:column;gap:14px}
+.ctl{padding:16px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;margin-bottom:10px}
+.ctl label span{font-family:"JetBrains Mono";font-size:15px}
+.ctl small{display:block;color:var(--dim);font-size:11.5px;margin-top:6px}
+.switch{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700}
+.tog{width:50px;height:28px;border-radius:99px;background:rgba(255,255,255,.15);position:relative;transition:.25s;flex:none}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.25s}
+.tog.on{background:var(--cyan)}.tog.on::after{left:25px}
+.disruptor{padding:18px;background:linear-gradient(150deg,rgba(183,123,255,.18),rgba(255,45,85,.12));border:1px solid rgba(183,123,255,.4)}
+.disruptor h4{font-family:Fraunces;font-size:18px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.disruptor p{font-size:12.5px;color:#d8c9f0;margin-bottom:12px}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.preset{padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-align:left;transition:.2s}
+.preset:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.preset .e{font-size:22px}
+.preset b{display:block;font-size:13.5px;margin-top:2px}
+.preset small{color:var(--muted);font-size:11.5px}
+.below{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-top:18px}
+.budget{padding:18px}
+.bud-row{display:grid;grid-template-columns:80px 1fr 64px;gap:10px;align-items:center;font-size:12.5px;margin:8px 0}
+.bud-bar{height:22px;border-radius:7px;background:rgba(255,255,255,.06);display:flex;overflow:hidden}
+.bud-bar i{display:block;height:100%;transition:width .3s}
+.bud-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--muted);margin-top:10px}
+.bud-key span{display:inline-flex;align-items:center;gap:6px}.bud-key i{width:10px;height:10px;border-radius:3px}
+.verdict{margin-top:12px;font-weight:700;font-size:14px;padding:10px 12px;border-radius:12px;text-align:center}
+.feed{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:12.5px;scrollbar-width:thin}
+.feed div{padding:7px 10px;border-radius:10px;background:var(--panel);border-left:3px solid var(--cyan);animation:slidein .4s}
+.feed div.bad{border-color:var(--bad)}.feed div.warn{border-color:var(--warn)}.feed div.good{border-color:var(--good)}.feed div.dec{border-color:var(--dec)}
+.feed time{font-family:"JetBrains Mono";color:var(--dim);font-size:11px;margin-right:6px}
+@keyframes slidein{from{opacity:0;transform:translateX(-10px)}}
+.missions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.mission{padding:16px;border-radius:16px;background:var(--panel);border:1px solid var(--line);position:relative;transition:.4s}
+.mission .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--panel2);font-size:18px;margin-bottom:8px}
+.mission b{font-size:14px;display:block}
+.mission p{font-size:12.5px;color:var(--muted);margin-top:4px}
+.mission.done{border-color:var(--good);background:rgba(61,220,151,.09)}
+.mission.done .ic{background:var(--good);color:#02121b}
+.mission.done::after{content:"✓ COMPLETE";position:absolute;top:14px;right:14px;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--good)}
+.graph-wrap{padding:16px 16px 10px}
+.graph-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.graph-head h4{font-size:14px}
+.gkey{display:flex;gap:12px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.gkey span{display:inline-flex;align-items:center;gap:6px}
+
+/* ---------- CH5 MITO ---------- */
+.mito-grid{display:grid;grid-template-columns:1fr 330px;gap:18px}
+.mito-side{display:flex;flex-direction:column;gap:14px}
+.tem{border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.tem img{width:100%;aspect-ratio:4/3;object-fit:cover;filter:sepia(.25) hue-rotate(-20deg) saturate(1.4)}
+.tem .cap{position:absolute;bottom:0;left:0;right:0;padding:24px 12px 10px;font-size:12px;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.yield{padding:16px}
+.ybar{height:30px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;position:relative;margin:6px 0 12px}
+.ybar i{position:absolute;left:0;top:0;bottom:0;transition:width .5s}
+.ybar span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:"JetBrains Mono";font-weight:700;font-size:14px}
+.atpcoins{display:flex;flex-wrap:wrap;gap:3px;min-height:46px}
+.atpcoins i{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffc94a 45%,#c48a10);box-shadow:0 0 6px rgba(255,201,74,.6);transition:opacity .4s,transform .4s}
+.atpcoins i.off{opacity:.12;transform:scale(.7);box-shadow:none}
+.status-box{padding:14px 16px;border-radius:14px;font-size:14px;transition:.4s}
+
+/* ---------- CH6 EXPLAIN ---------- */
+.quiz{display:grid;gap:16px}
+.q{padding:22px}
+.q h4{font-size:17px;margin-bottom:12px;font-family:Inter;font-weight:700;display:flex;gap:10px}
+.q h4 .qn{flex:none;width:28px;height:28px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;font-size:13px}
+.q .fb{margin-top:12px;font-size:14px;padding:12px 14px;border-radius:12px;display:none}
+.q .fb.show{display:block;animation:slidein .4s}
+.q .fb.y{background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.4)}
+.q .fb.n{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.4)}
+.score{position:sticky;top:70px;z-index:5;display:flex;align-items:center;gap:14px;padding:12px 18px;margin-bottom:16px;background:rgba(6,32,45,.92);backdrop-filter:blur(8px)}
+.score .bar{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.score .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--good));transition:width .6s}
+.cer{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:10px}
+.cer .card{padding:18px;display:flex;flex-direction:column;gap:10px}
+.cer h4{font-family:Fraunces;font-size:22px}
+.cer textarea{width:100%;min-height:150px;resize:vertical;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:14px/1.5 Inter;padding:12px}
+.cer textarea:focus{outline:2px solid var(--cyan);border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-size:11.5px;padding:5px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.chips button:hover{color:var(--ink);border-color:var(--cyan)}
+.cert{margin-top:28px;padding:36px;text-align:center;border-radius:24px;background:radial-gradient(circle at 50% 0%,rgba(255,201,74,.2),transparent 60%),linear-gradient(160deg,#0b3346,#06202d);border:2px solid rgba(255,201,74,.45);display:none}
+.cert.show{display:block;animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.cert h3{font-size:38px;color:var(--atp)}
+.cert input{background:transparent;border:none;border-bottom:2px solid var(--atp);color:#fff;font:700 28px Fraunces;text-align:center;padding:6px;margin:16px 0;width:min(420px,90%)}
+.cert input:focus{outline:none}
+footer{padding:50px 24px 60px;text-align:center;color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);margin-top:60px}
+footer a{color:var(--muted)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,120px);background:linear-gradient(135deg,#3ddc97,#3fe0ff);color:#02121b;font-weight:800;padding:14px 22px;border-radius:99px;z-index:90;box-shadow:0 12px 40px rgba(61,220,151,.4);transition:transform .5s cubic-bezier(.2,1.4,.4,1);font-size:15px;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:1020px){
+  .mols{grid-template-columns:repeat(3,1fr)}
+  .sim,.mito-grid,.lab,.below,.predict{grid-template-columns:1fr}
+  .missions,.presets{grid-template-columns:repeat(2,1fr)}
+  .cer{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  section.chap{padding:80px 0 40px}
+  .wrap{padding:0 16px}
+  .chap-head{grid-template-columns:1fr;gap:4px}.chap-num{font-size:52px}
+  .compare,.stats{grid-template-columns:1fr}
+  .mols{grid-template-columns:repeat(2,1fr)}.mol{height:300px}
+  .rxn-row{flex-wrap:wrap;justify-content:center}
+  .missions,.presets{grid-template-columns:1fr 1fr}
+  .hud .chip b{font-size:15px}
+  #nav .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+
+<nav id="nav">
+  <div class="brand">🐟 <span>Breathless Pond</span></div>
+  <div class="links">
+    <a href="#ch1">1 · Phenomenon</a><a href="#ch2">2 · Molecules</a><a href="#ch3">3 · Gas Lab</a><a href="#ch4">4 · Pond Simulator</a><a href="#ch5">5 · Inside the Cell</a><a href="#ch6">6 · Explain It</a>
+  </div>
+  <div id="progress"></div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header id="hero">
+  <div class="bg" id="heroBg"></div>
+  <canvas id="heroBubbles"></canvas>
+  <div class="hero-in">
+    <span class="kicker"><span class="dot"></span>Honors Biology · Investigation</span>
+    <h1>The pond had plenty of water.<br>So why did the fish <em>suffocate?</em></h1>
+    <p class="lead">During a summer heat wave, thousands of fish can die in a single night, even when the pond is full. In this investigation, you'll go down to the level of molecules and mitochondria to work out what's killing them.</p>
+    <div class="hero-row">
+      <a class="btn primary" href="#ch1">Begin the investigation ↓</a>
+      <a class="btn ghost" href="#ch4">Jump to the simulator</a>
+    </div>
+  </div>
+  <div class="photo-credit">Drought fish kill, Chickasaw National Wildlife Refuge · USFWS / Wikimedia Commons</div>
+  <div class="scroll-cue"></div>
+</header>
+
+<!-- ================= CH1 ================= -->
+<section class="chap" id="ch1">
+  <div class="wrap">
+    <div class="chap-head reveal">
+      <div class="chap-num">01</div>
+      <div>
+        <div class="eyebrow">The Phenomenon</div>
+        <h2>Two ponds. One deadly difference.</h2>
+        <p>Look closely at the two photos. Click the pulsing hotspots, write down what you notice, then make a prediction before you look at any of the science.</p>
+      </div>
+    </div>
+    <div class="compare reveal">
+      <div class="ph">
+        <img id="phJune" alt="A calm, healthy pond in early summer with clear water and green banks">
+        <span class="tag" style="background:rgba(61,220,151,.85);color:#02121b">Early summer · 22 °C</span>
+        <div class="hot" style="left:45%;top:70%"></div>
+        <div class="tip" style="left:30%;top:50%">Cool, clear water. Fish are spread throughout the pond and feeding normally.</div>
+        <div class="cap"><b>A healthy pond</b>Water temperature around 22 °C. Fish are active all day and all night.</div>
+      </div>
+      <div class="ph">
+        <img id="phKill" alt="Hundreds of dead white fish floating on a pond surface during a summer drought">
+        <span class="tag" style="background:rgba(255,77,98,.9);color:#fff">Heat wave · 33 °C</span>
+        <div class="hot" style="left:30%;top:58%"></div>
+        <div class="tip" style="left:12%;top:36%">Hundreds of dead fish are floating belly-up. The pond is still full of water.</div>
+        <div class="hot" style="left:72%;top:22%"></div>
+        <div class="tip" style="left:46%;top:4%">Clear sky, full sun, a long hot spell. Most of the fish died <b>overnight</b>, just before dawn.</div>
+        <div class="cap"><b>Fish kill</b>Chickasaw National Wildlife Refuge, Tennessee. U.S. Fish &amp; Wildlife Service photo.</div>
+      </div>
+    </div>
+
+    <div class="stats reveal">
+      <div class="card stat"><div class="big" style="color:var(--h2o)" data-count="35" data-prefix="×">0</div><div class="lbl"><b>more O₂ in air than in water.</b> One liter of air holds about 280 mg of oxygen. One liter of pond water holds less than 10 mg.</div></div>
+      <div class="card stat"><div class="big" style="color:var(--o2)" data-count="33" data-suffix="%">0</div><div class="lbl"><b>less oxygen</b> can dissolve in water at 30 °C than at 10 °C (7.6 vs 11.3 mg/L).</div></div>
+      <div class="card stat"><div class="big" style="color:var(--atp)" data-count="16" data-prefix="×">0</div><div class="lbl"><b>less ATP per glucose</b> when a cell has to switch from aerobic respiration (~32 ATP) to anaerobic metabolism (2 ATP).</div></div>
+    </div>
+
+    <div class="predict reveal">
+      <div>
+        <h3 style="font-size:26px;margin-bottom:6px">Make your prediction</h3>
+        <p style="color:var(--muted);margin-bottom:14px">What is the <b>main</b> reason the fish died? Choose one. You'll come back to this at the end.</p>
+        <div class="opts" id="predOpts"></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:8px">How confident are you?</div>
+        <input type="range" id="conf" min="0" max="100" value="50" style="--c1:var(--atp)">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:6px"><span>Just guessing</span><span id="confV">50%</span><span>Totally sure</span></div>
+        <div id="predSaved" style="margin-top:18px;font-size:14px;color:var(--muted)">Your prediction will be saved here. Keep it in mind as you explore.</div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="glow-line"></div>
+
+<!-- ================= CH2 ================= -->
+<section class="chap" id="ch2">
+  <div class="wrap">
+    <div class="chap-head reveal">
+      <div class="chap-num">02</div>
+      <div>
+        <div class="eyebrow">Meet the Molecules</div>
+        <h2>The cast of characters</h2>
+        <p>These are 3D space-filling models: every sphere is an atom, drawn to scale. Tap a card to flip it and see the part each molecule plays in the fish kill.</p>
+      </div>
+    </div>
+    <div class="mols reveal" id="mols"></div>
+    <div class="legend-atoms reveal">
+      <span><i style="background:#e8e8e8"></i>Hydrogen</span><span><i style="background:#333"></i>Carbon</span><span><i style="background:#e0261b"></i>Oxygen</span><span><i style="background:#2b3ad6"></i>Nitrogen</span><span><i style="background:#f08a1c"></i>Phosphorus</span>
+    </div>
+
+    <div class="card rxn reveal" id="rxn">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px">
+        <div><div class="eyebrow" style="font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--atp);text-transform:uppercase">Cellular respiration</div>
+        <h3 style="font-size:24px">This reaction runs in every fish cell, every second</h3></div>
+        <button class="btn primary sm" id="runRxn">▶ Run the reaction</button>
+      </div>
+      <div class="rxn-row" id="rxnRow">
+        <div class="rx" data-k="glu"><img alt="glucose molecule"><span class="c">C₆H₁₂O₆</span><span class="s">glucose (food)</span></div>
+        <span class="op">+</span>
+        <div class="rx" data-k="o2"><img alt="oxygen molecule"><span class="c" style="color:var(--o2)">6 O₂</span><span class="s">dissolved oxygen</span></div>
+        <span class="op">→</span>
+        <div class="mito-core" id="mitoCore" title="mitochondrion"></div>
+        <span class="op">→</span>
+        <div class="rx" data-k="co2"><img alt="carbon dioxide molecule"><span class="c">6 CO₂</span><span class="s">waste gas</span></div>
+        <span class="op">+</span>
+        <div class="rx" data-k="h2o"><img alt="water molecule"><span class="c" style="color:var(--h2o)">6 H₂O</span><span class="s">water</span></div>
+        <span class="op">+</span>
+        <div class="rx" data-k="atp"><img alt="ATP molecule"><span class="c" style="color:var(--atp)">~32 ATP</span><span class="s">usable energy</span></div>
+      </div>
+      <p style="color:var(--muted);font-size:14px;margin-top:10px">Without O₂ on the left side of the equation, this reaction can't finish, and most of the ATP on the right is never made.</p>
+    </div>
+  </div>
+</section>
+<div class="glow-line"></div>
+
+<!-- ================= CH3 ================= -->
+<section class="chap" id="ch3">
+  <div class="wrap">
+    <div class="chap-head reveal">
+      <div class="chap-num">03</div>
+      <div>
+        <div class="eyebrow">Gas Lab · Solubility</div>
+        <h2>Turn up the heat and watch the O₂ escape</h2>
+        <p>Below is a sealed-off sample of pond water. The red pairs are O₂ molecules and the small blue dots are water molecules. Drag the thermometer and watch what happens at the surface.</p>
+      </div>
+    </div>
+    <div class="lab reveal">
+      <div class="card canvas-card"><canvas id="gasCv" height="440"></canvas></div>
+      <div class="lab-ctrl">
+        <div class="card">
+          <div class="therm"><div class="val" id="gasTv">20 °C</div><div style="flex:1"><input type="range" id="gasT" min="0" max="40" value="20" step="1" style="--c1:#ff8a3d"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);margin-top:6px"><span>❄ 0 °C</span><span>🔥 40 °C</span></div></div></div>
+        </div>
+        <div class="readouts">
+          <div class="ro"><div class="k">O₂ the water can hold</div><div class="v" id="gasSat" style="color:var(--o2)">9.1</div><div style="font-size:11px;color:var(--dim)">mg per liter (100% saturated)</div></div>
+          <div class="ro"><div class="k">vs. ice-cold water</div><div class="v" id="gasPct">62%</div><div style="font-size:11px;color:var(--dim)">of the O₂ that 0 °C water holds</div></div>
+        </div>
+        <div class="card" style="padding:14px"><svg id="solSvg" viewBox="0 0 400 210" style="width:100%"></svg></div>
+        <div class="explain" id="gasExplain"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="glow-line"></div>
+
+<!-- ================= CH4 ================= -->
+<section class="chap" id="ch4">
+  <div class="wrap">
+    <div class="chap-head reveal">
+      <div class="chap-num">04</div>
+      <div>
+        <div class="eyebrow">The Pond Simulator</div>
+        <h2>You control the pond</h2>
+        <p>Every red pair is O₂. Watch where it comes from (the air at the surface, photosynthesizing plants) and where it goes (fish and decomposer bacteria in the mud). Change one variable at a time, let a few days pass, and finish all four missions.</p>
+      </div>
+    </div>
+
+    <div class="presets reveal" id="presets">
+      <button class="preset" data-p="spring"><div class="e">🌤️</div><b>Cool spring</b><small>16 °C, normal pond</small></button>
+      <button class="preset" data-p="heat"><div class="e">🔥</div><b>Heat wave</b><small>33 °C, normal pond</small></button>
+      <button class="preset" data-p="surge"><div class="e">☠️</div><b>Heat wave + disruptor</b><small>33 °C + decomposer surge</small></button>
+      <button class="preset" data-p="rescue"><div class="e">🛟</div><b>Rescue mission</b><small>Can you save them?</small></button>
+    </div>
+
+    <div class="sim reveal">
+      <div>
+        <div class="stage" id="stage">
+          <canvas id="pondCv"></canvas>
+          <div class="hud">
+            <div class="chip"><span style="color:var(--muted)">Dissolved O₂</span><b class="do-big" id="hDO">8.2</b><span style="color:var(--dim)">mg/L · <span id="hPct">90</span>% sat.</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+              <div class="chip"><span style="color:var(--muted)">Water temp</span><b id="hT">24 °C</b></div>
+              <div class="chip"><span style="color:var(--muted)">Fish alive</span><b id="hFish">12 / 12</b></div>
+              <div class="chip"><span style="color:var(--muted)">Fish ATP / glucose</span><b id="hATP" style="color:var(--atp)">32</b></div>
+            </div>
+          </div>
+          <div class="alert" id="alert"></div>
+          <div class="transport">
+            <button class="tbtn on" id="playBtn" title="Play / pause">❚❚</button>
+            <div class="seg" id="speedSeg"><button data-s="1">1×</button><button data-s="3" class="on">3×</button><button data-s="8">8×</button></div>
+            <button class="btn ghost sm" id="resetBtn">↺ Reset pond</button>
+            <span class="clock" id="clock">Day 1 · 8:00 AM</span>
+          </div>
+        </div>
+        <div class="card graph-wrap" style="margin-top:14px">
+          <div class="graph-head">
+            <h4>Dissolved oxygen over time (mg/L)</h4>
+            <div class="gkey"><span><i style="width:16px;height:3px;background:var(--cyan)"></i>Actual O₂</span><span><i style="width:16px;height:0;border-top:2px dashed #fff"></i>Max water can hold</span><span><i style="width:10px;height:10px;background:rgba(255,176,32,.3)"></i>Fish stressed</span><span><i style="width:10px;height:10px;background:rgba(255,77,98,.35)"></i>Lethal</span><span><i style="width:10px;height:10px;background:rgba(0,0,0,.4)"></i>Night</span></div>
+          </div>
+          <canvas id="graphCv" height="200"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="card ctl">
+          <label>🌡️ Water temperature <span id="vT">24 °C</span></label>
+          <input type="range" id="sT" min="10" max="38" value="24" step="1" style="--c1:#ff8a3d">
+          <small>Warmer water holds less O₂, and it also speeds up the metabolism of every organism in the pond.</small>
+        </div>
+        <div class="card ctl">
+          <label>🐟 Number of fish <span id="vF">12</span></label>
+          <input type="range" id="sF" min="2" max="24" value="12" step="1" style="--c1:#ffb020">
+        </div>
+        <div class="card ctl">
+          <label>🌿 Plants &amp; algae <span id="vA">Normal</span></label>
+          <input type="range" id="sA" min="0" max="2" value="1" step="0.1" style="--c1:#3ddc97">
+          <small>Plants and algae add O₂ by photosynthesis, but only while the sun is up. They use O₂ for respiration all the time.</small>
+        </div>
+        <div class="card ctl">
+          <div class="switch">💨 Aerator (fountain pump) <button class="tog" id="aerTog" aria-label="Toggle aerator"></button></div>
+          <small>Mixes air into the water so O₂ dissolves much faster.</small>
+        </div>
+        <div class="card disruptor">
+          <h4>⚠️ The Disruptor</h4>
+          <p>A huge algae bloom dies and sinks, and runoff washes grass clippings into the pond. Decomposer bacteria get a feast. They multiply fast, and they use O₂ for cellular respiration too.</p>
+          <button class="btn danger" id="surgeBtn" style="width:100%;justify-content:center">☣ Trigger decomposer surge</button>
+          <div style="margin-top:12px;font-size:12px;display:flex;justify-content:space-between"><span style="color:#d8c9f0">Decomposer activity</span><b class="mono" id="vOM">1.0×</b></div>
+          <div class="bud-bar" style="height:8px;margin-top:6px"><i id="omBar" style="background:var(--dec);width:12%"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="below reveal">
+      <div class="card budget">
+        <div class="graph-head"><h4>⚖️ Live oxygen budget (mg/L per hour)</h4><span class="pill" id="netPill">net +0.00</span></div>
+        <div class="bud-row"><b style="color:var(--good)">Income</b><div class="bud-bar" id="incBar"></div><span class="mono" id="incV">0.00</span></div>
+        <div class="bud-row"><b style="color:var(--o2)">Spending</b><div class="bud-bar" id="expBar"></div><span class="mono" id="expV">0.00</span></div>
+        <div class="bud-key">
+          <span><i style="background:#3ddc97"></i>Photosynthesis</span><span><i style="background:#4cc9f0"></i>Diffusion from air</span><span><i style="background:#c9f6ff"></i>Aerator</span>
+          <span><i style="background:#ffb020"></i>Fish respiration</span><span><i style="background:#b77bff"></i>Decomposer respiration</span><span><i style="background:#1f8f5f"></i>Plant respiration</span><span><i style="background:#7c8a99"></i>Escaping to air</span>
+        </div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+      <div class="card budget">
+        <div class="graph-head"><h4>📓 Field notebook</h4><span class="pill">auto-logged</span></div>
+        <div class="feed" id="feed"></div>
+      </div>
+    </div>
+
+    <div class="missions reveal" id="missions"></div>
+  </div>
+</section>
+<div class="glow-line"></div>
+
+<!-- ================= CH5 ================= -->
+<section class="chap" id="ch5">
+  <div class="wrap">
+    <div class="chap-head reveal">
+      <div class="chap-num">05</div>
+      <div>
+        <div class="eyebrow">Inside a Fish Gill Cell</div>
+        <h2>Why does oxygen matter so much?</h2>
+        <p>We're zooming in on the inner membrane of a mitochondrion. Electrons from food pass down the electron transport chain, and O₂ is the <b>final electron acceptor</b> waiting at the end. Lower the oxygen and watch the chain jam up.</p>
+      </div>
+    </div>
+    <div class="mito-grid reveal">
+      <div class="card canvas-card">
+        <canvas id="mitoCv" height="430"></canvas>
+        <div class="transport" style="gap:14px">
+          <div style="flex:1;min-width:220px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px"><span>O₂ reaching the cell</span><span class="mono" id="mO2v">8.0 mg/L</span></div>
+          <input type="range" id="mO2" min="0" max="10" step="0.1" value="8" style="--c1:var(--o2)"></div>
+          <div class="switch" style="gap:10px">🔗 Sync with pond <button class="tog" id="syncTog" aria-label="Sync with pond oxygen"></button></div>
+        </div>
+      </div>
+      <div class="mito-side">
+        <div class="tem"><img id="temImg" alt="Transmission electron micrograph of two mitochondria in a mammalian lung cell"><div class="cap"><b>Real mitochondria</b> (transmission electron micrograph, scale bar 50 nm). Each folded line inside is a crista, where the electron transport chain sits.</div></div>
+        <div class="card yield">
+          <div style="font-weight:700;font-size:14px">ATP made per glucose</div>
+          <div class="ybar"><i id="yBar" style="background:linear-gradient(90deg,#c48a10,#ffc94a);width:100%"></i><span id="yV">32</span></div>
+          <div class="atpcoins" id="coins"></div>
+          <div style="font-weight:700;font-size:14px;margin-top:14px">Lactate build-up (anaerobic by-product)</div>
+          <div class="ybar" style="height:14px"><i id="lBar" style="background:linear-gradient(90deg,#b77bff,#ff4d62);width:0%"></i></div>
+        </div>
+        <div class="status-box" id="mStatus"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="glow-line"></div>
+
+<!-- ================= CH6 ================= -->
+<section class="chap" id="ch6">
+  <div class="wrap">
+    <div class="chap-head reveal">
+      <div class="chap-num">06</div>
+      <div>
+        <div class="eyebrow">Explain It</div>
+        <h2>Solve the case</h2>
+        <p>Check your understanding, then put the whole mechanism into your own words, from molecules all the way up to the dead fish.</p>
+      </div>
+    </div>
+    <div><div class="card score" id="scoreBox"><b>Score</b><div class="bar"><i id="scoreBar"></i></div><span class="mono" id="scoreV">0 / 7</span></div>
+    <div class="quiz" id="quiz"></div></div>
+
+    <div class="card reveal" style="margin-top:28px" id="revisit"></div>
+
+    <h3 class="reveal" style="font-size:30px;margin:40px 0 6px">Build your explanation (CER)</h3>
+    <p class="reveal" style="color:var(--muted);margin-bottom:12px">Tap a word chip to add it to the box you're typing in. <b>Insert my sim data</b> pastes in real numbers from your simulator run.</p>
+    <div class="cer reveal">
+      <div class="card"><h4 style="color:var(--cyan)">Claim</h4><small style="color:var(--muted)">Answer the question in one sentence: why did the fish die?</small><textarea id="cerC" placeholder="The fish died because…"></textarea></div>
+      <div class="card"><h4 style="color:var(--atp)">Evidence</h4><small style="color:var(--muted)">Use numbers from the gas lab and the simulator.</small><textarea id="cerE" placeholder="In the simulator, when the temperature was…"></textarea><button class="btn ghost sm" id="insData">📊 Insert my sim data</button></div>
+      <div class="card"><h4 style="color:var(--o2)">Reasoning</h4><small style="color:var(--muted)">Connect it to cellular respiration and ATP.</small><textarea id="cerR" placeholder="This happens because cells need O₂ as…"></textarea></div>
+    </div>
+    <div class="chips reveal" id="wordChips" style="margin-top:14px"></div>
+    <div class="reveal" style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="copyCer">📋 Copy my explanation</button><span id="copyMsg" style="align-self:center;color:var(--good);font-weight:700"></span></div>
+
+    <div class="cert" id="cert">
+      <div style="font-size:54px">🏅</div>
+      <div style="letter-spacing:.25em;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase">This certifies that</div>
+      <input id="certName" placeholder="Type your name" maxlength="40">
+      <h3>Certified Pond Detective</h3>
+      <p style="color:#cfe3ea;max-width:560px;margin:10px auto 0">has explained how rising temperature and decomposer respiration drain a pond of dissolved oxygen, leaving fish cells short of the final electron acceptor they need to make ATP.</p>
+      <p class="mono" style="color:var(--dim);margin-top:14px;font-size:12px" id="certStamp"></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><b>Breathless Pond</b> · an interactive investigation for Honors Biology</p>
+  <p style="margin-top:10px">Photos and 3D molecular models come from Wikimedia Commons. See each file page for its author and license:
+    <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Drought_fish_kill,_Chickasaw_Refuge_(8427237252).jpg">Fish kill (USFWS)</a> ·
+    <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Summer_landscape_with_pond_2.jpg">Summer pond</a> ·
+    <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Mitochondria,_mammalian_lung_-_TEM.jpg">Mitochondria TEM</a> ·
+    <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:E._coli_Bacteria_(16578744517).jpg">Bacteria SEM (NIAID)</a> ·
+    <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Dioxygen-3D-vdW.png">O₂</a> ·
+    <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Water-3D-vdW.png">H₂O</a> ·
+    <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Carbon-dioxide-3D-vdW.png">CO₂</a> ·
+    <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Beta-D-glucose-3D-vdW.png">Glucose</a> ·
+    <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:ATP-3D-vdW.png">ATP</a></p>
+  <p style="margin-top:10px">The simulator is a simplified teaching model. Oxygen saturation uses the standard freshwater solubility curve, and metabolic rates use Q₁₀ ≈ 2.</p>
+</footer>
+
+<script>
+(()=>{
+"use strict";
+/* ============ UTIL ============ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, rnd=(a,b)=>a+Math.random()*(b-a);
+const WM=(f,w=900)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
+const IMG={
+  kill:WM("Drought fish kill, Chickasaw Refuge (8427237252).jpg",1800),
+  june:WM("Summer landscape with pond 2.jpg",1000),
+  killS:WM("Drought fish kill, Chickasaw Refuge (8427237252).jpg",1000),
+  tem:WM("Mitochondria, mammalian lung - TEM.jpg",700),
+  bact:WM("E._coli_Bacteria_(16578744517).jpg",500),
+  o2:WM("Dioxygen-3D-vdW.png",360), h2o:WM("Water-3D-vdW.png",360), co2:WM("Carbon-dioxide-3D-vdW.png",360),
+  glu:WM("Beta-D-glucose-3D-vdW.png",420), atp:WM("ATP-3D-vdW.png",460)
+};
+// O2 saturation (mg/L) in fresh water at sea level, standard polynomial
+const Dsat=T=>14.652-0.41022*T+0.007991*T*T-0.000077774*T*T*T;
+const Q10=T=>Math.pow(2,(T-20)/10);
+// fraction of max aerobic ATP a fish cell can make at a given DO (mg/L)
+const aerobicFrac=d=>1/(1+Math.exp(-(d-2.6)*1.7));
+const atpYield=d=>Math.round(2+30*aerobicFrac(d));
+function fitCanvas(cv,h){const dpr=Math.min(2,window.devicePixelRatio||1);const w=cv.clientWidth||cv.parentElement.clientWidth;cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+"px";const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return{c,w,h}}
+function setRangeFill(r){const p=(r.value-r.min)/(r.max-r.min)*100;r.style.setProperty("--p",p+"%")}
+$$('input[type=range]').forEach(r=>{setRangeFill(r);r.addEventListener("input",()=>setRangeFill(r))});
+function imgWithFallback(img,src,label,color){img.src=src;img.onerror=()=>{img.onerror=null;img.src="data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='160' height='120'><defs><radialGradient id='g' cx='.35' cy='.3'><stop offset='0' stop-color='#fff'/><stop offset='.4' stop-color='${color}'/><stop offset='1' stop-color='#000'/></radialGradient></defs><circle cx='62' cy='60' r='34' fill='url(#g)'/><circle cx='98' cy='60' r='34' fill='url(#g)'/><text x='80' y='114' font-family='Arial' font-size='14' fill='#fff' text-anchor='middle'>${label}</text></svg>`)}}
+const toastEl=$("#toast");let toastT;function toast(m){toastEl.textContent=m;toastEl.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove("show"),3200)}
+
+/* ============ CONFETTI ============ */
+const cf=$("#confetti"),cfc=cf.getContext("2d");let parts=[],cfOn=false;
+function confetti(n=140){cf.width=innerWidth;cf.height=innerHeight;const cols=["#3fe0ff","#ff4d62","#ffc94a","#3ddc97","#b77bff","#fff"];for(let i=0;i<n;i++)parts.push({x:innerWidth/2+rnd(-100,100),y:innerHeight*.45,vx:rnd(-9,9),vy:rnd(-15,-4),r:rnd(4,9),c:cols[i%cols.length],a:rnd(0,6),va:rnd(-.3,.3),life:0});if(!cfOn){cfOn=true;requestAnimationFrame(cfLoop)}}
+function cfLoop(){cfc.clearRect(0,0,cf.width,cf.height);parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.a+=p.va;p.life++;cfc.save();cfc.translate(p.x,p.y);cfc.rotate(p.a);cfc.fillStyle=p.c;cfc.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cfc.restore()});parts=parts.filter(p=>p.y<cf.height+20&&p.life<240);if(parts.length)requestAnimationFrame(cfLoop);else{cfOn=false;cfc.clearRect(0,0,cf.width,cf.height)}}
+
+/* ============ NAV / REVEAL ============ */
+$("#heroBg").style.backgroundImage=`url("${IMG.kill}")`;
+const nav=$("#nav"),prog=$("#progress");const chaps=$$("section.chap");
+addEventListener("scroll",()=>{const y=scrollY;nav.classList.toggle("show",y>innerHeight*.6);prog.style.width=(y/(document.body.scrollHeight-innerHeight)*100)+"%";let cur=null;chaps.forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.4)cur=s.id});$$("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur))},{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);e.target.querySelectorAll("[data-count]").forEach(countUp)}}),{threshold:.12});
+$$(".reveal").forEach(el=>io.observe(el));
+function countUp(el){const end=+el.dataset.count,pre=el.dataset.prefix||"",suf=el.dataset.suffix||"";const t0=performance.now();(function f(t){const k=clamp((t-t0)/1400,0,1),e=1-Math.pow(1-k,3);el.textContent=pre+Math.round(end*e)+suf;if(k<1)requestAnimationFrame(f)})(t0)}
+// visibility gating for heavy canvases
+const vis={};const vio=new IntersectionObserver(es=>es.forEach(e=>vis[e.target.id]=e.isIntersecting),{rootMargin:"100px"});
+
+/* ============ HERO BUBBLES ============ */
+(()=>{const cv=$("#heroBubbles");let c,w,h,bs=[];function rs(){({c,w,h}=fitCanvas(cv,cv.parentElement.clientHeight));bs=Array.from({length:Math.round(w/22)},()=>nb(true))}
+function nb(init){return{x:rnd(0,w),y:init?rnd(0,h):h+20,r:rnd(2,7),v:rnd(.3,1.1),p:rnd(0,6),o2:Math.random()<.5}}
+rs();addEventListener("resize",rs);vis.heroBubbles=true;vio.observe(cv);
+(function loop(t){if(vis.heroBubbles){c.clearRect(0,0,w,h);bs.forEach((b,i)=>{b.y-=b.v;b.x+=Math.sin(t/900+b.p)*.4;if(b.y<-20)bs[i]=nb();const a=clamp(b.y/h,0,1)*.7;if(b.o2){c.fillStyle=`rgba(255,77,98,${a})`;c.beginPath();c.arc(b.x-b.r*.55,b.y,b.r*.75,0,7);c.arc(b.x+b.r*.55,b.y,b.r*.75,0,7);c.fill()}else{c.strokeStyle=`rgba(200,240,255,${a})`;c.lineWidth=1.2;c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.stroke()}})}requestAnimationFrame(loop)})(0)})();
+
+/* ============ CH1 ============ */
+imgWithFallback($("#phJune"),IMG.june,"pond","#3ddc97");imgWithFallback($("#phKill"),IMG.killS,"fish kill","#ff4d62");
+$$(".ph .hot").forEach(h=>h.addEventListener("click",()=>h.nextElementSibling.classList.toggle("show")));
+const PRED=[["A","The water got so hot that it cooked the fish."],["B","The fish ran out of food to eat."],["C","The warm water held too little oxygen for the fish's cells to make enough ATP."],["D","Water evaporated, so the fish ran out of room to swim."]];
+let prediction=null;
+const po=$("#predOpts");PRED.forEach(([l,t])=>{const b=document.createElement("button");b.className="opt";b.innerHTML=`<span class="l">${l}</span><span>${t}</span>`;b.onclick=()=>{prediction=l;$$("#predOpts .opt").forEach(o=>o.classList.remove("sel"));b.classList.add("sel");$("#predSaved").innerHTML=`<span class="pill" style="color:var(--cyan)">📌 Prediction locked: ${l}</span><p style="margin-top:8px">Confidence: <b>${$("#conf").value}%</b>. Now find out whether you're right.</p>`;renderRevisit()};po.appendChild(b)});
+$("#conf").addEventListener("input",e=>{$("#confV").textContent=e.target.value+"%";if(prediction)$("#predSaved p").innerHTML=`Confidence: <b>${e.target.value}%</b>. Now find out whether you're right.`});
+
+/* ============ CH2 MOLECULES ============ */
+const MOLS=[
+ {k:"o2",f:"O₂",n:"Oxygen",c:"#ff4d62",role:"The final electron acceptor",b:"In the mitochondria, O₂ picks up spent electrons at the end of the electron transport chain and becomes water. Without it, the whole chain stops.",x:"O₂ is <b>nonpolar</b>, so it dissolves poorly in polar water. A pond holds only about 5–14 mg per liter."},
+ {k:"h2o",f:"H₂O",n:"Water",c:"#4cc9f0",role:"The solvent",b:"Water molecules are polar and cling to each other with hydrogen bonds. O₂ molecules only slip in between them, so they escape easily when the water warms up.",x:"It's also a <b>product</b> of respiration: O₂ + electrons + H⁺ → H₂O."},
+ {k:"glu",f:"C₆H₁₂O₆",n:"Glucose",c:"#7ee081",role:"The fuel",b:"Fish break down glucose from their food. Its chemical energy is released one step at a time, in glycolysis, the Krebs cycle and the electron transport chain.",x:"Plenty of food doesn't help a fish if there isn't enough O₂ to burn it aerobically."},
+ {k:"co2",f:"CO₂",n:"Carbon dioxide",c:"#b8c4cf",role:"The exhaust",b:"Released by fish, plants and bacteria when they respire. At night, with no photosynthesis, CO₂ builds up while O₂ falls.",x:"Lots of CO₂ in the water also makes it harder for fish blood to pick up O₂."},
+ {k:"atp",f:"ATP",n:"Adenosine triphosphate",c:"#ffc94a",role:"The energy currency",b:"Gill pumps, heart muscle and nerves all run on ATP. Aerobic respiration makes about 32 ATP per glucose. Without O₂, a cell makes only 2.",x:"A fish's brain and heart fail within minutes once ATP runs out."}
+];
+const molWrap=$("#mols");
+MOLS.forEach(m=>{const d=document.createElement("div");d.className="mol";d.style.setProperty("--mc",m.c);d.innerHTML=`<div class="inner"><div class="face front"><div class="img"><img alt="3D space-filling model of ${m.n}"></div><div class="f">${m.f}</div><div class="n">${m.n}</div><div class="hint">↻ tap to flip</div></div><div class="face back"><div class="role">${m.role}</div><h4>${m.n}</h4><p>${m.b}</p><p style="color:var(--muted)">${m.x}</p></div></div>`;imgWithFallback(d.querySelector("img"),IMG[m.k],m.f,m.c);
+ d.addEventListener("click",()=>d.classList.toggle("flip"));
+ d.addEventListener("mousemove",e=>{if(d.classList.contains("flip"))return;const r=d.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;d.querySelector(".inner").style.transform=`rotateY(${x*18}deg) rotateX(${-y*18}deg)`});
+ d.addEventListener("mouseleave",()=>d.querySelector(".inner").style.transform="");
+ d.addEventListener("click",()=>d.querySelector(".inner").style.transform="");
+ molWrap.appendChild(d)});
+$$("#rxnRow .rx").forEach(r=>imgWithFallback(r.querySelector("img"),IMG[r.dataset.k],r.dataset.k,"#ff4d62"));
+$("#runRxn").addEventListener("click",()=>{
+  const rxn=$("#rxn"),core=$("#mitoCore"),rr=rxn.getBoundingClientRect(),cr=core.getBoundingClientRect();
+  const cx=cr.left-rr.left+cr.width/2,cy=cr.top-rr.top+cr.height/2;
+  const fly=(k,from,to,delay,dur)=>{const im=document.createElement("img");im.className="flyer";im.src=IMG[k];im.style.left="0";im.style.top="0";rxn.appendChild(im);im.animate([{transform:`translate(${from[0]-23}px,${from[1]-23}px) scale(1)`,opacity:1},{transform:`translate(${to[0]-23}px,${to[1]-23}px) scale(${to[2]||.5})`,opacity:to[3]??0}],{duration:dur,delay,easing:"cubic-bezier(.5,0,.3,1)",fill:"both"}).onfinish=()=>im.remove()};
+  const pos=k=>{const e=$(`#rxnRow .rx[data-k=${k}] img`).getBoundingClientRect();return[e.left-rr.left+e.width/2,e.top-rr.top+e.height/2]};
+  fly("glu",pos("glu"),[cx,cy],0,900);
+  for(let i=0;i<6;i++)fly("o2",pos("o2").map((v,j)=>v+(j?rnd(-20,20):rnd(-20,20))),[cx,cy],i*90,900);
+  setTimeout(()=>core.classList.remove("go"),0);setTimeout(()=>core.classList.add("go"),700);
+  ["co2","h2o"].forEach((k,ki)=>{for(let i=0;i<6;i++){const p=pos(k);fly(k,[cx,cy],[p[0]+rnd(-24,24),p[1]+rnd(-30,30),.9,0],1500+i*90+ki*60,1000)}});
+  for(let i=0;i<10;i++){const p=pos("atp");fly("atp",[cx,cy],[p[0]+rnd(-30,30),p[1]+rnd(-34,34),.8,0],1700+i*70,1000)}
+  setTimeout(()=>toast("⚡ 1 glucose + 6 O₂ → about 32 ATP for the fish"),2600);
+});
+
+/* ============ CH3 GAS LAB ============ */
+(()=>{
+ const cv=$("#gasCv");let c,w,h;const H=440;let T=20;
+ let water=[],o2=[],air=[];
+ const surfY=()=>h*.32;
+ function init(){({c,w,h}=fitCanvas(cv,H));water=Array.from({length:Math.round(w*h/2600)},()=>({x:rnd(30,w-30),y:rnd(surfY()+8,h-20),vx:rnd(-1,1),vy:rnd(-1,1)}));o2=[];air=[];const n=target();for(let i=0;i<n;i++)o2.push(newO2(true));for(let i=0;i<22;i++)air.push(newAir())}
+ const target=()=>Math.round(Dsat(T)*3.2*(w/700));
+ function newO2(inW){return{x:rnd(40,w-40),y:inW?rnd(surfY()+12,h-24):surfY()-4,vx:rnd(-1,1),vy:rnd(-1,1),a:rnd(0,6),st:inW?0:2}}
+ function newAir(){return{x:rnd(30,w-30),y:rnd(14,surfY()-14),vx:rnd(-1.5,1.5),vy:rnd(-1.5,1.5),a:rnd(0,6)}}
+ function drawO2(x,y,a,s=1,al=1){c.save();c.translate(x,y);c.rotate(a);c.globalAlpha=al;for(const dx of[-3.2*s,3.2*s]){const g=c.createRadialGradient(dx-1.5*s,-1.5*s,.5,dx,0,4.4*s);g.addColorStop(0,"#ffd0d6");g.addColorStop(.35,"#ff4d62");g.addColorStop(1,"#7a0f1d");c.fillStyle=g;c.beginPath();c.arc(dx,0,4.4*s,0,7);c.fill()}c.restore()}
+ init();addEventListener("resize",init);vio.observe(cv);
+ const tr=$("#gasT");
+ function upd(){T=+tr.value;$("#gasTv").textContent=T+" °C";$("#gasTv").style.color=`hsl(${lerp(200,5,T/40)},90%,62%)`;const s=Dsat(T);$("#gasSat").textContent=s.toFixed(1);$("#gasPct").textContent=Math.round(s/Dsat(0)*100)+"%";drawCurve();
+  $("#gasExplain").innerHTML=T<12?"<b>Cold water:</b> the molecules move slowly. O₂ molecules rarely have enough kinetic energy to break free of the water, so lots of oxygen stays dissolved.":T<25?"<b>Mild water:</b> as the molecules speed up, more O₂ escapes through the surface. Notice that the water is still full. It's the <i>oxygen</i> that's leaving.":"<b>Hot water:</b> the molecules are moving fast. O₂ is nonpolar and only weakly attracted to polar water, so the fast ones escape into the air. Fish now have less O₂ available, just as warming speeds up their metabolism and raises their O₂ demand."}
+ tr.addEventListener("input",upd);
+ function drawCurve(){const sv=$("#solSvg");const X=t=>40+t/40*340,Y=d=>180-d/15*165;let p="";for(let t=0;t<=40;t+=1)p+=(t?"L":"M")+X(t).toFixed(1)+","+Y(Dsat(t)).toFixed(1);
+  sv.innerHTML=`<rect x="40" y="${Y(5)}" width="340" height="${Y(2)-Y(5)}" fill="rgba(255,176,32,.12)"/><rect x="40" y="${Y(2)}" width="340" height="${Y(0)-Y(2)}" fill="rgba(255,77,98,.16)"/>
+  ${[0,5,10,15].map(d=>`<line x1="40" x2="380" y1="${Y(d)}" y2="${Y(d)}" stroke="rgba(255,255,255,.07)"/><text x="32" y="${Y(d)+4}" fill="#5d8494" font-size="10" text-anchor="end">${d}</text>`).join("")}
+  ${[0,10,20,30,40].map(t=>`<text x="${X(t)}" y="198" fill="#5d8494" font-size="10" text-anchor="middle">${t}°</text>`).join("")}
+  <text x="376" y="${Y(5)+12}" fill="#ffb020" font-size="9.5" text-anchor="end">fish stressed &lt; 5 mg/L</text><text x="376" y="${Y(2)+12}" fill="#ff4d62" font-size="9.5" text-anchor="end">lethal &lt; 2 mg/L</text>
+  <path d="${p}" fill="none" stroke="url(#gg)" stroke-width="3.5" stroke-linecap="round"/>
+  <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#3fe0ff"/><stop offset="1" stop-color="#ff4d62"/></linearGradient></defs>
+  <line x1="${X(T)}" x2="${X(T)}" y1="${Y(Dsat(T))}" y2="180" stroke="#fff" stroke-dasharray="3 3" opacity=".5"/>
+  <circle cx="${X(T)}" cy="${Y(Dsat(T))}" r="7" fill="#fff" stroke="#ff4d62" stroke-width="3"/>
+  <text x="${X(T)+(T>30?-10:10)}" y="${Y(Dsat(T))-10}" fill="#fff" font-size="12" font-weight="700" text-anchor="${T>30?"end":"start"}">${Dsat(T).toFixed(1)} mg/L</text>
+  <text x="210" y="14" fill="#8fb4c3" font-size="11" text-anchor="middle" font-weight="700">Maximum dissolved O₂ vs. water temperature</text>`}
+ upd();
+ (function loop(t){requestAnimationFrame(loop);if(!vis.gasCv)return;
+  const sp=lerp(.35,2.4,T/40),sy=surfY();
+  c.clearRect(0,0,w,h);
+  // air
+  const ag=c.createLinearGradient(0,0,0,sy);ag.addColorStop(0,`hsl(${lerp(205,25,T/40)},60%,${lerp(16,22,T/40)}%)`);ag.addColorStop(1,"#0a2533");c.fillStyle=ag;c.fillRect(0,0,w,sy);
+  c.fillStyle="rgba(255,255,255,.5)";c.font="700 11px Inter";c.fillText("AIR (21% O₂)",14,22);
+  // water
+  const wg=c.createLinearGradient(0,sy,0,h);wg.addColorStop(0,`hsl(${lerp(195,180,T/40)},70%,${lerp(26,22,T/40)}%)`);wg.addColorStop(1,"#03202c");c.fillStyle=wg;c.fillRect(0,sy,w,h-sy);
+  // heat shimmer
+  if(T>24){c.fillStyle=`rgba(255,110,40,${(T-24)/16*.14})`;c.fillRect(0,0,w,h)}
+  c.strokeStyle="rgba(180,240,255,.6)";c.lineWidth=2;c.beginPath();for(let x=0;x<=w;x+=8)c.lineTo(x,sy+Math.sin(x/30+t/500)*2.5);c.stroke();
+  c.fillStyle="rgba(255,255,255,.5)";c.fillText("WATER",14,sy+22);
+  // water molecules
+  c.fillStyle="rgba(120,210,255,.55)";water.forEach(m=>{m.x+=m.vx*sp;m.y+=m.vy*sp;if(m.x<8||m.x>w-8)m.vx*=-1;if(m.y<sy+6||m.y>h-8)m.vy*=-1;m.vx+=rnd(-.15,.15);m.vy+=rnd(-.15,.15);const n=Math.hypot(m.vx,m.vy)||1;m.vx/=n;m.vy/=n;c.beginPath();c.arc(m.x,m.y,2.3,0,7);c.fill()});
+  // O2 balance
+  const tgt=target(),inW=o2.filter(o=>o.st===0);
+  if(inW.length>tgt&&Math.random()<.12){const near=inW.sort((a,b)=>a.y-b.y)[Math.floor(rnd(0,Math.min(4,inW.length)))];near.st=1}
+  if(inW.length+o2.filter(o=>o.st===2).length<tgt&&Math.random()<.08){o2.push(newO2(false))}
+  o2.forEach(o=>{o.a+=.05*sp;if(o.st===0){o.x+=o.vx*sp*1.15;o.y+=o.vy*sp*1.15;if(o.x<10||o.x>w-10)o.vx*=-1;if(o.y<sy+8||o.y>h-10)o.vy*=-1;o.vx+=rnd(-.2,.2);o.vy+=rnd(-.2,.2);const n=Math.hypot(o.vx,o.vy)||1;o.vx/=n;o.vy/=n}
+   else if(o.st===1){o.y-=1.4+sp*.8;o.x+=o.vx*.5;if(o.y<sy){c.strokeStyle="rgba(255,120,140,.5)";c.lineWidth=1;c.beginPath();c.arc(o.x,sy,8,Math.PI,0);c.stroke()}if(o.y<sy-60)o.dead=true}
+   else if(o.st===2){o.y+=1.2;if(o.y>sy+14)o.st=0}
+   drawO2(o.x,o.y,o.a,1,o.st===1?clamp((o.y-(sy-60))/60,0,1):1);
+   if(o.st===1&&o.y<sy+30){c.fillStyle="rgba(255,200,210,.85)";c.font="700 10px Inter";c.fillText("↑ escapes",o.x+9,o.y+3)}});
+  o2=o2.filter(o=>!o.dead);
+  air.forEach(a=>{a.x+=a.vx*sp;a.y+=a.vy*sp;if(a.x<8||a.x>w-8)a.vx*=-1;if(a.y<8||a.y>sy-10)a.vy*=-1;a.a+=.04;drawO2(a.x,a.y,a.a,.85,.55)});
+  // speed gauge
+  c.fillStyle="rgba(0,0,0,.4)";c.fillRect(w-170,h-40,156,26);c.fillStyle="#fff";c.font="700 11px Inter";c.fillText("Molecular speed",w-162,h-23);c.fillStyle=`hsl(${lerp(200,5,T/40)},90%,60%)`;c.fillRect(w-70,h-32,50*T/40+4,10);
+ })(0);
+})();
+
+/* ============ CH4 POND SIM ============ */
+const S={T:24,algae:1,nFish:12,aer:false,speed:3,run:true,hr:8,DO:0,OM:1,omBase:1,hist:[],flux:{},log:[],surgeCount:0,surgeHot:false,lastHod:8,minNight:99,deadAnnounced:0,gaspAnnounced:false,critAnnounced:false,massAnnounced:false};
+let fish=[],o2p=[],bact=[],debris=[],bubbles=[],plants=[],ripples=[],algaeP=[],stars=[];
+const pond={c:null,w:0,h:0};
+const missions=[
+ {id:"m1",ic:"🌡️",t:"Survive a hot night",d:"Set the water to 30 °C or warmer and let the pond run through one full night (until 6 AM)."},
+ {id:"m2",ic:"😮‍💨",t:"Spot the gasping",d:"Find conditions where the fish rise to the surface gulping for air (O₂ below 4 mg/L)."},
+ {id:"m3",ic:"☣️",t:"Unleash the disruptor",d:"Trigger the decomposer surge while the water is at 30 °C or warmer. What happens to O₂?"},
+ {id:"m4",ic:"🛟",t:"Rescue the pond",d:"After a surge, get the pond to dawn with O₂ at 4 mg/L or higher. Hint: what puts O₂ back in?"}
+];
+const mDone={};
+function renderMissions(){$("#missions").innerHTML=missions.map(m=>`<div class="mission ${mDone[m.id]?"done":""}"><div class="ic">${mDone[m.id]?"✓":m.ic}</div><b>${m.t}</b><p>${m.d}</p></div>`).join("")}
+function complete(id){if(mDone[id])return;mDone[id]=true;renderMissions();confetti(120);const m=missions.find(x=>x.id===id);toast(`🏆 Mission complete: ${m.t}`);logE(`Mission complete: ${m.t}`,"good");checkCert()}
+renderMissions();
+
+function fmtTime(hr){const d=Math.floor(hr/24)+1,hod=hr%24,h=Math.floor(hod),m=Math.floor((hod-h)*60);const ap=h<12?"AM":"PM",h12=((h+11)%12)+1;return`Day ${d} · ${h12}:${String(m).padStart(2,"0")} ${ap}`}
+function logE(msg,cls=""){const f=$("#feed");const d=document.createElement("div");d.className=cls;d.innerHTML=`<time>${fmtTime(S.hr)}</time>${msg}`;f.prepend(d);while(f.children.length>40)f.lastChild.remove()}
+let alertT;function flash(msg,ok){const a=$("#alert");a.textContent=msg;a.classList.toggle("ok",!!ok);a.classList.add("show");clearTimeout(alertT);alertT=setTimeout(()=>a.classList.remove("show"),3000)}
+
+function geom(){const{w,h}=pond;return{sky:h*.2,bot:h*.86}}
+function makeFish(i){const{w}=pond,g=geom();const s=rnd(.9,1.35)*clamp(w/900,.7,1.2);return{x:rnd(60,w-60),y:rnd(g.sky+40,g.bot-40),ty:rnd(g.sky+50,g.bot-40),dir:Math.random()<.5?-1:1,v:rnd(18,34),s,ph:rnd(0,6),health:1,alive:true,tol:rnd(.7,1.35),kind:i%3,gasp:false,flip:0,id:i}}
+function initPond(keepFish){
+  const cv=$("#pondCv");const H=Math.round(clamp(cv.parentElement.clientWidth*.56,340,520));Object.assign(pond,fitCanvas(cv,H));
+  const{w,h}=pond,g=geom();
+  if(!keepFish)fish=Array.from({length:S.nFish},(_,i)=>makeFish(i));
+  plants=Array.from({length:Math.round(w/55)},(_,i)=>({x:i*55+rnd(0,40),hgt:rnd(.25,.55)*(g.bot-g.sky),ph:rnd(0,6),seg:6,hue:rnd(100,140)}));
+  stars=Array.from({length:60},()=>({x:rnd(0,w),y:rnd(0,g.sky*.9),r:rnd(.5,1.6)}));
+  algaeP=Array.from({length:70},()=>({x:rnd(0,w),y:rnd(g.sky,g.bot),p:rnd(0,6)}));
+}
+function resetSim(){S.hr=8;S.DO=Dsat(S.T)*1.0;S.OM=S.omBase;S.hist=[];o2p=[];debris=[];bubbles=[];ripples=[];S.minNight=99;S.deadAnnounced=0;S.gaspAnnounced=false;S.critAnnounced=false;S.massAnnounced=false;S.surgeHot=false;S.surgeCount=0;S.lastHod=8;fish=Array.from({length:S.nFish},(_,i)=>makeFish(i));$("#feed").innerHTML="";logE(`New pond. Water ${S.T} °C, holding ${S.DO.toFixed(1)} mg/L O₂ (100% saturated).`)}
+initPond();resetSim();
+addEventListener("resize",()=>{initPond(true)});
+vio.observe($("#pondCv"));vio.observe($("#graphCv"));
+
+// controls
+const sT=$("#sT"),sF=$("#sF"),sA=$("#sA");
+sT.addEventListener("input",()=>{S.T=+sT.value;$("#vT").textContent=S.T+" °C"});
+sT.addEventListener("change",()=>logE(`Temperature set to ${S.T} °C. The water can now hold at most ${Dsat(S.T).toFixed(1)} mg/L.`,S.T>=30?"warn":""));
+sF.addEventListener("input",()=>{S.nFish=+sF.value;$("#vF").textContent=S.nFish;const alive=fish.filter(f=>f.alive);while(fish.length<S.nFish)fish.push(makeFish(fish.length));if(fish.length>S.nFish){fish=fish.slice(0,S.nFish)}});
+sA.addEventListener("input",()=>{S.algae=+sA.value;$("#vA").textContent=S.algae<.4?"Few":S.algae<1.4?"Normal":"Lots"});
+$("#aerTog").addEventListener("click",e=>{S.aer=!S.aer;e.currentTarget.classList.toggle("on",S.aer);logE(S.aer?"Aerator switched ON. Bubbles mix air into the water.":"Aerator switched OFF.",S.aer?"good":"")});
+$("#playBtn").addEventListener("click",e=>{S.run=!S.run;e.currentTarget.textContent=S.run?"❚❚":"▶";e.currentTarget.classList.toggle("on",S.run)});
+$$("#speedSeg button").forEach(b=>b.addEventListener("click",()=>{S.speed=+b.dataset.s;$$("#speedSeg button").forEach(x=>x.classList.toggle("on",x===b))}));
+$("#resetBtn").addEventListener("click",resetSim);
+function surge(){S.OM+=6;S.surgeCount++;if(S.T>=30){S.surgeHot=true;complete("m3")}const{w}=pond,g=geom();for(let i=0;i<160;i++)debris.push({x:rnd(0,w),y:rnd(g.sky-20,g.sky+40),vy:rnd(8,22),r:rnd(1.5,4),c:Math.random()<.5?"#6b8f3a":"#7a5a2e",a:rnd(0,6)});flash("☣ Decomposer surge! Dead organic matter is sinking to the bottom");logE("<b>DISRUPTOR:</b> dead algae and organic matter flood the pond. Decomposer bacteria start multiplying and using much more O₂.","dec")}
+$("#surgeBtn").addEventListener("click",surge);
+function setCtl(T,algae,aer,n){S.T=T;sT.value=T;$("#vT").textContent=T+" °C";S.algae=algae;sA.value=algae;sA.dispatchEvent(new Event("input"));S.aer=aer;$("#aerTog").classList.toggle("on",aer);S.nFish=n;sF.value=n;$("#vF").textContent=n;[sT,sA,sF].forEach(setRangeFill)}
+$$(".preset").forEach(b=>b.addEventListener("click",()=>{const p=b.dataset.p;S.omBase=1;
+  if(p==="spring"){setCtl(16,1,false,12);resetSim()}
+  if(p==="heat"){setCtl(33,1,false,12);resetSim();flash("🔥 Heat wave: watch the O₂ just before dawn")}
+  if(p==="surge"){setCtl(33,1,false,12);resetSim();setTimeout(surge,600)}
+  if(p==="rescue"){setCtl(33,1,false,12);resetSim();setTimeout(surge,400);toast("🛟 The disruptor just hit. Change the controls to save the fish before dawn!")}
+  S.speed=3;$$("#speedSeg button").forEach(x=>x.classList.toggle("on",x.dataset.s==="3"));if(!S.run)$("#playBtn").click();
+  document.getElementById("stage").scrollIntoView({behavior:"smooth",block:"center"})}));
+
+// model step
+function step(h){
+  const T=S.T,Q=Q10(T),hod=S.hr%24,light=Math.max(0,Math.sin(Math.PI*(hod-6)/12));
+  const sat=Dsat(T),alive=fish.filter(f=>f.alive).length;
+  const lim=S.DO/(S.DO+0.4);
+  const P=0.75*S.algae*light;
+  const Rf=0.0085*Q*alive*lim;
+  const Rd=0.08*S.OM*Q*lim;
+  const Ra=0.06*S.algae*Q*lim;
+  const kD=0.08,kA=S.aer?0.9:0;
+  const diff=kD*(sat-S.DO),aer=kA*(sat-S.DO);
+  S.DO=Math.max(0,S.DO+h*(P+diff+aer-Rf-Rd-Ra));
+  S.OM+= -h*0.014*Q*(S.OM-S.omBase);
+  S.flux={P,diff,aer,Rf,Rd,Ra,sat,light};
+  // fish physiology
+  const crit=2+0.06*(T-20);
+  fish.forEach(f=>{if(!f.alive)return;const d=S.DO+(f.gasp?0.35:0);
+    if(d<crit)f.health-=(crit-d)*0.38*h/f.tol;else if(d>4)f.health=Math.min(1,f.health+0.06*h);
+    if(f.health<=0){f.alive=false;f.health=0;onDeath(f)}});
+  const prevHod=S.lastHod;S.hr+=h;const nh=S.hr%24;
+  if(nh<6||nh>19)S.minNight=Math.min(S.minNight,S.DO);
+  if(prevHod<6&&nh>=6){onDawn()}
+  S.lastHod=nh;
+}
+function onDeath(f){const dead=fish.filter(x=>!x.alive).length;if(dead===1){flash("💀 First fish has died");logE(`💀 First fish died. O₂ was ${S.DO.toFixed(1)} mg/L. Its cells couldn't make enough ATP to keep its heart and gills working.`,"bad")}
+ if(!S.massAnnounced&&dead>=Math.ceil(fish.length/2)){S.massAnnounced=true;flash("☠ FISH KILL: more than half the fish are dead");logE(`☠ <b>Fish kill:</b> ${dead} of ${fish.length} fish are dead.`,"bad")}}
+function onDawn(){const m=S.minNight;if(m<99){logE(`🌅 Dawn. The lowest O₂ overnight was <b>${m.toFixed(1)} mg/L</b>${m<2?" (lethal)":m<4?" (fish were stressed)":" (safe)"}.`,m<2?"bad":m<4?"warn":"good")}
+ if(S.T>=30)complete("m1");
+ if(S.surgeCount>0&&S.OM>2.5&&S.DO>=4&&fish.some(f=>f.alive))complete("m4");
+ S.minNight=99}
+
+// O2 particle visuals
+function spawnO2(src){const{w}=pond,g=geom();let x,y,vx=rnd(-6,6),vy=rnd(-6,6);
+ if(src==="air"){x=rnd(10,w-10);y=g.sky+4;vy=rnd(10,26)}
+ else if(src==="plant"){const p=plants[Math.floor(rnd(0,plants.length))];x=p.x+rnd(-6,6);y=g.bot-p.hgt*rnd(.4,1);vy=rnd(-10,-2)}
+ else{x=w-60+rnd(-10,10);y=g.bot-10;vy=rnd(-40,-20)}
+ o2p.push({x,y,vx,vy,a:rnd(0,6),st:0,src,born:0})}
+function claimO2(kind){const free=o2p.filter(o=>o.st===0);if(!free.length)return;
+ let tx,ty,tgt=null;const g=geom();
+ if(kind==="fish"){const al=fish.filter(f=>f.alive);if(!al.length)return;tgt=al[Math.floor(rnd(0,al.length))]}
+ else if(kind==="dec"){if(!bact.length)return;tgt=bact[Math.floor(rnd(0,bact.length))]}
+ else if(kind==="plant"){const p=plants[Math.floor(rnd(0,plants.length))];tx=p.x;ty=g.bot-p.hgt*.5}
+ else{tx=null}
+ // choose nearest-ish particle
+ let best=free[0],bd=1e9;const px=tgt?tgt.x:tx??rnd(0,pond.w),py=tgt?tgt.y:ty??g.sky;for(let i=0;i<Math.min(free.length,25);i++){const o=free[Math.floor(rnd(0,free.length))];const d=Math.hypot(o.x-px,o.y-py);if(d<bd){bd=d;best=o}}
+ best.st=kind==="esc"?2:1;best.tgt=tgt;best.tx=tx;best.ty=ty}
+
+// drawing helpers
+function drawO2(c,x,y,a,s=1,al=1){c.save();c.globalAlpha=al;c.translate(x,y);c.rotate(a);for(const dx of[-2.6*s,2.6*s]){const g=c.createRadialGradient(dx-1.2*s,-1.2*s,.3,dx,0,3.6*s);g.addColorStop(0,"#ffd6dc");g.addColorStop(.4,"#ff4d62");g.addColorStop(1,"#80101f");c.fillStyle=g;c.beginPath();c.arc(dx,0,3.6*s,0,7);c.fill()}c.restore()}
+const FISHCOL=[["#3e5a2a","#c9a43a","#f0c060"],["#2d4f3a","#7ea05a","#e8e2b0"],["#2b4a66","#5f8fb0","#dbe8f0"]];
+function drawFish(c,f,t){const dead=!f.alive;c.save();c.translate(f.x,f.y);
+ const rot=dead?Math.PI*f.flip:0;c.scale(f.dir*f.s,f.s);c.rotate(rot);
+ const stressed=f.alive&&f.health<.6;const col=FISHCOL[f.kind];
+ const wag=dead?0:Math.sin(f.ph)*(.35+(f.gasp?.25:0));
+ // tail
+ c.fillStyle=dead?"#9aa4a8":col[1];c.beginPath();c.moveTo(-14,0);c.quadraticCurveTo(-22,-4+wag*8,-28,-10+wag*10);c.quadraticCurveTo(-23,0,-28,10+wag*10);c.quadraticCurveTo(-22,4+wag*8,-14,0);c.fill();
+ // body
+ const g=c.createLinearGradient(0,-12,0,12);
+ if(dead){g.addColorStop(0,"#c8cfd2");g.addColorStop(1,"#f2f4f4")}else{g.addColorStop(0,col[0]);g.addColorStop(.55,col[1]);g.addColorStop(1,col[2])}
+ c.fillStyle=g;c.beginPath();c.moveTo(20,0);c.bezierCurveTo(14,-13,-8,-12,-15,0);c.bezierCurveTo(-8,12,14,12,20,0);c.fill();
+ if(stressed){c.fillStyle=`rgba(255,255,255,${(.6-f.health)*.6})`;c.fill()}
+ // stripes
+ if(!dead&&f.kind===0){c.strokeStyle="rgba(30,50,20,.35)";c.lineWidth=1.5;for(let i=-8;i<10;i+=5){c.beginPath();c.moveTo(i,-9);c.lineTo(i-2,8);c.stroke()}}
+ // dorsal
+ c.fillStyle=dead?"#aab3b6":col[0];c.beginPath();c.moveTo(-8,-8);c.quadraticCurveTo(0,-17,9,-9);c.lineTo(-8,-8);c.fill();
+ // pectoral fin
+ c.fillStyle="rgba(255,255,255,.25)";c.beginPath();c.ellipse(2,4,5,2.2,.5+Math.sin(f.ph*1.3)*.3,0,7);c.fill();
+ // gill flap (opens faster when O2 low)
+ const gr=dead?0:(Math.sin(f.gph)*.5+.5);c.strokeStyle=dead?"#8a9498":"rgba(0,0,0,.45)";c.lineWidth=1.4;c.beginPath();c.arc(9,0,7,-1.2,1.2);c.stroke();
+ if(!dead){c.fillStyle=`rgba(220,40,60,${.25+gr*.6})`;c.beginPath();c.ellipse(7.5,0,1.2+gr*2.2,6,0,0,7);c.fill()}
+ // ear flap (bluegill)
+ if(f.kind===0&&!dead){c.fillStyle="#1b2410";c.beginPath();c.ellipse(5,-2,2.6,2,0,0,7);c.fill()}
+ // eye
+ c.fillStyle="#fff";c.beginPath();c.arc(14,-3,2.6,0,7);c.fill();
+ if(dead){c.strokeStyle="#333";c.lineWidth=1.2;c.beginPath();c.moveTo(12.5,-4.5);c.lineTo(15.5,-1.5);c.moveTo(15.5,-4.5);c.lineTo(12.5,-1.5);c.stroke()}else{c.fillStyle="#111";c.beginPath();c.arc(14.6,-3,1.4,0,7);c.fill()}
+ // mouth gasping
+ if(f.gasp&&!dead){const mo=Math.sin(t/120+f.id)*.5+.5;c.fillStyle="#3a0a10";c.beginPath();c.ellipse(20,1,1+mo*1.6,1+mo*2,0,0,7);c.fill()}
+ c.restore();
+ // health bar
+ if(f.alive&&f.health<.98){c.fillStyle="rgba(0,0,0,.5)";c.fillRect(f.x-14,f.y-20*f.s-6,28,4);c.fillStyle=f.health>.5?"#ffb020":"#ff4d62";c.fillRect(f.x-14,f.y-20*f.s-6,28*f.health,4)}
+}
+function lerpCol(a,b,t){return a.map((v,i)=>Math.round(lerp(v,b[i],t)))}
+const rgb=a=>`rgb(${a[0]},${a[1]},${a[2]})`;
+
+let last=performance.now(),histAcc=0;
+function pondFrame(now){requestAnimationFrame(pondFrame);
+ const dtR=Math.min(.12,(now-last)/1000);last=now;
+ if(S.run){const simH=dtR*S.speed;const n=Math.ceil(simH/0.05);for(let i=0;i<n;i++)step(simH/n);histAcc+=simH;if(histAcc>=.25){histAcc=0;S.hist.push({t:S.hr,DO:S.DO,sat:S.flux.sat,l:S.flux.light});if(S.hist.length>4*80)S.hist.shift()}}
+ updateHud();
+ if(!vis.pondCv&&!vis.graphCv)return;
+ const dt=S.run?dtR:0;
+ drawPond(now,dt,dtR);drawGraph();
+}
+function updateHud(){const F=S.flux;const alive=fish.filter(f=>f.alive).length;
+ $("#hDO").textContent=S.DO.toFixed(1);$("#hDO").style.color=S.DO<2?"var(--bad)":S.DO<4?"var(--warn)":S.DO<5?"#ffe066":"var(--good)";
+ $("#hPct").textContent=Math.round(S.DO/F.sat*100);$("#hT").textContent=S.T+" °C";$("#hFish").textContent=`${alive} / ${fish.length}`;$("#hFish").style.color=alive<fish.length?"var(--bad)":"";
+ $("#hATP").textContent=alive?atpYield(S.DO):"—";
+ $("#clock").textContent=fmtTime(S.hr)+((S.hr%24)>=6&&(S.hr%24)<18?" ☀️":" 🌙");
+ $("#vOM").textContent=S.OM.toFixed(1)+"×";$("#omBar").style.width=clamp(S.OM/8*100,4,100)+"%";
+ // budget
+ const inc=[[F.P,"#3ddc97"],[Math.max(0,F.diff),"#4cc9f0"],[Math.max(0,F.aer),"#c9f6ff"]];
+ const exp=[[F.Rf,"#ffb020"],[F.Rd,"#b77bff"],[F.Ra,"#1f8f5f"],[Math.max(0,-F.diff)+Math.max(0,-F.aer),"#7c8a99"]];
+ const tI=inc.reduce((a,b)=>a+b[0],0),tE=exp.reduce((a,b)=>a+b[0],0),mx=Math.max(1.2,tI,tE);
+ $("#incBar").innerHTML=inc.map(([v,c])=>`<i style="width:${v/mx*100}%;background:${c}"></i>`).join("");
+ $("#expBar").innerHTML=exp.map(([v,c])=>`<i style="width:${v/mx*100}%;background:${c}"></i>`).join("");
+ $("#incV").textContent=tI.toFixed(2);$("#expV").textContent=tE.toFixed(2);const net=tI-tE;$("#netPill").textContent=`net ${net>=0?"+":""}${net.toFixed(2)}`;$("#netPill").style.color=net>=0?"var(--good)":"var(--bad)";
+ const vd=$("#verdict");
+ if(net<-0.05){vd.textContent=`📉 Spending is bigger than income: O₂ is falling${F.light<.05?" (no photosynthesis at night)":""}`;vd.style.background="rgba(255,77,98,.14)";vd.style.color="#ffb3bd"}
+ else if(net>0.05){vd.textContent="📈 Income is bigger than spending: O₂ is rising";vd.style.background="rgba(61,220,151,.12)";vd.style.color="#9ff0c9"}
+ else{vd.textContent="⚖️ Balanced: O₂ is holding steady";vd.style.background="rgba(255,255,255,.06)";vd.style.color=""}
+ // state messages
+ const gasping=fish.some(f=>f.alive&&f.gasp);
+ if(gasping&&!S.gaspAnnounced){S.gaspAnnounced=true;flash("😮‍💨 Fish are gasping at the surface");logE(`😮‍💨 O₂ fell to ${S.DO.toFixed(1)} mg/L. The fish are rising to the surface to gulp the thin layer of oxygen-rich water there.`,"warn");complete("m2")}
+ if(S.DO>5.5)S.gaspAnnounced=false;
+ if(S.DO<1&&!S.critAnnounced){S.critAnnounced=true;logE("🚨 O₂ is below 1 mg/L. Fish cells have switched to anaerobic glycolysis and are making only about 2 ATP per glucose.","bad")}
+ if(S.DO>3)S.critAnnounced=false;
+ syncMito();
+}
+function drawPond(t,dt,dtR){
+ const{c,w,h}=pond,g=geom(),F=S.flux,T=S.T,heat=clamp((T-10)/28,0,1),light=F.light||0,hod=S.hr%24;
+ // SKY
+ const day=[[120,190,235],[200,225,245]],night=[[6,14,30],[20,30,60]],hot=[[255,170,90],[255,220,160]];
+ let top=lerpCol(night[0],day[0],light),bot=lerpCol(night[1],day[1],light);
+ if(light>0){top=lerpCol(top,hot[0],heat*.45*light);bot=lerpCol(bot,hot[1],heat*.4*light)}
+ if(light>0&&light<.35){top=lerpCol(top,[250,140,90],(.35-light)*1.5);bot=lerpCol(bot,[255,170,110],(.35-light)*1.8)}
+ let sg=c.createLinearGradient(0,0,0,g.sky);sg.addColorStop(0,rgb(top));sg.addColorStop(1,rgb(bot));c.fillStyle=sg;c.fillRect(0,0,w,g.sky);
+ if(light<.3){c.fillStyle=`rgba(255,255,255,${(.3-light)*2.5})`;stars.forEach(s=>{c.beginPath();c.arc(s.x,s.y,s.r,0,7);c.fill()})}
+ // sun / moon
+ const sunT=(hod-6)/12;if(sunT>=0&&sunT<=1){const sx=lerp(-20,w+20,sunT),sy=g.sky-Math.sin(Math.PI*sunT)*g.sky*.75;const sr=14+heat*8;const gl=c.createRadialGradient(sx,sy,0,sx,sy,sr*4);gl.addColorStop(0,`rgba(255,230,150,${.6+heat*.3})`);gl.addColorStop(1,"rgba(255,200,100,0)");c.fillStyle=gl;c.beginPath();c.arc(sx,sy,sr*4,0,7);c.fill();c.fillStyle=heat>.6?"#ffd27a":"#fff6cf";c.beginPath();c.arc(sx,sy,sr,0,7);c.fill()}
+ else{const mt=((hod+6)%24)/12;const mx=lerp(-20,w+20,mt),my=g.sky-Math.sin(Math.PI*mt)*g.sky*.7;c.fillStyle="#eef2ff";c.beginPath();c.arc(mx,my,10,0,7);c.fill();c.fillStyle=rgb(top);c.beginPath();c.arc(mx+4,my-3,9,0,7);c.fill()}
+ // heat haze
+ if(T>=30&&light>0){c.fillStyle=`rgba(255,120,40,${(T-29)/9*.18*light})`;c.fillRect(0,0,w,g.sky)}
+ // WATER
+ const wc1=lerpCol([20,90,120],[40,110,80],clamp(S.algae/2*.6+heat*.3,0,1)),wc2=lerpCol([5,30,48],[10,40,30],clamp(S.algae/2*.5,0,1));
+ const dim=.35+.65*light;const wg=c.createLinearGradient(0,g.sky,0,g.bot);wg.addColorStop(0,rgb(wc1.map(v=>v*dim+6)));wg.addColorStop(1,rgb(wc2.map(v=>v*(.5+.5*dim))));c.fillStyle=wg;c.fillRect(0,g.sky,w,g.bot-g.sky+4);
+ // light rays
+ if(light>.1){c.save();c.globalAlpha=.06*light;c.fillStyle="#fff";for(let i=0;i<6;i++){const x=(i*w/5+t/80)%(w+200)-100;c.beginPath();c.moveTo(x,g.sky);c.lineTo(x+40,g.sky);c.lineTo(x+140,g.bot);c.lineTo(x+60,g.bot);c.fill()}c.restore()}
+ // SEDIMENT
+ const sd=c.createLinearGradient(0,g.bot-10,0,h);sd.addColorStop(0,"#4a3622");sd.addColorStop(1,"#21160c");c.fillStyle=sd;c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x+=20)c.lineTo(x,g.bot+Math.sin(x/60)*5);c.lineTo(w,h);c.fill();
+ // organic layer thickness
+ const om=clamp((S.OM-1)/7,0,1);if(om>0){c.fillStyle=`rgba(90,110,40,${.25+om*.5})`;c.beginPath();c.moveTo(0,g.bot+6);for(let x=0;x<=w;x+=20)c.lineTo(x,g.bot-om*12+Math.sin(x/40+1)*3);c.lineTo(w,g.bot+8);c.fill()}
+ // PLANTS
+ plants.forEach(p=>{const hgt=p.hgt*clamp(.35+S.algae*.4,.2,1.2);c.strokeStyle=`hsla(${p.hue},55%,${28+light*12}%,.9)`;c.lineWidth=3;c.lineCap="round";c.beginPath();let x=p.x,y=g.bot;c.moveTo(x,y);for(let i=1;i<=p.seg;i++){const k=i/p.seg;x=p.x+Math.sin(t/1400+p.ph+k*2)*10*k;y=g.bot-hgt*k;c.lineTo(x,y)}c.stroke();
+  c.fillStyle=`hsla(${p.hue},60%,${30+light*14}%,.85)`;for(let i=2;i<=p.seg;i+=1){const k=i/p.seg,lx=p.x+Math.sin(t/1400+p.ph+k*2)*10*k,ly=g.bot-hgt*k;c.beginPath();c.ellipse(lx+5,ly,6,2.2,-.5,0,7);c.ellipse(lx-5,ly+4,6,2.2,.5,0,7);c.fill()}
+  p.tipX=x;p.tipY=y;
+  if(light>.25&&S.algae>.2&&Math.random()<.02*light*S.algae*(dtR*60))bubbles.push({x:x,y:y,r:rnd(1,2.4),v:rnd(18,30),pl:1})});
+ // algae particles
+ c.fillStyle=`rgba(110,200,90,${.25*clamp(S.algae,0,2)})`;algaeP.forEach(a=>{const x=(a.x+Math.sin(t/2000+a.p)*8),y=a.y+Math.cos(t/2500+a.p)*6;c.fillRect(x,y,2,2)});
+ // BACTERIA (decomposers)
+ const nb=Math.round(clamp(14*S.OM*Q10(T)*.8,6,180));
+ while(bact.length<nb)bact.push({x:rnd(0,w),y:g.bot-rnd(-4,10),a:rnd(-.4,.4),l:rnd(5,9),p:rnd(0,6),up:Math.random()<.15});
+ if(bact.length>nb)bact.length=nb;
+ c.save();c.shadowColor="#b77bff";c.shadowBlur=6+om*8;bact.forEach(b=>{if(b.up){b.y=Math.max(g.bot-60-om*80,b.y-dt*2);}const wig=Math.sin(t/300+b.p)*.25;c.save();c.translate(b.x+Math.sin(t/900+b.p)*3,b.y);c.rotate(b.a+wig);c.fillStyle="#9a63ff";c.beginPath();c.ellipse(0,0,b.l/2,1.8,0,0,7);c.fill();c.restore()});c.restore();
+ // falling debris
+ debris.forEach(d=>{d.y+=d.vy*dt;d.a+=dt;d.x+=Math.sin(d.a*2)*.3;if(d.y>g.bot-2){d.dead=true}c.fillStyle=d.c;c.save();c.translate(d.x,d.y);c.rotate(d.a);c.fillRect(-d.r,-d.r/2,d.r*2,d.r);c.restore()});debris=debris.filter(d=>!d.dead);
+ // AERATOR
+ if(S.aer){c.fillStyle="#2b3b45";c.fillRect(w-72,g.bot-8,24,10);if(Math.random()<.6)bubbles.push({x:w-60+rnd(-6,6),y:g.bot-10,r:rnd(2,4.5),v:rnd(50,90)});c.fillStyle="rgba(220,250,255,.5)";for(let i=0;i<5;i++){c.beginPath();c.arc(w-60+rnd(-20,20),g.sky+rnd(-4,2),rnd(1,3),0,7);c.fill()}}
+ bubbles.forEach(b=>{b.y-=b.v*dt;b.x+=Math.sin(b.y/12)*.3;if(b.y<g.sky)b.dead=true;c.strokeStyle=b.pl?"rgba(170,255,190,.75)":"rgba(220,250,255,.7)";c.lineWidth=1;c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.stroke()});bubbles=bubbles.filter(b=>!b.dead);
+ // O2 PARTICLES: keep count matching DO; animate sources and sinks
+ const per=10*clamp(w/900,.6,1.3);const target=Math.round(S.DO*per);const free=o2p.filter(o=>o.st===0).length;
+ const maxOps=Math.max(1,Math.round(6*dtR*60));
+ if(S.run){
+  if(free<target){const inc=[["air",Math.max(0,F.diff)+.02],["plant",F.P],["aer",Math.max(0,F.aer)]];const tot=inc.reduce((a,b)=>a+b[1],0);for(let i=0;i<Math.min(maxOps,target-free);i++){let r=Math.random()*tot,src="air";for(const[k,v]of inc){if((r-=v)<=0){src=k;break}}spawnO2(src)}}
+  else if(free>target){const ex=[["fish",F.Rf],["dec",F.Rd],["plant",F.Ra],["esc",Math.max(0,-F.diff)+Math.max(0,-F.aer)]];const tot=ex.reduce((a,b)=>a+b[1],0)||1;for(let i=0;i<Math.min(maxOps,free-target);i++){let r=Math.random()*tot,k="fish";for(const[kk,v]of ex){if((r-=v)<=0){k=kk;break}}claimO2(k)}}
+ }
+ o2p.forEach(o=>{o.a+=dt*2;
+  if(o.st===0){o.vx+=rnd(-90,90)*dt;o.vy+=rnd(-90,90)*dt;o.vx*=.985;o.vy*=.985;const sp=Math.hypot(o.vx,o.vy);if(sp>40){o.vx*=40/sp;o.vy*=40/sp}o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.x<4)o.vx=Math.abs(o.vx);if(o.x>w-4)o.vx=-Math.abs(o.vx);if(o.y<g.sky+6)o.vy=Math.abs(o.vy);if(o.y>g.bot-8)o.vy=-Math.abs(o.vy)}
+  else if(o.st===1){const tx=o.tgt?(o.tgt.x+(o.tgt.dir?o.tgt.dir*20*o.tgt.s:0)):o.tx,ty=o.tgt?o.tgt.y:o.ty;const k=1-Math.pow(.02,dt*(S.speed>3?2:1.2));o.x=lerp(o.x,tx,k);o.y=lerp(o.y,ty,k);if(Math.hypot(o.x-tx,o.y-ty)<5||(o.tgt&&o.tgt.alive===false)){o.dead=true;if(o.tgt&&o.tgt.dir)o.tgt.gulp=1}}
+  else if(o.st===2){o.y-=40*dt;if(o.y<g.sky-10)o.dead=true}
+  drawO2(c,o.x,o.y,o.a,1,o.st===2?clamp((o.y-g.sky+10)/30,0,1):1)});
+ o2p=o2p.filter(o=>!o.dead);
+ // FISH
+ const gaspLevel=4;
+ fish.forEach(f=>{
+  if(f.alive){
+   f.gasp=S.DO<gaspLevel&&f.health<1.01&&(S.DO<gaspLevel);
+   const stressK=clamp((6-S.DO)/6,0,1);
+   f.gph=(f.gph||0)+dt*(4+stressK*16)*(S.speed>3?1.5:1);
+   const spd=f.v*(f.gasp?.5:1)*(.4+.6*f.health);
+   f.ph+=dt*(5+spd*.15);
+   f.x+=f.dir*spd*dt*(S.run?1:0);
+   if(f.x<30){f.dir=1}if(f.x>w-30){f.dir=-1}
+   if(Math.random()<.004)f.ty=rnd(g.sky+50,g.bot-40);
+   const ty=f.gasp?g.sky+10*f.s:f.ty;f.y=lerp(f.y,ty,1-Math.pow(.3,dt));
+   if(f.gasp&&Math.random()<.04)ripples.push({x:f.x+f.dir*20*f.s,r:2,a:.8});
+  }else{
+   f.flip=Math.min(1,f.flip+dt*.8);f.y=lerp(f.y,g.sky+5,1-Math.pow(.6,dt));f.x+=Math.sin(t/1500+f.id)*.1}
+  drawFish(c,f,t)});
+ // ripples
+ ripples.forEach(r=>{r.r+=dt*14;r.a-=dt*.6;c.strokeStyle=`rgba(255,255,255,${Math.max(0,r.a)})`;c.lineWidth=1.2;c.beginPath();c.ellipse(r.x,g.sky,r.r,r.r*.3,0,0,7);c.stroke()});ripples=ripples.filter(r=>r.a>0);
+ // surface line
+ c.strokeStyle=`rgba(200,240,255,${.4+light*.3})`;c.lineWidth=2;c.beginPath();for(let x=0;x<=w;x+=10)c.lineTo(x,g.sky+Math.sin(x/40+t/600)*1.8);c.stroke();
+ // legend labels
+ c.font="600 11px Inter";c.fillStyle="rgba(255,255,255,.55)";c.fillText("🦠 Decomposer bacteria in the mud",12,h-10);
+ if(S.OM>2){c.fillStyle="rgba(200,160,255,.9)";c.fillText(`Decomposers using O₂ at ${(S.OM*Q10(T)).toFixed(1)}× normal`,12,h-26)}
+}
+// graph
+function drawGraph(){const cv=$("#graphCv");if(!cv._f||cv._w!==cv.clientWidth){cv._f=fitCanvas(cv,200);cv._w=cv.clientWidth}const{c,w,h}=cv._f;
+ c.clearRect(0,0,w,h);const L=34,R=10,Tp=8,B=24,pw=w-L-R,ph=h-Tp-B;const span=72;const t1=Math.max(span,S.hr),t0=t1-span;
+ const X=t=>L+(t-t0)/span*pw,Y=d=>Tp+ph-d/14*ph;
+ // night shading
+ for(let d=Math.floor(t0/24)-1;d<=Math.ceil(t1/24);d++){const n0=d*24+18,n1=d*24+30;c.fillStyle="rgba(0,0,0,.35)";const a=Math.max(t0,n0),b=Math.min(t1,n1);if(b>a)c.fillRect(X(a),Tp,X(b)-X(a),ph)}
+ c.fillStyle="rgba(255,176,32,.13)";c.fillRect(L,Y(5),pw,Y(2)-Y(5));c.fillStyle="rgba(255,77,98,.2)";c.fillRect(L,Y(2),pw,Y(0)-Y(2));
+ c.font="10px Inter";c.fillStyle="#5d8494";c.textAlign="right";for(let d=0;d<=14;d+=2){c.fillText(d,L-6,Y(d)+3);c.strokeStyle="rgba(255,255,255,.05)";c.beginPath();c.moveTo(L,Y(d));c.lineTo(w-R,Y(d));c.stroke()}
+ c.textAlign="center";for(let tt=Math.ceil(t0/12)*12;tt<=t1;tt+=12){const hd=tt%24;c.fillText(hd===0?`Day ${tt/24+1}`:"noon",X(tt),h-8)}
+ const H=S.hist;if(H.length<2)return;
+ c.setLineDash([5,4]);c.strokeStyle="rgba(255,255,255,.6)";c.lineWidth=1.5;c.beginPath();H.forEach((p,i)=>{if(p.t<t0)return;c.lineTo(X(p.t),Y(p.sat))});c.stroke();c.setLineDash([]);
+ const gr=c.createLinearGradient(0,Y(8),0,Y(0));gr.addColorStop(0,"#3fe0ff");gr.addColorStop(.5,"#ffb020");gr.addColorStop(1,"#ff4d62");
+ c.strokeStyle=gr;c.lineWidth=3;c.lineJoin="round";c.beginPath();let st=false;H.forEach(p=>{if(p.t<t0)return;if(!st){c.moveTo(X(p.t),Y(p.DO));st=true}else c.lineTo(X(p.t),Y(p.DO))});c.stroke();
+ const lp=H[H.length-1];c.fillStyle="#fff";c.beginPath();c.arc(X(lp.t),Y(lp.DO),4.5,0,7);c.fill();
+}
+requestAnimationFrame(pondFrame);
+
+/* ============ CH5 MITOCHONDRIA ============ */
+let syncMitoOn=false;
+function syncMito(){if(!syncMitoOn)return;const r=$("#mO2");r.value=Math.min(10,S.DO).toFixed(1);setRangeFill(r);mitoUpd()}
+const mitoState={o2:8};
+function mitoUpd(){const v=+$("#mO2").value;mitoState.o2=v;$("#mO2v").textContent=v.toFixed(1)+" mg/L";const fr=aerobicFrac(v),y=atpYield(v);
+ $("#yV").textContent=y;$("#yBar").style.width=(y/32*100)+"%";$$("#coins i").forEach((c,i)=>c.classList.toggle("off",i>=y));
+ $("#lBar").style.width=((1-fr)*100)+"%";
+ const sb=$("#mStatus");
+ if(fr>.8){sb.innerHTML="✅ <b>Aerobic respiration is running at full speed.</b> O₂ accepts electrons at Complex IV, the H⁺ gradient stays steep, and ATP synthase spins fast.";sb.style.background="rgba(61,220,151,.1)";sb.style.border="1px solid rgba(61,220,151,.35)"}
+ else if(fr>.3){sb.innerHTML="⚠️ <b>The chain is slowing down.</b> Electrons are queuing at Complex IV waiting for O₂. Fewer H⁺ are pumped, so ATP synthase slows. The fish feels sluggish and breathes faster.";sb.style.background="rgba(255,176,32,.1)";sb.style.border="1px solid rgba(255,176,32,.4)"}
+ else{sb.innerHTML="🛑 <b>Traffic jam: there's no final electron acceptor.</b> The whole chain backs up, ATP synthase almost stops, and the cell falls back on glycolysis (2 ATP per glucose) and builds up lactate. Heart and brain cells can't keep up, and the fish dies.";sb.style.background="rgba(255,77,98,.12)";sb.style.border="1px solid rgba(255,77,98,.45)"}}
+$("#coins").innerHTML="<i></i>".repeat(32);
+$("#mO2").addEventListener("input",()=>{if(syncMitoOn){syncMitoOn=false;$("#syncTog").classList.remove("on")}mitoUpd()});
+$("#syncTog").addEventListener("click",e=>{syncMitoOn=!syncMitoOn;e.currentTarget.classList.toggle("on",syncMitoOn);if(syncMitoOn){toast("🔗 Linked: this cell now gets whatever O₂ the pond has right now");syncMito()}});
+imgWithFallback($("#temImg"),IMG.tem,"mitochondria","#ff9a76");
+mitoUpd();
+(()=>{const cv=$("#mitoCv");let c,w,h;const H=430;function rs(){({c,w,h}=fitCanvas(cv,H))}rs();addEventListener("resize",rs);vio.observe(cv);
+ const mT=110,mB=190; // membrane band
+ let lt=0,els=[],protons=[],o2m=[],waters=[],atps=[],queue=0,rot=0,spawnAcc=0,pumpQ=[],atpAcc=0;
+ for(let i=0;i<34;i++)protons.push({x:rnd(0,1),y:rnd(14,mT-14),vx:rnd(-.0008,.0008),vy:rnd(-.3,.3)});
+ const X=f=>f*w;
+ const C={I:.15,Q:.27,III:.4,cyt:.5,IV:.62,syn:.84};
+ const path=()=>[[X(.05),330],[X(C.I),150],[X(C.Q),168],[X(C.III),150],[X(C.cyt),mT-14],[X(C.IV),150]];
+ function blob(x,y,rw,rh,col,lab){const g=c.createLinearGradient(x,y-rh,x,y+rh);g.addColorStop(0,col[0]);g.addColorStop(1,col[1]);c.fillStyle=g;c.beginPath();c.ellipse(x,y,rw,rh,0,0,7);c.fill();c.strokeStyle="rgba(255,255,255,.25)";c.lineWidth=1.5;c.stroke();c.fillStyle="#fff";c.font="800 13px Inter";c.textAlign="center";c.fillText(lab,x,y+4)}
+ function o2(x,y,s=1,a=1){c.save();c.globalAlpha=a;c.translate(x,y);for(const dx of[-4*s,4*s]){const g=c.createRadialGradient(dx-2,-2,.5,dx,0,5.5*s);g.addColorStop(0,"#ffd6dc");g.addColorStop(.4,"#ff4d62");g.addColorStop(1,"#80101f");c.fillStyle=g;c.beginPath();c.arc(dx,0,5.5*s,0,7);c.fill()}c.restore()}
+ function water(x,y,a){c.save();c.globalAlpha=a;c.translate(x,y);c.fillStyle="#ff4d62";c.beginPath();c.arc(0,0,5,0,7);c.fill();c.fillStyle="#e8f4ff";c.beginPath();c.arc(-5,4,3,0,7);c.arc(5,4,3,0,7);c.fill();c.restore()}
+ (function loop(t){requestAnimationFrame(loop);if(!vis.mitoCv)return;
+  const fr=aerobicFrac(mitoState.o2),dt=Math.min(.1,lt?(t-lt)/1000:1/60);lt=t;
+  c.clearRect(0,0,w,h);
+  // IMS
+  let g=c.createLinearGradient(0,0,0,mT);g.addColorStop(0,"#2a1430");g.addColorStop(1,"#3d1a36");c.fillStyle=g;c.fillRect(0,0,w,mT);
+  // matrix
+  g=c.createLinearGradient(0,mB,0,h);g.addColorStop(0,"#3a1622");g.addColorStop(1,"#1b0a12");c.fillStyle=g;c.fillRect(0,mB,w,h-mB);
+  // membrane phospholipids
+  c.fillStyle="#2a0f1c";c.fillRect(0,mT,w,mB-mT);
+  for(let x=4;x<w;x+=9){const wob=Math.sin(x/30+t/1200)*1.5;c.fillStyle="#ff9a76";c.beginPath();c.arc(x,mT+5+wob,4,0,7);c.fill();c.beginPath();c.arc(x,mB-5+wob,4,0,7);c.fill();c.strokeStyle="rgba(255,190,150,.35)";c.lineWidth=1.2;c.beginPath();c.moveTo(x-1,mT+9+wob);c.lineTo(x-1,(mT+mB)/2-2);c.moveTo(x+1,mT+9+wob);c.lineTo(x+1,(mT+mB)/2-2);c.moveTo(x-1,mB-9+wob);c.lineTo(x-1,(mT+mB)/2+2);c.moveTo(x+1,mB-9+wob);c.lineTo(x+1,(mT+mB)/2+2);c.stroke()}
+  c.font="800 11px Inter";c.textAlign="left";c.fillStyle="rgba(255,200,220,.6)";c.fillText("INTERMEMBRANE SPACE  ·  H⁺ builds up here",12,18);c.fillText("MATRIX",12,h-12);c.fillText("INNER MEMBRANE",12,mB+16);
+  // complexes
+  blob(X(C.I),150,30,52,["#4a7dff","#1d3a99"],"I");
+  blob(X(C.Q),168,13,13,["#ffd36b","#b0801a"],"Q");
+  blob(X(C.III),150,28,48,["#38c9a0","#14715a"],"III");
+  blob(X(C.cyt),mT-14,13,13,["#ff8fb0","#a03060"],"c");
+  blob(X(C.IV),150,28,48,["#ff7a45","#a33b14"],"IV");
+  // ATP synthase
+  const sx=X(C.syn);c.fillStyle="#6c7a89";c.fillRect(sx-14,mT-6,28,mB-mT+12);
+  c.save();c.translate(sx,mB+38);rot+=dt*(.5+fr*9)*Math.min(1,protons.length/18);c.rotate(rot);for(let i=0;i<6;i++){c.rotate(Math.PI/3);c.fillStyle=i%2?"#ffc94a":"#e8a020";c.beginPath();c.ellipse(0,-16,10,14,0,0,7);c.fill()}c.restore();
+  c.fillStyle="#fff";c.font="800 11px Inter";c.textAlign="center";c.fillText("ATP synthase",sx,mB+82);
+  c.save();c.translate(sx,(mT+mB)/2);c.rotate(rot*.6);c.strokeStyle="rgba(255,255,255,.6)";c.lineWidth=3;c.beginPath();c.moveTo(-10,0);c.lineTo(10,0);c.stroke();c.restore();
+  // NADH source
+  c.fillStyle="rgba(126,224,129,.9)";c.font="800 12px Inter";c.textAlign="left";c.fillText("NADH (from glucose) → e⁻",12,350);c.textAlign="center";
+  // electrons spawn
+  spawnAcc+=dt*(1.4+2*fr);
+  if(spawnAcc>1&&queue<16){spawnAcc=0;els.push({seg:0,k:0})}
+  const P=path();
+  els.forEach(e=>{if(e.wait)return;e.k+=dt*1.6;if(e.k>=1){e.k=0;e.seg++;if(e.seg===1||e.seg===3||e.seg===5)pumpQ.push(P[e.seg][0]);if(e.seg>=P.length-1){e.wait=true;queue++}}});
+  // O2 accepts at IV
+  const waiting=els.filter(e=>e.wait);
+  if(waiting.length&&Math.random()<fr*.09){const n=Math.min(2,waiting.length);for(let i=0;i<n;i++){waiting[i].done=true;queue--}waters.push({x:X(C.IV),y:215,a:1});
+   const near=o2m.find(o=>!o.go);if(near)near.go=true}
+  els=els.filter(e=>!e.done);
+  // draw electrons
+  els.forEach((e,i)=>{let x,y;if(e.wait){const qi=waiting.indexOf(e);x=X(C.IV)-26-qi*13;y=150+(qi%2?7:-7)+Math.sin(t/150+qi)*2}else{const a=P[e.seg],b=P[e.seg+1];x=lerp(a[0],b[0],e.k);y=lerp(a[1],b[1],e.k)}
+   const gl=c.createRadialGradient(x,y,0,x,y,12);gl.addColorStop(0,"#fff9c4");gl.addColorStop(.45,"#ffd84a");gl.addColorStop(1,"rgba(255,200,40,0)");c.fillStyle=gl;c.beginPath();c.arc(x,y,12,0,7);c.fill();c.fillStyle="#3a2a00";c.font="800 9px Inter";c.fillText("e⁻",x,y+3)});
+  // pumped protons
+  pumpQ.forEach(px=>protons.push({x:px/w,y:mT-4,vx:rnd(-.001,.001),vy:-1.2,fresh:1}));pumpQ=[];
+  if(protons.length>70)protons.splice(0,protons.length-70);
+  // ATP synthase consumes protons
+  if(protons.length>6&&Math.random()<.06+fr*.12){let best=-1,bd=9;protons.forEach((p,i)=>{const d=Math.abs(p.x-C.syn);if(d<bd&&!p.down){bd=d;best=i}});if(best>=0)protons[best].down=true}
+  protons.forEach(p=>{if(p.down){p.x=lerp(p.x,C.syn,.08);p.y+=2.2;if(p.y>mB+30){p.gone=true;atpAcc++;if(atpAcc>=3){atpAcc=0;atps.push({x:X(C.syn)+rnd(-10,10),y:mB+50,vx:rnd(-1.3,1.3),vy:rnd(.2,1.2),a:1})}}}else{p.x+=p.vx;p.y+=p.vy*.3;if(p.y<12)p.vy=Math.abs(p.vy);if(p.y>mT-10)p.vy=-Math.abs(p.vy);if(p.x<.01||p.x>.99)p.vx*=-1;p.vy+=rnd(-.05,.05)}
+   c.fillStyle=p.down?"#fff":"rgba(180,230,255,.9)";c.font="800 11px Inter";c.fillText("H⁺",p.x*w,p.y)});
+  protons=protons.filter(p=>!p.gone);
+  // O2 molecules in matrix
+  const nO=Math.round(mitoState.o2*1.6);while(o2m.filter(o=>!o.go).length<nO)o2m.push({x:rnd(.3,.75)*w,y:rnd(250,400),vx:rnd(-.5,.5),vy:rnd(-.5,.5)});
+  let cnt=0;o2m=o2m.filter(o=>{if(o.go)return true;cnt++;return cnt<=nO});
+  o2m.forEach(o=>{if(o.go){o.x=lerp(o.x,X(C.IV),.1);o.y=lerp(o.y,205,.1);if(Math.abs(o.y-205)<3)o.gone=true}else{o.x+=o.vx;o.y+=o.vy;if(o.x<.25*w||o.x>.78*w)o.vx*=-1;if(o.y<235||o.y>h-20)o.vy*=-1}o2(o.x,o.y,.9)});o2m=o2m.filter(o=>!o.gone);
+  waters.forEach(wa=>{wa.y+=.6;wa.x+=.3;wa.a-=.008;water(wa.x,wa.y,Math.max(0,wa.a))});waters=waters.filter(w=>w.a>0);
+  atps.forEach(a=>{a.x+=a.vx;a.y+=a.vy;a.a-=.006;c.globalAlpha=Math.max(0,a.a);const gl=c.createRadialGradient(a.x,a.y,0,a.x,a.y,20);gl.addColorStop(0,"rgba(255,201,74,.7)");gl.addColorStop(1,"rgba(255,201,74,0)");c.fillStyle=gl;c.beginPath();c.arc(a.x,a.y,20,0,7);c.fill();c.fillStyle="#ffe8a3";c.font="900 14px Inter";c.fillText("ATP",a.x,a.y+5);c.globalAlpha=1});atps=atps.filter(a=>a.a>0);
+  // labels
+  c.textAlign="center";c.font="700 11px Inter";c.fillStyle="#ffb3bd";c.fillText("O₂ + 4e⁻ + 4H⁺ → 2H₂O",X(C.IV),235);
+  if(queue>4){c.fillStyle=`rgba(255,77,98,${.6+Math.sin(t/200)*.3})`;c.font=`900 ${w<600?11:14}px Inter`;c.fillText("⛔ ELECTRON JAM: no O₂ to accept electrons",w*.4,mB+125)}
+  c.fillStyle="rgba(255,255,255,.7)";c.font="700 11px Inter";c.fillText(`H⁺ gradient: ${protons.length>40?"steep":protons.length>18?"moderate":"collapsing"}`,X(C.syn),24);
+  c.textAlign="left";
+ })(0);
+})();
+
+/* ============ CH6 QUIZ ============ */
+const QZ=[
+ {q:"Why does warm water hold less dissolved O₂ than cold water?",o:["Warm water has fewer water molecules in it","Gas molecules have more kinetic energy and escape from the liquid more easily","Heat breaks O₂ molecules apart into single O atoms","Warm water is denser, so it squeezes the gas out"],a:1,e:"Gas solubility goes <b>down</b> as temperature goes up. Faster-moving O₂ molecules escape the weak attractions holding them among water molecules and leave through the surface."},
+ {q:"During a heat wave, what happens to a fish's need for O₂?",o:["It goes down, because fish are cold-blooded and slow down in heat","It stays the same","It goes up, because warmer body temperature speeds up metabolism","It goes to zero during the day"],a:2,e:"Fish are ectotherms, so their body temperature matches the water. Warmer water speeds up their enzymes and metabolism (about 2× per 10 °C), so they need <b>more</b> O₂ just as the water can hold <b>less</b>. They get squeezed from both sides."},
+ {q:"In the simulator, when is dissolved O₂ usually at its lowest?",o:["At noon, when the sun is hottest","Just before dawn","At sunset","It's constant all day"],a:1,e:"Photosynthesis stops at night, but fish, plants and decomposers keep respiring. O₂ falls all night and hits its low point <b>just before sunrise</b>. That's why fish kills are usually discovered in the early morning."},
+ {q:"What specific job does O₂ do inside a fish's cells?",o:["It is the final electron acceptor at the end of the electron transport chain","It's broken down in glycolysis to release energy","It becomes part of the glucose molecule","It stores energy in its bonds, like ATP does"],a:0,e:"O₂ takes electrons at Complex IV and combines with H⁺ to form H₂O. Without it, electrons back up, the H⁺ gradient collapses and ATP synthase stops making ATP."},
+ {q:"If a fish cell runs out of O₂, how much ATP does it get from each glucose?",o:["About 32 (no change)","About 16","About 2, from glycolysis alone","None at all"],a:2,e:"Without O₂ only glycolysis can run, which nets <b>2 ATP</b> per glucose and builds up lactate. That's roughly 16× less energy, not enough to keep the heart, brain and gill pumps working."},
+ {q:"DISRUPTOR: Dead algae flood a warm pond. Why does this kill the fish?",o:["The dead algae are poisonous to fish","Decomposer bacteria multiply and use huge amounts of O₂ for their own cellular respiration","The dead algae block sunlight, which makes the water colder","Decomposers make O₂, which the fish breathe in too fast"],a:1,e:"Decomposers are aerobic organisms that respire just like fish. A food surge lets them multiply, and their O₂ demand (biological oxygen demand) jumps. In warm water, which starts with less O₂ and speeds up their metabolism, the oxygen budget crashes."},
+ {q:"Which action would BEST help fish survive a heat wave?",o:["Add more fish food to the pond","Add fertilizer so more algae grows","Run an aerator at night and keep grass clippings and runoff out of the pond","Drain some water so the pond warms up faster"],a:2,e:"Aerating adds O₂ income when there's no photosynthesis, and keeping out organic waste limits decomposer O₂ spending. Extra food and fertilizer both end up feeding decomposers."}
+];
+const ans={},solved={};
+$("#quiz").innerHTML=QZ.map((q,i)=>`<div class="card q reveal" data-i="${i}"><h4><span class="qn">${i+1}</span>${q.q}</h4><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="l">${"ABCD"[j]}</span><span>${o}</span></button>`).join("")}</div><div class="fb"></div></div>`).join("");
+$$("#quiz .q").forEach(el=>{io.observe(el);const i=+el.dataset.i,q=QZ[i];el.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{if(solved[i])return;const j=+b.dataset.j;el.querySelectorAll(".opt").forEach(x=>x.classList.remove("wrong","correct","sel"));const ok=j===q.a;b.classList.add(ok?"correct":"wrong");if(ans[i]===undefined)ans[i]=j;if(ok)solved[i]=true;const fb=el.querySelector(".fb");fb.className="fb show "+(ok?"y":"n");fb.innerHTML=(ok?"✅ <b>Correct!</b> ":"🤔 <b>Not quite.</b> Try again. ")+(ok?q.e:"<span style='color:var(--muted)'>Hint: think about it in terms of molecules and energy.</span>");if(ok)el.querySelectorAll(".opt")[q.a].animate([{transform:"scale(1)"},{transform:"scale(1.03)"},{transform:"scale(1)"}],{duration:350});updScore()}))});
+function updScore(){const firstTry=Object.entries(ans).filter(([i,v])=>v===QZ[i].a).length;$("#scoreV").textContent=`${firstTry} / ${QZ.length}`;$("#scoreBar").style.width=(firstTry/QZ.length*100)+"%";if(firstTry===QZ.length){confetti(200);toast("🎉 All 7 correct!")}checkCert()}
+function renderRevisit(){const r=$("#revisit");if(!prediction){r.innerHTML=`<h3 style="font-size:22px">🔁 Revisit your prediction</h3><p style="color:var(--muted);margin-top:6px">You didn't make a prediction in Chapter 1. <a href="#ch1" style="color:var(--cyan)">Go back and make one.</a></p>`;return}
+ const right=prediction==="C";r.innerHTML=`<h3 style="font-size:22px">🔁 Revisit your prediction</h3><p style="margin-top:8px">You predicted <b>${prediction}</b>: “${PRED.find(p=>p[0]===prediction)[1]}” (${$("#conf").value}% confident).</p><p style="margin-top:8px;color:${right?"var(--good)":"var(--warn)"}">${right?"✅ <b>Your prediction holds up.</b> Now you can explain the full mechanism behind it.":"🔄 <b>The evidence points to C.</b> The water never got hot enough to “cook” the fish. 33 °C is bath temperature. The fish ran short of <b>oxygen</b>, the final electron acceptor their cells need to make ATP."}</p>`}
+renderRevisit();
+// CER
+const WORDS=["dissolved oxygen","solubility","kinetic energy","cellular respiration","decomposers","final electron acceptor","electron transport chain","ATP synthase","ATP","glycolysis","anaerobic","lactate","metabolic rate","photosynthesis","before dawn","O₂ demand","O₂ supply"];
+let lastTA=$("#cerC");["#cerC","#cerE","#cerR"].forEach(s=>$(s).addEventListener("focus",e=>lastTA=e.target));
+$("#wordChips").innerHTML=`<span style="font-size:12px;color:var(--muted);align-self:center;margin-right:4px">Word bank:</span>`+WORDS.map(w=>`<button>${w}</button>`).join("");
+$$("#wordChips button").forEach(b=>b.addEventListener("click",()=>{const ta=lastTA,s=ta.selectionStart??ta.value.length;const ins=(s&&ta.value[s-1]!==" "?" ":"")+b.textContent+" ";ta.value=ta.value.slice(0,s)+ins+ta.value.slice(s);ta.focus();ta.selectionStart=ta.selectionEnd=s+ins.length;checkCert()}));
+$("#insData").addEventListener("click",()=>{const H=S.hist;const minDO=H.length?Math.min(...H.map(p=>p.DO)):S.DO;const dead=fish.filter(f=>!f.alive).length;
+ const txt=`In my simulation at ${S.T} °C, the water could hold at most ${Dsat(S.T).toFixed(1)} mg/L of O₂, compared with ${Dsat(10).toFixed(1)} mg/L at 10 °C. The lowest dissolved O₂ I recorded was ${minDO.toFixed(1)} mg/L${S.surgeCount?`, after I triggered a decomposer surge`:""}, and ${dead} of ${fish.length} fish died. When O₂ was ${minDO.toFixed(1)} mg/L, each fish cell could make only about ${atpYield(minDO)} ATP per glucose instead of 32.`;
+ const ta=$("#cerE");ta.value=(ta.value?ta.value.trim()+" ":"")+txt;ta.focus();checkCert()});
+$("#copyCer").addEventListener("click",()=>{const t=`CLAIM: ${$("#cerC").value}\n\nEVIDENCE: ${$("#cerE").value}\n\nREASONING: ${$("#cerR").value}`;const done=()=>{$("#copyMsg").textContent="✓ Copied! Paste it into your assignment.";setTimeout(()=>$("#copyMsg").textContent="",3500)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done));else fallbackCopy(t,done)});
+function fallbackCopy(t,done){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){$("#copyMsg").textContent="Select the text and press Ctrl/Cmd+C to copy."}ta.remove()}
+["#cerC","#cerE","#cerR"].forEach(s=>$(s).addEventListener("input",checkCert));
+let certShown=false;
+function checkCert(){const q=Object.entries(ans).filter(([i,v])=>v===QZ[i].a).length;const m=Object.keys(mDone).length;const cer=["#cerC","#cerE","#cerR"].every(s=>$(s).value.trim().length>25);
+ if(!certShown&&q>=6&&m>=3&&cer){certShown=true;const ce=$("#cert");ce.classList.add("show");$("#certStamp").textContent=`Quiz ${q}/7 · Missions ${m}/4 · ${new Date().toLocaleDateString()}`;confetti(260);toast("🏅 You've earned your Pond Detective certificate!");setTimeout(()=>ce.scrollIntoView({behavior:"smooth",block:"center"}),500)}
+ if(certShown)$("#certStamp").textContent=`Quiz ${q}/7 · Missions ${m}/4 · ${new Date().toLocaleDateString()}`}
+const certHint=document.createElement("p");certHint.className="reveal";certHint.style.cssText="margin-top:22px;color:var(--muted);font-size:14px;text-align:center";certHint.innerHTML="🏅 <b>Earn your certificate:</b> get 6 or more quiz questions right on the first try, complete 3 or more simulator missions, and write all three parts of your CER.";$("#cert").before(certHint);io.observe(certHint);
+})();
+</script>
+</body>
+</html>

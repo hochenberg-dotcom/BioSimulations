@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Size Limit · SA:V Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a18;--bg2:#0b1226;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.17);
+  --text:#eef1ff;--muted:#a3adcf;--dim:#6f7aa0;
+  --teal:#2ee6c5;--pink:#ff4fa3;--amber:#ffc24b;--violet:#9a8bff;--red:#ff5d6c;--green:#3ddc84;--blue:#4fb3ff;
+  --r:18px;
+  --fh:'Space Grotesk',system-ui,-apple-system,Segoe UI,sans-serif;
+  --fb:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+  --fm:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--fb);font-size:16px;line-height:1.6;
+  background-image:
+    radial-gradient(900px 600px at 8% -5%,rgba(46,230,197,.13),transparent 60%),
+    radial-gradient(800px 600px at 105% 10%,rgba(255,79,163,.12),transparent 60%),
+    radial-gradient(900px 700px at 50% 120%,rgba(154,139,255,.13),transparent 60%);
+  background-attachment:fixed;min-height:100vh;overflow-x:hidden;
+}
+.bg-cells{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-cells span{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.06);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.05),transparent 60%);animation:drift 30s ease-in-out infinite alternate}
+.bg-cells span::after{content:"";position:absolute;width:26%;height:26%;left:40%;top:36%;border-radius:50%;background:rgba(154,139,255,.08)}
+@keyframes drift{to{transform:translate(40px,-60px) scale(1.08)}}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 20px 60px}
+h1,h2,h3,h4{font-family:var(--fh);margin:0;letter-spacing:-.01em;line-height:1.15}
+p{margin:0 0 .8em}
+b,strong{color:#fff}
+.mono{font-family:var(--fm)}
+.grad{background:linear-gradient(92deg,var(--teal),var(--blue) 45%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad2{background:linear-gradient(92deg,var(--amber),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* header */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;flex:none}
+.brand h1{font-size:22px}
+.brand small{display:block;color:var(--muted);font-size:13px;font-family:var(--fb);font-weight:500;letter-spacing:0}
+.progress{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.xp{min-width:170px}
+.xp-top{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.xp-bar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:5px}
+.xp-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--violet),var(--pink));border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.badges{display:flex;gap:6px}
+.badge{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:1px dashed var(--line2);color:var(--dim);position:relative;cursor:help;transition:.3s}
+.badge.on{border:1px solid transparent;color:#071022;background:var(--c);box-shadow:0 0 18px -2px var(--c)}
+.badge .tip{position:absolute;top:42px;right:-10px;width:190px;background:#111a35;border:1px solid var(--line2);padding:8px 10px;border-radius:10px;font-size:12px;color:var(--text);opacity:0;pointer-events:none;transform:translateY(-4px);transition:.2s;z-index:50;line-height:1.4}
+.badge .tip b{display:block;font-family:var(--fh)}
+.badge:hover .tip{opacity:1;transform:none}
+.nb-btn{background:var(--panel2);border:1px solid var(--line2);color:var(--text);padding:8px 14px;border-radius:12px;font-weight:600;font-size:13px;cursor:pointer;font-family:var(--fb);display:flex;gap:8px;align-items:center}
+.nb-btn:hover{border-color:var(--teal)}
+
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;margin:0 -10px 26px;background:rgba(6,10,24,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);border-radius:0 0 18px 18px}
+.tab-btn{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);transition:.25s;position:relative;overflow:hidden}
+.tab-btn:hover{border-color:var(--line2);background:var(--panel2)}
+.tab-btn .num{font-family:var(--fm);font-size:12px;color:var(--dim);font-weight:700}
+.tab-btn .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);flex:none;transition:.25s}
+.tab-btn .ico svg{width:20px;height:20px}
+.tab-btn .t1{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;display:block}
+.tab-btn .t2{font-family:var(--fh);font-weight:600;font-size:15px;display:block;line-height:1.2}
+.tab-btn.active{border-color:transparent;background:linear-gradient(135deg,rgba(46,230,197,.18),rgba(154,139,255,.16));box-shadow:inset 0 0 0 1px rgba(46,230,197,.5),0 10px 30px -12px rgba(46,230,197,.5)}
+.tab-btn.active .ico{background:var(--teal);color:#06221c}
+.tab-btn:focus-visible{outline:2px solid var(--teal)}
+.tab-panel{display:none;animation:fadeUp .5s cubic-bezier(.2,.8,.2,1)}
+.tab-panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* hero */
+.hero{padding:18px 0 26px}
+.kicker{display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);background:rgba(46,230,197,.09);border:1px solid rgba(46,230,197,.25);padding:6px 12px;border-radius:99px;margin-bottom:16px}
+.kicker.pink{color:var(--pink);background:rgba(255,79,163,.09);border-color:rgba(255,79,163,.28)}
+.kicker.amber{color:var(--amber);background:rgba(255,194,75,.09);border-color:rgba(255,194,75,.28)}
+.kicker.violet{color:var(--violet);background:rgba(154,139,255,.1);border-color:rgba(154,139,255,.3)}
+.hero h2{font-size:clamp(32px,5vw,54px);font-weight:700;max-width:900px}
+.lead{font-size:clamp(16px,1.6vw,19px);color:var(--muted);max-width:820px;margin-top:16px}
+.lead b{color:var(--text)}
+
+/* cards */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:var(--r);padding:24px;margin-bottom:22px;position:relative}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.card-head h3{font-size:22px}
+.card-head p{color:var(--muted);margin:4px 0 0;font-size:14.5px;max-width:640px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:6px;display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.split{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:start}
+@media(max-width:900px){.grid2,.split,.grid3{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}nav.tabs{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -20px 22px;border-radius:0;padding:8px 12px}.tab-btn{flex:none;padding:8px 12px}.tab-btn .t1{font-size:10px}.tab-btn .t2{white-space:nowrap;font-size:14px}.tab-btn .ico{width:28px;height:28px}}
+@media(max-width:520px){.grid4{grid-template-columns:1fr}.tab-btn .ico{display:none}.wrap{padding:0 14px 50px}.card{padding:18px}}
+
+/* duo */
+.duo{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;margin-top:26px;align-items:stretch;max-width:900px}
+.duo-card{padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.duo-card h4{font-size:18px;margin:8px 0 4px}
+.duo-card p{color:var(--muted);font-size:14.5px;margin:0}
+.duo-card.teal{box-shadow:inset 3px 0 0 var(--teal)}
+.duo-card.pink{box-shadow:inset 3px 0 0 var(--pink)}
+.duo-card .tag{font-family:var(--fm);font-size:12px;font-weight:700}
+.duo-vs{display:grid;place-items:center;font-family:var(--fh);font-weight:700;color:var(--dim);font-size:22px}
+@media(max-width:700px){.duo{grid-template-columns:1fr}.duo-vs{display:none}}
+
+/* controls */
+.seg{display:inline-flex;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{all:unset;cursor:pointer;padding:7px 14px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--muted);transition:.2s}
+.seg button.on{background:var(--text);color:#0a1024}
+.seg button:focus-visible{outline:2px solid var(--teal)}
+.ctl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--muted);font-weight:600;margin:14px 0 8px}
+.ctl b{font-family:var(--fm);font-size:18px;color:var(--text)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--acc,var(--teal)) var(--p,50%),rgba(255,255,255,.12) var(--p,50%));outline:none;cursor:pointer;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--acc,var(--teal));box-shadow:0 0 0 6px rgba(46,230,197,.15),0 4px 12px rgba(0,0,0,.4);transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--acc,var(--teal))}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:700;font-size:14.5px;background:linear-gradient(135deg,var(--teal),#1fc3e0);color:#04201b;box-shadow:0 8px 24px -10px rgba(46,230,197,.7);transition:transform .15s,box-shadow .2s,opacity .2s;text-align:center}
+.btn:hover{transform:translateY(-1px);box-shadow:0 12px 28px -10px rgba(46,230,197,.9)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.btn.ghost{background:var(--panel2);color:var(--text);box-shadow:none;border:1px solid var(--line2)}
+.btn.ghost:hover{border-color:var(--teal)}
+.btn.pink{background:linear-gradient(135deg,var(--pink),#ff7a59);color:#2a0717;box-shadow:0 8px 24px -10px rgba(255,79,163,.7)}
+.btn.small{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{all:unset;cursor:pointer;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid var(--line2);color:var(--muted);transition:.2s;background:rgba(255,255,255,.03)}
+.chip:hover{color:var(--text);border-color:var(--teal)}
+.chip.on{background:var(--teal);color:#05211b;border-color:var(--teal)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat .k{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.stat .v{font-family:var(--fm);font-size:24px;font-weight:700;margin-top:2px;white-space:nowrap}
+.stat .u{font-size:12px;color:var(--dim);font-family:var(--fm)}
+.stat.hl{background:linear-gradient(135deg,rgba(46,230,197,.15),rgba(79,179,255,.08));border-color:rgba(46,230,197,.4)}
+.stat.hl .v{color:var(--teal)}
+.meter{height:12px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;position:relative}
+.meter-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--amber),var(--green));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.meter-lbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);margin-top:5px;font-weight:600}
+.insight{margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(154,139,255,.08);border:1px solid rgba(154,139,255,.25);font-size:14.5px;color:#dcd8ff;display:flex;gap:12px}
+.insight .ii{font-size:18px;line-height:1.3}
+.insight.amber{background:rgba(255,194,75,.08);border-color:rgba(255,194,75,.3);color:#ffe9bd}
+.insight.teal{background:rgba(46,230,197,.07);border-color:rgba(46,230,197,.3);color:#c8fff3}
+.formula{font-family:var(--fm);font-size:13.5px;color:var(--muted);background:rgba(0,0,0,.25);border-radius:10px;padding:10px 12px;margin:10px 0 0;border:1px solid var(--line)}
+.formula em{color:var(--teal);font-style:normal}
+
+.stage{background:radial-gradient(circle at 50% 45%,rgba(46,230,197,.08),transparent 65%),rgba(0,0,0,.22);border:1px solid var(--line);border-radius:16px;position:relative;overflow:hidden}
+.stage svg,.stage canvas{display:block;width:100%;height:auto}
+.stage-note{position:absolute;left:14px;bottom:12px;font-size:12px;color:var(--dim);font-family:var(--fm)}
+.stage-tl{position:absolute;left:14px;top:12px;font-size:12px;color:var(--muted);font-weight:600}
+svg text{font-family:var(--fb)}
+.gl{stroke:rgba(255,255,255,.07)}
+.ax{stroke:rgba(255,255,255,.3)}
+.tk{fill:#8790b5;font-size:11px;font-family:var(--fm)}
+.al{fill:#a3adcf;font-size:12px;font-weight:600}
+
+/* concept cards */
+.ccard{padding:20px;border-radius:16px;background:var(--panel);border:1px solid var(--line);transition:.25s}
+.ccard:hover{transform:translateY(-3px);border-color:var(--line2)}
+.ccard .n{font-family:var(--fm);font-size:12px;font-weight:700;color:var(--c,var(--teal))}
+.ccard h4{font-size:17px;margin:8px 0 6px}
+.ccard p{font-size:14px;color:var(--muted);margin:0}
+.ccard .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c,var(--teal)) 15%,transparent);margin-bottom:10px}
+
+.fsheet{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.fs{padding:14px;border-radius:14px;border:1px dashed var(--line2);text-align:center}
+.fs h5{margin:6px 0 6px;font-family:var(--fh);font-size:14px}
+.fs div{font-family:var(--fm);font-size:12.5px;color:var(--muted);line-height:1.7}
+.fs svg{height:46px}
+@media(max-width:800px){.fsheet{grid-template-columns:1fr 1fr}}
+
+/* scaling */
+.scale-out{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.so{border-radius:14px;padding:14px;text-align:center;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.so .big{font-family:var(--fm);font-size:30px;font-weight:700}
+.so .lbl{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.bars{display:flex;gap:18px;align-items:flex-end;height:150px;margin-top:16px;padding:0 10px;border-bottom:1px solid var(--line2)}
+.bar{flex:1;border-radius:10px 10px 0 0;position:relative;transition:height .6s cubic-bezier(.2,.8,.2,1);min-height:3px}
+.bar span{position:absolute;top:-22px;left:0;right:0;text-align:center;font-family:var(--fm);font-size:12px;font-weight:700}
+.bar-lbls{display:flex;gap:18px;padding:6px 10px 0}
+.bar-lbls div{flex:1;text-align:center;font-size:12px;color:var(--muted);font-weight:600}
+
+/* quiz */
+.quiz-q{padding:18px;border-radius:16px;background:rgba(0,0,0,.18);border:1px solid var(--line);margin-bottom:14px}
+.quiz-q .qn{font-family:var(--fm);font-size:12px;color:var(--teal);font-weight:700}
+.quiz-q h4{font-family:var(--fb);font-size:16px;font-weight:600;margin:6px 0 12px;line-height:1.45}
+.opts{display:grid;gap:8px}
+.opt{all:unset;cursor:pointer;padding:11px 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font-size:14.5px;display:flex;gap:12px;align-items:flex-start;transition:.2s}
+.opt:hover{border-color:var(--teal);background:rgba(46,230,197,.06)}
+.opt .L{font-family:var(--fm);font-weight:700;color:var(--dim);flex:none;width:18px}
+.opt.right{border-color:var(--green);background:rgba(61,220,132,.12)}
+.opt.right .L{color:var(--green)}
+.opt.wrong{border-color:var(--red);background:rgba(255,93,108,.1);animation:shake .4s}
+.opt.wrong .L{color:var(--red)}
+.opt:focus-visible{outline:2px solid var(--teal)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.explain{margin-top:12px;font-size:14px;padding:12px 14px;border-radius:12px;display:none;line-height:1.55}
+.explain.show{display:block;animation:fadeUp .35s}
+.explain.good{background:rgba(61,220,132,.09);border:1px solid rgba(61,220,132,.3);color:#cdf7df}
+.explain.bad{background:rgba(255,93,108,.08);border:1px solid rgba(255,93,108,.3);color:#ffd5da}
+.score{font-family:var(--fh);font-size:15px;font-weight:600;padding:12px 16px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2);display:inline-flex;gap:10px;align-items:center}
+
+/* phenomenon */
+.phen-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center;padding:18px 0 26px}
+@media(max-width:900px){.phen-hero{grid-template-columns:1fr}}
+.phen-art{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,#0b1d2e,#071019);position:relative}
+.phen-art svg{display:block;width:100%;height:auto}
+.factrow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 24px}
+.fact{padding:16px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.fact .big{font-family:var(--fh);font-size:28px;font-weight:700}
+.fact p{font-size:13.5px;color:var(--muted);margin:2px 0 0}
+@media(max-width:800px){.factrow{grid-template-columns:1fr 1fr}}
+.dq{padding:26px 28px;border-radius:20px;background:linear-gradient(135deg,rgba(255,79,163,.16),rgba(154,139,255,.14));border:1px solid rgba(255,79,163,.35);margin-bottom:22px;position:relative;overflow:hidden}
+.dq .eyebrow{color:#ffb3d6}
+.dq h3{font-size:clamp(20px,2.6vw,28px);max-width:900px}
+.timebar{position:relative;height:16px;border-radius:99px;background:linear-gradient(90deg,#1ad3b0,#4fb3ff 30%,#9a8bff 55%,#ff4fa3 80%,#ff5d6c);margin:34px 0 46px}
+.timebar .mk{position:absolute;top:-8px;bottom:-8px;width:2px;background:rgba(255,255,255,.5)}
+.timebar .mk span{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap;font-weight:600}
+.timebar .pin{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;border:5px solid #0a1024;box-shadow:0 0 0 3px #fff,0 0 22px rgba(255,255,255,.7);transition:left .4s cubic-bezier(.2,.8,.2,1)}
+.timebar .pin::after{content:attr(data-t);position:absolute;bottom:30px;left:50%;transform:translateX(-50%);background:#fff;color:#0a1024;font-family:var(--fm);font-weight:700;font-size:12px;padding:3px 8px;border-radius:8px;white-space:nowrap}
+.bigtime{font-family:var(--fh);font-size:clamp(30px,4vw,44px);font-weight:700}
+textarea{width:100%;min-height:96px;resize:vertical;background:rgba(0,0,0,.28);border:1px solid var(--line2);border-radius:12px;color:var(--text);padding:12px 14px;font-family:var(--fb);font-size:14.5px;line-height:1.5}
+textarea:focus,input[type=number]:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(46,230,197,.15)}
+.saved{font-size:12px;color:var(--dim);margin-top:4px;height:16px}
+.pred{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.pred{grid-template-columns:1fr}}
+.pcard{all:unset;cursor:pointer;padding:16px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.03);transition:.2s;display:flex;gap:12px;align-items:flex-start;font-size:14.5px}
+.pcard .L{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.07);font-family:var(--fm);font-weight:700;flex:none}
+.pcard:hover{border-color:var(--pink)}
+.pcard.on{border-color:var(--pink);background:rgba(255,79,163,.1);box-shadow:0 0 0 1px var(--pink)}
+.pcard.on .L{background:var(--pink);color:#2a0717}
+.pcard.locked{cursor:default}
+.pcard:focus-visible{outline:2px solid var(--pink)}
+.lockmsg{display:none;margin-top:14px}
+.lockmsg.show{display:flex}
+
+/* lab */
+.lab-sel{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.lab-sel label{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--muted)}
+select,input[type=number]{background:rgba(0,0,0,.3);border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:7px 10px;font-family:var(--fm);font-size:14px}
+select{cursor:pointer}
+.timer{font-family:var(--fm);font-size:28px;font-weight:700}
+.dtable{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:14px}
+.dtable th{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;padding:0 8px;font-weight:700}
+.dtable td{padding:8px;background:rgba(255,255,255,.035);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dtable td:first-child{white-space:nowrap;border-left:1px solid var(--line);border-radius:12px 0 0 12px}
+.dtable td:last-child{border-right:1px solid var(--line);border-radius:0 12px 12px 0}
+.dtable input{width:100%;max-width:110px}
+.dtable input.ok{border-color:var(--green);background:rgba(61,220,132,.12)}
+.dtable input.no{border-color:var(--red);background:rgba(255,93,108,.1)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.tablewrap{overflow-x:auto}
+.ans{display:none;margin-top:8px;font-size:14px;color:#cdf7df;background:rgba(61,220,132,.08);border:1px solid rgba(61,220,132,.25);border-radius:12px;padding:12px 14px}
+.ans.show{display:block;animation:fadeUp .3s}
+.aq{padding:14px 0;border-bottom:1px solid var(--line)}
+.aq:last-child{border:0}
+.aq p{margin:0 0 8px;font-weight:500}
+
+/* apply sub nav */
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.sub-btn{all:unset;cursor:pointer;padding:9px 16px;border-radius:99px;border:1px solid var(--line2);font-weight:600;font-size:14px;color:var(--muted);transition:.2s;display:flex;gap:8px;align-items:center}
+.sub-btn:hover{color:var(--text)}
+.sub-btn.on{background:var(--text);color:#0a1024;border-color:var(--text)}
+.sub-btn:focus-visible{outline:2px solid var(--teal)}
+.sub-panel{display:none}
+.sub-panel.on{display:block;animation:fadeUp .4s}
+.mission{display:flex;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);margin-bottom:10px;align-items:flex-start;transition:.3s}
+.mission .ck{width:26px;height:26px;border-radius:8px;border:2px solid var(--line2);flex:none;display:grid;place-items:center;font-size:14px;color:transparent;transition:.3s}
+.mission.done{border-color:rgba(61,220,132,.45);background:rgba(61,220,132,.08)}
+.mission.done .ck{background:var(--green);border-color:var(--green);color:#052514}
+.mission h5{margin:0;font-family:var(--fh);font-size:15px}
+.mission p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.status{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;font-weight:700;font-size:13px}
+.status.ok{background:rgba(61,220,132,.15);color:var(--green)}
+.status.warn{background:rgba(255,194,75,.15);color:var(--amber)}
+.status.bad{background:rgba(255,93,108,.15);color:var(--red)}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+
+/* heat */
+.animal-stage{position:relative;height:300px;display:grid;place-items:center;border-radius:16px;background:radial-gradient(circle at 50% 55%,rgba(255,194,75,.06),transparent 60%),rgba(0,0,0,.22);border:1px solid var(--line);overflow:hidden}
+.ring{position:absolute;left:50%;top:50%;border-radius:50%;border:2px solid var(--pink);transform:translate(-50%,-50%) scale(.6);opacity:0;animation:ring 2.4s ease-out infinite}
+@keyframes ring{0%{transform:translate(-50%,-50%) scale(.55);opacity:var(--o,.7)}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+.animal{position:relative;z-index:2;transition:font-size .5s cubic-bezier(.2,.8,.2,1);line-height:1;filter:drop-shadow(0 10px 20px rgba(0,0,0,.5))}
+.animal-name{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-family:var(--fh);font-weight:600;font-size:18px}
+
+/* flip cards */
+.flipgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:1000px){.flipgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.flipgrid{grid-template-columns:1fr}}
+.flip{perspective:1000px;height:290px;cursor:pointer}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;border:1px solid var(--line);padding:18px;display:flex;flex-direction:column}
+.front{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+.front svg{width:100%;height:150px;margin:auto 0}
+.front h4{font-size:17px}
+.front .hint{font-size:12px;color:var(--dim);font-weight:600;margin-top:4px}
+.back{transform:rotateY(180deg);background:linear-gradient(160deg,rgba(46,230,197,.14),rgba(154,139,255,.1));border-color:rgba(46,230,197,.35);font-size:13.5px;color:#dff;overflow:auto}
+.back h4{font-size:16px;margin-bottom:6px}
+.back .trick{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(0,0,0,.3);padding:4px 8px;border-radius:6px;color:var(--teal);margin-bottom:8px}
+.flip:focus-visible{outline:2px solid var(--teal);border-radius:18px}
+
+.reveal{display:none}
+.reveal.show{display:block;animation:fadeUp .5s}
+.recap{padding:16px 18px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.04);margin-bottom:16px;font-size:14.5px}
+.next-row{display:flex;justify-content:flex-end;margin-top:8px}
+
+/* modal / toast */
+.modal{position:fixed;inset:0;background:rgba(3,6,15,.75);backdrop-filter:blur(6px);display:none;place-items:center;z-index:100;padding:20px}
+.modal.show{display:grid}
+.modal-box{width:min(720px,100%);max-height:90vh;overflow:auto;background:#0d1530;border:1px solid var(--line2);border-radius:20px;padding:24px}
+.modal-box textarea{min-height:320px;font-family:var(--fm);font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);z-index:120;background:#101a38;border:1px solid var(--line2);padding:12px 18px 12px 12px;border-radius:16px;display:flex;gap:12px;align-items:center;box-shadow:0 20px 50px -10px rgba(0,0,0,.7);transition:transform .5s cubic-bezier(.2,1.4,.4,1);max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(-50%,0)}
+.toast .tb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#071022;flex:none}
+.toast small{display:block;color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.toast b{font-family:var(--fh);font-size:16px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:110;width:100%;height:100%}
+footer{color:var(--dim);font-size:13px;text-align:center;padding:30px 0 10px;border-top:1px solid var(--line);margin-top:30px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:8px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="bg-cells" aria-hidden="true">
+  <span style="width:240px;height:240px;left:-60px;top:30%"></span>
+  <span style="width:140px;height:140px;right:6%;top:12%;animation-duration:24s"></span>
+  <span style="width:320px;height:320px;right:-110px;top:60%;animation-duration:36s"></span>
+  <span style="width:90px;height:90px;left:40%;top:85%;animation-duration:20s"></span>
+</div>
+
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c5"/><stop offset="1" stop-color="#ff4fa3"/></linearGradient></defs>
+      <circle cx="24" cy="24" r="21" fill="none" stroke="url(#lg)" stroke-width="3"/>
+      <path d="M24 13 L33 18 L33 29 L24 34 L15 29 L15 18 Z" fill="rgba(46,230,197,.18)" stroke="#2ee6c5" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M15 18 L24 23 L33 18 M24 23 L24 34" fill="none" stroke="#2ee6c5" stroke-width="1.8"/>
+    </svg>
+    <div><h1>The Size Limit</h1><small>An AP Biology investigation of surface area-to-volume ratio</small></div>
+  </div>
+  <div class="progress">
+    <div class="xp"><div class="xp-top"><span>Lab progress</span><span id="xpTxt">0 / 6</span></div><div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div></div>
+    <div class="badges" id="badges"></div>
+    <button class="nb-btn" id="nbBtn" title="Open your lab notebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 8h8M8 12h6"/></svg>My Notebook</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" data-tab="concept" role="tab">
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span>
+    <span><span class="t1"><span class="num">01</span> Concept</span><span class="t2">The Math of Small</span></span>
+  </button>
+  <button class="tab-btn" data-tab="phen" role="tab">
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
+    <span><span class="t1"><span class="num">02</span> Phenomenon</span><span class="t2">The Giant Bacterium</span></span>
+  </button>
+  <button class="tab-btn" data-tab="lab" role="tab">
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 10a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg></span>
+    <span><span class="t1"><span class="num">03</span> Basic Example</span><span class="t2">Agar Cube Lab</span></span>
+  </button>
+  <button class="tab-btn" data-tab="apply" role="tab">
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>
+    <span><span class="t1"><span class="num">04</span> Application</span><span class="t2">SA:V in the Living World</span></span>
+  </button>
+</nav>
+
+<!-- ======================= TAB 1: CONCEPT ======================= -->
+<section class="tab-panel active" id="tab-concept">
+  <div class="hero">
+    <span class="kicker">● Concept · AP Bio Topic 2.3 · Cell Size</span>
+    <h2>Why aren't cells <span class="grad">bigger?</span></h2>
+    <p class="lead">Every living cell runs a nonstop trade. Oxygen, glucose, and ions come <b>in</b>; CO₂, wastes, and heat go <b>out</b>. All of that traffic has to cross one border: the <b>plasma membrane</b>. Comparing how much border a cell has with how much inside it must supply gives you its <b>surface area-to-volume ratio (SA:V)</b>.</p>
+    <div class="duo">
+      <div class="duo-card teal">
+        <span class="tag" style="color:var(--teal)">SURFACE AREA · units²</span>
+        <h4>The supply line</h4>
+        <p>The membrane is the doorway. More area means more room for transport proteins and diffusion, so exchange is faster.</p>
+      </div>
+      <div class="duo-vs">÷</div>
+      <div class="duo-card pink">
+        <span class="tag" style="color:var(--pink)">VOLUME · units³</span>
+        <h4>The demand</h4>
+        <p>The cytoplasm is where metabolism happens. Every bit of volume uses up resources and produces waste.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div><span class="eyebrow">Interactive model</span><h3>Grow-a-Cell Explorer</h3><p>Drag the slider to grow the cell. Watch how surface area (supply) and volume (demand) change, and see which one wins.</p></div>
+      <div class="seg" id="shapeSeg"><button class="on" data-shape="cube">Cube</button><button data-shape="sphere">Sphere</button></div>
+    </div>
+    <div class="split">
+      <div class="stage"><svg id="cubeSvg" viewBox="0 0 400 360" role="img" aria-label="Model cell drawn to scale"></svg><div class="stage-tl" id="stageTL">Drawn to scale · 1 grid square = 1 unit²</div></div>
+      <div>
+        <div class="ctl"><span id="sizeLbl">Side length (s)</span><b id="sizeVal">2 units</b></div>
+        <input type="range" id="sizeR" min="1" max="10" step="1" value="2" aria-label="Cell size">
+        <div class="stats">
+          <div class="stat"><div class="k">Surface area</div><div class="v" id="saV">24</div><div class="u">units²</div></div>
+          <div class="stat"><div class="k">Volume</div><div class="v" id="vV">8</div><div class="u">units³</div></div>
+          <div class="stat hl"><div class="k">SA : V</div><div class="v" id="rV">3.00</div><div class="u">units⁻¹</div></div>
+        </div>
+        <div class="meter"><div class="meter-fill" id="ratioFill" style="width:50%"></div></div>
+        <div class="meter-lbl"><span>Supply crisis</span><span>Exchange efficiency</span><span>Plenty of supply</span></div>
+        <p class="formula" id="formulaTxt"></p>
+        <div class="insight" id="insight"><span class="ii">💡</span><span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <span class="eyebrow">Graph 1</span><h3 style="font-size:19px">Surface area vs. volume as the cell grows</h3>
+      <svg id="chart1" viewBox="0 0 420 250" style="width:100%;margin-top:10px"></svg>
+      <div class="legend"><span><i style="background:var(--teal)"></i>Surface area</span><span><i style="background:var(--pink)"></i>Volume</span></div>
+      <p style="color:var(--muted);font-size:14px;margin-top:10px">Volume grows with the <b>cube</b> of size, and surface area only with the <b>square</b>. Eventually demand outruns supply.</p>
+    </div>
+    <div class="card">
+      <span class="eyebrow">Graph 2</span><h3 style="font-size:19px">SA:V ratio vs. size</h3>
+      <svg id="chart2" viewBox="0 0 420 250" style="width:100%;margin-top:10px"></svg>
+      <div class="legend"><span><i style="background:var(--amber)"></i>SA:V (cube = 6/s · sphere = 3/r)</span></div>
+      <p style="color:var(--muted);font-size:14px;margin-top:10px">The ratio drops steeply at first and then levels off. Small cells get a big advantage.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><span class="eyebrow">The scaling law</span><h3>What happens when you multiply every length by <span class="grad2" id="kBig">2</span>?</h3><p>This rule works for any shape, whether cube, sphere, or cell. Try it.</p></div></div>
+    <div class="ctl"><span>Scale factor (k)</span><b id="kVal">×2</b></div>
+    <input type="range" id="kR" min="1" max="10" step="1" value="2" style="--acc:var(--amber)" aria-label="Scale factor">
+    <div class="grid2" style="margin-top:6px;align-items:end">
+      <div class="scale-out">
+        <div class="so"><div class="lbl">Length</div><div class="big" id="kL">×2</div></div>
+        <div class="so"><div class="lbl">Surface area</div><div class="big" style="color:var(--teal)" id="kSA">×4</div><div class="u mono" style="font-size:12px;color:var(--dim)">k²</div></div>
+        <div class="so"><div class="lbl">Volume</div><div class="big" style="color:var(--pink)" id="kV">×8</div><div class="u mono" style="font-size:12px;color:var(--dim)">k³</div></div>
+      </div>
+      <div>
+        <div class="bars"><div class="bar" id="b1" style="background:var(--muted)"><span>1×</span></div><div class="bar" id="b2" style="background:var(--teal)"><span></span></div><div class="bar" id="b3" style="background:var(--pink)"><span></span></div></div>
+        <div class="bar-lbls"><div>Original</div><div>New SA</div><div>New V</div></div>
+      </div>
+    </div>
+    <div class="insight amber"><span class="ii">⚡</span><span id="kMsg"></span></div>
+  </div>
+
+  <h3 style="font-size:24px;margin:34px 0 16px">Four big ideas</h3>
+  <div class="grid4">
+    <div class="ccard" style="--c:var(--teal)"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M2 12h4M18 12h4M12 2v4M12 18v4"/></svg></div><span class="n">01</span><h4>Exchange happens at the surface</h4><p>Every molecule that enters or leaves must cross the plasma membrane by diffusion, channels, or transport proteins.</p></div>
+    <div class="ccard" style="--c:var(--pink)"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff4fa3" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="10" r="1.5" fill="#ff4fa3"/><circle cx="15" cy="14" r="1.5" fill="#ff4fa3"/><circle cx="10" cy="16" r="1.5" fill="#ff4fa3"/></svg></div><span class="n">02</span><h4>Demand scales with volume</h4><p>More cytoplasm means more reactions, so the cell needs more O₂ and nutrients and makes more waste and heat.</p></div>
+    <div class="ccard" style="--c:var(--amber)"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffc24b" stroke-width="2"><path d="M3 5c4 0 6 14 18 14"/><path d="M17 19h4v-4"/></svg></div><span class="n">03</span><h4>Growth lowers SA:V</h4><p>As a cell grows, volume outpaces surface area. Diffusion distances get longer, and exchange can't keep up with demand.</p></div>
+    <div class="ccard" style="--c:var(--violet)"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9a8bff" stroke-width="2"><path d="M3 14c2-4 3 4 5 0s3 4 5 0 3 4 5 0 2 2 3 2"/><path d="M3 8h18"/></svg></div><span class="n">04</span><h4>Life finds workarounds</h4><p>Cells stay small, divide, flatten, stretch out, or fold their membranes (microvilli, cristae) to raise SA:V.</p></div>
+  </div>
+
+  <div class="card" style="margin-top:22px">
+    <div class="card-head"><div><span class="eyebrow">AP Biology formula sheet</span><h3>Your toolkit</h3></div></div>
+    <div class="fsheet">
+      <div class="fs"><svg viewBox="0 0 60 50"><path d="M30 5L52 16V36L30 47L8 36V16Z" fill="rgba(46,230,197,.15)" stroke="#2ee6c5" stroke-width="2"/><path d="M8 16L30 27L52 16M30 27V47" fill="none" stroke="#2ee6c5" stroke-width="2"/></svg><h5>Cube</h5><div>SA = 6s²<br>V = s³<br>SA:V = 6/s</div></div>
+      <div class="fs"><svg viewBox="0 0 60 50"><circle cx="30" cy="25" r="20" fill="rgba(255,79,163,.15)" stroke="#ff4fa3" stroke-width="2"/><ellipse cx="30" cy="25" rx="20" ry="6" fill="none" stroke="#ff4fa3" stroke-width="1.5" stroke-dasharray="3 3"/></svg><h5>Sphere</h5><div>SA = 4πr²<br>V = ⁴⁄₃πr³<br>SA:V = 3/r</div></div>
+      <div class="fs"><svg viewBox="0 0 60 50"><ellipse cx="30" cy="10" rx="13" ry="5" fill="rgba(255,194,75,.15)" stroke="#ffc24b" stroke-width="2"/><path d="M17 10V40A13 5 0 0 0 43 40V10" fill="rgba(255,194,75,.1)" stroke="#ffc24b" stroke-width="2"/></svg><h5>Cylinder</h5><div>SA = 2πrh + 2πr²<br>V = πr²h</div></div>
+      <div class="fs"><svg viewBox="0 0 60 50"><path d="M12 14H44L52 8H20Z" fill="rgba(154,139,255,.2)" stroke="#9a8bff" stroke-width="2" stroke-linejoin="round"/><path d="M12 14V42H44V14M44 42L52 36V8" fill="rgba(154,139,255,.1)" stroke="#9a8bff" stroke-width="2" stroke-linejoin="round"/></svg><h5>Rectangular solid</h5><div>SA = 2lh + 2lw + 2wh<br>V = lwh</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><span class="eyebrow">Quick check · earn the “Ratio Rookie” badge</span><h3>Prove it</h3></div><div class="score" id="q1score">0 / 3 correct</div></div>
+    <div id="quiz1"></div>
+  </div>
+  <div class="next-row"><button class="btn" data-goto="phen">Next: The Phenomenon →</button></div>
+</section>
+
+<!-- ======================= TAB 2: PHENOMENON ======================= -->
+<section class="tab-panel" id="tab-phen">
+  <div class="phen-hero">
+    <div>
+      <span class="kicker pink">● Phenomenon · Guadeloupe mangroves · Science, 2022</span>
+      <h2 style="font-size:clamp(30px,4.6vw,50px)">A single bacterial cell<br><span class="grad2">as long as an eyelash.</span></h2>
+      <p class="lead">On sunken leaves in a Caribbean mangrove swamp, biologist Olivier Gros noticed thin white threads about a centimeter long. Each thread turned out to be <b>one bacterial cell</b>. In 2022, scientists described it as <i>Thiomargarita magnifica</i>, the largest bacterium ever found.</p>
+      <p class="lead" style="margin-top:8px">If a typical bacterium were the size of a person, <i>T. magnifica</i> would be <b>about as tall as Mount Everest.</b></p>
+    </div>
+    <div class="phen-art">
+      <svg viewBox="0 0 460 340" aria-label="Illustration of a centimeter-long white bacterial filament on a leaf next to a ruler">
+        <defs>
+          <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5b2a"/><stop offset="1" stop-color="#22351a"/></linearGradient>
+          <linearGradient id="thread" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#e9f6ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+          <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <radialGradient id="water" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#14324a"/><stop offset="1" stop-color="#050b14"/></radialGradient>
+        </defs>
+        <rect width="460" height="340" fill="url(#water)"/>
+        <g opacity=".35" fill="#7fd3ff"><circle cx="60" cy="40" r="2"/><circle cx="390" cy="70" r="3"/><circle cx="420" cy="30" r="1.5"/><circle cx="100" cy="300" r="2"/><circle cx="300" cy="20" r="2"/></g>
+        <path d="M30 250 C 120 120, 330 90, 440 150 C 360 250, 160 300, 30 250Z" fill="url(#leaf)"/>
+        <path d="M40 248 C 160 200, 300 160, 438 150" stroke="#5c8a42" stroke-width="2" fill="none" opacity=".6"/>
+        <g filter="url(#glow)">
+          <path d="M150 210 C 190 196, 230 202, 268 190 S 320 176, 340 168" stroke="url(#thread)" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M170 228 C 200 222, 236 226, 262 216" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".85"/>
+          <path d="M210 182 C 236 172, 262 174, 290 162" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".75"/>
+        </g>
+        <g transform="translate(110 290)">
+          <rect x="0" y="0" width="260" height="32" rx="4" fill="#f4d58d"/>
+          <g stroke="#3b2f12" stroke-width="1.5">
+            <line x1="20" y1="0" x2="20" y2="14"/><line x1="44" y1="0" x2="44" y2="7"/><line x1="68" y1="0" x2="68" y2="7"/><line x1="92" y1="0" x2="92" y2="7"/><line x1="116" y1="0" x2="116" y2="10"/><line x1="140" y1="0" x2="140" y2="7"/><line x1="164" y1="0" x2="164" y2="7"/><line x1="188" y1="0" x2="188" y2="7"/><line x1="212" y1="0" x2="212" y2="7"/><line x1="236" y1="0" x2="236" y2="14"/>
+          </g>
+          <text x="20" y="27" font-size="10" text-anchor="middle" fill="#3b2f12" font-weight="700">0</text>
+          <text x="236" y="27" font-size="10" text-anchor="middle" fill="#3b2f12" font-weight="700">1 cm</text>
+        </g>
+        <g font-size="12" fill="#ffd1e6" font-weight="600">
+          <path d="M345 166 L 380 120" stroke="#ff4fa3" stroke-width="1.5"/>
+          <circle cx="345" cy="166" r="4" fill="#ff4fa3"/>
+          <text x="330" y="112">ONE cell</text>
+          <text x="330" y="96" fill="#9aa4c7" font-size="11">visible without a microscope</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="factrow">
+    <div class="fact"><div class="big grad">~1 cm</div><p>Average cell length; some reach about 2 cm</p></div>
+    <div class="fact"><div class="big grad2">~5,000×</div><p>Longer than a typical bacterium (~2 µm)</p></div>
+    <div class="fact"><div class="big" style="color:var(--violet)">1 cell</div><p>Not a colony. It is a single prokaryotic cell.</p></div>
+    <div class="fact"><div class="big" style="color:var(--amber)">Diffusion</div><p>Bacteria lack the motor-protein “highways” that eukaryotes use to move cargo, so they rely mostly on diffusion.</p></div>
+  </div>
+
+  <div class="dq">
+    <span class="eyebrow">Driving question</span>
+    <h3>Biologists long thought bacteria <i>had</i> to be tiny. How can a single prokaryotic cell this large still exchange enough materials with its environment to stay alive?</h3>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div><span class="eyebrow">Observe · Powers of ten</span><h3>Zoom out to feel the size</h3><p>Every cell below is drawn <b>to scale</b> on the same ruler. Start zoomed in on E. coli, then zoom out.</p></div>
+      <div class="row"><button class="btn small ghost" id="zoomIn">⟲ Zoom in</button><button class="btn small pink" id="zoomOut">Zoom out ⟶</button></div>
+    </div>
+    <div class="stage"><canvas id="zoomCv" style="aspect-ratio:900/400" aria-label="Scale comparison of cells"></canvas></div>
+    <div class="ctl"><span>Zoom</span><b id="fovTxt"></b></div>
+    <input type="range" id="zoomR" min="-1.35" max="2.5" step="0.01" value="2.3" style="--acc:var(--pink)" aria-label="Zoom level">
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><span class="eyebrow">Investigate · The diffusion clock</span><h3>How long does diffusion take?</h3><p>Diffusion time grows with the <b>square</b> of distance (t ≈ x² / 2D). Twice as far means four times as long. Drag the slider to see what that does to a giant cell.</p></div></div>
+    <div class="chips" id="diffPresets">
+      <button class="chip" data-x="-6.3">E. coli center (0.5 µm)</button>
+      <button class="chip" data-x="-5">Human cell center (10 µm)</button>
+      <button class="chip" data-x="-4.22">Human egg center (60 µm)</button>
+      <button class="chip" data-x="-2.3">Center of a 1-cm sphere (5 mm)</button>
+    </div>
+    <div class="ctl"><span>Distance from membrane to destination</span><b id="dxTxt"></b></div>
+    <input type="range" id="dxR" min="-7" max="-2" step="0.01" value="-6.3" style="--acc:var(--violet)" aria-label="Diffusion distance">
+    <div class="grid2" style="margin-top:12px;align-items:center">
+      <div><span class="eyebrow">Time for a small molecule to diffuse that far</span><div class="bigtime" id="dtTxt"></div><p style="color:var(--muted);margin-top:4px" id="dtAnal"></p></div>
+      <div class="insight teal" style="margin:0"><span class="ii">🧪</span><span>Model assumption: a small molecule with D ≈ 1 × 10⁻⁹ m²/s, similar to glucose or O₂ in water. Diffusion inside crowded cytoplasm is even <b>slower</b>.</span></div>
+    </div>
+    <div class="timebar" id="timebar">
+      <div class="mk" style="left:22.0%"><span>1 ms</span></div>
+      <div class="mk" style="left:43.8%"><span>blink (0.3 s)</span></div>
+      <div class="mk" style="left:64.8%"><span>1 min</span></div>
+      <div class="mk" style="left:79.6%"><span>1 hr</span></div>
+      <div class="mk" style="left:91.1%"><span>1 day</span></div>
+      <div class="pin" id="tPin" data-t=""></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <span class="eyebrow">Notice</span><h3 style="font-size:19px;margin-bottom:10px">What do you notice?</h3>
+      <textarea data-note="notice" placeholder="I notice that T. magnifica is… The diffusion time for 5 mm is…"></textarea><div class="saved" data-saved="notice"></div>
+    </div>
+    <div class="card">
+      <span class="eyebrow">Wonder</span><h3 style="font-size:19px;margin-bottom:10px">What do you wonder?</h3>
+      <textarea data-note="wonder" placeholder="I wonder how… / I wonder whether…"></textarea><div class="saved" data-saved="wonder"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><span class="eyebrow">Predict · earn the “Hypothesis Maker” badge</span><h3>Make your prediction</h3><p>How does <i>T. magnifica</i> survive at this size? Choose your best hypothesis and lock it in. You'll find out if you were right in Tab 04.</p></div></div>
+    <div class="pred" id="predGrid"></div>
+    <div class="row" style="margin-top:14px"><button class="btn pink" id="lockBtn" disabled>🔒 Lock in my prediction</button></div>
+    <div class="insight lockmsg" id="lockMsg"><span class="ii">🔒</span><span>Prediction locked. Next, test the idea with a real lab model in <b>03 · Agar Cube Lab</b>. The answer is revealed in <b>04 · Application → Solve the Mystery</b>.</span></div>
+  </div>
+  <div class="next-row"><button class="btn" data-goto="lab">Next: Agar Cube Lab →</button></div>
+</section>
+
+<!-- ======================= TAB 3: LAB ======================= -->
+<section class="tab-panel" id="tab-lab">
+  <div class="hero">
+    <span class="kicker amber">● Basic example · Classic diffusion lab</span>
+    <h2>The <span class="grad2">Agar Cube</span> Challenge</h2>
+    <p class="lead">Each agar cube is a model <b>cell</b>. The agar contains phenolphthalein, an indicator that turns <b style="color:var(--pink)">pink</b> when a base touches it. Drop the cubes into sodium hydroxide (NaOH). The pink region shows how far the NaOH has <b>diffused</b> in. Which cube does the best job of “supplying” its whole volume?</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div><span class="eyebrow">Virtual lab bench</span><h3>Soak · Time · Slice</h3><p>Pick three cube sizes, then start the 10-minute soak. The bottom row shows an X-ray of each cube's cross-section.</p></div>
+      <div class="row"><div class="timer" id="timer">00:00</div><button class="btn" id="runBtn">▶ Start soak</button><button class="btn ghost small" id="ffBtn">⏩ ×1</button><button class="btn ghost small" id="resetBtn">↺ Reset</button></div>
+    </div>
+    <div class="lab-sel" id="labSel"></div>
+    <div class="stage"><canvas id="labCv" style="aspect-ratio:900/440" aria-label="Agar cubes in NaOH with cross-sections"></canvas></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-head"><div><span class="eyebrow">Data table · earn “Lab Technician”</span><h3 style="font-size:19px">Calculate &amp; record</h3><p>Fill in SA, V, and SA:V for each cube. The % pinked column fills in automatically from the simulation.</p></div></div>
+      <div class="tablewrap"><table class="dtable"><thead><tr><th>Cube</th><th>SA (cm²)</th><th>V (cm³)</th><th>SA:V</th><th>% pink</th></tr></thead><tbody id="labBody"></tbody></table></div>
+      <div class="row" style="margin-top:8px"><button class="btn small" id="checkBtn">✓ Check my math</button><button class="btn small ghost" id="hintBtn">Need a hint?</button></div>
+      <div class="insight" id="labMsg" style="display:none"><span class="ii">🧮</span><span></span></div>
+    </div>
+    <div class="card">
+      <span class="eyebrow">Live graph</span><h3 style="font-size:19px">% of volume reached vs. SA:V</h3>
+      <svg id="labChart" viewBox="0 0 420 270" style="width:100%;margin-top:10px"></svg>
+      <p style="color:var(--muted);font-size:14px;margin-top:8px">Watch the points rise while the cubes soak. Which cube's point climbs fastest?</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><span class="eyebrow">Same volume, more surface</span><h3>Slice the cube</h3><p>Start with a 4 cm agar cube. Slice it into smaller cubes. The total volume never changes, but every cut exposes <b style="color:var(--pink)">new surface</b>.</p></div></div>
+    <div class="split">
+      <div class="stage"><svg id="sliceSvg" viewBox="0 0 420 330" aria-label="Cube sliced into smaller cubes"></svg></div>
+      <div>
+        <div class="ctl"><span>Cuts per edge → pieces</span><b id="sliceVal">1 → 1</b></div>
+        <input type="range" id="sliceR" min="1" max="5" step="1" value="1" style="--acc:var(--pink)" aria-label="Number of slices per edge">
+        <div class="stats">
+          <div class="stat"><div class="k">Total SA</div><div class="v" id="slSA">96</div><div class="u">cm²</div></div>
+          <div class="stat"><div class="k">Total V</div><div class="v" id="slV">64</div><div class="u">cm³ (unchanged)</div></div>
+          <div class="stat hl"><div class="k">SA : V</div><div class="v" id="slR">1.5</div><div class="u">cm⁻¹</div></div>
+        </div>
+        <div class="insight" id="sliceMsg"><span class="ii">🔪</span><span></span></div>
+        <div class="legend"><span><i style="background:var(--teal)"></i>Original outer surface</span><span><i style="background:var(--pink)"></i>New surface from cuts</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><span class="eyebrow">Analysis · Claim, Evidence, Reasoning</span><h3>Make sense of your data</h3></div></div>
+    <div class="aq"><p>1. Did NaOH diffuse <i>faster</i> (deeper per minute) into the small cube or the large cube?</p><button class="btn small ghost" data-reveal="a1">Reveal</button><div class="ans" id="a1">Neither! The pink band is the <b>same depth</b> in every cube because the rate of diffusion doesn't depend on cube size. What changes is how much of the <b>total volume</b> that depth covers. Small cubes are “all edge,” so the same depth reaches most or all of their volume.</div></div>
+    <div class="aq"><p>2. Why is the 3 cm cube's % pinked still fairly high, even though its center stays clear?</p><button class="btn small ghost" data-reveal="a2">Reveal</button><div class="ans" id="a2">Most of a cube's volume lies near its surface, because the outer shell has the most volume. That's exactly why the <b>center</b> of a large cell is the part that starves first. In a real cell, the core would get almost no O₂ or nutrients while the edges were fine.</div></div>
+    <div class="aq"><p>3. Connect to cells: why do cells divide instead of just growing bigger?</p><button class="btn small ghost" data-reveal="a3">Reveal</button><div class="ans" id="a3">Like the sliced cube, dividing one large cell into two smaller cells keeps the total volume but adds new membrane. That <b>raises the SA:V</b> and shortens diffusion distances, so exchange can keep up with metabolic demand again.</div></div>
+    <div style="margin-top:16px"><span class="eyebrow">Your CER: Does a larger SA:V allow more efficient exchange? Use your data.</span>
+      <textarea data-note="labcer" placeholder="Claim: …&#10;Evidence: In my data, the ___ cm cube had SA:V = ___ and ___% pinked, while…&#10;Reasoning: Because diffusion…"></textarea><div class="saved" data-saved="labcer"></div></div>
+  </div>
+  <div class="next-row"><button class="btn" data-goto="apply">Next: Apply it →</button></div>
+</section>
+
+<!-- ======================= TAB 4: APPLICATION ======================= -->
+<section class="tab-panel" id="tab-apply">
+  <div class="hero" style="padding-bottom:16px">
+    <span class="kicker violet">● Application · From cells to elephants</span>
+    <h2>SA:V in the <span class="grad">living world</span></h2>
+    <p class="lead">Now use the idea. Design cells that survive, explain why shrews eat all day, explore structures that boost surface area, and then <b>solve the mystery</b> of the giant bacterium.</p>
+  </div>
+  <div class="subnav" id="subnav">
+    <button class="sub-btn on" data-sub="sim">🧫 Cell Survival Sim</button>
+    <button class="sub-btn" data-sub="heat">🐘 Body Size &amp; Heat</button>
+    <button class="sub-btn" data-sub="hacks">🔬 Nature's SA Hacks</button>
+    <button class="sub-btn" data-sub="mystery">🕵️ Solve the Mystery</button>
+    <button class="sub-btn" data-sub="ap">🏆 AP Challenge</button>
+  </div>
+
+  <!-- SIM -->
+  <div class="sub-panel on" id="sub-sim">
+    <div class="card">
+      <div class="card-head"><div><span class="eyebrow">Design challenge · earn “Cell Architect”</span><h3>Build a cell that survives</h3><p>Nutrients (teal dots) can only enter through the membrane. To survive, your cell needs an <b>SA:V of at least 0.6 µm⁻¹</b>. Below that, its core starves. Pick a shape, set the volume, and tune the design.</p></div></div>
+      <div class="split">
+        <div>
+          <div class="stage"><canvas id="simCv" style="aspect-ratio:600/420" aria-label="Cell survival simulation"></canvas></div>
+          <div class="row" style="margin-top:12px;justify-content:space-between"><span class="status ok" id="simStatus">Thriving</span><span class="mono" style="color:var(--muted);font-size:13px" id="simLike"></span></div>
+        </div>
+        <div>
+          <span class="eyebrow">Shape</span>
+          <div class="chips" id="simShapes">
+            <button class="chip on" data-s="sphere">● Sphere</button>
+            <button class="chip" data-s="cube">■ Cube</button>
+            <button class="chip" data-s="rod">▬ Rod</button>
+            <button class="chip" data-s="disc">⬭ Flat disc</button>
+            <button class="chip" data-s="villi">✺ Microvilli</button>
+          </div>
+          <div class="ctl"><span>Cell volume</span><b id="simVTxt"></b></div>
+          <input type="range" id="simV" min="1.7" max="4.7" step="0.01" value="2.6" aria-label="Cell volume">
+          <div id="simPWrap"><div class="ctl"><span id="simPLbl">Shape parameter</span><b id="simPTxt"></b></div>
+          <input type="range" id="simP" min="1" max="60" step="0.5" value="8" style="--acc:var(--violet)" aria-label="Shape parameter"></div>
+          <div class="stats" style="grid-template-columns:1fr 1fr">
+            <div class="stat"><div class="k">Surface area</div><div class="v" id="simSA" style="font-size:20px"></div><div class="u">µm²</div></div>
+            <div class="stat hl"><div class="k">SA : V</div><div class="v" id="simR" style="font-size:20px"></div><div class="u">µm⁻¹ (need ≥ 0.6)</div></div>
+          </div>
+          <div class="meter"><div class="meter-fill" id="simMeter"></div></div>
+          <div class="meter-lbl"><span>Starving</span><span id="simPct"></span><span>Supply ≥ demand</span></div>
+          <p class="formula" id="simDims"></p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><span class="eyebrow">Missions</span><h3 style="font-size:19px">Complete all three</h3></div></div>
+      <div class="mission" id="m1"><div class="ck">✓</div><div><h5>Mission 1 · The sphere's limit</h5><p>Using a <b>sphere</b>, find a volume of at least <b>450 µm³</b> that still survives. (How close can you get to the limit?)</p></div></div>
+      <div class="mission" id="m2"><div class="ck">✓</div><div><h5>Mission 2 · Reshape, don't shrink</h5><p>Build a cell of at least <b>4,000 µm³</b> that survives, using a <b>rod</b> or a <b>flat disc</b>. (Real examples: red blood cells and nerve axons.)</p></div></div>
+      <div class="mission" id="m3"><div class="ck">✓</div><div><h5>Mission 3 · Fold the membrane</h5><p>Keep a big, round cell of at least <b>8,000 µm³</b> alive with <b>microvilli</b>. What's the minimum fold factor you need?</p></div></div>
+    </div>
+  </div>
+
+  <!-- HEAT -->
+  <div class="sub-panel" id="sub-heat">
+    <div class="card">
+      <div class="card-head"><div><span class="eyebrow">Organism scale</span><h3>Body size &amp; heat loss</h3><p>Your body makes heat throughout its <b>volume</b> and loses it through its <b>surface</b>. Model each animal as a water-filled sphere and slide from hummingbird to blue whale.</p></div></div>
+      <div class="chips" id="animalChips" style="margin-bottom:14px"></div>
+      <div class="split">
+        <div>
+          <div class="animal-stage" id="animalStage"><div class="animal" id="animalEmoji">🧍</div><div class="animal-name" id="animalName">Human</div></div>
+          <div class="ctl"><span>Body mass</span><b id="massTxt"></b></div>
+          <input type="range" id="massR" min="0.5" max="8.2" step="0.01" value="4.85" style="--acc:var(--amber)" aria-label="Body mass">
+        </div>
+        <div>
+          <div class="stats" style="grid-template-columns:1fr 1fr">
+            <div class="stat"><div class="k">Model radius</div><div class="v" id="hR" style="font-size:20px"></div><div class="u">cm</div></div>
+            <div class="stat hl"><div class="k">SA : V</div><div class="v" id="hRatio" style="font-size:20px"></div><div class="u">cm⁻¹</div></div>
+          </div>
+          <div class="stat" style="margin-bottom:12px"><div class="k">Heat lost per gram (relative to a human)</div><div class="v" id="hRel" style="color:var(--pink)"></div></div>
+          <div class="insight amber" style="margin-top:0"><span class="ii">🌡️</span><span id="hMsg"></span></div>
+        </div>
+      </div>
+      <svg id="heatChart" viewBox="0 0 640 250" style="width:100%;margin-top:18px"></svg>
+      <p style="color:var(--muted);font-size:13.5px">Log–log plot. In this simple model, the slope is −⅓, so SA:V ∝ mass<sup>−1/3</sup>. A shrew loses heat per gram about 30× faster than a human, so it eats roughly its own body weight in food every day.</p>
+    </div>
+    <div class="grid2">
+      <div class="card"><span class="eyebrow">Think · Elephants</span><h3 style="font-size:19px">Why are African elephant ears so huge?</h3><p style="color:var(--muted);margin-top:8px">An elephant's SA:V is tiny, so it struggles to get rid of heat on the hot savanna.</p><button class="btn small ghost" data-reveal="e1">Reveal explanation</button><div class="ans" id="e1">The ears are thin, flat sheets packed with blood vessels. They add a lot of <b>surface area while adding very little volume</b>. Flapping them moves air over warm blood, so heat radiates away and SA:V goes up exactly where the elephant needs it.</div></div>
+      <div class="card"><span class="eyebrow">Think · Foxes</span><h3 style="font-size:19px">Arctic fox vs. fennec fox</h3><p style="color:var(--muted);margin-top:8px">The Arctic fox has small, rounded ears and a compact body. The desert fennec fox has enormous ears. Predict why.</p><button class="btn small ghost" data-reveal="e2">Reveal explanation</button><div class="ans" id="e2">In the cold, a <b>low</b> SA:V conserves heat, so the Arctic fox has a compact body and short extremities. In the desert, a <b>high</b> SA:V dumps heat, so the fennec fox has huge thin ears. Ecologists call these patterns <b>Bergmann's rule</b> (bigger bodies in colder climates) and <b>Allen's rule</b> (shorter extremities in colder climates).</div></div>
+    </div>
+  </div>
+
+  <!-- HACKS -->
+  <div class="sub-panel" id="sub-hacks">
+    <div class="card" style="background:none;border:0;padding:0">
+      <div class="card-head"><div><span class="eyebrow">Gallery · tap a card to flip it</span><h3>How living things increase surface area</h3><p>Each structure solves the same problem: <b>maximize surface area without adding much volume.</b> <span id="flipCount" class="mono" style="color:var(--teal)">0 / 8 explored</span></p></div></div>
+      <div class="flipgrid" id="flipGrid"></div>
+    </div>
+  </div>
+
+  <!-- MYSTERY -->
+  <div class="sub-panel" id="sub-mystery">
+    <div class="card">
+      <div class="card-head"><div><span class="eyebrow">Return to the phenomenon · earn “Mystery Solver”</span><h3>How does <i>T. magnifica</i> stay alive?</h3></div></div>
+      <div class="recap" id="predRecap"></div>
+      <p style="color:var(--muted)">Researchers imaged the giant cell and found that roughly <b style="color:var(--blue)">three-quarters of its volume (~73%) is a single central vacuole</b>, a fluid-filled sac with little metabolic activity. The living cytoplasm is pressed into a thin layer just under the membrane. Slide the vacuole size to see what that does.</p>
+      <div class="split" style="margin-top:12px">
+        <div class="stage"><svg id="mysSvg" viewBox="0 0 360 340" aria-label="Cross-section of T. magnifica showing vacuole and cytoplasm"></svg><div class="stage-tl">Cross-section of the cell</div></div>
+        <div>
+          <div class="ctl"><span>Vacuole fills</span><b id="vacTxt">0% of the cell</b></div>
+          <input type="range" id="vacR" min="0" max="95" step="1" value="0" style="--acc:var(--blue)" aria-label="Vacuole percent of volume">
+          <div class="stats" style="grid-template-columns:1fr 1fr 1fr">
+            <div class="stat"><div class="k">Cytoplasm depth</div><div class="v" id="mDepth" style="font-size:20px"></div><div class="u">of radius</div></div>
+            <div class="stat"><div class="k">Diffusion time</div><div class="v" id="mTime" style="font-size:20px"></div><div class="u">vs. no vacuole</div></div>
+            <div class="stat hl"><div class="k">Cytoplasm SA:V</div><div class="v" id="mRatio" style="font-size:20px"></div><div class="u">boost</div></div>
+          </div>
+          <div class="meter"><div class="meter-fill" id="mMeter"></div></div>
+          <div class="meter-lbl"><span>Core starving</span><span>All cytoplasm well supplied</span></div>
+          <div class="insight" id="mMsg"><span class="ii">🔬</span><span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" id="mysReveal">
+      <div class="grid2">
+        <div class="card"><span class="eyebrow">Evidence 1</span><h3 style="font-size:19px">A giant “empty” middle</h3><p style="color:var(--muted);margin-top:8px">The central vacuole takes up volume without adding metabolic <b>demand</b>. Every bit of active cytoplasm sits only a short diffusion distance from the membrane, so the cell's <b>effective</b> SA:V stays high even though the whole cell is enormous. It is also a long, thin filament, which helps too.</p></div>
+        <div class="card"><span class="eyebrow">Evidence 2</span><h3 style="font-size:19px">“Pepins”: local control centers</h3><p style="color:var(--muted);margin-top:8px">Its DNA and ribosomes are packed into many small <b>membrane-bound sacs called pepins</b>, spread throughout the cell, with hundreds of thousands of genome copies. Proteins can be made <b>close to where they're needed</b> instead of diffusing across a centimeter. That's surprisingly eukaryote-like compartmentalization for a prokaryote!</p></div>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Check your reasoning</span>
+        <div id="mysQuiz"></div>
+        <span class="eyebrow" style="margin-top:12px;display:block">Final CER: Answer the driving question</span>
+        <textarea data-note="finalcer" placeholder="Claim: T. magnifica can grow so large because…&#10;Evidence: (vacuole %, diffusion clock, agar cube data)…&#10;Reasoning: (SA:V, diffusion distance, demand vs. supply)…"></textarea><div class="saved" data-saved="finalcer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AP -->
+  <div class="sub-panel" id="sub-ap">
+    <div class="card">
+      <div class="card-head"><div><span class="eyebrow">AP-style practice · score 5+ for “AP Ace”</span><h3>The AP Challenge</h3><p>Your first answer on each question is the one that counts toward your score. Read the feedback carefully, because the distractors are common misconceptions.</p></div><div class="score" id="apScore">0 / 6</div></div>
+      <div id="apQuiz"></div>
+      <div class="row"><button class="btn ghost small" id="apReset">↺ Retake challenge</button></div>
+    </div>
+  </div>
+</section>
+
+<footer>The Size Limit · Interactive SA:V Lab for AP Biology · Aligned to Unit 2, Topic 2.3 <i>Cell Size</i> (ENE-1.B, ENE-1.C)<br>Your notes and badges are saved in this browser. Use <b>My Notebook</b> to copy your work.</footer>
+</div>
+
+<div class="modal" id="nbModal" role="dialog" aria-modal="true" aria-label="Lab notebook">
+  <div class="modal-box">
+    <div class="card-head" style="margin-bottom:10px"><div><span class="eyebrow">Lab notebook</span><h3>Your work so far</h3><p>Copy this and paste it into your assignment.</p></div><button class="btn ghost small" id="nbClose">✕ Close</button></div>
+    <textarea id="nbText" readonly></textarea>
+    <div class="row" style="margin-top:12px"><button class="btn" id="nbCopy">⧉ Copy to clipboard</button><span id="nbCopied" style="color:var(--green);font-weight:600;font-size:14px"></span><button class="btn ghost small" id="nbReset" style="margin-left:auto">Reset all progress</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"><div class="tb" id="toastIcon">★</div><div><small>Badge unlocked</small><b id="toastName"></b></div></div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function(){
+"use strict";
+/* ============ utilities ============ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const PI=Math.PI;
+function fmt(n,d=2){if(!isFinite(n))return '—';const a=Math.abs(n);if(a>=1e6)return n.toExponential(2).replace('e+',' × 10^');if(a>=100)return Math.round(n).toLocaleString();if(a>=10)return n.toFixed(Math.min(d,1));return n.toFixed(d);}
+const store={get(k,d){try{const v=localStorage.getItem('sav_lab_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('sav_lab_'+k,JSON.stringify(v))}catch(e){}}};
+const DEF={badges:{},notes:{},prediction:null,missions:{},flipped:{},ap:{},tab:'concept'};
+let S=Object.assign({},DEF,store.get('state',{}));
+['badges','notes','missions','flipped','ap'].forEach(k=>{if(typeof S[k]!=='object'||!S[k])S[k]={}});
+const save=()=>store.set('state',S);
+function paintRange(el){const p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--p',p+'%')}
+document.addEventListener('input',e=>{if(e.target.type==='range')paintRange(e.target)});
+function prep(c,W,H){const dpr=Math.min(window.devicePixelRatio||1,2);const cw=c.clientWidth||W;const tw=Math.round(cw*dpr),th=Math.round(cw*H/W*dpr);if(c.width!==tw||c.height!==th){c.width=tw;c.height=th}const ctx=c.getContext('2d');ctx.setTransform(tw/W,0,0,tw/W,0,0);c._k=tw/W;return ctx}
+function hex2rgb(h){h=h.replace('#','');return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
+function mix(a,b,t){const A=hex2rgb(a),B=hex2rgb(b);return A.map((v,i)=>Math.round(v+(B[i]-v)*t))}
+const rgb=(c,s=1,a=1)=>`rgba(${Math.round(c[0]*s)},${Math.round(c[1]*s)},${Math.round(c[2]*s)},${a})`;
+function healthColor(h){ // h = supply/demand ratio
+  if(h>=1)return mix('#3ddc84','#2ee6c5',clamp((h-1)/1.5,0,1));
+  if(h>=.7)return mix('#ffc24b','#3ddc84',(h-.7)/.3);
+  return mix('#ff5d6c','#ffc24b',clamp((h-.3)/.4,0,1));
+}
+
+/* ============ badges / xp ============ */
+const BADGES=[
+  {id:'rookie',name:'Ratio Rookie',icon:'◆',c:'#2ee6c5',desc:'Answer all three Concept quick-check questions correctly.'},
+  {id:'hypo',name:'Hypothesis Maker',icon:'?',c:'#ff4fa3',desc:'Lock in a prediction about the giant bacterium.'},
+  {id:'lab',name:'Lab Technician',icon:'⚗',c:'#ffc24b',desc:'Run the agar soak and calculate SA, V, and SA:V correctly.'},
+  {id:'architect',name:'Cell Architect',icon:'⬢',c:'#9a8bff',desc:'Complete all three Cell Survival missions.'},
+  {id:'mystery',name:'Mystery Solver',icon:'✦',c:'#4fb3ff',desc:'Explain how T. magnifica survives.'},
+  {id:'ace',name:'AP Ace',icon:'★',c:'#3ddc84',desc:'Score 5 or more on the AP Challenge.'}
+];
+function renderBadges(){
+  const n=BADGES.filter(b=>S.badges[b.id]).length;
+  $('#xpTxt').textContent=n+' / 6 badges';$('#xpFill').style.width=(n/6*100)+'%';
+  $('#badges').innerHTML=BADGES.map(b=>`<div class="badge ${S.badges[b.id]?'on':''}" style="--c:${b.c}" tabindex="0" aria-label="${b.name}${S.badges[b.id]?' (earned)':''}">${b.icon}<div class="tip"><b>${b.name}${S.badges[b.id]?' ✓':''}</b>${b.desc}</div></div>`).join('');
+}
+let toastT;
+function award(id){
+  if(S.badges[id])return;S.badges[id]=Date.now();save();renderBadges();
+  const b=BADGES.find(x=>x.id===id);$('#toastName').textContent=b.name;$('#toastIcon').textContent=b.icon;$('#toastIcon').style.background=b.c;
+  const t=$('#toast');t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3800);
+  confetti(b.c);
+}
+/* confetti */
+const cf=$('#confetti');let parts=[],cfRun=false;
+function confetti(col){
+  const W=innerWidth,H=innerHeight;cf.width=W;cf.height=H;
+  const cols=[col,'#2ee6c5','#ff4fa3','#ffc24b','#9a8bff','#ffffff'];
+  for(let i=0;i<140;i++)parts.push({x:W/2+(Math.random()-.5)*120,y:H*.55,vx:(Math.random()-.5)*14,vy:-Math.random()*15-5,r:Math.random()*6+3,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.3,life:1,sq:Math.random()<.5});
+  if(!cfRun){cfRun=true;requestAnimationFrame(cfStep)}
+}
+function cfStep(){
+  const ctx=cf.getContext('2d');ctx.clearRect(0,0,cf.width,cf.height);
+  parts.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.life-=.007;ctx.save();ctx.globalAlpha=clamp(p.life,0,1);ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;if(p.sq)ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);else{ctx.beginPath();ctx.arc(0,0,p.r/2.4,0,7);ctx.fill()}ctx.restore()});
+  parts=parts.filter(p=>p.life>0&&p.y<cf.height+40);
+  if(parts.length)requestAnimationFrame(cfStep);else{cfRun=false;ctx.clearRect(0,0,cf.width,cf.height)}
+}
+
+/* ============ tabs ============ */
+let sub='sim';
+function showTab(id,scroll){
+  $$('.tab-btn').forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle('active',on);b.setAttribute('aria-selected',on);if(on){const n=b.parentElement;n.scrollLeft=b.offsetLeft-(n.clientWidth-b.offsetWidth)/2}});
+  $$('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+id));
+  S.tab=id;save();
+  if(scroll){const nav=$('nav.tabs');const y=nav.getBoundingClientRect().top+scrollY-4;if(scrollY>y)scrollTo({top:y,behavior:'smooth'})}
+  requestAnimationFrame(redrawAll);
+}
+$$('.tab-btn').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab,true)));
+$$('[data-goto]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.goto,true)));
+function showSub(id){sub=id;$$('.sub-btn').forEach(b=>b.classList.toggle('on',b.dataset.sub===id));$$('.sub-panel').forEach(p=>p.classList.toggle('on',p.id==='sub-'+id));requestAnimationFrame(redrawAll)}
+$$('.sub-btn').forEach(b=>b.addEventListener('click',()=>showSub(b.dataset.sub)));
+$$('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const a=$('#'+b.dataset.reveal);a.classList.toggle('show');b.textContent=a.classList.contains('show')?'Hide':'Reveal'}));
+
+/* notes */
+let noteT={};
+$$('[data-note]').forEach(t=>{const k=t.dataset.note;t.value=S.notes[k]||'';t.addEventListener('input',()=>{S.notes[k]=t.value;clearTimeout(noteT[k]);noteT[k]=setTimeout(()=>{save();const s=$(`[data-saved="${k}"]`);if(s){s.textContent='✓ Saved to your notebook';setTimeout(()=>s.textContent='',1800)}},500)})});
+
+/* ============ quiz engine ============ */
+function quiz(el,qs,key,onUpdate){
+  const st=S[key]||(S[key]={});
+  el.innerHTML=qs.map((q,i)=>`<div class="quiz-q" data-i="${i}"><span class="qn">QUESTION ${i+1}</span><h4>${q.q}</h4><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="L">${'ABCD'[j]}</span><span>${o}</span></button>`).join('')}</div><div class="explain"></div></div>`).join('');
+  $$('.quiz-q',el).forEach(box=>{
+    const i=+box.dataset.i,q=qs[i],ex=$('.explain',box);
+    const done=()=>{const r=st[i];if(r&&r.solved){$$('.opt',box)[q.a].classList.add('right');ex.className='explain show good';ex.innerHTML='<b>Correct.</b> '+q.e}};
+    done();
+    $$('.opt',box).forEach(b=>b.addEventListener('click',()=>{
+      const j=+b.dataset.j;const r=st[i]||(st[i]={first:null,solved:false});
+      if(r.solved)return;
+      if(r.first===null)r.first=j;
+      if(j===q.a){r.solved=true;$$('.opt',box).forEach(x=>x.classList.remove('wrong'));b.classList.add('right');ex.className='explain show good';ex.innerHTML='<b>Correct.</b> '+q.e}
+      else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');ex.className='explain show bad';ex.innerHTML='<b>Not quite.</b> '+(q.h&&q.h[j]?q.h[j]:'Look at the numbers again and try another answer.')}
+      save();onUpdate&&onUpdate(st);
+    }));
+  });
+  onUpdate&&onUpdate(st);
+}
+
+/* ============ TAB 1: Cube explorer ============ */
+let shape='cube';
+function isoStr(s,u,ox,oy,n,f){
+  const P=(x,y,z)=>[ox+(x-y)*.866*u,oy+(x+y)*.5*u-z*u];
+  const poly=(pts,fill)=>`<polygon points="${pts.map(p=>P(...p).map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="${fill}" stroke="${f.stroke}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  const ln=(a,b)=>{const A=P(...a),B=P(...b);return`<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}"/>`};
+  let g=poly([[0,0,s],[s,0,s],[s,s,s],[0,s,s]],f.top)+poly([[s,0,0],[s,s,0],[s,s,s],[s,0,s]],f.right)+poly([[0,s,0],[s,s,0],[s,s,s],[0,s,s]],f.left);
+  if(n>1){let L='';for(let i=1;i<n;i++){const t=i*s/n;L+=ln([t,0,s],[t,s,s])+ln([0,t,s],[s,t,s])+ln([s,t,0],[s,t,s])+ln([s,0,t],[s,s,t])+ln([t,s,0],[t,s,s])+ln([0,s,t],[s,s,t])}g+=`<g stroke="${f.grid}" stroke-width="1">${L}</g>`}
+  return g;
+}
+const DEFS=`<defs><linearGradient id="gT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ff5dc"/><stop offset="1" stop-color="#2ee6c5"/></linearGradient><linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fb89d"/><stop offset="1" stop-color="#127a69"/></linearGradient><linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17927e"/><stop offset="1" stop-color="#0c5549"/></linearGradient><radialGradient id="gS" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb3d6"/><stop offset=".45" stop-color="#ff4fa3"/><stop offset="1" stop-color="#6b0f3c"/></radialGradient><radialGradient id="shadow"><stop offset="0" stop-color="rgba(0,0,0,.55)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient></defs>`;
+function drawCube(){
+  const v=+$('#sizeR').value,svg=$('#cubeSvg');let g=DEFS,SA,V,R;
+  if(shape==='cube'){
+    const u=16;SA=6*v*v;V=v*v*v;R=6/v;
+    g+=`<ellipse cx="200" cy="${180+v*u+8}" rx="${v*u*1.1+10}" ry="${v*u*.22+4}" fill="url(#shadow)"/>`;
+    g+=isoStr(v,u,200,180,v,{top:'url(#gT)',left:'url(#gL)',right:'url(#gR)',stroke:'#c9fff4',grid:'rgba(3,40,34,.55)'});
+    const a=[200+v*.866*u,180+v*.5*u],b=[200,180+v*u];
+    g+=`<text x="${(a[0]+b[0])/2+14}" y="${(a[1]+b[1])/2+18}" fill="#eef1ff" font-size="13" font-weight="700" font-family="JetBrains Mono,monospace">s = ${v}</text>`;
+    $('#sizeLbl').textContent='Side length (s)';$('#stageTL').textContent='Drawn to scale · each grid square = 1 unit²';
+    $('#formulaTxt').innerHTML=`SA = 6s² = 6 × ${v}² = <em>${SA}</em> · V = s³ = ${v}³ = <em>${V}</em><br>SA:V = ${SA} ÷ ${V} = <em>${R.toFixed(2)}</em> units⁻¹ (= 6/s)`;
+  }else{
+    const u=16,r=v;SA=4*PI*r*r;V=4/3*PI*r*r*r;R=3/r;const pr=r*u;
+    g+=`<ellipse cx="200" cy="${180+pr+8}" rx="${pr*1.05+8}" ry="${pr*.2+4}" fill="url(#shadow)"/>`;
+    g+=`<circle cx="200" cy="180" r="${pr}" fill="url(#gS)" stroke="#ffd1e6" stroke-width="1.4"/>`;
+    g+=`<ellipse cx="200" cy="180" rx="${pr}" ry="${pr*.28}" fill="none" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/>`;
+    g+=`<ellipse cx="200" cy="180" rx="${pr*.42}" ry="${pr}" fill="none" stroke="rgba(255,255,255,.18)"/>`;
+    g+=`<line x1="200" y1="180" x2="${200+pr}" y2="180" stroke="#fff" stroke-width="2"/><circle cx="200" cy="180" r="3" fill="#fff"/>`;
+    g+=`<text x="${200+pr/2}" y="${172}" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" font-family="JetBrains Mono,monospace">r = ${r}</text>`;
+    $('#sizeLbl').textContent='Radius (r)';$('#stageTL').textContent='Drawn to scale';
+    $('#formulaTxt').innerHTML=`SA = 4πr² = <em>${fmt(SA,1)}</em> · V = ⁴⁄₃πr³ = <em>${fmt(V,1)}</em><br>SA:V = <em>${R.toFixed(2)}</em> units⁻¹ (= 3/r)`;
+  }
+  svg.innerHTML=g;
+  $('#sizeVal').textContent=v+(v===1?' unit':' units');
+  $('#saV').textContent=fmt(SA,1);$('#vV').textContent=fmt(V,1);$('#rV').textContent=R.toFixed(2);
+  $('#ratioFill').style.width=clamp(R/6*100,3,100)+'%';
+  let msg;
+  if(shape==='cube'){
+    const hid=Math.max(0,v-2)**3,pct=Math.round(hid/V*100);
+    if(v===1)msg='A 1×1×1 cube has <b>6 units² of surface</b> wrapped around just 1 unit³ of volume. Every bit of the inside touches the outside.';
+    else if(v===6)msg='<b>Crossover!</b> SA and V are both 216, so SA:V = 1. They aren\'t truly “equal”: one is in units² and the other in units³. SA:V has units of 1/length!';
+    else msg=`Every 1 unit³ of “cytoplasm” is served by <b>${R.toFixed(2)} units²</b> of membrane. ${hid?`<b>${hid}</b> of the ${V} unit cubes (${pct}%) are buried inside and <b>never touch the surface</b>.`:'Every unit cube still touches the surface.'}`;
+    if(v>=8)msg+=' The interior is in a supply crisis.';
+  }else{
+    msg=r<=2?`Small sphere: <b>${R.toFixed(2)} units²</b> of surface for each unit³ of volume. Exchange is easy.`:`Double the radius and SA:V is cut in half. At r = ${r}, the center is <b>${r} units</b> from the nearest membrane.`;
+  }
+  $('#insight span:last-child').innerHTML=msg;
+  drawCharts(v);
+}
+function chart(svg,o){
+  const W=420,H=o.H||250,m={l:48,r:16,t:16,b:40},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*iw,Y=y=>m.t+ih-(clamp(y,o.y0,o.y1)-o.y0)/(o.y1-o.y0)*ih;
+  let s='';
+  o.yt.forEach(v=>s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${m.l-8}" y="${Y(v)+4}" class="tk" text-anchor="end">${v}</text>`);
+  o.xt.forEach(v=>s+=`<text x="${X(v)}" y="${H-m.b+16}" class="tk" text-anchor="middle">${v}</text>`);
+  s+=`<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t+ih}" class="ax"/><line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" class="ax"/>`;
+  s+=`<text x="${m.l+iw/2}" y="${H-6}" class="al" text-anchor="middle">${o.xl}</text><text transform="translate(13 ${m.t+ih/2}) rotate(-90)" class="al" text-anchor="middle">${o.yl}</text>`;
+  (o.series||[]).forEach(se=>{let d='',pen=false;const N=200;for(let i=0;i<=N;i++){const x=o.x0+(o.x1-o.x0)*i/N,y=se.f(x);if(y>o.y1){pen=false;continue}d+=(pen?'L':'M')+X(x).toFixed(1)+','+Y(y).toFixed(1);pen=true}s+=`<path d="${d}" fill="none" stroke="${se.c}" stroke-width="3" stroke-linecap="round"/>`;
+    if(o.mx!=null){const y=se.f(o.mx);if(y<=o.y1)s+=`<line x1="${X(o.mx)}" x2="${X(o.mx)}" y1="${Y(y)}" y2="${m.t+ih}" stroke="${se.c}" stroke-dasharray="3 3" opacity=".5"/><circle cx="${X(o.mx)}" cy="${Y(y)}" r="7" fill="${se.c}" stroke="#060a18" stroke-width="3"/><text x="${X(o.mx)+10}" y="${Y(y)-8}" fill="${se.c}" font-size="12" font-weight="700" font-family="JetBrains Mono,monospace">${fmt(y,2)}</text>`}});
+  (o.points||[]).forEach(p=>s+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="9" fill="${p.c}" stroke="#060a18" stroke-width="3"/><text x="${X(p.x)}" y="${Y(p.y)-14}" fill="${p.c}" text-anchor="middle" font-size="12" font-weight="700" font-family="JetBrains Mono,monospace">${p.l}</text>`);
+  svg.innerHTML=s;
+}
+function drawCharts(v){
+  if(shape==='cube'){
+    chart($('#chart1'),{x0:0,x1:10,y0:0,y1:1000,xt:[0,2,4,6,8,10],yt:[0,250,500,750,1000],xl:'Side length s (units)',yl:'Amount',mx:v,series:[{f:x=>6*x*x,c:'#2ee6c5'},{f:x=>x*x*x,c:'#ff4fa3'}]});
+    chart($('#chart2'),{x0:0,x1:10,y0:0,y1:6,xt:[0,2,4,6,8,10],yt:[0,1,2,3,4,5,6],xl:'Side length s (units)',yl:'SA:V (units⁻¹)',mx:v,series:[{f:x=>6/Math.max(x,.01),c:'#ffc24b'}]});
+  }else{
+    chart($('#chart1'),{x0:0,x1:10,y0:0,y1:4200,xt:[0,2,4,6,8,10],yt:[0,1000,2000,3000,4000],xl:'Radius r (units)',yl:'Amount',mx:v,series:[{f:x=>4*PI*x*x,c:'#2ee6c5'},{f:x=>4/3*PI*x**3,c:'#ff4fa3'}]});
+    chart($('#chart2'),{x0:0,x1:10,y0:0,y1:6,xt:[0,2,4,6,8,10],yt:[0,1,2,3,4,5,6],xl:'Radius r (units)',yl:'SA:V (units⁻¹)',mx:v,series:[{f:x=>3/Math.max(x,.01),c:'#ffc24b'}]});
+  }
+}
+$('#sizeR').addEventListener('input',drawCube);
+$$('#shapeSeg button').forEach(b=>b.addEventListener('click',()=>{shape=b.dataset.shape;$$('#shapeSeg button').forEach(x=>x.classList.toggle('on',x===b));drawCube()}));
+function drawK(){
+  const k=+$('#kR').value;$('#kBig').textContent=k;$('#kVal').textContent='×'+k;
+  $('#kL').textContent='×'+k;$('#kSA').textContent='×'+(k*k).toLocaleString();$('#kV').textContent='×'+(k**3).toLocaleString();
+  const mx=Math.log10(1000)+.2;const h=x=>(Math.log10(x)+.2)/mx*130;
+  $('#b1').style.height=h(1)+'px';$('#b2').style.height=h(k*k)+'px';$('#b3').style.height=h(k**3)+'px';
+  $('#b2 span').textContent=(k*k).toLocaleString()+'×';$('#b3 span').textContent=(k**3).toLocaleString()+'×';
+  $('#kMsg').innerHTML=k===1?'Slide k to scale up the cell.':`Making a cell ${k}× longer gives it <b>${k*k}×</b> the membrane but <b>${(k**3).toLocaleString()}×</b> the cytoplasm to supply. Its SA:V falls to <b>1/${k}</b> of the original. (Bars use a log scale.)`;
+}
+$('#kR').addEventListener('input',drawK);
+
+const Q1=[
+  {q:'A cube-shaped cell has sides of 3 µm. What is its surface area-to-volume ratio?',o:['0.5 µm⁻¹','1 µm⁻¹','2 µm⁻¹','3 µm⁻¹'],a:2,e:'SA = 6(3²) = 54 µm² and V = 3³ = 27 µm³, so 54 ÷ 27 = <b>2 µm⁻¹</b>. Shortcut for any cube: SA:V = 6/s.',h:{0:'You may have divided V by SA. SA:V means surface area ÷ volume.',1:'Check SA: a cube has 6 faces, each s².',3:'Compute SA = 6s² and V = s³ first, then divide.'}},
+  {q:'If every dimension of a cell <b>triples</b>, its volume increases by a factor of…',o:['3','9','27','81'],a:2,e:'Volume scales with k³ = 3³ = <b>27</b>. Surface area only goes up 3² = 9×, so SA:V drops to one-third.',h:{0:'That\'s how length changes. Volume has three dimensions.',1:'9 = 3² is the change in surface area. Volume has one more dimension.',3:'81 = 3⁴. Volume has only three dimensions.'}},
+  {q:'Which change would <b>increase</b> a cell\'s SA:V without changing its volume?',o:['Growing larger while staying spherical','Flattening into a thin disc','Becoming more perfectly spherical','Removing folds from its membrane'],a:1,e:'A flat, thin shape keeps every part of the cytoplasm close to the membrane, which adds surface for the same volume. Red blood cells and leaves use this strategy.',h:{0:'Growth increases volume and lowers SA:V.',2:'A sphere has the <i>lowest</i> possible SA:V for a given volume.',3:'Removing folds removes surface area.'}}
+];
+quiz($('#quiz1'),Q1,'q1',st=>{const n=Q1.filter((q,i)=>st[i]&&st[i].solved).length;$('#q1score').textContent=n+' / 3 correct';if(n===3)award('rookie')});
+
+/* ============ TAB 2: Phenomenon ============ */
+const ZO=[
+  {n:'E. coli (typical bacterium)',L:2,h:.8,c:'#2ee6c5',k:'rod'},
+  {n:'Red blood cell',L:8,h:2.2,c:'#ff5d6c',k:'disc'},
+  {n:'Human cheek cell',L:60,h:12,c:'#ffc24b',k:'flat'},
+  {n:'Human egg cell',L:120,h:120,c:'#ff4fa3',k:'ball'},
+  {n:'Paramecium',L:250,h:70,c:'#9a8bff',k:'rod'},
+  {n:'Thiomargarita magnifica',L:10000,h:120,c:'#ffffff',k:'thread'}
+];
+let zoomZ=2.3,zTween=null;
+function niceBar(ppu,target){const raw=target/ppu,p=10**Math.floor(Math.log10(raw));const n=[1,2,5,10].map(x=>x*p).find(x=>x>=raw*.7)||10*p;return n}
+function umTxt(u){return u>=1000?(u/1000).toLocaleString()+' mm':u>=1?u.toLocaleString()+' µm':(u*1000)+' nm'}
+function drawZoom(){
+  const c=$('#zoomCv');if(!c.offsetParent)return;const W=900,H=400,ctx=prep(c,W,H);ctx.clearRect(0,0,W,H);
+  const ppu=10**zoomZ,x0=240,x1=880,rowH=52,top=24;
+  ctx.font='600 13px Inter,system-ui,sans-serif';
+  ZO.forEach((o,i)=>{
+    const cy=top+i*rowH+rowH/2;
+    ctx.fillStyle='rgba(255,255,255,.03)';ctx.fillRect(16,cy-rowH/2+4,W-32,rowH-8);
+    ctx.fillStyle=o.c;ctx.beginPath();ctx.arc(30,cy,5,0,7);ctx.fill();
+    ctx.fillStyle='#eef1ff';ctx.textAlign='left';ctx.font=(i===5?'italic ':'')+'600 13px Inter,system-ui,sans-serif';ctx.fillText(o.n,44,cy-2);
+    ctx.font='500 12px JetBrains Mono,monospace';ctx.fillStyle='#8790b5';ctx.fillText(umTxt(o.L),44,cy+15);
+    const len=o.L*ppu;let hh=Math.max(2,Math.min(rowH-16,o.h*ppu));if(o.k==='thread')hh=Math.max(2,Math.min(10,o.h*ppu));
+    const drawLen=Math.min(len,x1-x0+30);
+    ctx.save();ctx.beginPath();ctx.rect(x0-4,cy-rowH/2,x1-x0+8,rowH);ctx.clip();
+    if(len<1){ctx.fillStyle=o.c;ctx.beginPath();ctx.arc(x0+2,cy,1.6,0,7);ctx.fill();ctx.fillStyle='#6f7aa0';ctx.font='500 12px Inter';ctx.fillText('← too small to see at this zoom',x0+12,cy+4)}
+    else{
+      const g=ctx.createLinearGradient(0,cy-hh/2,0,cy+hh/2);g.addColorStop(0,o.c);g.addColorStop(1,rgb(hex2rgb(o.c),.55));ctx.fillStyle=g;
+      ctx.shadowColor=o.c;ctx.shadowBlur=i===5?18:8;
+      ctx.beginPath();
+      if(o.k==='ball'&&len<rowH*2){const rr=len/2,ry=Math.min(rr,(rowH-16)/2);ctx.ellipse(x0+rr,cy,rr,ry,0,0,7)}
+      else{const rad=Math.min(hh/2,drawLen/2);ctx.roundRect?ctx.roundRect(x0,cy-hh/2,drawLen,hh,rad):ctx.rect(x0,cy-hh/2,drawLen,hh)}
+      ctx.fill();ctx.shadowBlur=0;
+      if(o.k==='disc'&&hh>6){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x0+drawLen/2,cy,drawLen*.25,hh*.2,0,0,7);ctx.fill()}
+      if((o.k==='flat'||o.k==='ball'||o.k==='rod')&&len>40&&o.n!=='E. coli (typical bacterium)'){ctx.fillStyle='rgba(20,10,60,.45)';ctx.beginPath();ctx.arc(x0+Math.min(len,drawLen)*.45,cy,Math.min(hh*.25,14),0,7);ctx.fill()}
+      if(len>x1-x0){ctx.fillStyle='#060a18';ctx.fillRect(x1-120,cy-12,124,24);ctx.fillStyle=o.c;ctx.font='700 12px JetBrains Mono,monospace';ctx.textAlign='right';ctx.fillText('continues ⟶ '+fmt(len/(x1-x0),1)+'× wider',x1,cy+4);ctx.textAlign='left'}
+    }
+    ctx.restore();
+  });
+  // scale bar
+  const bar=niceBar(ppu,140),bw=bar*ppu,by=H-26;
+  ctx.fillStyle='#fff';ctx.fillRect(x0,by,bw,4);ctx.fillRect(x0,by-6,2,16);ctx.fillRect(x0+bw-2,by-6,2,16);
+  ctx.font='700 12px JetBrains Mono,monospace';ctx.fillText(umTxt(bar),x0+bw+10,by+5);
+  ctx.fillStyle='#8790b5';ctx.font='600 12px Inter';ctx.fillText('Scale bar',x0-80,by+5);
+  const fov=(x1-x0)/ppu;$('#fovTxt').textContent='Field of view: '+umTxt(+fov.toPrecision(2));
+}
+$('#zoomR').addEventListener('input',e=>{zTween=null;zoomZ=+e.target.value;drawZoom()});
+function tweenZoom(to){zTween={from:zoomZ,to,t0:performance.now(),d:3800}}
+$('#zoomOut').addEventListener('click',()=>tweenZoom(-1.3));
+$('#zoomIn').addEventListener('click',()=>tweenZoom(2.3));
+
+const D=1e-9;
+function tFmt(t){if(t<1e-3)return(t*1e6).toPrecision(2)+' µs';if(t<1)return(t*1e3).toPrecision(2)+' ms';if(t<60)return t.toPrecision(2)+' seconds';if(t<3600)return(t/60).toPrecision(2)+' minutes';if(t<86400)return(t/3600).toPrecision(2)+' hours';return(t/86400).toPrecision(2)+' days'}
+function xFmt(x){if(x<1e-6)return Math.round(x*1e9)+' nm';if(x<1e-3)return +(x*1e6).toPrecision(2)+' µm';return +(x*1e3).toPrecision(2)+' mm'}
+function drawDiff(){
+  const lx=+$('#dxR').value,x=10**lx,t=x*x/(2*D);
+  $('#dxTxt').textContent=xFmt(x);$('#dtTxt').textContent=tFmt(t);
+  const pos=clamp((Math.log10(t)+6)/12*100,0,100);const pin=$('#tPin');pin.style.left=pos+'%';pin.dataset.t=tFmt(t);
+  let a;
+  if(t<.01)a='Faster than a camera flash. For a tiny cell, diffusion is practically instant.';
+  else if(t<1)a='About as long as a blink. Still fast enough to keep up with metabolism.';
+  else if(t<600)a='Now we\'re waiting. A cell that needs O₂ every second would be in trouble.';
+  else if(t<86400)a='Hours! Cells in the center would starve or poison themselves with waste long before supplies arrived.';
+  else a='Days! Diffusion alone could never supply a cell this thick.';
+  $('#dtAnal').textContent=a;
+  $$('#diffPresets .chip').forEach(c=>c.classList.toggle('on',Math.abs(+c.dataset.x-lx)<.02));
+}
+$('#dxR').addEventListener('input',drawDiff);
+$$('#diffPresets .chip').forEach(c=>c.addEventListener('click',()=>{const r=$('#dxR');r.value=c.dataset.x;paintRange(r);drawDiff()}));
+
+const PRED=[
+  'It has an extremely fast metabolism that pulls nutrients in faster than other bacteria.',
+  'Most of its interior isn\'t active cytoplasm. Something fills the middle, so the living part stays close to the membrane.',
+  'It isn\'t really one cell. It\'s thousands of small cells stuck together in a chain.',
+  'Its thick cell wall absorbs nutrients and pumps them toward the center.'
+];
+let predSel=S.prediction;
+function renderPred(){
+  const locked=S.prediction!==null&&S.prediction!==undefined;
+  $('#predGrid').innerHTML=PRED.map((p,i)=>`<button class="pcard ${predSel===i?'on':''} ${locked?'locked':''}" data-i="${i}"><span class="L">${'ABCD'[i]}</span><span>${p}</span></button>`).join('');
+  $$('#predGrid .pcard').forEach(b=>b.addEventListener('click',()=>{if(locked)return;predSel=+b.dataset.i;renderPred()}));
+  const lb=$('#lockBtn');lb.disabled=locked||predSel===null||predSel===undefined;lb.textContent=locked?'✓ Prediction locked':'🔒 Lock in my prediction';
+  $('#lockMsg').classList.toggle('show',locked);
+}
+$('#lockBtn').addEventListener('click',()=>{if(predSel===null||predSel===undefined)return;S.prediction=predSel;save();renderPred();award('hypo');renderRecap()});
+
+/* ============ TAB 3: Lab ============ */
+const SIZES=[.5,1,1.5,2,2.5,3];const LCOL=['#2ee6c5','#ffc24b','#ff4fa3'];
+const lab={sizes:[1,2,3],t:0,running:false,speed:1,bubbles:[]};
+const depth=t=>.16*Math.sqrt(Math.max(t,0));
+const frac=(s,t)=>{const d=depth(t);return s<=2*d?1:1-((s-2*d)/s)**3};
+$('#labSel').innerHTML=lab.sizes.map((s,i)=>`<label><span class="dot" style="background:${LCOL[i]}"></span>Cube ${'ABC'[i]} <select data-i="${i}">${SIZES.map(z=>`<option value="${z}" ${z===s?'selected':''}>${z} cm</option>`).join('')}</select></label>`).join('');
+$$('#labSel select').forEach(s=>s.addEventListener('change',()=>{lab.sizes[+s.dataset.i]=+s.value;resetLab();buildTable()}));
+function buildTable(){
+  $('#labBody').innerHTML=lab.sizes.map((s,i)=>`<tr data-i="${i}"><td><span class="dot" style="background:${LCOL[i]}"></span><b class="mono">${s} cm</b></td><td><input type="number" step="any" data-f="sa" aria-label="Surface area cube ${'ABC'[i]}"></td><td><input type="number" step="any" data-f="v" aria-label="Volume cube ${'ABC'[i]}"></td><td><input type="number" step="any" data-f="r" aria-label="SA:V cube ${'ABC'[i]}"></td><td class="mono" data-pct>—</td></tr>`).join('');
+  $('#labMsg').style.display='none';
+}
+function updateLabTable(){$$('#labBody tr').forEach(tr=>{const i=+tr.dataset.i;$('[data-pct]',tr).textContent=lab.t>0?Math.round(frac(lab.sizes[i],lab.t)*100)+'%':'—'})}
+function resetLab(){lab.t=0;lab.running=false;$('#runBtn').textContent='▶ Start soak';drawLab();updateLabTable();labChart()}
+$('#runBtn').addEventListener('click',()=>{if(lab.t>=10)lab.t=0;lab.running=!lab.running;$('#runBtn').textContent=lab.running?'❚❚ Pause':'▶ Resume';});
+$('#ffBtn').addEventListener('click',()=>{lab.speed=lab.speed===1?3:1;$('#ffBtn').textContent='⏩ ×'+lab.speed});
+$('#resetBtn').addEventListener('click',resetLab);
+$('#hintBtn').addEventListener('click',()=>{const m=$('#labMsg');m.style.display='flex';m.querySelector('span:last-child').innerHTML='Each cube has <b>6 square faces</b>, so SA = 6 × s². Volume = s × s × s. SA:V = SA ÷ V (for a cube, this always simplifies to 6 ÷ s). Example: a 1 cm cube has SA = 6 cm², V = 1 cm³, and SA:V = 6.'});
+$('#checkBtn').addEventListener('click',()=>{
+  let ok=0,filled=0;
+  $$('#labBody tr').forEach(tr=>{const s=lab.sizes[+tr.dataset.i];const ans={sa:6*s*s,v:s**3,r:6/s};
+    $$('input',tr).forEach(inp=>{inp.classList.remove('ok','no');if(inp.value==='')return;filled++;const v=+inp.value,a=ans[inp.dataset.f];if(Math.abs(v-a)<=Math.max(.011,a*.02)){inp.classList.add('ok');ok++}else inp.classList.add('no')})});
+  const m=$('#labMsg');m.style.display='flex';let t;
+  if(ok===9&&lab.t>=10){t='<b>Perfect data!</b> All calculations are correct and the soak is complete. Look at your graph: the cube with the highest SA:V reached the greatest % of its volume.';award('lab')}
+  else if(ok===9)t='<b>All 9 calculations are correct!</b> Now run the full 10-minute soak to finish the experiment.';
+  else t=`<b>${ok} of 9</b> correct${filled<9?` (${9-filled} still blank)`:''}. Red boxes need another look. Try the hint if you're stuck.`;
+  m.querySelector('span:last-child').innerHTML=t;
+});
+function isoCanvas(ctx,s,u,ox,oy,cols){
+  const P=(x,y,z)=>[ox+(x-y)*.866*u,oy+(x+y)*.5*u-z*u];
+  const face=(pts,c)=>{ctx.beginPath();pts.forEach((p,i)=>{const q=P(...p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.stroke()};
+  face([[0,0,s],[s,0,s],[s,s,s],[0,s,s]],cols[0]);face([[s,0,0],[s,s,0],[s,s,s],[s,0,s]],cols[2]);face([[0,s,0],[s,s,0],[s,s,s],[0,s,s]],cols[1]);
+}
+function drawLab(){
+  const c=$('#labCv');if(!c.offsetParent)return;const W=900,H=440,ctx=prep(c,W,H);ctx.clearRect(0,0,W,H);
+  // beaker
+  ctx.save();const bx=20,bw=860,btop=18,bbot=246;
+  ctx.strokeStyle='rgba(200,230,255,.35)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx,btop);ctx.lineTo(bx,bbot-14);ctx.quadraticCurveTo(bx,bbot,bx+14,bbot);ctx.lineTo(bx+bw-14,bbot);ctx.quadraticCurveTo(bx+bw,bbot,bx+bw,bbot-14);ctx.lineTo(bx+bw,btop);ctx.stroke();
+  const lg=ctx.createLinearGradient(0,60,0,bbot);lg.addColorStop(0,'rgba(120,200,255,.16)');lg.addColorStop(1,'rgba(120,200,255,.05)');ctx.fillStyle=lg;ctx.fillRect(bx+2,60,bw-4,bbot-62);
+  ctx.strokeStyle='rgba(160,220,255,.5)';ctx.lineWidth=1.5;ctx.beginPath();for(let x=bx+2;x<=bx+bw-2;x+=6){const y=60+Math.sin(x/30+performance.now()/700)*1.5;x===bx+2?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();
+  ctx.fillStyle='rgba(180,220,255,.7)';ctx.font='700 12px JetBrains Mono,monospace';ctx.textAlign='left';ctx.fillText('0.1 M NaOH',bx+14,84);
+  if(lab.running&&Math.random()<.3)lab.bubbles.push({x:bx+20+Math.random()*(bw-40),y:bbot-6,r:Math.random()*2.5+1});
+  lab.bubbles.forEach(b=>{b.y-=.8;ctx.strokeStyle='rgba(200,235,255,.4)';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.stroke()});lab.bubbles=lab.bubbles.filter(b=>b.y>64);
+  ctx.restore();
+  const d=depth(lab.t),agar='#f2e4b0',pink='#ff2d8f';
+  lab.sizes.forEach((s,i)=>{
+    const cx=150+i*300,u=26;
+    const tint=lab.t>0?clamp(d/.12,0,1):0,base=mix(agar,pink,.82*tint);
+    isoCanvas(ctx,s,u,cx,bbot-6-s*u,[rgb(base,1.05,.95),rgb(base,.82,.95),rgb(base,.66,.95)]);
+    // cross-section
+    const u2=36,side=s*u2,sx=cx-side/2,sy=350-side/2;
+    ctx.fillStyle=rgb(mix(agar,pink,lab.t>0?.9:0));ctx.fillRect(sx,sy,side,side);
+    const core=s-2*d;
+    if(lab.t>0&&core>0){const band=.1;for(let k=4;k>=0;k--){const cs=Math.min(s,core+band*k/2);const tt=k/5;ctx.fillStyle=rgb(mix(agar,pink,.9*tt));ctx.fillRect(cx-cs*u2/2,350-cs*u2/2,cs*u2,cs*u2)}}
+    else if(lab.t===0){ctx.fillStyle=rgb(hex2rgb(agar));ctx.fillRect(sx,sy,side,side)}
+    ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.2;ctx.strokeRect(sx,sy,side,side);
+    ctx.fillStyle=LCOL[i];ctx.font='700 14px JetBrains Mono,monospace';ctx.textAlign='center';
+    ctx.fillText(`${'ABC'[i]} · ${s} cm`,cx,428);
+    ctx.fillStyle='#fff';ctx.font='700 13px JetBrains Mono,monospace';
+    if(lab.t>0)ctx.fillText(Math.round(frac(s,lab.t)*100)+'% pink',cx,sy-10);
+  });
+  ctx.fillStyle='#8790b5';ctx.font='600 12px Inter';ctx.textAlign='left';ctx.fillText('CROSS-SECTION X-RAY ▼',24,262);
+  ctx.textAlign='right';ctx.fillText('NaOH has diffused '+d.toFixed(2)+' cm in from every face',876,262);
+  const m=Math.floor(lab.t),sec=Math.floor((lab.t-m)*60);$('#timer').textContent=String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+function labChart(){
+  const pts=lab.sizes.map((s,i)=>({x:6/s,y:lab.t>0?frac(s,lab.t)*100:0,c:LCOL[i],l:s+' cm'}));
+  chart($('#labChart'),{H:270,x0:0,x1:13,y0:0,y1:112,xt:[0,2,4,6,8,10,12],yt:[0,25,50,75,100],xl:'SA:V (cm⁻¹)',yl:'% of volume turned pink',points:pts});
+}
+function drawSlice(){
+  const n=+$('#sliceR').value,L=4,a=L/n,gap=n>1?.45:0,ext=n*a+(n-1)*gap,u=118/ext;
+  let g='';const ox=210,oy=165-0;const items=[];
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++)items.push([i,j,k]);
+  items.sort((p,q)=>(p[0]+p[1]+p[2])-(q[0]+q[1]+q[2]));
+  const P=(x,y,z)=>[ox+(x-y)*.866*u,oy+(x+y)*.5*u-z*u];
+  const off=ext/2;
+  items.forEach(([i,j,k])=>{
+    const x=i*(a+gap)-off,y=j*(a+gap)-off,z=k*(a+gap)-off;
+    const pf=pts=>pts.map(p=>P(x+p[0],y+p[1],z+p[2]).map(v=>v.toFixed(1)).join(',')).join(' ');
+    const T=k===n-1?'#5ff0d6':'#ff6db4',Rr=i===n-1?'#159a84':'#c0256f',Lf=j===n-1?'#1fbea3':'#e0388a';
+    g+=`<polygon points="${pf([[0,0,a],[a,0,a],[a,a,a],[0,a,a]])}" fill="${T}" stroke="#0a1024" stroke-width=".8"/>`;
+    g+=`<polygon points="${pf([[a,0,0],[a,a,0],[a,a,a],[a,0,a]])}" fill="${Rr}" stroke="#0a1024" stroke-width=".8"/>`;
+    g+=`<polygon points="${pf([[0,a,0],[a,a,0],[a,a,a],[0,a,a]])}" fill="${Lf}" stroke="#0a1024" stroke-width=".8"/>`;
+  });
+  $('#sliceSvg').innerHTML=g;
+  const SA=6*L*L*n,V=64,R=SA/V;
+  $('#sliceVal').textContent=n+' → '+(n**3)+(n===1?' piece':' pieces');
+  $('#slSA').textContent=SA;$('#slV').textContent=V;$('#slR').textContent=R.toFixed(1);
+  $('#sliceMsg span:last-child').innerHTML=n===1?'One big cube: 96 cm² of surface for 64 cm³ of volume.':`Cutting into ${n**3} pieces created <b style="color:var(--pink)">${SA-96} cm² of new surface</b>. SA:V is now <b>${n}×</b> higher, even though the volume didn't change. This is why you <b>chew</b> food, why <b>crushed ice</b> melts faster, and why cells <b>divide</b>.`;
+}
+$('#sliceR').addEventListener('input',drawSlice);
+
+/* ============ TAB 4: Cell survival sim ============ */
+const TH=.6;const sim={shape:'sphere',parts:[],flash:[],seed:[]};
+for(let i=0;i<26;i++)sim.seed.push([Math.random(),i===0?.02:Math.random(),Math.random()]);
+const PCFG={rod:{min:1,max:60,step:.5,def:10,lbl:'Length ÷ width (aspect)',f:v=>v.toFixed(1)+' : 1'},disc:{min:1,max:40,step:.5,def:8,lbl:'Width ÷ thickness (flatness)',f:v=>v.toFixed(1)+' : 1'},villi:{min:1,max:25,step:.1,def:2,lbl:'Membrane fold factor',f:v=>'×'+v.toFixed(1)+' surface'}};
+const pVals={rod:10,disc:8,villi:2};
+function geom(){
+  const V=10**+$('#simV').value,p=pVals[sim.shape]||1;let SA,d={},txt;
+  switch(sim.shape){
+    case 'sphere':{const r=Math.cbrt(3*V/(4*PI));SA=4*PI*r*r;d={r};txt=`radius = ${r.toFixed(2)} µm`;break}
+    case 'cube':{const s=Math.cbrt(V);SA=6*s*s;d={s};txt=`side = ${s.toFixed(2)} µm`;break}
+    case 'rod':{const r=Math.cbrt(V/(2*PI*p)),L=2*r*p;SA=2*PI*r*r+2*PI*r*L;d={r,L};txt=`radius = ${r.toFixed(2)} µm · length = ${L.toFixed(1)} µm`;break}
+    case 'disc':{const R=Math.cbrt(V*p/(2*PI)),h=2*R/p;SA=2*PI*R*R+2*PI*R*h;d={R,h};txt=`diameter = ${(2*R).toFixed(1)} µm · thickness = ${h.toFixed(2)} µm`;break}
+    case 'villi':{const r=Math.cbrt(3*V/(4*PI));SA=4*PI*r*r*p;d={r,f:p};txt=`radius = ${r.toFixed(2)} µm · folds multiply membrane ${p.toFixed(1)}×`;break}
+  }
+  return{V,SA,R:SA/V,d,txt,p};
+}
+function setShape(s){
+  sim.shape=s;$$('#simShapes .chip').forEach(c=>c.classList.toggle('on',c.dataset.s===s));
+  const cfg=PCFG[s],w=$('#simPWrap');
+  if(cfg){w.style.display='';const r=$('#simP');r.min=cfg.min;r.max=cfg.max;r.step=cfg.step;r.value=pVals[s];paintRange(r);$('#simPLbl').textContent=cfg.lbl}else w.style.display='none';
+  sim.parts=[];updSim();
+}
+$$('#simShapes .chip').forEach(c=>c.addEventListener('click',()=>setShape(c.dataset.s)));
+$('#simV').addEventListener('input',updSim);
+$('#simP').addEventListener('input',e=>{pVals[sim.shape]=+e.target.value;updSim()});
+let G;
+function updSim(){
+  G=geom();const h=G.R/TH;
+  $('#simVTxt').textContent=Math.round(G.V).toLocaleString()+' µm³';
+  if(PCFG[sim.shape])$('#simPTxt').textContent=PCFG[sim.shape].f(pVals[sim.shape]);
+  $('#simSA').textContent=Math.round(G.SA).toLocaleString();$('#simR').textContent=G.R.toFixed(3);
+  $('#simMeter').style.width=clamp(h/2*100,2,100)+'%';
+  $('#simPct').textContent='Supply = '+Math.round(h*100)+'% of demand';
+  $('#simDims').textContent=G.txt;
+  const st=$('#simStatus');
+  if(h>=1){st.className='status ok';st.textContent='Thriving: supply meets demand'}else if(h>=.7){st.className='status warn';st.textContent='Struggling: core running low'}else{st.className='status bad';st.textContent='Starving: core is dying'}
+  let like='';
+  switch(sim.shape){case 'sphere':like=G.V<100?'≈ a coccus bacterium or small cell':'≈ a round eukaryotic cell';break;case 'cube':like='≈ a teaching model (real cells are rarely cubes)';break;case 'rod':like=G.p>20?'≈ a segment of a nerve axon':'≈ a rod-shaped bacillus or muscle fiber';break;case 'disc':like=G.p>3?'≈ a red blood cell (biconcave disc)':'≈ a squat disc';break;case 'villi':like='≈ an intestinal epithelial cell';break}
+  $('#simLike').textContent=like;
+  const m=S.missions;
+  if(h>=1){if(sim.shape==='sphere'&&G.V>=450)m.m1=1;if((sim.shape==='rod'||sim.shape==='disc')&&G.V>=4000)m.m2=1;if(sim.shape==='villi'&&G.V>=8000)m.m3=1}
+  renderMissions();save();
+}
+function renderMissions(){['m1','m2','m3'].forEach(k=>$('#'+k).classList.toggle('done',!!S.missions[k]));if(S.missions.m1&&S.missions.m2&&S.missions.m3)award('architect')}
+function shapePath(cx,cy,ppu){
+  const p=new Path2D(),d=G.d;
+  switch(sim.shape){
+    case 'sphere':p.arc(cx,cy,d.r*ppu,0,7);break;
+    case 'villi':p.arc(cx,cy,d.r*ppu*1.08,0,7);break;
+    case 'cube':{const s=d.s,u=ppu/1.25,ox=cx,oy=cy;const P=(x,y,z)=>[ox+(x-y)*.866*u,oy+(x+y)*.5*u-z*u-0];const pts=[P(0,0,s),P(s,0,s),P(s,0,0),P(s,s,0),P(0,s,0),P(0,s,s)];pts.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]));p.closePath();break}
+    case 'rod':{const w=(d.L+0)*ppu,hh=2*d.r*ppu;rr(p,cx-w/2,cy-hh/2,w,hh,hh/2);break}
+    case 'disc':{const rx=d.R*ppu,ry=Math.max(rx*.32,3),th=Math.max(d.h*ppu,2);p.ellipse(cx,cy-th/2,rx,ry,0,PI,0);p.lineTo(cx+rx,cy+th/2);p.ellipse(cx,cy+th/2,rx,ry,0,0,PI);p.closePath();break}
+  }
+  return p;
+}
+function rr(p,x,y,w,h,r){r=Math.min(r,w/2,h/2);p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.arc(x+w-r,y+r,r,-PI/2,0);p.lineTo(x+w,y+h-r);p.arc(x+w-r,y+h-r,r,0,PI/2);p.lineTo(x+r,y+h);p.arc(x+r,y+h-r,r,PI/2,PI);p.lineTo(x,y+r);p.arc(x+r,y+r,r,PI,PI*1.5);p.closePath()}
+function extent(){const d=G.d;switch(sim.shape){case 'sphere':return d.r;case 'villi':return d.r*1.3;case 'cube':return d.s*1.25*.866*1.0/1.25*1.0+0.001;case 'rod':return Math.max(d.L/2,d.r);case 'disc':return d.R}}
+function stepSim(){
+  const c=$('#simCv');if(!c.offsetParent||!G)return;const W=600,H=420,ctx=prep(c,W,H),k=c._k;ctx.clearRect(0,0,W,H);
+  const cx=300,cy=200,d=G.d;let hw,hh;
+  switch(sim.shape){case 'sphere':hw=hh=d.r;break;case 'villi':hw=hh=d.r*1.3;break;case 'cube':hw=hh=d.s*.9;break;case 'rod':hw=d.L/2;hh=d.r;break;case 'disc':hw=d.R;hh=d.R*.32+d.h/2;break}
+  const ppu=Math.min(7,260/hw,165/hh),ext=Math.max(hw,hh)*.8;
+  const path=shapePath(cx,cy,ppu),h=G.R/TH,col=healthColor(h),now=performance.now();
+  // particles
+  const rate=.25+1.6*clamp(h,0,1.6);let n=Math.floor(rate)+(Math.random()<rate%1?1:0);
+  while(n--&&sim.parts.length<260){const a=Math.random()*PI*2,R=380;sim.parts.push({x:cx+Math.cos(a)*R,y:cy+Math.sin(a)*R*.75,v:1.6+Math.random()*1.4,j:Math.random()*PI*2})}
+  ctx.setTransform(k,0,0,k,0,0);
+  // glow
+  ctx.save();ctx.shadowColor=rgb(col,1,.8);ctx.shadowBlur=h<1?18+Math.sin(now/200)*10:26;
+  const g=ctx.createRadialGradient(cx-ext*ppu*.3,cy-ext*ppu*.3,4,cx,cy,Math.max(ext*ppu,10));g.addColorStop(0,rgb(col,1.15,.95));g.addColorStop(1,rgb(col,.55,.9));
+  ctx.fillStyle=g;ctx.fill(path);ctx.restore();
+  // villi fringe
+  if(sim.shape==='villi'){const r=G.d.r*ppu,nv=Math.round(clamp(24+G.p*10,24,220)),lv=r*clamp(.04*G.p,.04,.28);ctx.strokeStyle=rgb(col,1.1,.95);ctx.lineCap='round';ctx.lineWidth=Math.max(1.2,Math.min(4,2*PI*r/nv*.55));ctx.beginPath();for(let i=0;i<nv;i++){const a=i/nv*PI*2;ctx.moveTo(cx+Math.cos(a)*r*.98,cy+Math.sin(a)*r*.98);ctx.lineTo(cx+Math.cos(a)*(r+lv),cy+Math.sin(a)*(r+lv))}ctx.stroke()}
+  // cube faces
+  if(sim.shape==='cube'){const s=G.d.s,u=ppu/1.25;const P=(x,y,z)=>[cx+(x-y)*.866*u,cy+(x+y)*.5*u-z*u];ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.2;ctx.beginPath();const A=P(s,s,s);[P(0,s,s),P(s,0,s),P(s,s,0)].forEach(q=>{ctx.moveTo(A[0],A[1]);ctx.lineTo(q[0],q[1])});ctx.stroke()}
+  // starving core
+  ctx.save();ctx.clip(path);
+  if(h<1){const cr=Math.max(ext*ppu,10)*clamp(1-h,0,1)*1.1;const pulse=.75+Math.sin(now/260)*.25;const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,cr+1);cg.addColorStop(0,`rgba(40,0,10,${.85*pulse})`);cg.addColorStop(.6,`rgba(120,10,30,${.5*pulse})`);cg.addColorStop(1,'rgba(120,10,30,0)');ctx.fillStyle=cg;ctx.fillRect(0,0,W,H)}
+  // organelles
+  const sc=Math.max(ext*ppu,10);sim.seed.forEach((s,i)=>{const a=s[0]*PI*2,rr2=Math.sqrt(s[1])*sc*.85;const x=cx+Math.cos(a)*rr2,y=cy+Math.sin(a)*rr2*(sim.shape==='disc'?.3:sim.shape==='rod'?(G.d.r/Math.max(G.d.L/2,G.d.r)):1);ctx.fillStyle=i===0?'rgba(30,20,90,.55)':'rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(x,y,i===0?Math.min(sc*.22,26):Math.max(1.5,Math.min(5,sc*.03)),i===0?Math.min(sc*.22,26)*.85:Math.max(1.2,Math.min(3,sc*.02)),s[2]*3,0,7);ctx.fill()});
+  ctx.restore();
+  ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.75)';ctx.stroke(path);
+  // particles move
+  ctx.fillStyle='#2ee6c5';
+  for(let i=sim.parts.length-1;i>=0;i--){const p=sim.parts[i];const dx=cx-p.x,dy=cy-p.y,dd=Math.hypot(dx,dy)||1;p.j+=.2;p.x+=dx/dd*p.v+Math.cos(p.j)*.6;p.y+=dy/dd*p.v+Math.sin(p.j*1.3)*.6;
+    if(ctx.isPointInPath(path,p.x*k,p.y*k)||dd<4){sim.flash.push({x:p.x,y:p.y,t:1});sim.parts.splice(i,1);continue}
+    ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(p.x,p.y,2.4,0,7);ctx.fill()}
+  ctx.globalAlpha=1;
+  sim.flash.forEach(f=>{f.t-=.06;ctx.strokeStyle=`rgba(46,230,197,${f.t})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(f.x,f.y,(1-f.t)*9+2,0,7);ctx.stroke()});sim.flash=sim.flash.filter(f=>f.t>0);
+  // scale bar
+  const bar=niceBar(ppu,90),bw=bar*ppu;ctx.fillStyle='#fff';ctx.fillRect(24,H-28,bw,4);ctx.font='700 12px JetBrains Mono,monospace';ctx.textAlign='left';ctx.fillText(bar+' µm',30+bw,H-22);
+  ctx.fillStyle='#8790b5';ctx.font='600 12px Inter';ctx.fillText('● nutrient molecules',24,26);
+}
+
+/* ============ Heat ============ */
+const ANIMALS=[{n:'Hummingbird',e:'🐦',m:4},{n:'Mouse',e:'🐁',m:20},{n:'Rabbit',e:'🐇',m:2000},{n:'Human',e:'🧍',m:70000},{n:'Horse',e:'🐎',m:500000},{n:'Elephant',e:'🐘',m:5e6},{n:'Blue whale',e:'🐋',m:1.5e8}];
+$('#animalChips').innerHTML=ANIMALS.map(a=>`<button class="chip" data-m="${Math.log10(a.m)}">${a.e} ${a.n}</button>`).join('');
+$$('#animalChips .chip').forEach(c=>c.addEventListener('click',()=>{const r=$('#massR');r.value=c.dataset.m;paintRange(r);drawHeat()}));
+function massFmt(g){return g<1000?+g.toPrecision(2)+' g':g<1e6?+(g/1000).toPrecision(2)+' kg':+(g/1e6).toPrecision(3)+' metric tons'}
+function drawHeat(){
+  const lm=+$('#massR').value,M=10**lm,r=Math.cbrt(3*M/(4*PI)),R=3/r,rel=(M/70000)**(-1/3);
+  let near=ANIMALS[0];ANIMALS.forEach(a=>{if(Math.abs(Math.log10(a.m)-lm)<Math.abs(Math.log10(near.m)-lm))near=a});
+  $('#animalEmoji').textContent=near.e;$('#animalEmoji').style.fontSize=(44+lm*14)+'px';
+  $('#animalName').textContent=Math.abs(Math.log10(near.m)-lm)<.15?near.n:'~ '+near.n+'-ish';
+  $$('#animalChips .chip').forEach(c=>c.classList.toggle('on',Math.abs(+c.dataset.m-lm)<.01));
+  $('#massTxt').textContent=massFmt(M);$('#hR').textContent=fmt(r,1);$('#hRatio').textContent=R<.1?R.toFixed(4):R.toFixed(3);
+  $('#hRel').textContent=(rel>=1?rel.toFixed(1):rel.toFixed(2))+'×';
+  let msg;
+  if(rel>6)msg='<b>Heat pours out!</b> A tiny body with a huge SA:V loses heat so fast that it needs a very high metabolic rate. Shrews and hummingbirds eat almost constantly, and some hummingbirds enter torpor at night to survive.';
+  else if(rel>1.6)msg='<b>High SA:V.</b> The animal loses heat quickly for its size, so it needs a lot of food per gram of body mass.';
+  else if(rel>.6)msg='<b>Balanced.</b> Heat production and heat loss are moderate. Sweating and shivering fine-tune body temperature.';
+  else msg='<b>Overheating risk!</b> With a low SA:V, heat builds up in the huge volume. Large animals need adaptations that add surface (giant ears, wallowing in mud, being active at night). Whales use blubber for the opposite job in cold oceans.';
+  $('#hMsg').innerHTML=msg;
+  const st=$('#animalStage');$$('.ring',st).forEach(x=>x.remove());
+  const nr=clamp(Math.round(1+Math.log10(rel*4)*2),1,5),sz=60+lm*22;
+  for(let i=0;i<nr;i++){const d=document.createElement('div');d.className='ring';d.style.width=d.style.height=sz+'px';d.style.animationDelay=(i*2.4/nr)+'s';d.style.animationDuration=clamp(3.2-Math.log10(rel+.1),1.2,4)+'s';d.style.setProperty('--o',clamp(.3+rel/10,.25,.9));st.appendChild(d)}
+  // chart
+  const W=640,H=250,m={l:58,r:20,t:16,b:40},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const X=v=>m.l+(v-0)/(8.5)*iw,Y=v=>m.t+ih-(Math.log10(v)+2.3)/(3.1)*ih;
+  let s='';[.01,.1,1].forEach(v=>s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${m.l-8}" y="${Y(v)+4}" class="tk" text-anchor="end">${v}</text>`);
+  [['1 g',0],['1 kg',3],['1 t',6],['100 t',8]].forEach(([l,v])=>s+=`<text x="${X(v)}" y="${H-m.b+16}" class="tk" text-anchor="middle">${l}</text><line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${m.t+ih}" class="gl"/>`);
+  s+=`<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t+ih}" class="ax"/><line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" class="ax"/>`;
+  s+=`<text x="${m.l+iw/2}" y="${H-6}" class="al" text-anchor="middle">Body mass (log scale)</text><text transform="translate(14 ${m.t+ih/2}) rotate(-90)" class="al" text-anchor="middle">SA:V (cm⁻¹, log)</text>`;
+  const f=x=>3/Math.cbrt(3*10**x/(4*PI));
+  s+=`<path d="M${X(0)},${Y(f(0))} L${X(8.4)},${Y(f(8.4))}" stroke="#ffc24b" stroke-width="3" fill="none"/>`;
+  ANIMALS.forEach(a=>{const x=Math.log10(a.m);s+=`<circle cx="${X(x)}" cy="${Y(f(x))}" r="5" fill="#0a1024" stroke="#ffc24b" stroke-width="2"/><text x="${X(x)}" y="${Y(f(x))-12}" text-anchor="middle" font-size="16">${a.e}</text>`});
+  s+=`<circle cx="${X(lm)}" cy="${Y(R)}" r="9" fill="#ff4fa3" stroke="#060a18" stroke-width="3"/>`;
+  $('#heatChart').innerHTML=s;
+}
+$('#massR').addEventListener('input',drawHeat);
+
+/* ============ Hacks gallery ============ */
+const HACKS=[
+  {t:'Microvilli',w:'Small intestine',trick:'Fold the membrane',b:'Intestinal epithelial cells are covered in thousands of finger-like <b>microvilli</b> (the “brush border”). Together with the larger villi and circular folds, they multiply the absorptive surface many times over compared with a smooth tube, which speeds up nutrient uptake.',svg:'<rect x="20" y="70" width="160" height="70" rx="10" fill="#1fbea3" opacity=".35"/><g fill="#2ee6c5">'+Array.from({length:16},(_,i)=>`<rect x="${24+i*9.6}" y="38" width="6" height="36" rx="3"/>`).join('')+'</g><circle cx="100" cy="108" r="14" fill="#9a8bff" opacity=".7"/>'},
+  {t:'Alveoli',w:'Lungs',trick:'Many tiny sacs',b:'Hundreds of millions of tiny air sacs, each wrapped in capillaries, give human lungs a gas-exchange surface of roughly <b>50–75 m²</b>. That is about the size of a badminton court, packed into your chest. The walls are only one cell thick, which keeps diffusion distances short.',svg:'<path d="M100 10 V60 M100 60 L60 90 M100 60 L140 90" stroke="#ff9ac8" stroke-width="5" fill="none" stroke-linecap="round"/>'+[[50,105],[70,120],[45,128],[64,140],[130,105],[150,120],[135,132],[155,140],[100,120]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#ff4fa3" opacity=".55" stroke="#ffd1e6"/>`).join('')},
+  {t:'Root hairs',w:'Plant roots',trick:'Long thin extensions',b:'Each root hair is a long, thin outgrowth of a <b>single epidermal cell</b>. Millions of them hugely increase the surface in contact with soil, so the plant can absorb more water and mineral ions without growing a much bigger root.',svg:'<rect x="88" y="10" width="24" height="135" rx="12" fill="#c9a36b"/>'+Array.from({length:12},(_,i)=>{const y=40+i*8,s=i%2?1:-1;return`<path d="M${100+s*12} ${y} q ${s*30} 4 ${s*60} ${-6+i}" stroke="#f2deb5" stroke-width="2" fill="none"/>`}).join('')},
+  {t:'Mitochondrial cristae',w:'Mitochondria',trick:'Fold the inner membrane',b:'The inner mitochondrial membrane is folded into <b>cristae</b>. More membrane means room for more electron transport chains and ATP synthase, so more ATP can be made by oxidative phosphorylation in the same small organelle.',svg:'<ellipse cx="100" cy="80" rx="80" ry="48" fill="#ff8a4f" opacity=".3" stroke="#ffb38a" stroke-width="3"/><path d="M30 80 q10 -36 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#ffc24b" stroke-width="4" fill="none"/>'},
+  {t:'Thylakoids',w:'Chloroplasts',trick:'Stack the membranes',b:'Inside chloroplasts, flattened <b>thylakoid</b> membranes are stacked into grana. The stacks give a huge membrane surface for photosystems, electron carriers, and ATP synthase, which are the machinery of the light reactions.',svg:'<ellipse cx="100" cy="80" rx="82" ry="50" fill="#3ddc84" opacity=".2" stroke="#3ddc84" stroke-width="3"/>'+[60,100,140].map(x=>Array.from({length:5},(_,i)=>`<rect x="${x-16}" y="${58+i*9}" width="32" height="7" rx="3.5" fill="#3ddc84"/>`).join('')).join('')},
+  {t:'Red blood cells',w:'Blood',trick:'Flatten the shape',b:'Human red blood cells are <b>biconcave discs</b>, about 7–8 µm across but only about 2 µm thick. They have no nucleus. The thin shape keeps every hemoglobin molecule close to the membrane, which gives a high SA:V for fast O₂ loading and unloading. It also helps them squeeze through capillaries.',svg:'<ellipse cx="100" cy="80" rx="70" ry="44" fill="#ff5d6c"/><ellipse cx="100" cy="80" rx="34" ry="20" fill="#b3283a"/><ellipse cx="85" cy="62" rx="20" ry="8" fill="#ff98a3" opacity=".6"/>'},
+  {t:'Gill lamellae',w:'Fish gills',trick:'Thin plates in parallel',b:'Each gill filament carries rows of paper-thin <b>lamellae</b> with blood flowing through them. Their huge combined surface, plus countercurrent flow, lets fish extract O₂ from water, which holds far less oxygen than air.',svg:'<path d="M30 30 Q100 10 170 30" stroke="#ff9ac8" stroke-width="5" fill="none"/>'+Array.from({length:12},(_,i)=>`<path d="M${38+i*12} ${30-Math.sin(i/11*PI)*12} v95" stroke="#ff4fa3" stroke-width="6" stroke-linecap="round" opacity="${.5+.04*i}"/>`).join('')},
+  {t:'Elephant ears',w:'Whole organism',trick:'Add surface, not volume',b:'An elephant\'s huge body has a very <b>low SA:V</b>, which traps heat. Its enormous ears are thin and full of blood vessels. Flapping them pushes air over warm blood and releases heat, like a radiator. It is SA:V working at the scale of a whole organism.',svg:'<ellipse cx="100" cy="85" rx="38" ry="44" fill="#9aa4c7"/><path d="M68 60 C 20 30, 10 120, 70 120 Z" fill="#b8c0e0" stroke="#7d86ad" stroke-width="2"/><path d="M132 60 C 180 30, 190 120, 130 120 Z" fill="#b8c0e0" stroke="#7d86ad" stroke-width="2"/><path d="M100 110 q -6 30 8 40" stroke="#9aa4c7" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="88" cy="78" r="3" fill="#0a1024"/><circle cx="112" cy="78" r="3" fill="#0a1024"/>'}
+];
+$('#flipGrid').innerHTML=HACKS.map((h,i)=>`<div class="flip ${S.flipped[i]?'':''}" tabindex="0" role="button" aria-label="${h.t}: flip card" data-i="${i}"><div class="flip-in"><div class="face front"><span class="eyebrow">${h.w}</span><h4>${h.t}</h4><svg viewBox="0 0 200 160">${h.svg}</svg><div class="hint">Tap to flip ↻</div></div><div class="face back"><span class="trick">SA trick: ${h.trick}</span><h4>${h.t}</h4><div>${h.b}</div></div></div></div>`).join('');
+function flipCount(){$('#flipCount').textContent=Object.keys(S.flipped).length+' / 8 explored'}
+$$('#flipGrid .flip').forEach(f=>{const go=()=>{f.classList.toggle('on');S.flipped[f.dataset.i]=1;save();flipCount()};f.addEventListener('click',go);f.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+
+/* ============ Mystery ============ */
+const pep=Array.from({length:70},()=>[Math.random()*PI*2,Math.random()]);
+function renderRecap(){
+  const p=S.prediction,el=$('#predRecap');
+  if(p===null||p===undefined){el.innerHTML='🔒 You haven\'t locked in a prediction yet. <a href="#" id="goPred" style="color:var(--pink);font-weight:600">Make one in Tab 02 first →</a>';const g=$('#goPred');g&&g.addEventListener('click',e=>{e.preventDefault();showTab('phen',true)});return}
+  const right=p===1;
+  el.innerHTML=`<span class="eyebrow">Your locked prediction</span><b>${'ABCD'[p]}.</b> ${PRED[p]}<div style="margin-top:8px;color:${right?'var(--green)':'var(--amber)'};font-weight:600">${right?'✓ Nice reasoning! Your hypothesis matches the evidence. Explore the model below to see why it works.':'✗ Good thinking, but the evidence points elsewhere. (Researchers confirmed it is one single cell, and its metabolism is not unusually fast.) Explore the model below.'}</div>`;
+}
+function drawMystery(){
+  const f=+$('#vacR').value/100,R=140,cx=180,cy=170,rv=R*Math.sqrt(f);
+  const depthF=1-Math.sqrt(f),time=depthF**2,boost=1/(1-f);
+  const h=time<.05?1.4:time<.2?.85:time<.5?.6:.35,col=healthColor(h);
+  let s=`<defs><radialGradient id="cyt" cx=".5" cy=".5" r=".5"><stop offset="${Math.max(0,Math.sqrt(f)-.02)}" stop-color="${rgb(col,.5)}"/><stop offset="1" stop-color="${rgb(col,1)}"/></radialGradient><radialGradient id="vac" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#9fd8ff"/><stop offset="1" stop-color="#1d5a9e"/></radialGradient><radialGradient id="dead"><stop offset="0" stop-color="rgba(60,0,15,.85)"/><stop offset="1" stop-color="rgba(60,0,15,0)"/></radialGradient></defs>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R+10}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#cyt)" stroke="#fff" stroke-width="3"/>`;
+  if(f<.5){const dr=R*(1-time*0+0)*clamp(.9-f*1.6,0,.9);s+=`<circle cx="${cx}" cy="${cy}" r="${Math.max(dr,0)}" fill="url(#dead)"/>`}
+  if(f>0)s+=`<circle cx="${cx}" cy="${cy}" r="${rv}" fill="url(#vac)" stroke="#cfeaff" stroke-width="1.5" opacity=".95"/>`;
+  pep.forEach(([a,u])=>{const rr=rv+(R-rv)*(.18+.66*u);s+=`<circle cx="${cx+Math.cos(a)*rr}" cy="${cy+Math.sin(a)*rr}" r="${clamp((R-rv)*.07,1.6,4)}" fill="#ff4fa3" opacity=".9"/>`});
+  if(f>.15)s+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" fill="#06223f" font-weight="700" font-size="${clamp(rv/5,10,16)}">vacuole</text>`;
+  // depth arrow
+  s+=`<line x1="${cx+R}" y1="${cy}" x2="${cx+rv}" y2="${cy}" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><text x="${cx+(R+rv)/2}" y="${cy-8}" fill="#fff" text-anchor="middle" font-size="11" font-weight="700" font-family="JetBrains Mono,monospace">${Math.round(depthF*100)}%</text>`;
+  // 73% marker legend
+  s+=`<g font-size="11" font-weight="600" fill="#a3adcf"><circle cx="18" cy="326" r="5" fill="#ff4fa3"/><text x="28" y="330">pepins (DNA + ribosomes)</text><circle cx="208" cy="326" r="5" fill="#4fb3ff"/><text x="218" y="330">central vacuole</text></g>`;
+  $('#mysSvg').innerHTML=s;
+  $('#vacTxt').textContent=Math.round(f*100)+'% of the cell'+(Math.abs(f-.73)<.025?'  ← real T. magnifica!':'');
+  $('#mDepth').textContent=Math.round(depthF*100)+'%';
+  $('#mTime').textContent=time>=.995?'1×':'÷'+(1/time).toFixed(time<.01?0:1);
+  $('#mRatio').textContent='×'+boost.toFixed(1);
+  $('#mMeter').style.width=clamp((1-Math.sqrt(time))*100,2,100)+'%';
+  let m;
+  if(f<.1)m='With no vacuole, active cytoplasm fills the whole cell. Molecules entering at the membrane must diffuse all the way to the center. In a cell this big, that takes <b>hours</b>, and the core starves.';
+  else if(f<.6)m=`The vacuole now fills ${Math.round(f*100)}% of the cell. Diffusion only has to cover ${Math.round(depthF*100)}% of the radius, so it is <b>${(1/time).toFixed(1)}× faster</b> to reach the deepest cytoplasm. Keep going…`;
+  else m=`<b>That's the trick!</b> With the vacuole at ${Math.round(f*100)}%, the living cytoplasm is a thin shell only ${Math.round(depthF*100)}% of the radius deep. Diffusion reaches all of it about <b>${Math.round(1/time)}× faster</b>, and every unit of active cytoplasm has <b>${boost.toFixed(1)}×</b> more membrane serving it. Huge cell, small demand.`;
+  $('#mMsg span:last-child').innerHTML=m;
+  if(f>=.6){$('#mysReveal').classList.add('show');S.vacDone=1;save()}
+}
+$('#vacR').addEventListener('input',drawMystery);
+const MQ=[{q:'Why does pushing the cytoplasm into a thin layer let <i>T. magnifica</i> grow so large?',o:['It shortens the diffusion distance from the membrane to all active cytoplasm, so the SA:V of the metabolically active region stays high','It increases the total volume of active cytoplasm','The vacuole carries out photosynthesis for the cell','It decreases the surface area of the plasma membrane'],a:0,e:'Exchange depends on how much membrane serves each unit of <i>active</i> volume and how far molecules must travel. The vacuole adds size without adding demand. Pepins add local protein production on top of that.',h:{1:'The vacuole actually reduces the share of volume that is active cytoplasm.',2:'The vacuole is mostly a storage sac. T. magnifica is a sulfur-oxidizing chemoautotroph, not a photosynthesizer.',3:'Membrane surface area is unchanged. What changes is the volume it has to serve.'}}];
+quiz($('#mysQuiz'),MQ,'mq',st=>{if(st[0]&&st[0].solved&&S.vacDone)award('mystery')});
+
+/* ============ AP challenge ============ */
+const AP=[
+  {q:'A spherical cell grows from a radius of 5 µm to 10 µm. Which statement best describes the change in its surface area-to-volume ratio?',o:['It doubles, from 0.3 to 0.6 µm⁻¹','It stays the same because SA and V both increase','It is halved, from 0.6 to 0.3 µm⁻¹','It decreases to one-eighth of its original value'],a:2,e:'For a sphere, SA:V = 3/r. 3/5 = 0.6 and 3/10 = 0.3, so the ratio is halved. SA rose 4× but V rose 8×.',h:{0:'Growing makes SA:V go down, not up.',1:'Both increase, but not by the same factor (k² vs. k³).',3:'One-eighth is the change in V relative to the original, not the change in the ratio.'}},
+  {q:'Students placed phenolphthalein-agar cubes (1, 2, and 3 cm) in NaOH for 10 minutes. The 3 cm cube had the <b>smallest percentage</b> of its volume turn pink. Which is the best explanation?',o:['NaOH diffuses more slowly into larger cubes','The 3 cm cube has the lowest SA:V, so it has less surface per unit of volume and its center is farther from any surface','Larger cubes have less total surface area','Phenolphthalein is less concentrated in larger cubes'],a:1,e:'The pink band was equally deep in all cubes because the diffusion <i>rate</i> was the same. The large cube simply has more volume per unit of surface.',h:{0:'Common misconception! The depth of diffusion per minute was the same in all cubes.',2:'The 3 cm cube has the MOST total surface area (54 cm²). It\'s the ratio that matters.',3:'All cubes were cut from the same agar, so the indicator concentration was the same.'}},
+  {q:'Which cell would exchange materials with its environment most efficiently?',o:['A cube with 6 µm sides','A sphere with a radius of 4 µm','A rectangular solid measuring 1 µm × 10 µm × 10 µm','A sphere with a radius of 2 µm'],a:2,e:'SA:V values: A = 6/6 = 1.0; B = 3/4 = 0.75; C = (2·10 + 2·10 + 2·100)/100 = 240/100 = <b>2.4</b>; D = 3/2 = 1.5 µm⁻¹. The thin, flat shape wins even though it has the largest volume.',h:{0:'Cube SA:V = 6/s = 1.0. Check the others.',1:'Sphere SA:V = 3/r = 0.75. That\'s the lowest!',3:'3/2 = 1.5 is good, but calculate the flat rectangular solid: SA = 2lw + 2lh + 2wh.'}},
+  {q:'A mutation reduces the number of microvilli on intestinal epithelial cells. Which outcome is most likely?',o:['Cells absorb more nutrients because their volume increases','Absorption per cell decreases because membrane surface area decreases while cell volume stays about the same','There is no effect because microvilli are only structural support','Nutrients diffuse faster because the diffusion distance is shorter'],a:1,e:'Microvilli exist to add membrane (and the transport proteins in it) without adding much volume. Losing them lowers SA:V, so less nutrient can be absorbed per cell.',h:{0:'Microvilli add very little volume. Losing them doesn\'t make cells bigger.',2:'Their main job is to increase absorptive surface area.',3:'Losing microvilli doesn\'t shorten diffusion distances. It removes surface.'}},
+  {q:'A shrew (~3 g) uses far more energy <i>per gram of body mass</i> than an elephant. Which explanation is best supported by SA:V reasoning?',o:['The shrew\'s high SA:V causes rapid heat loss to the environment, so each gram of tissue must generate more heat to maintain body temperature','The shrew has a low SA:V, so it retains heat and must burn more energy','Larger animals have a higher SA:V, which slows their metabolism','Small animals have fewer cells, so each cell must work harder'],a:0,e:'Small body means high SA:V, which means rapid heat loss per gram. To stay at 37 °C, the shrew\'s mass-specific metabolic rate must be high, so it eats roughly its body weight daily.',h:{1:'Small animals have a HIGH SA:V, not a low one.',2:'Larger animals have a LOWER SA:V.',3:'Cell size is similar across mammals. The difference is whole-body SA:V and heat loss.'}},
+  {q:'<i>Thiomargarita magnifica</i> is ~5,000× longer than typical bacteria. Which feature most directly reduces the SA:V problem this creates?',o:['A thick cell wall that prevents the loss of materials','A single circular chromosome located in the center of the cell','A large central vacuole that fills most of the cell, so the metabolically active cytoplasm is a thin layer close to the membrane','Flagella that move it to nutrient-rich water'],a:2,e:'The vacuole adds size without adding metabolic demand, and it keeps every bit of active cytoplasm near the membrane. Its DNA is actually spread through many pepins, not in one central chromosome.',h:{0:'A wall doesn\'t increase exchange. It adds no membrane surface.',1:'Its DNA is actually distributed in many pepins near the membrane, not in one central location.',3:'Moving to better water helps supply, but it does not fix the diffusion distance inside the cell.'}}
+];
+function apUpdate(st){const n=AP.filter((q,i)=>st[i]&&st[i].first===q.a).length,done=AP.filter((q,i)=>st[i]&&st[i].solved).length;$('#apScore').textContent=n+' / 6 on first try'+(done<6?` · ${done}/6 done`:'');if(done===6&&n>=5)award('ace')}
+quiz($('#apQuiz'),AP,'ap',apUpdate);
+$('#apReset').addEventListener('click',()=>{S.ap={};save();quiz($('#apQuiz'),AP,'ap',apUpdate)});
+
+/* ============ notebook ============ */
+function notebook(){
+  const L=[];const n=S.notes;
+  L.push('THE SIZE LIMIT · SA:V LAB NOTEBOOK','Exported '+new Date().toLocaleString(),'');
+  L.push('BADGES EARNED: '+(BADGES.filter(b=>S.badges[b.id]).map(b=>b.name).join(', ')||'none yet'),'');
+  L.push('— PHENOMENON —','I notice: '+(n.notice||'(blank)'),'I wonder: '+(n.wonder||'(blank)'));
+  L.push('My prediction: '+(S.prediction!=null?'ABCD'[S.prediction]+'. '+PRED[S.prediction]:'(not locked)'),'');
+  L.push('— AGAR CUBE LAB —');
+  lab.sizes.forEach(s=>L.push(`  ${s} cm cube: SA=${6*s*s} cm², V=${+(s**3).toFixed(3)} cm³, SA:V=${(6/s).toFixed(2)}, % pink at ${lab.t.toFixed(1)} min=${lab.t>0?Math.round(frac(s,lab.t)*100)+'%':'not run'}`));
+  L.push('CER: '+(n.labcer||'(blank)'),'');
+  L.push('— CELL SURVIVAL MISSIONS —','  M1 sphere limit: '+(S.missions.m1?'✓':'—')+'   M2 reshape: '+(S.missions.m2?'✓':'—')+'   M3 microvilli: '+(S.missions.m3?'✓':'—'),'');
+  const apN=AP.filter((q,i)=>S.ap[i]&&S.ap[i].first===q.a).length;L.push('AP CHALLENGE (first-try score): '+apN+' / 6','');
+  L.push('— FINAL CER: How can T. magnifica be so large? —',n.finalcer||'(blank)');
+  return L.join('\n');
+}
+$('#nbBtn').addEventListener('click',()=>{$('#nbText').value=notebook();$('#nbModal').classList.add('show');$('#nbCopied').textContent=''});
+$('#nbClose').addEventListener('click',()=>$('#nbModal').classList.remove('show'));
+$('#nbModal').addEventListener('click',e=>{if(e.target.id==='nbModal')$('#nbModal').classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#nbModal').classList.remove('show')});
+$('#nbCopy').addEventListener('click',async()=>{const t=$('#nbText');try{await navigator.clipboard.writeText(t.value);$('#nbCopied').textContent='✓ Copied!'}catch(e){t.select();try{document.execCommand('copy');$('#nbCopied').textContent='✓ Copied!'}catch(_){$('#nbCopied').textContent='Select the text and press Ctrl/Cmd + C'}}});
+$('#nbReset').addEventListener('click',()=>{if(confirm('Erase all notes, predictions, and badges in this browser?')){S=JSON.parse(JSON.stringify(DEF));save();location.reload()}});
+
+/* ============ main loop ============ */
+function redrawAll(){drawCube();drawK();drawZoom();drawDiff();drawLab();labChart();drawSlice();drawHeat();drawMystery();updSim()}
+let lastTs=0;
+function loop(ts){
+  const dt=Math.min(.05,(ts-(lastTs||ts))/1000);lastTs=ts;
+  if(S.tab==='lab'){if(lab.running){lab.t=Math.min(10,lab.t+dt*lab.speed);updateLabTable();labChart();if(lab.t>=10){lab.running=false;$('#runBtn').textContent='↻ Run again'}}drawLab()}
+  if(S.tab==='apply'&&sub==='sim')stepSim();
+  if(zTween&&S.tab==='phen'){const p=clamp((ts-zTween.t0)/zTween.d,0,1),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;zoomZ=zTween.from+(zTween.to-zTween.from)*e;const r=$('#zoomR');r.value=zoomZ;paintRange(r);drawZoom();if(p>=1)zTween=null}
+  requestAnimationFrame(loop);
+}
+let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(redrawAll,120)});
+
+/* init */
+renderBadges();renderPred();renderRecap();buildTable();renderMissions();flipCount();
+setShape('sphere');
+$$('input[type=range]').forEach(paintRange);
+showTab(['concept','phen','lab','apply'].includes(S.tab)?S.tab:'concept',false);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
