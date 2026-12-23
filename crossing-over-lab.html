@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossing Over Lab · Meiosis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,600;0,800;1,600;1,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#03131f;--deep:#06243a;--foam:#eefbff;--mute:#a4c6d6;--dim:#6189a0;
+  --line:rgba(125,211,252,.14);--line2:rgba(125,211,252,.28);
+  --panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.08);
+  --teal:#2dd4bf;--sky:#38bdf8;--amber:#fbbf24;--coral:#fb7185;--orange:#fb923c;--violet:#a78bfa;--green:#34d399;--red:#f43f5e;
+  --mat:#38bdf8;--pat:#fb923c;
+  --r:22px;
+  --fh:'Fraunces',Georgia,serif;
+  --fb:'DM Sans',system-ui,-apple-system,Segoe UI,sans-serif;
+  --fm:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:linear-gradient(180deg,#0a3b59 0%,#06243a 28%,#03131f 68%,#020a12 100%) fixed;
+  color:var(--foam);font-family:var(--fb);font-size:16px;line-height:1.6;min-height:100vh;overflow-x:hidden;
+}
+h1,h2,h3,h4{font-family:var(--fh);margin:0;line-height:1.15;letter-spacing:-.01em}
+p{margin:0 0 .8em}
+b,strong{color:#fff}
+.accent{font-style:italic;background:linear-gradient(92deg,var(--teal),var(--sky) 45%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mono{font-family:var(--fm)}
+.wrap{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:0 18px 70px}
+
+/* ocean atmosphere */
+.rays{position:fixed;left:-30%;right:-30%;top:-40%;height:140%;pointer-events:none;z-index:0;opacity:.7;
+  background:repeating-conic-gradient(from 0deg at 50% 0%,rgba(125,211,252,.07) 0deg 5deg,transparent 5deg 17deg);
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%);
+  animation:spin 120s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bub{position:fixed;bottom:-30px;border-radius:50%;pointer-events:none;z-index:0;border:1px solid rgba(186,230,253,.35);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(125,211,252,.05) 60%);animation:rise linear infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(0);opacity:0}12%{opacity:.7}100%{transform:translateY(-110vh);opacity:0}}
+
+/* intro */
+.intro{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 125%,#0d5d86 0%,#062a45 38%,#020b15 78%);overflow:hidden;transition:opacity .9s ease,visibility .9s}
+.intro.hide{opacity:0;visibility:hidden}
+.intro .inner{position:relative;z-index:2;text-align:center;padding:20px;max-width:820px}
+.intro .k{font:700 12.5px var(--fm);letter-spacing:.3em;color:var(--teal);text-transform:uppercase;opacity:0;animation:fadeUp .8s .2s forwards}
+.intro h1{font-size:clamp(44px,8vw,88px);margin:14px 0 10px;opacity:0;animation:fadeUp 1s .45s forwards}
+.intro p{color:#cbe7f2;font-size:clamp(16px,2vw,19px);opacity:0;animation:fadeUp .9s .9s forwards}
+.intro svg{width:min(560px,90vw);height:auto;margin:6px auto 10px;display:block}
+.intro .c1{animation:conv 2.2s .3s cubic-bezier(.2,.9,.3,1) both}
+.intro .c2{animation:conv2 2.2s .3s cubic-bezier(.2,.9,.3,1) both}
+@keyframes conv{from{transform:translateX(-120px);opacity:0}to{transform:none;opacity:1}}
+@keyframes conv2{from{transform:translateX(120px);opacity:0}to{transform:none;opacity:1}}
+.intro .xmark{opacity:0;animation:fadeUp .8s 2.4s forwards}
+#begin{opacity:0;animation:fadeUp .8s 2.2s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* header */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:50px;height:50px;flex:none;filter:drop-shadow(0 0 14px rgba(45,212,191,.5))}
+.brand h1{font-size:23px;letter-spacing:.01em}
+.brand small{display:block;color:var(--mute);font:500 13px var(--fb);letter-spacing:0}
+.progress{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.xp{min-width:210px}
+.xp-top{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-bottom:5px;gap:10px}
+.xp-top b{font-family:var(--fm);color:var(--teal)}
+.xpbar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid var(--line)}
+.xpfill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--sky),var(--amber));box-shadow:0 0 14px var(--teal);transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.badgebtn{background:var(--panel2);border:1px solid var(--line2);color:var(--foam);border-radius:14px;padding:9px 14px;font:700 14px var(--fb);cursor:pointer;transition:.2s}
+.badgebtn:hover{border-color:var(--amber);transform:translateY(-1px)}
+
+/* tabs */
+nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 24px;position:sticky;top:0;z-index:40;padding:10px 0;background:linear-gradient(180deg,rgba(3,19,31,.97),rgba(3,19,31,.86) 80%,transparent);backdrop-filter:blur(8px)}
+.tab{display:flex;gap:12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--foam);border-radius:18px;padding:12px 14px;cursor:pointer;font-family:var(--fb);transition:.25s;position:relative;overflow:hidden}
+.tab:hover{background:var(--panel2);transform:translateY(-2px)}
+.tab .num{width:34px;height:34px;flex:none;border-radius:12px;display:grid;place-items:center;font:700 15px var(--fm);background:rgba(255,255,255,.07);color:var(--mute);transition:.25s}
+.tab .tt{font:700 16px var(--fh);display:block}
+.tab .ts{font-size:12.5px;color:var(--mute);display:block;line-height:1.3}
+.tab.active{border-color:rgba(45,212,191,.6);background:linear-gradient(135deg,rgba(45,212,191,.16),rgba(56,189,248,.12));box-shadow:0 8px 30px -10px rgba(45,212,191,.55)}
+.tab.active .num{background:linear-gradient(135deg,var(--teal),var(--sky));color:#031a1a}
+.tab::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,var(--teal),var(--amber));transition:.35s}
+.tab.active::after{width:100%}
+@media(max-width:860px){nav.tabs{grid-template-columns:repeat(2,1fr);position:static}.tab .ts{display:none}}
+
+section.panel{display:none}
+section.panel.active{display:block;animation:fadeUp .5s ease}
+
+/* generic */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:var(--r);padding:24px;position:relative;margin-bottom:20px;backdrop-filter:blur(6px)}
+.kicker{font:700 11.5px/1.2 var(--fm);letter-spacing:.2em;text-transform:uppercase;color:var(--teal);display:inline-flex;align-items:center;gap:8px}
+.kicker.amber{color:var(--amber)}.kicker.coral{color:var(--coral)}.kicker.violet{color:var(--violet)}
+h2.big{font-size:clamp(30px,4.2vw,50px);margin:10px 0 12px;font-weight:800}
+h3{font-size:clamp(20px,2.4vw,26px);margin:6px 0 10px;font-weight:700}
+h4{font-size:17px;margin-bottom:6px;font-weight:700}
+.lead{font-size:17.5px;color:#d3eef7;max-width:780px}
+.muted{color:var(--mute)}.small{font-size:13.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:960px){.grid2,.grid3{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:none;cursor:pointer;font:700 15px var(--fb);padding:12px 18px;border-radius:14px;color:#031a1a;background:linear-gradient(135deg,var(--teal),var(--sky));box-shadow:0 8px 24px -10px rgba(45,212,191,.85);transition:.18s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.amber{background:linear-gradient(135deg,var(--amber),var(--orange));box-shadow:0 8px 24px -10px rgba(251,146,60,.9)}
+.btn.violet{background:linear-gradient(135deg,var(--violet),#7c3aed);color:#fff;box-shadow:0 8px 24px -10px rgba(139,92,246,.9)}
+.btn.ghost{background:var(--panel2);color:var(--foam);border:1px solid var(--line2);box-shadow:none}
+.btn.ghost:hover{border-color:var(--teal)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:11px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:13px;color:#d6eef6}
+.callout{border-radius:16px;padding:14px 16px;background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.28);font-size:15px}
+.callout.case{background:rgba(251,146,60,.08);border-color:rgba(251,146,60,.38)}
+.callout.case::before{content:"🧬 CASE CONNECTION";display:block;font:700 11px var(--fm);letter-spacing:.14em;color:var(--orange);margin-bottom:4px}
+.callout.warn{background:rgba(251,113,133,.08);border-color:rgba(251,113,133,.38)}
+.callout.good{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.45)}
+.next-wrap{display:flex;justify-content:flex-end;margin-top:12px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:rgba(255,255,255,.12);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--teal);box-shadow:0 0 14px rgba(45,212,191,.7);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--teal);cursor:pointer}
+label.ctl{display:block;font-size:13.5px;color:var(--mute);margin:14px 0 6px;font-weight:600}
+label.ctl b{font-family:var(--fm);color:var(--foam);float:right}
+textarea{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line2);border-radius:14px;color:var(--foam);font:15px/1.55 var(--fb);padding:12px 14px;outline:none;transition:.2s;resize:vertical;min-height:150px}
+textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.15)}
+
+/* flip cards */
+.flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.flip{perspective:1000px;height:210px;cursor:pointer}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.flip .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line2)}
+.flip .front{background:linear-gradient(150deg,rgba(45,212,191,.2),rgba(3,19,31,.6))}
+.flip .back{background:linear-gradient(150deg,rgba(251,191,36,.16),rgba(3,19,31,.85));transform:rotateY(180deg);font-size:14px;line-height:1.5}
+.flip .big{font:800 34px var(--fh);color:var(--teal);margin-bottom:4px}
+.flip .front h4{font-size:17px}
+.flip .hint{position:absolute;bottom:10px;right:14px;font:600 11px var(--fm);color:var(--mute);letter-spacing:.08em}
+
+/* ===== CONCEPT ===== */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:26px;align-items:center;overflow:hidden;background:
+  radial-gradient(500px 260px at 90% 40%,rgba(251,191,36,.12),transparent 70%),
+  linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+@media(max-width:960px){.hero{grid-template-columns:1fr}}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.stat{padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid var(--line);min-width:130px}
+.stat b{display:block;font:800 24px var(--fh)}
+.stat span{font-size:12.5px;color:var(--mute)}
+.hero-svg{width:100%;height:auto}
+.xpulse{animation:pulse 2.6s ease-in-out infinite;transform-origin:200px 140px}
+@keyframes pulse{50%{opacity:.35}}
+.vocab{display:grid;grid-template-columns:1fr 1.5fr;gap:12px}
+@media(max-width:700px){.vocab{grid-template-columns:1fr}}
+.vcol{display:flex;flex-direction:column;gap:8px}
+.vi{padding:11px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line2);cursor:pointer;font-size:14.5px;transition:.18s;user-select:none}
+.vi:hover{border-color:var(--teal)}
+.vi.term{font:700 16px var(--fh)}
+.vi.sel{border-color:var(--amber);background:rgba(251,191,36,.13);box-shadow:0 0 0 3px rgba(251,191,36,.15)}
+.vi.done{border-color:var(--green);background:rgba(52,211,153,.13);color:#c4f7e2;cursor:default}
+.vi.bad{animation:shake .4s;border-color:var(--coral)}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.myths{display:grid;gap:12px}
+.myth{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+@media(max-width:620px){.myth{grid-template-columns:1fr}}
+.myth p{margin:0;font-size:15.5px}
+.myth .fbk{grid-column:1/-1;font-size:14px;color:#d3eef7;display:none;padding-top:8px;border-top:1px dashed var(--line2)}
+.myth.show .fbk{display:block}
+.myth.right{border-color:rgba(52,211,153,.6)}
+.myth.wrong{border-color:rgba(251,113,133,.6)}
+.tf{display:flex;gap:8px}
+.tf button{padding:9px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--foam);font:700 14px var(--fb);cursor:pointer;transition:.18s}
+.tf button:hover{border-color:var(--teal)}
+.tf button:disabled{opacity:.5;cursor:default}
+
+/* ===== PHENOMENON ===== */
+.casefile{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center;background:
+  radial-gradient(600px 300px at 92% 45%,rgba(251,146,60,.17),transparent 70%),
+  linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));overflow:hidden}
+@media(max-width:900px){.casefile{grid-template-columns:1fr}}
+.stamp{display:inline-block;border:2px solid var(--coral);color:var(--coral);font:700 12.5px var(--fm);letter-spacing:.18em;padding:5px 12px;border-radius:8px;transform:rotate(-3deg);margin-bottom:10px;background:rgba(251,113,133,.08)}
+.bars{display:grid;gap:12px;margin-top:6px}
+.barrow{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;font-size:13.5px;color:var(--mute)}
+.barrow .tr{height:16px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid var(--line)}
+.barrow .fl{height:100%;width:0;border-radius:99px;transition:width 1.1s cubic-bezier(.2,.9,.3,1)}
+.barrow .nm{font:600 13px var(--fm);color:var(--foam)}
+.barrow .ct{font:700 14px var(--fm);color:var(--foam);text-align:right}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:16px;background:var(--panel);border:1px solid var(--line2);color:var(--foam);font:15px var(--fb);cursor:pointer;transition:.18s;width:100%}
+.opt:hover{border-color:var(--teal);background:var(--panel2)}
+.opt .L{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font:700 13px var(--fm);background:rgba(255,255,255,.09)}
+.opt.sel{border-color:var(--teal);background:rgba(45,212,191,.1)}
+.opt.sel .L{background:var(--teal);color:#031a1a}
+.opt.right{border-color:var(--green);background:rgba(52,211,153,.13)}
+.opt.right .L{background:var(--green);color:#031a1a}
+.opt.wrong{border-color:var(--coral);background:rgba(251,113,133,.1)}
+.opt.wrong .L{background:var(--coral);color:#fff}
+.opt:disabled{cursor:default}
+.explain{margin-top:12px;padding:14px 16px;border-radius:16px;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.3);font-size:15px;display:none}
+.explain.on{display:block;animation:fadeUp .4s ease}
+.clues{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.clue{padding:16px;border-radius:18px;background:rgba(0,0,0,.26);border:1px solid var(--line);cursor:pointer;transition:.25s;min-height:132px}
+.clue:hover{transform:translateY(-3px);border-color:var(--line2)}
+.clue .n{font:700 11px var(--fm);letter-spacing:.14em;color:var(--amber)}
+.clue h4{margin:6px 0 6px}
+.clue .body{font-size:14px;color:#cfe9f3;display:none}
+.clue.open .body{display:block;animation:fadeUp .4s ease}
+.clue.open{border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.06)}
+.clue .tap{font:600 11px var(--fm);color:var(--dim);letter-spacing:.08em}
+.clue.open .tap{display:none}
+.dq{text-align:center;padding:30px 22px;border-radius:24px;background:linear-gradient(135deg,rgba(45,212,191,.14),rgba(56,189,248,.12));border:1px solid rgba(45,212,191,.4);box-shadow:0 0 60px -22px rgba(45,212,191,.6);margin:18px 0}
+.dq h3{font-size:clamp(20px,2.8vw,30px);max-width:820px;margin:8px auto 0;font-style:italic}
+.calc{font:600 15px/1.9 var(--fm);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:#e6f7fb;margin-top:10px}
+.calc .big{font:800 30px var(--fh);color:var(--amber)}
+
+/* ===== SIM ===== */
+.simgrid{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+@media(max-width:1020px){.simgrid{grid-template-columns:1fr}}
+.scope-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.scope-head h4{margin:0;font-size:15px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+.legend i{display:inline-block;width:16px;height:4px;border-radius:3px;vertical-align:middle;margin-right:6px}
+canvas.scope{width:100%;height:320px;display:block;border-radius:18px;background:radial-gradient(ellipse at 50% 40%,#0a3550,#04182a 70%,#02101b);border:1px solid var(--line2);box-shadow:inset 0 0 60px rgba(45,212,191,.05)}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.hud div{padding:10px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid var(--line);text-align:center}
+.hud b{display:block;font:800 22px var(--fm);color:var(--teal)}
+.hud span{font-size:11.5px;color:var(--mute)}
+.ctrl-stack{display:grid;gap:10px;margin-top:12px}
+.bigbtn{width:100%;padding:16px;font-size:17px}
+.batchrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.predbox{padding:14px;border-radius:18px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.35)}
+.predbox.locked{background:rgba(45,212,191,.08);border-color:rgba(45,212,191,.4)}
+.predbox .step{font:700 11px var(--fm);letter-spacing:.14em;color:var(--amber);margin-bottom:4px}
+.predbox.locked .step{color:var(--teal)}
+.tallybox{margin-top:10px}
+.tr-row{display:grid;grid-template-columns:118px 1fr 52px;gap:8px;align-items:center;font-size:12.5px;color:var(--mute);margin:7px 0}
+.tr-row .tk{height:14px;border-radius:99px;background:rgba(255,255,255,.07);position:relative;overflow:hidden;border:1px solid var(--line)}
+.tr-row .fl{height:100%;width:0;border-radius:99px;transition:width .5s cubic-bezier(.2,.9,.3,1)}
+.tr-row .ex{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;box-shadow:0 0 6px #fff;transition:left .5s}
+.tr-row .nm{font:700 13px var(--fm);color:var(--foam)}
+.tr-row .pc{font:700 13px var(--fm);color:var(--foam);text-align:right}
+.explain-sim{display:none;margin-top:12px;padding:14px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid var(--line2);font-size:14.5px}
+.explain-sim.on{display:block;animation:fadeUp .4s ease}
+.missions{list-style:none;padding:0;margin:0}
+.missions li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:flex-start}
+.missions li:last-child{border:none}
+.missions .ck{flex:none;width:24px;height:24px;border-radius:9px;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;transition:.3s}
+.missions li.done .ck{background:var(--green);border-color:var(--green);color:#031a1a}
+.missions li.done .mt{color:#c4f7e2}
+.missions .ms{display:block;font-size:12px;color:var(--dim)}
+.narr{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:18px;background:rgba(0,0,0,.3);border:1px solid var(--line);margin-top:14px;min-height:92px}
+.narr .ic{font-size:26px}
+.narr b{display:block;font:700 16px var(--fh);margin-bottom:2px;color:#fff}
+.narr p{margin:0;font-size:14.5px;color:#d3eef7}
+.stage-note{font-size:13px;color:var(--mute);margin-top:6px}
+
+/* ===== APPLY ===== */
+.mysteries{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1000px){.mysteries{grid-template-columns:1fr}}
+.myst{background:rgba(0,0,0,.26);border:1px solid var(--line);border-radius:20px;padding:16px;transition:.3s;display:flex;flex-direction:column;gap:10px}
+.myst.right{border-color:rgba(52,211,153,.6);box-shadow:0 0 0 3px rgba(52,211,153,.12)}
+.myst.wrong{border-color:rgba(251,113,133,.6)}
+.myst .data{font:600 13px/1.6 var(--fm);background:rgba(0,0,0,.3);border-radius:12px;padding:10px 12px;color:#cdeaf4}
+.myst .fb{font-size:13.5px;color:#d3eef7;min-height:20px}
+.myst .opt{padding:10px 12px;font-size:14px}
+.quiz-q{font:700 19px/1.4 var(--fh);margin:10px 0 14px}
+.qdots{display:flex;gap:6px;margin-bottom:6px}
+.qdots span{width:30px;height:6px;border-radius:9px;background:rgba(255,255,255,.12)}
+.qdots span.r{background:var(--green)}.qdots span.w{background:var(--coral)}
+.cerbox{display:grid;grid-template-columns:1fr 280px;gap:18px;align-items:start}
+@media(max-width:900px){.cerbox{grid-template-columns:1fr}}
+.rubric{display:grid;gap:8px}
+.rub{padding:11px 12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:14px}
+.rub b{display:block;font:700 13px var(--fm);color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.rub.ok{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.08)}
+.rub .st{float:right;font-family:var(--fm);color:var(--dim)}
+.rub.ok .st{color:var(--green)}
+.hint-box{font-size:13.5px;color:#d3eef7;margin-top:8px}
+.sentence-starters{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sentence-starters button{background:none;border:1px dashed var(--line2);color:var(--mute);border-radius:99px;padding:5px 11px;font:600 12.5px var(--fb);cursor:pointer}
+.sentence-starters button:hover{color:#fff;border-color:var(--teal)}
+
+/* modal, toast, confetti */
+#toasts{position:fixed;right:18px;bottom:18px;z-index:400;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast{padding:11px 16px;border-radius:14px;background:rgba(6,36,58,.96);border:1px solid var(--line2);font:600 14px var(--fb);box-shadow:0 12px 30px -10px rgba(0,0,0,.8);animation:tin .4s cubic-bezier(.3,1.4,.5,1);max-width:90vw}
+.toast.xp{border-color:rgba(45,212,191,.6)}
+.toast.badge{border-color:var(--amber);background:linear-gradient(135deg,rgba(251,191,36,.28),rgba(6,36,58,.96));font-size:15px}
+@keyframes tin{from{transform:translateX(40px);opacity:0}}
+.modal{position:fixed;inset:0;background:rgba(2,8,14,.75);backdrop-filter:blur(6px);z-index:350;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modal .box{max-width:760px;width:100%;max-height:85vh;overflow:auto;background:#06243a;border:1px solid var(--line2);border-radius:22px;padding:24px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:14px}
+.bdg{padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--panel);text-align:center;opacity:.4;filter:grayscale(1)}
+.bdg.got{opacity:1;filter:none;border-color:rgba(251,191,36,.5);background:linear-gradient(160deg,rgba(251,191,36,.15),rgba(0,0,0,.2))}
+.bdg .bi{font-size:30px}
+.bdg b{display:block;font-size:14px}
+.bdg span{font-size:12px;color:var(--mute)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:360;width:100%;height:100%}
+footer{text-align:center;color:var(--dim);font-size:12.5px;margin-top:34px;line-height:1.7}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="rays"></div>
+<div id="bubbles"></div>
+<canvas id="confetti"></canvas>
+<div id="toasts"></div>
+
+<!-- intro -->
+<div class="intro" id="intro">
+  <div class="inner">
+    <div class="k">Meiosis · Prophase I · Genetics</div>
+    <h1>Crossing <span class="accent">Over</span></h1>
+    <svg viewBox="0 0 560 170" aria-hidden="true">
+      <g class="c1">
+        <line x1="60" y1="60" x2="500" y2="60" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
+        <line x1="60" y1="74" x2="500" y2="74" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" opacity=".75"/>
+        <circle cx="150" cy="67" r="13" fill="#03131f" stroke="#38bdf8" stroke-width="3"/><text x="150" y="72" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="14" fill="#eefbff">G</text>
+      </g>
+      <g class="c2">
+        <line x1="60" y1="104" x2="500" y2="104" stroke="#fb923c" stroke-width="10" stroke-linecap="round"/>
+        <line x1="60" y1="118" x2="500" y2="118" stroke="#fb923c" stroke-width="10" stroke-linecap="round" opacity=".75"/>
+        <circle cx="410" cy="111" r="13" fill="#03131f" stroke="#fb923c" stroke-width="3"/><text x="410" y="116" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="14" fill="#eefbff">n</text>
+      </g>
+      <g class="xmark"><path d="M270 60 L300 118 M300 60 L270 118" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><circle cx="285" cy="89" r="26" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 6" opacity=".8"/></g>
+    </svg>
+    <p>Two chromosomes walk into Prophase I and trade pieces. The chromosomes that leave are no longer the ones that came in. Your job: find out how often this happens, and what it does to the genes you inherit.</p>
+    <button class="btn amber" id="begin" style="margin-top:20px;font-size:17px;padding:14px 26px">Begin the investigation →</button>
+  </div>
+</div>
+
+<!-- badges modal -->
+<div class="modal" id="badgeModal">
+  <div class="box">
+    <div class="row" style="justify-content:space-between">
+      <div><span class="kicker amber">Achievements</span><h3 style="margin-top:6px">Your badge collection</h3></div>
+      <button class="btn ghost sm" id="closeBadges">Close ✕</button>
+    </div>
+    <div class="bgrid" id="badgeGrid"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost sm" id="resetAll">Reset all progress</button></div>
+  </div>
+</div>
+
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 50 50" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs><rect x="1" y="1" width="48" height="48" rx="14" fill="#06243a" stroke="url(#lg)" stroke-width="2"/><path d="M13 13 L37 37 M37 13 L13 37" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round"/></svg>
+    <div><h1>Crossing <span class="accent">Over</span> Lab</h1><small>Meiosis · Prophase I · Genetic recombination</small></div>
+  </div>
+  <div class="progress">
+    <div class="xp">
+      <div class="xp-top"><span id="lvlName">Unlinked Genes</span><span><b id="xpNum">0</b> XP</span></div>
+      <div class="xpbar"><div class="xpfill" id="xpFill"></div></div>
+    </div>
+    <button class="badgebtn" id="badgeBtn">🏅 <span id="badgeCount">0</span>/<span id="badgeTotal">0</span> badges</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="concept"><span class="num">1</span><span><span class="tt">The Science</span><span class="ts">What happens in Prophase I</span></span></button>
+  <button class="tab" data-tab="phenom"><span class="num">2</span><span><span class="tt">The Fly Case</span><span class="ts">Data that breaks the rules</span></span></button>
+  <button class="tab" data-tab="basic"><span class="num">3</span><span><span class="tt">Run Meiosis</span><span class="ts">Live simulator &amp; predictions</span></span></button>
+  <button class="tab" data-tab="apply"><span class="num">4</span><span><span class="tt">Map &amp; Case Closed</span><span class="ts">Apply it &amp; explain it</span></span></button>
+</nav>
+
+<!-- ============ 1 · CONCEPT ============ -->
+<section class="panel active" id="tab-concept">
+  <div class="card hero reveal">
+    <div>
+      <span class="kicker">Concept · Prophase I</span>
+      <h2 class="big">Shuffling the deck <span class="accent">before</span> the cards are dealt</h2>
+      <p class="lead">During meiosis, each homologous pair of chromosomes lines up and forms a <b>tetrad</b> (four chromatids). Non-sister chromatids can break at matching points and swap segments. The swap leaves a visible <b>chiasma</b>, an X where the exchange happened.</p>
+      <div class="stats">
+        <div class="stat"><b>4</b><span>chromatids in a tetrad</span></div>
+        <div class="stat"><b>2</b><span>non-sisters that swap</span></div>
+        <div class="stat"><b>50%</b><span>of gametes recombinant in a cell with one crossover between the genes</span></div>
+      </div>
+    </div>
+    <svg class="hero-svg" viewBox="0 0 400 260" aria-label="Diagram of a tetrad with a chiasma">
+      <defs><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fbbf24" stop-opacity=".55"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="200" cy="140" r="80" fill="url(#glow)" class="xpulse"/>
+      <line x1="40" y1="108" x2="200" y2="108" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
+      <line x1="200" y1="108" x2="360" y2="108" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
+      <line x1="40" y1="124" x2="200" y2="124" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" opacity=".6"/>
+      <line x1="40" y1="172" x2="200" y2="172" stroke="#fb923c" stroke-width="10" stroke-linecap="round" opacity=".6"/>
+      <line x1="40" y1="188" x2="200" y2="188" stroke="#fb923c" stroke-width="10" stroke-linecap="round"/>
+      <line x1="200" y1="188" x2="360" y2="188" stroke="#fb923c" stroke-width="10" stroke-linecap="round"/>
+      <path d="M200 124 C 230 150, 250 150, 270 172 L 360 172" fill="none" stroke="#fb923c" stroke-width="10" stroke-linecap="round" opacity=".6"/>
+      <path d="M200 124 L 200 172" stroke="#fbbf24" stroke-width="0"/>
+      <path d="M170 124 L 230 172 M230 124 L 170 172" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+      <path d="M270 124 L 360 124" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" opacity=".6"/>
+      <circle cx="200" cy="148" r="22" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 5"/>
+      <text x="200" y="88" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#fde68a" font-weight="700">CHIASMA</text>
+      <text x="36" y="40" font-family="JetBrains Mono" font-size="12" fill="#7dd3fc" font-weight="700">MATERNAL HOMOLOG</text>
+      <text x="36" y="236" font-family="JetBrains Mono" font-size="12" fill="#fdba74" font-weight="700">PATERNAL HOMOLOG</text>
+      <text x="200" y="256" text-anchor="middle" font-family="DM Sans" font-size="12" fill="#a4c6d6">Orange and blue segments trade places at the X</text>
+    </svg>
+  </div>
+
+  <div class="card reveal">
+    <span class="kicker amber">Walk the stages</span>
+    <h3 style="margin-top:8px">Tap each card to flip it</h3>
+    <div class="flips">
+      <div class="flip" tabindex="0"><div class="flip-in">
+        <div class="fc front"><div class="big">01</div><h4>Pair up</h4><span class="hint">TAP ↻</span></div>
+        <div class="fc back"><b>Synapsis.</b> Homologous chromosomes find each other and zip together, lined up gene for gene. Each chromosome has already been copied, so you see four chromatids.</div>
+      </div></div>
+      <div class="flip" tabindex="0"><div class="flip-in">
+        <div class="fc front"><div class="big">02</div><h4>Break &amp; rejoin</h4><span class="hint">TAP ↻</span></div>
+        <div class="fc back"><b>Crossing over.</b> Non-sister chromatids break at matching points and reattach to each other. Enzymes do the work, and the exchange is exact, so no DNA is lost.</div>
+      </div></div>
+      <div class="flip" tabindex="0"><div class="flip-in">
+        <div class="fc front"><div class="big">03</div><h4>Separate</h4><span class="hint">TAP ↻</span></div>
+        <div class="fc back"><b>Meiosis I</b> pulls the homologs apart. <b>Meiosis II</b> separates sister chromatids. The four resulting gametes carry the chromatids that were there at the end of Prophase I.</div>
+      </div></div>
+      <div class="flip" tabindex="0"><div class="flip-in">
+        <div class="fc front"><div class="big">04</div><h4>Why it matters</h4><span class="hint">TAP ↻</span></div>
+        <div class="fc back"><b>New combinations.</b> Genes on the same chromosome usually travel together. Crossing over breaks that link and produces gametes with allele combinations that neither parent had.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card reveal">
+      <span class="kicker">Vocabulary match-up</span>
+      <h3 style="margin-top:8px">Pick a term, then its meaning</h3>
+      <p class="small muted">Six pairs. Wrong guesses shake, right ones lock in green.</p>
+      <div class="vocab" style="margin-top:12px">
+        <div class="vcol" id="vTerms"></div>
+        <div class="vcol" id="vDefs"></div>
+      </div>
+      <div class="small muted" id="vMsg" style="margin-top:10px;min-height:20px"></div>
+    </div>
+    <div class="card reveal">
+      <span class="kicker coral">Myth or fact?</span>
+      <h3 style="margin-top:8px">Test your beliefs</h3>
+      <div class="myths" id="mythList"></div>
+    </div>
+  </div>
+
+  <div class="card reveal">
+    <div class="callout case">
+      Crossing over is why two siblings from the same parents look different. Each child receives a fresh mix of chromatids, so the genes you inherit are a shuffled version of your parents' genes, not a copy.
+    </div>
+    <div class="next-wrap"><button class="btn" data-go="phenom">Next: the fly case →</button></div>
+  </div>
+</section>
+
+<!-- ============ 2 · PHENOMENON ============ -->
+<section class="panel" id="tab-phenom">
+  <div class="card casefile reveal">
+    <div>
+      <div class="stamp">CASE FILE · TESTCROSS #17</div>
+      <h2 class="big" style="font-size:clamp(28px,3.8vw,44px)">Why won't these two genes <span class="accent">split like they should?</span></h2>
+      <p class="lead">A geneticist crosses a fly that is heterozygous for two traits (gray body and normal wings) with a fly that is black with vestigial (short) wings. Every offspring gets one chromosome from each parent. The traits are <b>body color</b> (G = gray, g = black) and <b>wing shape</b> (N = normal, n = vestigial).</p>
+      <p class="small muted">Sample data modeled on classic fruit-fly testcrosses.</p>
+    </div>
+    <div>
+      <div class="kicker amber">Offspring · n = 2,300</div>
+      <div class="bars" id="flyBars"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card reveal">
+      <span class="kicker">Step 1 · Predict first</span>
+      <h3 style="margin-top:8px">If the genes sorted independently, what would you expect?</h3>
+      <div class="opts" id="predOpts" style="margin-top:12px"></div>
+      <div class="explain" id="predExp"></div>
+    </div>
+    <div class="card reveal">
+      <span class="kicker">Step 2 · Calculate</span>
+      <h3 style="margin-top:8px">How often did the genes split?</h3>
+      <p class="small muted">Recombinant offspring are the two classes that show a new combination of traits.</p>
+      <div class="calc" id="calc">
+        Recombinant = gray·vestigial + black·normal<br>
+        = 206 + 185 = <b>391</b><br>
+        391 ÷ 2,300 = ?
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn violet sm" id="doCalc">Show the math</button></div>
+    </div>
+  </div>
+
+  <div class="card reveal">
+    <span class="kicker amber">Step 3 · Clues</span>
+    <h3 style="margin-top:8px">Open each clue, then decide what explains the data</h3>
+    <div class="clues" id="clues" style="margin-top:12px"></div>
+    <div style="margin-top:18px">
+      <h4>Which mechanism explains both the 83/17 split and the new combinations?</h4>
+      <div class="opts" id="mechOpts" style="margin-top:10px"></div>
+      <div class="explain" id="mechExp"></div>
+    </div>
+  </div>
+
+  <div class="dq reveal">
+    <span class="kicker">Driving question</span>
+    <h3>If two genes sit on the same chromosome, what would make them <span class="accent">sometimes separate</span>, and how often?</h3>
+  </div>
+
+  <div class="card reveal">
+    <div class="callout case">
+      The fly data behave like a map: the genes are linked, and about 17 out of every 100 offspring show a recombinant combination. Geneticists call this distance <b>17 map units (cM)</b>. Next, you'll run the same idea with your own simulated meioses.
+    </div>
+    <div class="next-wrap"><button class="btn" data-go="basic">Next: run meiosis →</button></div>
+  </div>
+</section>
+
+<!-- ============ 3 · SIMULATOR ============ -->
+<section class="panel" id="tab-basic">
+  <div class="simgrid">
+    <div class="card" style="margin-bottom:0">
+      <div class="scope-head">
+        <div>
+          <span class="kicker">Live meiosis · one cell</span>
+          <h4 style="margin-top:6px">Gene order on one tetrad: G·N on the maternal homolog, g·n on the paternal</h4>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--mat)"></i>Maternal chromatid</span>
+          <span><i style="background:var(--pat)"></i>Paternal chromatid</span>
+        </div>
+      </div>
+      <canvas class="scope" id="scope" aria-label="Animated tetrad showing crossing over"></canvas>
+      <div class="hud">
+        <div><b id="hMei">0</b><span>meioses run</span></div>
+        <div><b id="hCross">0</b><span>crossovers seen</span></div>
+        <div><b id="hRec">0%</b><span>recombinant gametes</span></div>
+        <div><b id="hTheo">0%</b><span>theory (Haldane)</span></div>
+      </div>
+      <div class="narr" id="narr">
+        <div class="ic" id="narIc">🧬</div>
+        <div><b id="narT">Set a distance, then fire a meiosis</b><p id="narB">The slider sets how far apart the genes G and N sit on the chromosome. Closer genes are less likely to be separated by a crossover.</p></div>
+      </div>
+      <div class="card" style="margin-top:16px;margin-bottom:0;padding:18px">
+        <div class="tallybox" id="tallyBox"></div>
+        <div class="explain-sim" id="explainSim"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <span class="kicker amber">Controls</span>
+        <label class="ctl">Distance between G and N <b id="distVal">20 cM</b></label>
+        <input type="range" id="dist" min="1" max="50" value="20" step="1">
+        <div class="small muted" style="margin-top:6px">1 cM = 1% recombinant gametes. Drawn to scale: the gap grows with distance.</div>
+
+        <div class="ctrl-stack">
+          <button class="btn bigbtn" id="fire">⚡ Fire one meiosis <span class="kbd" style="font-size:11px;opacity:.7">[Space]</span></button>
+          <div class="predbox" id="predBox">
+            <div class="step" id="predStep">STEP 1 · PREDICT</div>
+            <label class="ctl" style="margin-top:4px">Predict % recombinant gametes <b id="predVal">25%</b></label>
+            <input type="range" id="pred" min="0" max="50" value="25" step="1">
+            <div class="row" style="margin-top:10px">
+              <button class="btn amber sm" id="lockPred">🔒 Lock prediction</button>
+              <span class="small muted" id="predHint">Required before batch runs</span>
+            </div>
+          </div>
+          <div class="batchrow">
+            <button class="btn violet sm" id="b100" disabled>Run 100 meioses</button>
+            <button class="btn violet sm" id="b1000" disabled>Run 1,000 meioses</button>
+          </div>
+          <button class="btn ghost sm" id="resetTally">Reset tally</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <span class="kicker">Missions</span>
+        <h4 style="margin:6px 0 8px">Complete them while you explore</h4>
+        <ul class="missions" id="missions"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:20px">
+    <div class="callout">
+      <b>How the model works.</b> Each meiosis has a chance of a crossover between G and N. That chance is <span class="mono">1 − e<sup>−2d</sup></span> where <span class="mono">d</span> is the distance in Morgans (cM ÷ 100). When a crossover happens, 2 of the 4 gametes are recombinant. So the recombinant fraction is about <b>d</b> for short distances. Real cells can also have double crossovers that cancel out, so very long distances look a little closer together than they are.
+    </div>
+    <div class="next-wrap"><button class="btn" data-go="apply">Next: map &amp; case closed →</button></div>
+  </div>
+</section>
+
+<!-- ============ 4 · APPLY ============ -->
+<section class="panel" id="tab-apply">
+  <div class="card reveal">
+    <span class="kicker amber">Mystery cards</span>
+    <h2 class="big" style="font-size:clamp(26px,3.4vw,38px)">Diagnose the <span class="accent">recombination data</span></h2>
+    <p class="lead">Each card shows data from a testcross. Read it, pick the best conclusion, and see whether your reasoning holds.</p>
+    <div class="mysteries" id="mysteries" style="margin-top:16px"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card reveal">
+      <span class="kicker violet">Quick check · AP style</span>
+      <div class="qdots" id="qdots"></div>
+      <div id="quizBox"></div>
+    </div>
+    <div class="card reveal">
+      <span class="kicker">Case closed · Claim, Evidence, Reasoning</span>
+      <h3 style="margin-top:8px">Explain the fly data</h3>
+      <p class="small muted">Write a short answer. The rubric checks as you type.</p>
+      <div class="sentence-starters" id="starters"></div>
+      <textarea id="cer" placeholder="Claim: …&#10;Evidence: …&#10;Reasoning: …"></textarea>
+      <div class="rubric" id="rubric" style="margin-top:12px"></div>
+      <div class="row" style="margin-top:12px"><button class="btn sm" id="copyCer">📋 Copy my answer</button><span class="small muted" id="copyMsg"></span></div>
+    </div>
+  </div>
+
+  <div class="card reveal">
+    <div class="callout good">
+      <b>Final takeaway.</b> Crossing over happens in Prophase I, between non-sister chromatids. It creates recombinant gametes, and the percentage of recombinants tells you how far apart two genes are on the same chromosome.
+    </div>
+    <div class="next-wrap"><button class="btn ghost" id="toTop">↑ Back to the top</button></div>
+  </div>
+  <footer>
+    Crossing Over Lab · Built for meiosis and genetics units. Progress is saved in this browser only.
+  </footer>
+</section>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const DPR=Math.min(2,window.devicePixelRatio||1);
+const KEY='crossoverlab_v1';
+
+/* ---------- persistence (per-browser, wrapped in try/catch) ---------- */
+let S={xp:0,badges:{},myth:{},vocab:0,quiz:{},mys:{},cer:0,mission:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- XP, levels, badges ---------- */
+const LEVELS=[[0,'Unlinked Genes'],[60,'Linked Loci'],[150,'Chiasma Spotter'],[260,'Map Maker'],[400,'Crossover Expert']];
+const BADGES={
+  first:{i:'🧬',n:'First Meiosis',d:'Fired your first animated meiosis'},
+  cross:{i:'✂️',n:'Crossover Catcher',d:'Watched a crossover swap segments'},
+  predict:{i:'🔮',n:'Oracle',d:'Predicted a batch within 3 points'},
+  span:{i:'📏',n:'Distance Tester',d:'Set a tight and a wide gene pair'},
+  marathon:{i:'🏃',n:'Marathon Meiosis',d:'Ran 1,000 meioses in one batch'},
+  myth:{i:'🧠',n:'Myth Buster',d:'Got all five myth-or-fact cards right'},
+  vocab:{i:'🔤',n:'Vocab Master',d:'Matched all six terms'},
+  mapper:{i:'🗺️',n:'Cartographer',d:'Solved all three mystery cards'},
+  quiz:{i:'🎯',n:'Quiz Ace',d:'Scored 4 of 4 on the quiz'},
+  cer:{i:'📝',n:'Evidence Builder',d:'Met every rubric point in your answer'}
+};
+const toast=(m,c='')=>{const t=document.createElement('div');t.className='toast '+c;t.textContent=m;$('#toasts').appendChild(t);setTimeout(()=>{t.style.transition='.4s';t.style.opacity=0},2600);setTimeout(()=>t.remove(),3100)};
+const lvl=()=>LEVELS.filter(l=>S.xp>=l[0]).length-1;
+function renderHUD(){
+  const l=lvl(),cur=LEVELS[l][0],nxt=LEVELS[l+1]?LEVELS[l+1][0]:cur+1;
+  $('#lvlName').textContent=LEVELS[l][1];$('#xpNum').textContent=S.xp;
+  $('#xpFill').style.width=(LEVELS[l+1]?clamp((S.xp-cur)/(nxt-cur)*100,0,100):100)+'%';
+  const got=Object.keys(S.badges).length;
+  $('#badgeCount').textContent=got;$('#badgeTotal').textContent=Object.keys(BADGES).length;
+}
+function addXP(n,why){
+  const before=lvl();S.xp+=n;save();
+  if(why)toast('+'+n+' XP · '+why,'xp');
+  renderHUD();
+  if(lvl()>before)setTimeout(()=>{toast('🚀 Level up: '+LEVELS[lvl()][1],'badge');confetti(70)},500);
+}
+function award(id){
+  if(S.badges[id])return;
+  S.badges[id]=1;save();
+  const b=BADGES[id];
+  setTimeout(()=>toast(b.i+' Badge unlocked: '+b.n,'badge'),200);
+  confetti(50);renderBadges();addXP(30);
+}
+function renderBadges(){
+  $('#badgeGrid').innerHTML=Object.entries(BADGES).map(([k,b])=>`<div class="bdg ${S.badges[k]?'got':''}"><div class="bi">${b.i}</div><b>${b.n}</b><span>${b.d}</span></div>`).join('');
+  renderHUD();
+}
+$('#badgeBtn').onclick=()=>{renderBadges();$('#badgeModal').classList.add('on')};
+$('#closeBadges').onclick=()=>$('#badgeModal').classList.remove('on');
+$('#badgeModal').onclick=e=>{if(e.target.id==='badgeModal')$('#badgeModal').classList.remove('on')};
+$('#resetAll').onclick=()=>{
+  if(!confirm('Reset all XP, badges and progress in this browser?'))return;
+  S={xp:0,badges:{},myth:{},vocab:0,quiz:{},mys:{},cer:0,mission:{}};save();
+  location.reload();
+};
+
+/* ---------- confetti ---------- */
+const cf=$('#confetti'),cx=cf.getContext('2d');let parts=[],cfRun=false;
+function resizeCf(){cf.width=innerWidth*DPR;cf.height=innerHeight*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
+resizeCf();addEventListener('resize',resizeCf);
+function confetti(n=60){
+  const cols=['#2dd4bf','#38bdf8','#fbbf24','#fb923c','#34d399','#a78bfa'];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.5,y:innerHeight*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*12-4,r:Math.random()*6+3,c:cols[i%cols.length],life:140});
+  if(!cfRun){cfRun=true;requestAnimationFrame(cfFrame)}
+}
+function cfFrame(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.life--;cx.globalAlpha=clamp(p.life/60,0,1);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.r,p.r*.6)});
+  parts=parts.filter(p=>p.life>0&&p.y<innerHeight+20);
+  if(parts.length)requestAnimationFrame(cfFrame);else{cfRun=false;cx.clearRect(0,0,innerWidth,innerHeight)}
+  cx.globalAlpha=1;
+}
+
+/* ---------- ambient bubbles ---------- */
+(()=>{const host=$('#bubbles');for(let i=0;i<14;i++){const b=document.createElement('div');b.className='bub';const s=8+Math.random()*26;b.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${9+Math.random()*12}s;animation-delay:${-Math.random()*14}s`;host.appendChild(b)}})();
+
+/* ---------- intro ---------- */
+$('#begin').onclick=()=>$('#intro').classList.add('hide');
+setTimeout(()=>{if(!$('#intro').classList.contains('hide'))$('#begin').focus({preventScroll:true})},2600);
+
+/* ---------- tabs & reveal ---------- */
+function goTab(id){
+  $$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+  $$('section.panel').forEach(s=>s.classList.toggle('active',s.id==='tab-'+id));
+  if(id==='basic'){sizeScope();drawScope(sim.anim)}
+  revealNow();
+  const top=$('nav.tabs').getBoundingClientRect().top+scrollY-8;
+  if(scrollY>top)scrollTo({top,behavior:'smooth'});
+}
+$$('.tab').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
+$$('[data-go]').forEach(b=>b.onclick=()=>goTab(b.dataset.go));
+$('#toTop').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08}):null;
+function revealNow(){$$('section.panel.active .reveal:not(.in)').forEach(el=>{io?io.observe(el):el.classList.add('in')})}
+revealNow();
+$$('.flip').forEach(f=>{f.onclick=()=>f.classList.toggle('on');f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.classList.toggle('on')}}});
+
+/* ---------- CONCEPT: vocab match ---------- */
+const VOCAB=[
+  ['Tetrad','Four chromatids of a homologous pair, visible in Prophase I'],
+  ['Chiasma','The visible X where non-sister chromatids have exchanged segments'],
+  ['Sister chromatids','Two identical copies of one chromosome, joined at the centromere'],
+  ['Non-sister chromatids','Chromatids from different homologs; these are the ones that cross over'],
+  ['Recombinant gamete','A gamete with allele combinations different from either parent'],
+  ['Linked genes','Genes on the same chromosome that tend to be inherited together']
+];
+let vSel=null,vDone=new Set();
+function renderVocab(){
+  const terms=VOCAB.map((v,i)=>i), defs=shuffle(VOCAB.map((v,i)=>i));
+  $('#vTerms').innerHTML=terms.map(i=>`<div class="vi term ${vDone.has(i)?'done':''} ${vSel===i?'sel':''}" data-k="${i}">${VOCAB[i][0]}</div>`).join('');
+  $('#vDefs').innerHTML=defs.map(i=>`<div class="vi ${vDone.has(i)?'done':''}" data-k="${i}">${VOCAB[i][1]}</div>`).join('');
+  $$('#vTerms .vi').forEach(el=>el.onclick=()=>{if(vDone.has(+el.dataset.k))return;vSel=+el.dataset.k;renderVocab();$('#vMsg').textContent='Now click the matching meaning.'});
+  $$('#vDefs .vi').forEach(el=>el.onclick=()=>{
+    const k=+el.dataset.k;if(vDone.has(k))return;
+    if(vSel===null){$('#vMsg').textContent='Pick a term first.';return}
+    if(vSel===k){vDone.add(k);vSel=null;$('#vMsg').textContent='✓ Correct! '+(vDone.size)+' of 6 matched.';addXP(5,'vocab match');
+      if(vDone.size===6){S.vocab=1;save();award('vocab')}
+      renderVocab();
+    }else{
+      el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),400);
+      $('#vMsg').textContent='Not quite. Try a different meaning for "'+VOCAB[vSel][0]+'".';
+    }
+  });
+}
+renderVocab();
+
+/* ---------- CONCEPT: myth or fact ---------- */
+const MYTHS=[
+  ['Crossing over happens between sister chromatids.',false,'Sister chromatids are identical copies. Crossing over happens between NON-sister chromatids of homologous chromosomes, which is what creates new combinations.'],
+  ['Crossing over happens during Prophase I of meiosis.',true,'Homologs pair as tetrads in Prophase I, and that is when the exchanges (chiasmata) form.'],
+  ['Crossing over exchanges segments of DNA between chromatids.',true,'Matching segments are swapped, so alleles that were on the same chromosome can end up on different chromatids.'],
+  ['Crossing over happens in mitosis just like it does in meiosis.',false,'Mitosis does not pair homologs, so there is no crossing over there. Mitosis makes identical daughter cells.'],
+  ['Genes 10 map units apart will be separated in about 10% of gametes.',true,'1 map unit equals 1% recombinant gametes. For short distances, the recombinant percentage is about the distance.']
+];
+const myth={};
+function renderMyths(){
+  $('#mythList').innerHTML=MYTHS.map((m,i)=>{
+    const st=S.myth[i];
+    return `<div class="myth ${st===undefined?'':(st?'right':'wrong')} ${st!==undefined?'show':''}" data-i="${i}">
+      <p>${m[0]}</p>
+      <div class="tf"><button data-v="1" ${st!==undefined?'disabled':''}>Fact</button><button data-v="0" ${st!==undefined?'disabled':''}>Myth</button></div>
+      <div class="fbk">${st===undefined?'':(st?'✓ Correct: ':'✗ Not quite: ')+m[2]}</div>
+    </div>`}).join('');
+  $$('#mythList .tf button').forEach(b=>b.onclick=()=>{
+    const card=b.closest('.myth'),i=+card.dataset.i,v=b.dataset.v==='1';
+    const ok=(v===MYTHS[i][1]);
+    S.myth[i]=ok;save();
+    if(ok)addXP(6,'myth buster');
+    if(MYTHS.every((_,k)=>S.myth[k]===true))award('myth');
+    renderMyths();
+  });
+}
+renderMyths();
+
+/* ============ SIMULATOR ============ */
+const fOf=d=>1-Math.exp(-2*d/100);          // chance a meiosis has a crossover between G and N
+const rfOf=d=>50*fOf(d);                    // expected recombinant % (Haldane)
+const sim={d:20,anim:0.25,running:false,start:0,cur:{cross:false,u:.5},
+  t:{GN:0,Gn:0,gN:0,gn:0},meioses:0,crosses:0,pred:null,
+  lastBatch:null};
+const scope=$('#scope');
+const COL={mat:'#38bdf8',pat:'#fb923c'};
+function sizeScope(){
+  const r=scope.getBoundingClientRect();
+  scope.width=Math.round(r.width*DPR);scope.height=Math.round(r.height*DPR);
+}
+function drawGene(g,x,y,col,letter){
+  g.beginPath();g.arc(x,y,11,0,Math.PI*2);g.fillStyle='#03131f';g.fill();
+  g.lineWidth=2.5;g.strokeStyle=col;g.stroke();
+  g.fillStyle='#eefbff';g.font='700 12px JetBrains Mono, monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(letter,x,y+.5);
+}
+function drawScope(a){
+  if(!scope.width)sizeScope();
+  const g=scope.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
+  const W=scope.width/DPR,H=scope.height/DPR;g.clearRect(0,0,W,H);
+  const p1=ease(clamp(a/0.3,0,1)),p2=clamp((a-0.3)/0.4,0,1),p3=clamp((a-0.7)/0.3,0,1);
+  const {cross,u}=sim.cur;
+  const yM=lerp(H*0.2,H*0.36,p1),yP=lerp(H*0.8,H*0.64,p1),sp=9;
+  const x0=W*0.07,x1=W*0.93,xA=W*0.2,xB=xA+(sim.d/50)*W*0.42,xC=xA+u*(xB-xA);
+  const swapped=cross&&p2>0.6;
+  const ch=[
+    {y:yM-sp,cL:'mat',cR:'mat'},
+    {y:yM+sp,cL:'mat',cR:swapped?'pat':'mat'},
+    {y:yP-sp,cL:'pat',cR:swapped?'mat':'pat'},
+    {y:yP+sp,cL:'pat',cR:'pat'}
+  ];
+  // chromatids
+  g.lineCap='round';
+  ch.forEach(c=>{
+    g.lineWidth=9;g.strokeStyle=COL[c.cL];g.beginPath();g.moveTo(x0,c.y);g.lineTo(cross?xC:x1,c.y);g.stroke();
+    if(cross){g.strokeStyle=COL[c.cR];g.beginPath();g.moveTo(xC,c.y);g.lineTo(x1,c.y);g.stroke()}
+  });
+  // chiasma
+  if(cross&&p2>0&&p2<1){
+    const al=Math.sin(Math.PI*p2),my=(ch[1].y+ch[2].y)/2;
+    g.globalAlpha=al;g.strokeStyle='#fbbf24';g.lineWidth=3;g.beginPath();
+    g.moveTo(xC-14,ch[1].y-8);g.lineTo(xC+14,ch[2].y+8);g.moveTo(xC+14,ch[1].y-8);g.lineTo(xC-14,ch[2].y+8);g.stroke();
+    g.beginPath();g.arc(xC,my,26,0,Math.PI*2);g.setLineDash([4,5]);g.stroke();g.setLineDash([]);
+    g.fillStyle='#fde68a';g.font='700 11px JetBrains Mono, monospace';g.textAlign='center';g.fillText('CHIASMA',xC,my-34);
+    g.globalAlpha=1;
+  }
+  // gene markers
+  ch.forEach(c=>{
+    const A=c.cL==='mat'?'G':'g',B=c.cR==='mat'?'N':'n';
+    drawGene(g,xA,c.y,COL[c.cL],A);
+    drawGene(g,xB,c.y,COL[c.cR],B);
+  });
+  // gene distance bracket
+  g.globalAlpha=.8;g.strokeStyle='rgba(238,251,255,.45)';g.lineWidth=1.5;
+  const by=H*0.11;g.beginPath();g.moveTo(xA,by-5);g.lineTo(xA,by+5);g.moveTo(xB,by-5);g.lineTo(xB,by+5);g.moveTo(xA,by);g.lineTo(xB,by);g.stroke();g.globalAlpha=1;
+  g.fillStyle='#a4c6d6';g.font='600 11px JetBrains Mono, monospace';g.textAlign='center';g.fillText(sim.d+' cM',(xA+xB)/2,by-9);
+  // stage label
+  const stage=a<0.3?'1 · PAIRING (SYNAPSIS)':a<0.7?'2 · CROSSING OVER':a<0.999?'3 · SEPARATION':'RESULT · 4 GAMETES';
+  g.fillStyle='#7dd3fc';g.font='700 12px JetBrains Mono, monospace';g.textAlign='left';g.fillText(stage,14,20);
+  // gametes
+  if(p3>0){
+    const gam=cross?['GN','Gn','gN','gn']:['GN','GN','gn','gn'];
+    const y=H*0.9;
+    gam.forEach((t,i)=>{
+      const x=W*(0.2+i*0.2),rec=(t==='Gn'||t==='gN');
+      g.globalAlpha=p3;
+      g.fillStyle=rec?'rgba(167,139,250,.35)':'rgba(255,255,255,.08)';
+      g.strokeStyle=rec?'#a78bfa':'rgba(255,255,255,.3)';g.lineWidth=1.5;
+      g.beginPath();g.roundRect?g.roundRect(x-26,y-13,52,26,9):g.rect(x-26,y-13,52,26);g.fill();g.stroke();
+      g.fillStyle='#eefbff';g.font='700 13px JetBrains Mono, monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+.5);
+      g.globalAlpha=1;
+    });
+  }
+}
+
+/* ---------- running meioses ---------- */
+function addGametes(cross){
+  if(cross){sim.t.GN++;sim.t.Gn++;sim.t.gN++;sim.t.gn++}
+  else{sim.t.GN+=2;sim.t.gn+=2}
+}
+const totalG=()=>sim.t.GN+sim.t.Gn+sim.t.gN+sim.t.gn;
+const recG=()=>sim.t.Gn+sim.t.gN;
+
+function fire(){
+  if(sim.running)return;
+  const cross=Math.random()<fOf(sim.d);
+  sim.cur={cross,u:0.2+Math.random()*0.6};
+  sim.running=true;sim.start=performance.now();sim.anim=0;
+  $('#fire').disabled=true;
+  narr('🧬','Meiosis in progress…','Pairing the homologs. Watch for a chiasma.');
+  requestAnimationFrame(frame);
+}
+function frame(ts){
+  const t=clamp((ts-sim.start)/3000,0,1);
+  sim.anim=t;drawScope(t);
+  if(t<1){requestAnimationFrame(frame);return}
+  finishFire();
+}
+function finishFire(){
+  sim.running=false;$('#fire').disabled=false;
+  const c=sim.cur;
+  addGametes(c.cross);sim.meioses++;
+  const first=!S.mission.first;
+  S.mission.first=1;
+  if(c.cross){sim.crosses++;S.mission.cross=1}
+  if(c.cross)S.mission.recomb=1;
+  save();
+  if(first){award('first')}
+  if(c.cross&&!S.badges.cross)award('cross');
+  if(c.cross)narr('✂️','Crossover! Two non-sister chromatids swapped segments','Look at the orange and blue tips. Two of the four gametes now carry a new combination (violet): '+(recG()?'you have '+recG()+' recombinant gametes so far.':''));
+  else narr('➖','No crossover this time','All four gametes match the parental types (GN or gn). Fire again to find a crossover, or run a batch.');
+  updateAll();
+}
+function batch(n){
+  if(sim.pred===null){toast('🔒 Lock your prediction first','');return}
+  if(sim.running)return;
+  let rec=0,tot=0;
+  for(let i=0;i<n;i++){
+    const cross=Math.random()<fOf(sim.d);
+    addGametes(cross);if(cross){rec+=2;sim.crosses++}tot+=4;
+  }
+  sim.meioses+=n;
+  const obs=rec/tot*100,theo=rfOf(sim.d),pred=sim.pred;
+  sim.lastBatch={n,obs,theo,pred,d:sim.d};
+  sim.pred=null;
+  S.mission.volume=(S.mission.volume||0)+n;
+  if(n>=1000)award('marathon');
+  const diff=Math.abs(pred-obs);
+  if(diff<=3){S.mission.predict=1;save();award('predict')}
+  else save();
+  const verdict=diff<=3?'<b>Spot on!</b> Your prediction was within 3 points of the result.'
+    :`You predicted <b>${pred}%</b>, which was ${pred>obs?'too high':'too low'} by ${diff.toFixed(1)} points.`;
+  $('#explainSim').innerHTML=`<b>Predict → Run → Explain</b><br>
+    Predicted <b>${pred}%</b> · Observed <b>${obs.toFixed(1)}%</b> (${rec/2} of ${n} meioses had a crossover) · Expected <b>${theo.toFixed(1)}%</b> from distance ${sim.d} cM.<br><br>
+    ${verdict} A crossover happens in only about ${(fOf(sim.d)*100).toFixed(0)}% of meioses at this distance, and each one makes two recombinant gametes out of four. So recombinants ≈ ½ × the crossover rate.`;
+  $('#explainSim').classList.add('on');
+  narr('📊',`Batch of ${n} meioses done`,`Observed ${obs.toFixed(1)}% recombinant vs. ${theo.toFixed(1)}% expected. ${diff<=3?'Your prediction was on target.':'Compare your prediction to the result.'}`);
+  updateAll();
+  addXP(n>=1000?40:15,'batch run');
+}
+function narr(ic,t,b){$('#narIc').textContent=ic;$('#narT').textContent=t;$('#narB').textContent=b}
+
+/* ---------- sim UI ---------- */
+const MISSIONS=[
+  ['first','Fire one meiosis and watch the tetrad pair up','Click "Fire one meiosis"'],
+  ['cross','Catch a crossover (a chiasma that swaps segments)','Keep firing until an X appears'],
+  ['recomb','Produce a recombinant gamete','Look for violet gametes (Gn or gN)'],
+  ['span','Set a tight pair (≤5 cM) and a wide pair (≥30 cM)','Move the distance slider'],
+  ['predict','Predict a batch within 3 percentage points','Lock a prediction, then run 100+'],
+  ['volume','Run 200 meioses in total','Use the batch buttons']
+];
+function renderMissions(){
+  $('#missions').innerHTML=MISSIONS.map(([k,t,h])=>{
+    const done=!!S.mission[k]||(k==='volume'&&(S.mission.volume||0)>=200);
+    return `<li class="${done?'done':''}"><span class="ck">${done?'✓':''}</span><div><span class="mt">${t}</span><span class="ms">${done?'Complete':h}</span></div></li>`}).join('');
+}
+function renderTally(){
+  const tot=totalG(),ex=sim.d,theo=rfOf(sim.d);
+  const rows=[
+    ['GN','Parental',(100-theo)/2,'#38bdf8'],
+    ['gn','Parental',(100-theo)/2,'#fb923c'],
+    ['Gn','Recombinant',theo/2,'#a78bfa'],
+    ['gN','Recombinant',theo/2,'#a78bfa']
+  ];
+  $('#tallyBox').innerHTML=`<div class="small muted" style="margin-bottom:4px">Gamete tally · ${tot} gametes from ${sim.meioses} meioses <span class="swatch" style="background:#fff"></span>expected</div>`+
+    rows.map(([k,lab,e,col])=>{
+      const pct=tot?sim.t[k]/tot*100:0;
+      return `<div class="tr-row"><span class="nm">${k} <span style="color:var(--dim);font-weight:500">${lab.slice(0,5)}.</span></span>
+        <div class="tk"><div class="fl" style="width:${pct}%;background:${col}"></div><div class="ex" style="left:${e*2}%"></div></div>
+        <span class="pc">${pct.toFixed(1)}%</span></div>`}).join('');
+}
+function updateAll(){
+  $('#distVal').textContent=sim.d+' cM';
+  $('#hMei').textContent=sim.meioses;
+  $('#hCross').textContent=sim.crosses;
+  const tot=totalG();
+  $('#hRec').textContent=(tot?(recG()/tot*100):0).toFixed(1)+'%';
+  $('#hTheo').textContent=rfOf(sim.d).toFixed(1)+'%';
+  renderTally();
+  // gating
+  const locked=sim.pred!==null;
+  $('#b100').disabled=!locked||sim.running;$('#b1000').disabled=!locked||sim.running;
+  $('#predBox').classList.toggle('locked',locked);
+  $('#predStep').textContent=locked?'STEP 2 · RUN A BATCH':'STEP 1 · PREDICT';
+  $('#lockPred').disabled=locked;
+  $('#lockPred').textContent=locked?'🔒 Locked at '+sim.pred+'%':'🔒 Lock prediction';
+  $('#predHint').textContent=locked?'Now run a batch to test it.':'Required before batch runs';
+  $('#fire').disabled=sim.running;
+  renderMissions();
+  renderHUD();
+  // distance missions
+  if(sim.d<=5)S.mission.lowSeen=1;
+  if(sim.d>=30)S.mission.highSeen=1;
+  if(S.mission.lowSeen&&S.mission.highSeen&&!S.mission.span){S.mission.span=1;save();award('span')}
+  if((S.mission.volume||0)>=200&&!S.mission.volDone){S.mission.volDone=1;save();addXP(20,'200 meioses')}
+  save();
+  renderMissions();
+}
+$('#dist').oninput=e=>{sim.d=+e.target.value;updateAll();drawScope(sim.anim)};
+$('#pred').oninput=e=>{$('#predVal').textContent=e.target.value+'%'};
+$('#lockPred').onclick=()=>{sim.pred=+$('#pred').value;toast('🔒 Prediction locked: '+sim.pred+'%');updateAll()};
+$('#fire').onclick=fire;
+$('#b100').onclick=()=>batch(100);
+$('#b1000').onclick=()=>batch(1000);
+$('#resetTally').onclick=()=>{
+  Object.assign(sim,{meioses:0,crosses:0,pred:null,lastBatch:null});
+  sim.t={GN:0,Gn:0,gN:0,gn:0};$('#explainSim').classList.remove('on');
+  narr('🔄','Tally reset','Fire a meiosis or lock a new prediction to continue.');
+  updateAll();
+};
+addEventListener('keydown',e=>{
+  if(e.code==='Space'&&$('#tab-basic').classList.contains('active')&&!/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();fire()}
+});
+addEventListener('resize',()=>{if($('#tab-basic').classList.contains('active')){sizeScope();drawScope(sim.anim)}});
+$('#dist').value=sim.d;$('#pred').value=25;$('#predVal').textContent='25%';
+updateAll();
+sizeScope();drawScope(sim.anim);
+
+/* ============ PHENOMENON ============ */
+const FLY=[
+  ['Gray · normal (G N)','965','parental',965],
+  ['Black · vestigial (g n)','944','parental',944],
+  ['Gray · vestigial (G n)','206','recombinant',206],
+  ['Black · normal (g N)','185','recombinant',185]
+];
+function renderFly(animated){
+  const max=1000;
+  $('#flyBars').innerHTML=FLY.map(([n,c,t,v],i)=>{
+    const col=t==='parental'?'linear-gradient(90deg,#38bdf8,#60a5fa)':'linear-gradient(90deg,#a78bfa,#f472b6)';
+    return `<div class="barrow"><span class="nm">${n}</span><div class="tr"><div class="fl" data-w="${v/max*100}" style="background:${col};width:${animated?0:v/max*100}%"></div></div><span class="ct">${c}</span></div>`}).join('')+
+    `<div class="small muted" style="margin-top:8px"><span class="swatch" style="background:#38bdf8"></span>Parental (83%) <span class="swatch" style="background:#a78bfa;margin-left:12px"></span>Recombinant (17%)</div>`;
+  if(animated)requestAnimationFrame(()=>requestAnimationFrame(()=>{$$('#flyBars .fl').forEach(f=>f.style.width=f.dataset.w+'%')}));
+}
+renderFly(true);
+
+const PRED=[
+  ['About 575 of each class (25% each)',true,'Correct framing. If the genes assorted independently, each of the four classes would be ¼ of the offspring, about 575 flies each.'],
+  ['Mostly parental types, with some new ones',false,'That is what the data show, but it is not what independent assortment predicts. Keep going: the explanation comes next.'],
+  ['Only the two parental types',false,'Not quite. The two new classes do appear, so something must be swapping gene combinations.']
+];
+function renderPred(sel){
+  $('#predOpts').innerHTML=PRED.map((p,i)=>{
+    const cls=sel===undefined?'':(i===sel?(p[1]?'right':'wrong'):(p[1]&&sel!==undefined?'right':''));
+    return `<button class="opt ${cls}" data-i="${i}" ${sel!==undefined?'disabled':''}><span class="L">${'ABC'[i]}</span><span>${p[0]}</span></button>`}).join('');
+  $$('#predOpts .opt').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;renderPred(i);
+    const ex=$('#predExp');ex.classList.add('on');ex.innerHTML=PRED[i][2]+(PRED[i][1]?'':' <br><b>Answer:</b> A. The data look more like B.');
+    if(PRED[i][1]){addXP(8,'good prediction')}
+    else{addXP(3,'thinking it through')}
+  });
+}
+renderPred();
+
+const CLUES=[
+  ['Clue 1 · Ratio','Parental types (GN and gn) make up 1,909 of 2,300 flies, or 83%. The genes mostly travel together.'],
+  ['Clue 2 · New types','Gray-vestigial (206) and black-normal (185) are new combinations. They could only appear if something swapped alleles.'],
+  ['Clue 3 · Symmetry','The two recombinant classes are nearly equal (206 vs. 185). That fits an exchange that happens on both sides of the pair.'],
+  ['Clue 4 · Location','Both genes are on the same chromosome, so they are linked. Crossing over between them creates the recombinants.']
+];
+function renderClues(){
+  $('#clues').innerHTML=CLUES.map((c,i)=>`<div class="clue" data-i="${i}" role="button" tabindex="0"><div class="n">${c[0].split(' · ')[0]}</div><h4>${c[0].split(' · ')[1]}</h4><div class="body">${c[1]}</div><div class="tap">TAP TO OPEN</div></div>`).join('');
+  $$('#clues .clue').forEach(el=>el.onclick=()=>{
+    if(el.classList.contains('open'))return;el.classList.add('open');
+    addXP(4,'clue');
+    if($$('#clues .clue.open').length===4)addXP(10,'all clues');
+  });
+}
+renderClues();
+
+const MECH=[
+  ['Independent assortment alone',false,'Independent assortment only explains genes on different chromosomes. These genes are on the same chromosome, so it cannot produce 17% recombinants.'],
+  ['Crossing over between linked genes during Prophase I',true,'Yes. Non-sister chromatids exchange segments between G and N in Prophase I, so some gametes get new combinations. The frequency of these exchanges (17%) measures the distance between the genes.'],
+  ['Random mutation at each gene',false,'Mutations are rare and would not produce both classes in these balanced numbers. The new combinations come from swapping alleles, not from changing them.']
+];
+function renderMech(sel){
+  $('#mechOpts').innerHTML=MECH.map((m,i)=>{
+    const cls=sel===undefined?'':(i===sel?(m[1]?'right':'wrong'):(m[1]&&sel!==undefined?'right':''));
+    return `<button class="opt ${cls}" data-i="${i}" ${sel!==undefined?'disabled':''}><span class="L">${'ABC'[i]}</span><span>${m[0]}</span></button>`}).join('');
+  $$('#mechOpts .opt').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;renderMech(i);
+    const ex=$('#mechExp');ex.classList.add('on');ex.innerHTML=MECH[i][2];
+    if(MECH[i][1]){award('cross')}
+  });
+}
+renderMech();
+
+$('#doCalc').onclick=()=>{
+  $('#calc').innerHTML=`Recombinant = 206 + 185 = <b>391</b><br>391 ÷ 2,300 = <span class="big">${(391/2300*100).toFixed(1)}%</span><br><span style="color:#fde68a">≈ 17 map units (cM)</span><br><span style="color:var(--mute);font-size:13px">Map distance = recombination % (short distances).</span>`;
+  addXP(6,'calculated map distance');
+};
+
+/* ============ APPLY ============ */
+const MYST=[
+  {q:'Genes X and Y: 2 of 100 offspring are recombinant (X–Y).',d:'RF(X–Y) = 2%',opts:['X and Y are on different chromosomes','X and Y are linked, about 2 cM apart',"Crossing over doesn't happen"],a:1,why:'A 2% recombination rate means the genes are close together on one chromosome, about 2 map units apart. Unlinked genes would show 50%.'},
+  {q:'Three genes A, B and C are on one chromosome. Use the pairwise rates to find the middle gene.',d:'A–B = 8%\nB–C = 12%\nA–C = 20%',opts:['Gene A','Gene B','Gene C'],a:1,why:'A–B + B–C = 8 + 12 = 20 = A–C, so B must sit between A and C. The gene order is A — B — C.'},
+  {q:'A testcross gives 50% recombinant offspring for two genes.',d:'RF = 50%',opts:['The genes are very close together','The genes are on different chromosomes or very far apart','The genes are sister chromatids'],a:1,why:'50% is the maximum. It means the genes assort independently (unlinked, or far enough apart that crossing over effectively randomizes them).'}
+];
+const mysDone={};
+function renderMyst(){
+  $('#mysteries').innerHTML=MYST.map((m,i)=>{
+    const st=S.mys[i];
+    return `<div class="myst ${st===undefined?'':(st?'right':'wrong')}" data-i="${i}">
+      <div class="kicker amber">Mystery ${i+1}</div>
+      <p style="margin:0;font-size:15px">${m.q}</p>
+      <div class="data">${m.d.replace(/\n/g,'<br>')}</div>
+      <div class="opts">${m.opts.map((o,j)=>`<button class="opt ${st!==undefined&&j===m.a?'right':''}" data-j="${j}" ${st!==undefined?'disabled':''}><span class="L">${'ABC'[j]}</span><span>${o}</span></button>`).join('')}</div>
+      <div class="fb">${st===undefined?'':(st?'✓ ':'✗ ')+m.why}</div>
+    </div>`}).join('');
+  $$('#mysteries .myst').forEach(card=>{
+    const i=+card.dataset.i;
+    card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(S.mys[i]!==undefined)return;
+      const ok=+b.dataset.j===MYST[i].a;
+      S.mys[i]=ok;save();
+      if(ok)addXP(10,'mystery solved');
+      renderMyst();
+      if(MYST.every((_,k)=>S.mys[k]===true))award('mapper');
+    });
+  });
+}
+renderMyst();
+
+const QUIZ=[
+  {q:'When does crossing over occur?',o:['Prophase I','Metaphase II','Anaphase I','Telophase II'],a:0,e:'Crossing over happens in Prophase I, when homologous chromosomes are paired as tetrads and chiasmata form.'},
+  {q:'Crossing over takes place between:',o:['Sister chromatids of the same chromosome','Non-sister chromatids of homologous chromosomes','Nonhomologous chromosomes','Two copies of the same allele on one chromatid'],a:1,e:'Non-sister chromatids from the two homologs exchange matching segments. Sister chromatids are identical, so exchanging them would change nothing.'},
+  {q:'Two genes are 12 map units apart. What percent of gametes are expected to be recombinant?',o:['6%','12%','24%','50%'],a:1,e:'1 map unit = 1% recombinant gametes, so 12 map units ≈ 12% recombinants.'},
+  {q:'Which best explains how crossing over increases genetic variation?',o:['It creates new alleles through mutation','It creates new combinations of alleles on chromosomes','It makes every gamete identical','It changes the number of chromosomes'],a:1,e:'Crossing over reshuffles existing alleles onto new chromosome combinations. It does not make new alleles and does not change chromosome number.'}
+];
+let qi=0;
+function renderQuiz(){
+  const dots=QUIZ.map((_,i)=>{const s=S.quiz[i];return `<span class="${s===true?'r':s===false?'w':''}"></span>`}).join('');
+  $('#qdots').innerHTML=dots;
+  if(qi>=QUIZ.length){
+    const score=QUIZ.filter((_,i)=>S.quiz[i]===true).length;
+    $('#quizBox').innerHTML=`<div class="quiz-q">You scored ${score} of ${QUIZ.length}.</div>
+      <p class="muted">${score===QUIZ.length?'Perfect. You have the mechanism down.':'Review the explanations, then try again.'}</p>
+      <button class="btn violet sm" id="qRestart">Restart quiz</button>`;
+    if(score===QUIZ.length)award('quiz');
+    $('#qRestart').onclick=()=>{qi=0;S.quiz={};save();renderQuiz()};
+    return;
+  }
+  const Q=QUIZ[qi],ans=S.quiz[qi];
+  $('#quizBox').innerHTML=`<div class="small muted">Question ${qi+1} of ${QUIZ.length}</div>
+    <div class="quiz-q">${Q.q}</div>
+    <div class="opts">${Q.o.map((o,j)=>{
+      let cls='';
+      if(ans!==undefined){if(j===Q.a)cls='right';else if(ans===false&&j===S.quiz.pick)cls='wrong'}
+      return `<button class="opt ${cls}" data-j="${j}" ${ans!==undefined?'disabled':''}><span class="L">${'ABCD'[j]}</span><span>${o}</span></button>`}).join('')}</div>
+    ${ans!==undefined?`<div class="explain on" style="margin-top:12px">${ans?'✓ Correct. ':'✗ Not quite. '}${Q.e}</div>
+      <div class="next-wrap"><button class="btn sm" id="qNext">${qi<QUIZ.length-1?'Next question →':'See my score →'}</button></div>`:''}`;
+  $$('#quizBox .opt').forEach(b=>b.onclick=()=>{
+    const j=+b.dataset.j,ok=j===Q.a;
+    S.quiz[qi]=ok;S.quiz.pick=j;save();
+    if(ok)addXP(6,'quiz');
+    renderQuiz();
+  });
+  const nx=$('#qNext');if(nx)nx.onclick=()=>{qi++;renderQuiz()};
+}
+renderQuiz();
+
+/* ---------- CER builder ---------- */
+const STARTERS=['Claim: Genes G and N are linked and about 17 map units apart.','Evidence: 391 of 2,300 offspring (17%) were recombinant.','Reasoning: During Prophase I, non-sister chromatids exchange segments at a chiasma, producing recombinant gametes.'];
+$('#starters').innerHTML=STARTERS.map((s,i)=>`<button data-i="${i}">+ ${['Claim','Evidence','Reasoning'][i]} starter</button>`).join('');
+$$('#starters button').forEach(b=>b.onclick=()=>{
+  const ta=$('#cer');ta.value=(ta.value?ta.value.trimEnd()+'\n':'')+STARTERS[+b.dataset.i];ta.dispatchEvent(new Event('input'));
+});
+const RUB=[
+  {k:'claim',name:'Claim',test:t=>/(link|same chromosome|crossing over|recombin)/i.test(t)&&/(17|map unit|cM|%)/i.test(t),hint:'State that the genes are linked (or that crossing over occurs) and give a distance or percent.'},
+  {k:'evidence',name:'Evidence',test:t=>/(391|2,?300|17\s*%|17 percent)/i.test(t),hint:'Cite data from the table: 391 recombinant out of 2,300 (or 17%).'},
+  {k:'reasoning',name:'Reasoning',test:t=>/(prophase|non-?sister|chiasm)/i.test(t)&&/(recombin|new combination|swap|exchang)/i.test(t),hint:'Explain the mechanism: in Prophase I, non-sister chromatids exchange segments, which produces recombinant gametes.'}
+];
+function renderRub(){
+  const t=$('#cer').value;let all=true;
+  $('#rubric').innerHTML=RUB.map(r=>{
+    const ok=r.test(t);if(!ok)all=false;
+    return `<div class="rub ${ok?'ok':''}"><b>${r.name}<span class="st">${ok?'✓ MET':'…'}</span></b>${ok?'Strong start.':'<span class="hint-box" style="margin:0">'+r.hint+'</span>'}</div>`}).join('');
+  if(all&&t.trim().length>40){if(!S.cer){S.cer=1;save();award('cer')}}
+}
+$('#cer').addEventListener('input',renderRub);
+renderRub();
+$('#copyCer').onclick=async()=>{
+  const txt=$('#cer').value;
+  try{await navigator.clipboard.writeText(txt);$('#copyMsg').textContent='Copied!'}
+  catch(e){$('#cer').select();try{document.execCommand('copy');$('#copyMsg').textContent='Copied!'}catch(_){$('#copyMsg').textContent='Press Ctrl/Cmd+C to copy.'}}
+  setTimeout(()=>$('#copyMsg').textContent='',2500);
+};
+
+/* ---------- initial paint ---------- */
+renderHUD();renderBadges();
+})();
+</script>
+</body>
+</html>

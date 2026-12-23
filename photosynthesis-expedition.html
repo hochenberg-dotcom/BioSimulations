@@ -1,0 +1,1753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photosynthesis Expedition</title>
+<meta name="description" content="A guided, challenge-based photosynthesis expedition for Honors Biology with real photographs, real 3D molecular models, and a story hook for every part.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.4.2/3Dmol-min.js"></script>
+<style>
+:root{
+  --bg:#06160f; --bg2:#0b2419; --panel:#0f2c20; --panel2:#15382a; --line:#2b5e47;
+  --ink:#effcf5; --muted:#a9d6bf; --leaf:#4ade80; --leaf2:#22c55e; --sun:#fbbf24;
+  --water:#38bdf8; --co2:#cbd5e1; --o2:#f87171; --sugar:#fb923c; --atp:#facc15; --nadph:#c084fc; --bad:#fb7185;
+  --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(1100px 700px at 12% -12%,#0f4a33 0,transparent 60%),radial-gradient(900px 600px at 100% 0,#3a2a06 0,transparent 55%),var(--bg);color:var(--ink);font:16px/1.6 var(--sans);min-height:100vh;overflow-x:hidden}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+header.top{position:sticky;top:0;z-index:20;background:rgba(6,22,15,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hud{display:flex;align-items:center;gap:14px;padding:10px 0 6px;flex-wrap:wrap}
+.brand{font:700 18px var(--serif);margin-right:auto}
+.brand small{display:block;font:500 12px var(--sans);color:var(--muted);letter-spacing:.02em}
+.rank{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 6px;font-weight:700;font-size:14px}
+.rank .xpbar{width:120px;height:8px;background:#0a2218;border-radius:9px;overflow:hidden}
+.rank .xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--leaf),var(--sun));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.badges{display:flex;gap:4px}
+.bdg{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:#0a2218;border:1px solid var(--line);filter:grayscale(1) opacity(.45)}
+.bdg.on{filter:none;background:linear-gradient(135deg,#166534,#a16207);border-color:var(--sun)}
+nav.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 13px;font:600 13px var(--sans);cursor:pointer;transition:.2s;white-space:nowrap;display:flex;gap:7px;align-items:center}
+.tab .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--panel2);font-size:11px;font-weight:800}
+.tab:hover{border-color:var(--leaf)}
+.tab.active{background:var(--leaf);color:#052e16;border-color:var(--leaf)}
+.tab.active .n{background:#052e16;color:var(--leaf)}
+.tab.done .n{background:var(--sun);color:#422006}
+main{padding:20px 0 60px}
+.part{display:none}
+.part.active{display:block;animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.mission{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.mission .ic{font-size:34px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.kicker{color:var(--leaf);font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+h2.title{font-size:clamp(28px,4.4vw,44px);line-height:1.1;margin:2px 0 8px}
+.lead{color:var(--muted);max-width:70ch;margin:0 0 16px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.card h3{font-size:21px;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start;margin-top:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:840px){.grid2,.grid3{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,1fr)}.rank .xpbar{width:70px}}
+.stage{position:relative;background:radial-gradient(circle at 50% 0%,#15452f,#071a12 75%);border-radius:20px;border:1px solid var(--line);padding:12px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.stage canvas{display:block;width:100%;height:auto;border-radius:14px}
+/* hook */
+.hook{position:relative;margin:4px 0 22px;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#071a12}
+.hook .photo{position:relative;height:clamp(200px,34vw,300px);background-size:cover;background-position:center;}
+.hook .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,22,15,.15),rgba(6,22,15,.92))}
+.hook .body{position:relative;z-index:2;margin-top:-110px;padding:0 22px 22px}
+.hook .q{font:600 clamp(20px,2.8vw,28px)/1.25 var(--serif);margin:6px 0 14px}
+.hook .story{color:#d7f5e4;font-size:15px;margin:0 0 12px}
+.credit{font-size:11px;color:#9fc7b3;padding:8px 14px;background:rgba(0,0,0,.35);position:absolute;right:8px;bottom:8px;border-radius:8px;z-index:3;max-width:70%;line-height:1.35}
+.credit a{color:#bbf7d0}
+/* buttons, pills */
+.btn{border-radius:14px;padding:11px 16px;font:700 14px var(--sans);background:var(--panel2);color:var(--ink);cursor:pointer;border:1px solid var(--line);transition:transform .12s,background .2s,border-color .2s}
+.btn:hover{background:#1d4a34;border-color:var(--leaf)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--leaf);color:#052e16;border-color:var(--leaf)}
+.btn.gold{background:var(--sun);color:#422006;border-color:var(--sun)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btns{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.pill{display:inline-block;padding:3px 11px;border-radius:999px;font:700 12px var(--sans);background:#0a2218;border:1px solid var(--line);color:var(--muted)}
+.pill.gold{color:var(--sun);border-color:#8a6212}
+.chip{border:1px solid var(--line);background:#0a2218;color:var(--ink);border-radius:999px;padding:7px 13px;font:600 13px var(--sans);cursor:pointer}
+.chip:hover,.chip.sel{border-color:var(--leaf);background:#14532d}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+/* challenge */
+.chal{background:linear-gradient(180deg,#14402d,#0c2a1e);border:1px solid #2f7a57;border-radius:22px;padding:20px;margin-top:16px;position:relative;overflow:hidden}
+.chal.done{border-color:var(--sun);background:linear-gradient(180deg,#3b2c0a,#1d1606)}
+.chal .tag{display:inline-flex;gap:6px;align-items:center;font:800 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--sun);margin-bottom:6px}
+.chal h3{font-size:22px;margin-bottom:6px}
+.chal .prompt{color:#d6f5e3;margin:0 0 12px}
+.qbox{border-top:1px dashed #2f7a57;padding-top:12px;margin-top:12px}
+.qbox:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.qbox .q{font-weight:700;margin-bottom:8px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:#0a2218;color:var(--ink);border-radius:13px;padding:11px 13px;cursor:pointer;font:500 15px var(--sans);transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--leaf)}
+.opt.right{background:#14532d;border-color:var(--leaf)}
+.opt.wrong{background:#4c0519;border-color:var(--bad);animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.opt:disabled{cursor:default}
+.fb{margin-top:8px;font-weight:600;min-height:22px;color:var(--ink)}
+.bank,.slots,.bins{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
+.tile{border:1px solid #3b7b5f;background:#0a2218;color:var(--ink);border-radius:14px;padding:10px 14px;font:700 15px var(--sans);cursor:pointer;transition:transform .15s,border-color .2s}
+.tile:hover{transform:translateY(-2px);border-color:var(--leaf)}
+.tile.sel{border-color:var(--sun);box-shadow:0 0 0 3px rgba(251,191,36,.25)}
+.tile.ok{border-color:var(--leaf);background:#14532d}
+.tile.no{border-color:var(--bad);background:#4c0519}
+.tile.shake{animation:shake .4s}
+.slot{min-width:150px;min-height:48px;border:2px dashed #3b7b5f;border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:8px;font:700 14px var(--sans);color:var(--muted)}
+.slot.filled{border-style:solid;border-color:var(--leaf);color:var(--ink);background:#0f3a28}
+.bin{flex:1 1 200px;min-height:110px;border:2px dashed #3b7b5f;border-radius:18px;padding:12px;background:rgba(10,34,24,.6)}
+.bin h4{margin:0 0 8px;font:800 13px var(--sans);text-transform:uppercase;letter-spacing:.1em;color:var(--leaf)}
+.bin.target{border-color:var(--sun);background:rgba(251,191,36,.08);cursor:pointer}
+.bin .items{display:flex;flex-wrap:wrap;gap:6px}
+.bin .items span{background:#0a2218;border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-size:14px}
+.bin .items span.ok{border-color:var(--leaf)}.bin .items span.no{border-color:var(--bad)}
+.status{font-weight:700;margin-top:10px;min-height:22px}
+.status.good{color:var(--leaf)}.status.bad{color:var(--bad)}
+/* reflect */
+.reflect{margin-top:16px;background:#0b2219;border:1px dashed #2f7a57;border-radius:18px;padding:16px}
+.reflect label{font:700 14px var(--sans);display:block;margin-bottom:6px;color:var(--sun)}
+textarea{width:100%;min-height:96px;background:#06160f;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:15px/1.5 var(--sans);resize:vertical}
+textarea:focus{outline:2px solid var(--leaf);outline-offset:1px}
+/* explore widgets */
+.viewer{width:100%;height:340px;border-radius:18px;background:radial-gradient(circle at 50% 40%,#17503a,#071a12 75%);border:1px solid var(--line);position:relative;overflow:hidden}
+.viewer-note{font-size:12px;color:#9fc7b3;margin-top:6px}
+.photo-frame{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000}
+.photo-frame img{display:block;width:100%;height:auto}
+.dot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(251,191,36,.92);color:#422006;font:800 14px var(--sans);border:2px solid #fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 0 rgba(251,191,36,.6);animation:pulse 2s infinite}
+.dot.sel{background:var(--leaf);color:#052e16;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(251,191,36,.55)}70%{box-shadow:0 0 0 14px rgba(251,191,36,0)}100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}}
+.callout{margin-top:12px;min-height:110px}
+.callout h4{margin:0 0 4px;font:700 18px var(--serif)}
+.callout p{margin:0;color:#d6f5e3}
+.tabs2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.eq{font:700 clamp(18px,2.9vw,26px)/1.9 var(--sans);text-align:center;padding:8px 6px}
+.eq .co{display:inline-block;min-width:1.2em;color:var(--sun);transition:transform .25s}
+.eq .pop{transform:scale(1.4)}
+.eq .light{color:var(--sun);font-size:13px;display:block;font-weight:600}
+.molctrl{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px}
+.molctrl button{width:36px;height:36px;border-radius:50%;border:1px solid var(--leaf);background:#14532d;color:var(--ink);font:800 20px var(--sans);cursor:pointer}
+.molctrl button:hover{background:var(--leaf);color:#052e16}
+.molctrl .n{font:800 22px var(--sans);min-width:28px;text-align:center}
+.molcard{background:#0a2218;border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.molcard .nm{font:800 15px var(--sans)}
+.molcard svg{width:100%;max-width:220px;height:auto}
+table.tally{width:100%;border-collapse:collapse;font-size:15px}
+table.tally th,table.tally td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+table.tally th:first-child,table.tally td:first-child{text-align:left}
+.ok{color:var(--leaf);font-weight:800}.bad2{color:var(--bad);font-weight:800}
+.bar{height:14px;background:#0a2218;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#facc15);transition:width .5s}
+input[type=range]{width:100%;accent-color:var(--leaf)}
+.sdot{width:34px;height:34px;border-radius:50%;background:#0a2218;border:1px solid var(--line);display:grid;place-items:center;font:800 13px var(--sans);cursor:pointer}
+.sdot.cur{background:var(--leaf);color:#052e16;border-color:var(--leaf)}
+.sdot.past{background:#14532d}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.step-card{min-height:150px}
+.step-card h3{font-size:20px}
+.dim{opacity:.32;transition:opacity .3s}
+.on{filter:drop-shadow(0 0 8px #4ade80)}
+[data-k]{cursor:pointer}
+.at{font:700 18px var(--sans);fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.sm{font:600 13px var(--sans);fill:#e2e8f0;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.lblS{font:500 12px var(--sans);fill:#a7d4bd;pointer-events:none}
+.lbl{font:700 14px var(--sans);fill:#e8fff3;pointer-events:none}
+.score{font:700 54px var(--serif);color:var(--sun)}
+.certs{border:2px solid var(--sun);border-radius:22px;padding:26px;text-align:center;background:radial-gradient(circle at 50% 0%,rgba(251,191,36,.18),transparent 70%)}
+.cert-name{font:700 clamp(26px,4vw,38px) var(--serif);border-bottom:2px solid var(--sun);display:inline-block;padding:0 14px 4px;margin:10px 0;min-width:260px;color:var(--ink)}
+/* toasts + confetti */
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);background:#0f3d2a;border:1px solid var(--leaf);color:var(--ink);padding:12px 18px;border-radius:16px;font:700 15px var(--sans);box-shadow:0 18px 40px rgba(0,0,0,.45);transition:transform .45s cubic-bezier(.2,.9,.2,1);z-index:50;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:12px 16px 40px}
+footer a{color:var(--leaf)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.printing *{visibility:hidden}
+body.printing #certPreview,body.printing #certPreview *{visibility:visible}
+body.printing #certPreview{position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;border-color:#000}
+body.printing #certPreview .lead,body.printing #certPreview .kicker{color:#000}
+@media print{.no-print{display:none!important}}
+
+.notebook{margin-top:16px;background:#0b2219;border:1px dashed #2f7a57;border-radius:18px;padding:16px}
+.nb-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.nb-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.nb-cols{grid-template-columns:1fr}}
+.notebook h4{margin:0 0 6px;font:700 16px var(--serif);color:var(--sun)}
+.nb-list{margin:0 0 8px;padding-left:18px;color:#d6f5e3;min-height:24px}
+.nb-list li{margin:3px 0}
+.nb-row{display:flex;gap:8px}
+.nbin{flex:1;background:#06160f;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font:500 14px var(--sans);min-width:0}
+.nb-hint,.muted2{font-size:12px;color:#9fc7b3;margin:6px 0 0}
+.locker-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:10px 0}
+@media(max-width:820px){.locker-grid{grid-template-columns:repeat(2,1fr)}}
+.case{text-align:left;border:1px solid #3b7b5f;background:#0a2218;color:var(--ink);border-radius:14px;padding:12px;cursor:pointer;font:600 13px var(--sans);display:flex;flex-direction:column;gap:6px;min-height:92px}
+.case:hover{border-color:var(--leaf)}
+.case b{font-family:var(--serif);font-size:15px}
+.case span{color:#9fc7b3;font-weight:500;font-size:12px}
+.case.open{border-color:var(--sun);background:linear-gradient(180deg,#3b2c0a,#1d1606)}
+.case.open span{color:var(--ink)}
+.lbl{display:block;font:700 13px var(--sans);color:var(--sun);margin:14px 0 6px;letter-spacing:.02em}
+select.sel{width:100%;background:#06160f;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:500 15px var(--sans)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="hud">
+      <div class="brand">Photosynthesis Expedition<small>Honors Biology · 7 stations · earn XP, badges &amp; your rank</small></div>
+      <div class="rank" title="Your rank and XP"><span id="rankIc">🌱</span><span id="rankName">Seedling</span><span class="xpbar"><i id="xpFill"></i></span><span id="xpTxt" style="color:var(--muted);font-weight:600">0 XP</span></div>
+      <div class="badges" id="badgeShelf" aria-label="Badges"></div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Expedition stations"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ STATION 1 ============ -->
+<section class="part" id="p1">
+  <div class="mission"><div class="ic">🌍</div><div><div class="kicker">Station 1 · The mystery</div><h2 class="title">Where did the wood come from?</h2></div></div>
+  <div data-hook="p1"></div>
+  <div data-notice="p1"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Trade-offs: what limits the rate?</h3>
+      <p class="lead" style="margin-bottom:12px">Plants need light <em>and</em> CO₂. Whichever is in shortest supply limits the rate. Move both sliders and predict before you look.</p>
+      <label for="lightIn"><b>Light intensity</b> <span id="lightVal" class="pill">50%</span></label>
+      <input id="lightIn" type="range" min="0" max="100" value="50">
+      <label for="co2In" style="display:block;margin-top:14px"><b>CO₂ level</b> <span id="co2Val" class="pill">50%</span></label>
+      <input id="co2In" type="range" min="0" max="100" value="50">
+      <div style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;font-weight:700"><span>Rate of photosynthesis</span><span id="rateTxt">0 / 100</span></div>
+        <div class="bar" style="margin-top:6px"><i id="rateBar"></i></div>
+        <p id="limTxt" class="lead" style="margin:10px 0 0"></p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Big picture</h3>
+      <p>Photosynthesis turns <b>light energy</b> into <b>chemical energy</b> stored in glucose. Carbon comes from air; the water is split and oxygen leaves through the leaf.</p>
+      <p style="margin-bottom:0"><span class="pill">light + water + carbon dioxide → glucose + oxygen</span></p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px" id="locker">
+    <div class="kicker">Evidence locker</div>
+    <h3 style="font-size:24px;margin:4px 0 6px">Case files from the history of photosynthesis <span class="pill" id="lockerCount" style="margin-left:6px">0/5</span></h3>
+    <p class="lead">Scientists solved this puzzle with clues, not guesses. Tap each case file to open it (+1 XP each, +10 when all five are open).</p>
+    <div class="locker-grid" id="lockerGrid"></div>
+    <div class="callout" id="lockerOut" style="min-height:0;margin-top:8px"></div>
+  </div>
+  <div data-chals="p1"></div>
+  <div data-reflect="p1"></div>
+</section>
+
+<!-- ============ STATION 2 ============ -->
+<section class="part" id="p2">
+  <div class="mission"><div class="ic">⚗️</div><div><div class="kicker">Station 2 · The chemical process</div><h2 class="title">Follow the carbon</h2></div></div>
+  <div data-hook="p2"></div>
+  <div data-notice="p2"></div>
+
+  <div class="grid2" style="margin-top:0">
+    <div class="card">
+      <h3>Equation builder</h3>
+      <p class="lead" style="margin-bottom:6px">Use + and − to change the coefficients. Every atom has to be accounted for.</p>
+      <div class="eq" id="bEq"></div>
+      <div class="grid4" id="bGrid" style="margin-top:10px"></div>
+      <div class="btns" style="justify-content:center"><button class="btn gold" id="bAuto">✨ Auto-balance</button><button class="btn" id="bReset">Reset to 1s</button></div>
+      <table class="tally" id="bTally" style="margin-top:6px"></table>
+      <p id="bMsg" class="lead" style="margin:10px 0 0"></p>
+    </div>
+    <div class="card">
+      <h3>Rotate the molecule</h3>
+      <p class="lead" style="margin-bottom:10px">Real 3D structures from the RCSB Protein Data Bank ligand library. Drag to rotate, scroll to zoom.</p>
+      <div class="chips" id="molPick"></div>
+      <div class="viewer" id="v2"></div>
+      <div class="viewer-note" id="v2note"></div>
+    </div>
+  </div>
+  <div data-chals="p2"></div>
+  <div data-reflect="p2"></div>
+</section>
+
+<!-- ============ STATION 3 ============ -->
+<section class="part" id="p3">
+  <div class="mission"><div class="ic">🍃</div><div><div class="kicker">Station 3 · Leaf structure</div><h2 class="title">Inside a real leaf</h2></div></div>
+  <div data-hook="p3"></div>
+  <div data-notice="p3"></div>
+
+  <div class="card">
+    <div class="tabs2" id="leafTabs"></div>
+    <div class="photo-frame" id="leafFrame"><img id="leafImg" alt="" decoding="async"><div id="leafDots"></div></div>
+    <div class="callout" id="leafCall"></div>
+    <div class="credit-line" id="leafCredit" style="font-size:12px;color:#9fc7b3"></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <div class="kicker">Journey · follow one carbon atom</div>
+    <h3 style="font-size:24px;margin:4px 0 6px">Trace a tagged CO₂ molecule from the air into sugar</h3>
+    <p class="lead">Press play and follow one CO₂ molecule through the leaf. Tap any stage to read what happens there.</p>
+    <div class="stage"><canvas id="traceCanvas" role="img" aria-label="Cross-section of a leaf with a tagged CO2 molecule moving from the air through an open stoma, through the mesophyll and chloroplast, and into glucose."></canvas></div>
+    <div class="chips" id="trStages">
+      <button class="chip" data-st="0">1 · Air</button>
+      <button class="chip" data-st="1">2 · Stoma</button>
+      <button class="chip" data-st="2">3 · Spongy</button>
+      <button class="chip" data-st="3">4 · Palisade</button>
+      <button class="chip" data-st="4">5 · Stroma</button>
+      <button class="chip" data-st="5">6 · Glucose</button>
+    </div>
+    <div class="btns"><button class="btn primary" id="trGo">▶ Follow the tagged CO₂</button></div>
+    <div class="callout" id="trInfo" style="min-height:90px"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Stomata: a balancing act</h3>
+      <p class="lead" style="margin-bottom:8px">Each stoma is a pore between two guard cells. Open it and CO₂ comes in, but water vapor escapes. Close it and the plant saves water but starves the Calvin cycle.</p>
+      <div class="chips">
+        <span class="pill">Open → CO₂ in · H₂O out</span>
+        <span class="pill">Closed → water saved · CO₂ blocked</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Why most stomata sit underneath</h3>
+      <p>The underside is shaded and cooler, so less water is lost from open pores. The palisade layer gets the most light, so most chloroplasts sit near the top.</p>
+    </div>
+  </div>
+  <div data-chals="p3"></div>
+  <div data-reflect="p3"></div>
+</section>
+
+<!-- ============ STATION 4 ============ -->
+<section class="part" id="p4">
+  <div class="mission"><div class="ic">🔬</div><div><div class="kicker">Station 4 · The organelle</div><h2 class="title">A chloroplast, up close</h2></div></div>
+  <div data-hook="p4"></div>
+  <div data-notice="p4"></div>
+
+  <div class="grid2" style="margin-top:0">
+    <div class="card">
+      <h3>Electron micrograph: thylakoid stacks</h3>
+      <p class="lead" style="margin-bottom:10px">Tap the numbered markers. Thylakoids are flattened membrane sacs; grana are stacks of them; stroma lamellae connect the stacks.</p>
+      <div class="photo-frame" id="grFrame"><img id="grImg" alt="Transmission electron micrograph of a chloroplast showing grana and stroma lamellae" decoding="async"><div id="grDots"></div></div>
+      <div class="callout" id="grCall"></div>
+      <div style="font-size:12px;color:#9fc7b3;margin-top:4px" id="grCredit"></div>
+    </div>
+    <div class="card">
+      <h3>Two zones, two jobs</h3>
+      <p><b style="color:var(--sun)">Thylakoid membrane (inside the grana):</b> light absorption, water splitting, electron transport, ATP and NADPH production.</p>
+      <p><b style="color:#a7f3d0">Stroma (the fluid around them):</b> the Calvin cycle, RuBisCO, starch storage, chloroplast DNA.</p>
+      <p style="margin-bottom:0" class="lead">Think of the thylakoids as a power plant and the stroma as the factory that uses its power.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>Zoom in: the thylakoid membrane is a phospholipid bilayer</h3>
+    <p class="lead" style="margin-bottom:10px">Each lipid has a water-loving head (phosphate and glycerol) and two water-hating fatty-acid tails. In water they line up in two layers, heads outward and tails inward. Proteins such as photosystems and ATP synthase are embedded in this layer, and they keep the H⁺ gradient separated from the stroma.</p>
+    <div class="stage"><canvas id="blCanvas" role="img" aria-label="Animated cross-section of a phospholipid bilayer of the thylakoid membrane with lipid heads, tails, and an optional proton gradient."></canvas></div>
+    <div class="btns">
+      <button class="btn" id="blProt">Show embedded proteins</button>
+      <button class="btn" id="blGrad">Show H⁺ gradient</button>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <figure style="margin:0">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/1/15/0302_Phospholipid_Bilayer.jpg" alt="Labeled textbook diagram of a phospholipid bilayer" style="width:100%;border-radius:14px;background:#fff;display:block" loading="lazy">
+        <figcaption style="font-size:12px;color:#9fc7b3;margin-top:6px">Reference diagram: "0302 Phospholipid Bilayer," OpenStax, Wikimedia Commons, <a href="https://creativecommons.org/licenses/by/4.0/" style="color:#bbf7d0">CC BY 4.0</a>.</figcaption>
+      </figure>
+      <div>
+        <h3 style="font-size:18px">Why the bilayer matters</h3>
+        <p>The tails form a water-free core, so protons cannot leak across the membrane. The gradient they build stores energy, which ATP synthase later turns into ATP.</p>
+        <p style="margin-bottom:0">Fluidity: lipids and proteins drift sideways, which is why photosystems can move to meet each other.</p>
+      </div>
+    </div>
+  </div>
+
+  <div data-chals="p4"></div>
+  <div data-reflect="p4"></div>
+</section>
+
+<!-- ============ STATION 5 ============ -->
+<section class="part" id="p5">
+  <div class="mission"><div class="ic">☀️</div><div><div class="kicker">Station 5 · Light-dependent reactions</div><h2 class="title">Capture light, split water</h2></div></div>
+  <div data-hook="p5"></div>
+  <div data-notice="p5"></div>
+
+  <div style="margin-top:0">
+    <div class="card">
+      <h3>Watch the light reactions</h3>
+      <p class="lead" style="margin-bottom:10px">Yellow sparks are electrons. Blue dots are H⁺ protons, pumped across the membrane. Step through the chain or press Play.</p>
+      <div class="stage"><canvas id="lrCanvas" role="img" aria-label="Animated thylakoid membrane: light hits Photosystem II, water splits, electrons move through the chain, protons are pumped into the lumen, NADPH is made, and ATP synthase makes ATP."></canvas></div>
+      <div class="steps" id="lrSteps"></div>
+      <div class="card step-card" style="margin-top:10px;background:#0b2219;padding:16px">
+        <h3 id="lrTitle">Press Play or pick a step</h3>
+        <p id="lrText" style="margin:6px 0 0;color:#d6f5e3">Light reactions turn light into chemical energy (ATP and NADPH) and release oxygen.</p>
+      </div>
+      <div class="btns"><button class="btn" id="lrPrev">← Back</button><button class="btn primary" id="lrPlay">▶ Play all</button><button class="btn" id="lrNext">Next →</button></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>Real 3D molecules</h3>
+      <p class="lead" style="margin-bottom:10px">Photosystem II (PDB 3WU2) is the protein that splits water. Switch to the energy carriers too.</p>
+      <div class="chips" id="lrPick"></div>
+      <div class="viewer" id="v5"></div>
+      <div class="viewer-note" id="v5note"></div>
+    </div>
+  </div>
+  <div data-chals="p5"></div>
+  <div data-reflect="p5"></div>
+</section>
+
+<!-- ============ STATION 6 ============ -->
+<section class="part" id="p6">
+  <div class="mission"><div class="ic">🔁</div><div><div class="kicker">Station 6 · Light-independent reactions</div><h2 class="title">The Calvin cycle</h2></div></div>
+  <div data-hook="p6"></div>
+  <div data-notice="p6"></div>
+
+  <div class="grid2" style="margin-top:0">
+    <div class="card">
+      <h3>Watch carbon get fixed</h3>
+      <p class="lead" style="margin-bottom:8px">Each press brings in one CO₂. The cycle turns one step, uses ATP and NADPH, and every third CO₂ releases a G3P sugar.</p>
+      <div class="stage"><canvas id="calvinCanvas" role="img" aria-label="Animated Calvin cycle: CO2 is fixed, reduced with ATP and NADPH, and regenerated into RuBP."></canvas></div>
+      <div class="btns"><button class="btn primary" id="fixBtn">Fix 1 CO₂</button><button class="btn" id="fix3Btn">Run 3 CO₂</button><button class="btn" id="fixReset">Reset</button></div>
+      <table class="tally" id="calvinTally"></table>
+      <div class="bar" style="margin-top:10px"><i id="glucBar"></i></div>
+      <p id="calvinMsg" class="lead" style="margin:10px 0 0"></p>
+    </div>
+    <div class="card">
+      <h3>RuBisCO, the carbon-fixing enzyme</h3>
+      <p class="lead" style="margin-bottom:10px">Real 3D structure of spinach RuBisCO (PDB 1RCX), the enzyme that attaches CO₂ to RuBP. Drag to rotate.</p>
+      <div class="viewer" id="v6"></div>
+      <div class="viewer-note">Structure: PDB 1RCX, RCSB Protein Data Bank.</div>
+    </div>
+  </div>
+  <div data-chals="p6"></div>
+  <div data-reflect="p6"></div>
+</section>
+
+<!-- ============ STATION 7 ============ -->
+<section class="part" id="p7">
+  <div class="mission"><div class="ic">🌳</div><div><div class="kicker">Station 7 · Biosynthesis</div><h2 class="title">From one sugar to a whole tree</h2></div></div>
+  <div data-hook="p7"></div>
+  <div data-notice="p7"></div>
+
+  <div class="grid2" style="margin-top:0">
+    <div class="card">
+      <h3>Build products from glucose</h3>
+      <p class="lead" style="margin-bottom:10px">Tap a product to see how the plant uses it.</p>
+      <div class="grid4" id="prodGrid"></div>
+      <div id="prodInfo" style="margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <h3>Glucose in 3D</h3>
+      <p class="lead" style="margin-bottom:10px">Glucose, the monomer, from the RCSB ligand library. Starch and cellulose are long chains of these rings.</p>
+      <div class="viewer" id="v7"></div>
+      <div class="viewer-note">Glucose ideal 3D coordinates: RCSB ligand GLC.</div>
+      <label for="gluN" style="display:block;margin-top:14px"><b>Glucose made</b> <span id="gluNVal" class="pill">1</span></label>
+      <input id="gluN" type="range" min="1" max="5" value="1">
+      <table class="tally" id="budget" style="margin-top:10px"></table>
+    </div>
+  </div>
+  <div data-chals="p7"></div>
+  <div data-reflect="p7"></div>
+
+  <div class="card" style="margin-top:20px" id="capstone">
+    <div class="kicker">Capstone · Build your explanation</div>
+    <h3 style="font-size:26px;margin:4px 0 8px">Your Claim–Evidence–Reasoning (CER)</h3>
+    <p class="lead">Compare where you started with what you now know. Then build your explanation and copy it to share with your teacher.</p>
+    <div class="pill gold" id="capCompare" style="display:block;white-space:normal;margin-bottom:12px;padding:10px 14px;border-radius:14px"></div>
+    <label class="lbl" for="capClaim">Claim: which statement do you defend?</label>
+    <select id="capClaim" class="sel">
+      <option value="">Choose a claim…</option>
+      <option>Most of the 164 lb of wood came from CO₂ in the air, with water supplying hydrogen and oxygen.</option>
+      <option>Most of the 164 lb of wood came from the soil.</option>
+      <option>Most of the 164 lb of wood came from water alone.</option>
+    </select>
+    <span class="lbl">Evidence: tap the strongest evidence</span>
+    <div class="chips" id="capChecks"></div>
+    <label class="lbl" for="capText">Reasoning: connect the evidence to the claim using biology</label>
+    <textarea id="capText" placeholder="Because CO₂ supplies the carbon atoms, and the Calvin cycle fixes them into sugar..."></textarea>
+    <div class="btns"><button class="btn gold" id="capSave">Save and earn 60 XP</button><button class="btn" id="capCopy">📋 Copy to clipboard</button><span class="pill" id="capStatus"></span></div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="kicker">Final assessment</div>
+    <h3 style="font-size:26px;margin:4px 0 10px">Earn the Photosynthesis Pro badge</h3>
+    <div id="finalArea"></div>
+  </div>
+
+  <div class="card no-print" style="margin-top:20px" id="certBox">
+    <div class="kicker">Certificate</div>
+    <p class="lead">Type your name, then print or save as PDF.</p>
+    <input id="certName" type="text" maxlength="40" placeholder="Your name" style="width:100%;max-width:360px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#06160f;color:var(--ink);font:600 16px var(--sans)">
+    <div class="btns"><button class="btn" id="certPrint">🖨 Print certificate</button></div>
+    <div id="certPreview" class="certs" style="margin-top:12px;display:none">
+      <div class="kicker">Certificate of Photosynthesis Mastery</div>
+      <div class="cert-name" id="certOut">Your name</div>
+      <p class="lead" style="margin:6px auto 0;max-width:52ch">has explored the light reactions, Calvin cycle, leaf and chloroplast structure, and the biosynthesis of sugar, and earned the <b>Photosynthesis Pro</b> rank.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Credits -->
+<section class="part" id="credits" style="display:none"></section>
+
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<footer>
+  <div>Photos: <a href="https://commons.wikimedia.org/wiki/File:Sunlight_through_leaves_(2017).jpg">Sunlight through leaves</a> (akshatsgi, CC BY-SA 4.0) ·
+  <a href="https://commons.wikimedia.org/wiki/File:Angiosperm_Leaf_Palisade_Mesophyll_in_Nymphea_(36909777763).jpg">Palisade mesophyll</a> and <a href="https://commons.wikimedia.org/wiki/File:Angiosperm_Morphology_Spongy_Mesophyll_in_Ficus_Leaf_(36376645382).jpg">spongy mesophyll</a> (Berkshire Community College Bioscience Image Library, CC0) ·
+  <a href="https://commons.wikimedia.org/wiki/File:Stoma.jpg">Stoma SEM</a> (Judyta Dulnik, CC BY-SA 4.0) ·
+  <a href="https://commons.wikimedia.org/wiki/File:Lettuce_Thylakoid.jpg">Thylakoid TEM</a> (Yuv345, CC BY-SA 4.0).</div>
+  <div style="margin-top:6px">3D models: <a href="https://www.rcsb.org">RCSB Protein Data Bank</a> (ligands GLC, CO2, HOH, OXY, ATP, NAP; proteins 3WU2, 1RCX) · rendered with <a href="https://3dmol.csb.pitt.edu">3Dmol.js</a> (BSD-3). Progress saves on this device only.</div>
+</footer>
+
+<script>
+(() => {
+'use strict';
+/* ============================================================
+   DATA
+   ============================================================ */
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const SDF = { co2: "CO2\n  CCTOOLS-1004241123\n\n  3  2  0  0  0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 C   0  0  0  0  0\n    0.0000    0.0000   -1.2080 O   0  0  0  0  0\n    0.0000    0.0000    1.2080 O   0  0  0  0  0\n  1  2  2  0  0  0\n  1  3  2  0  0  0\nM  END\n$$$$\n", h2o: "HOH\n  CCTOOLS-0919241029\n\n  3  2  0  0  0  0  0  0  0  0999 V2000\n   -0.0640    0.0000    0.0000 O   0  0  0  0  0\n    0.5120    0.0000   -0.7760 H   0  0  0  0  0\n    0.5120    0.0000    0.7760 H   0  0  0  0  0\n  1  2  1  0  0  0\n  1  3  1  0  0  0\nM  END\n$$$$\n", o2: "OXY\n  CCTOOLS-1004241129\n\n  2  1  0  0  0  0  0  0  0  0999 V2000\n    0.0000    0.0000   -0.5010 O   0  0  0  0  0\n    0.0000    0.0000    0.5010 O   0  0  0  0  0\n  1  2  2  0  0  0\nM  END\n$$$$\n", glc: "GLC\n  CCTOOLS-1004241125\n\n 24 24  0  0  1  0  0  0  0  0999 V2000\n   -0.5670    1.5720   -0.2450 C   0  0  0  0  0\n   -1.5780    0.4650   -0.5540 C   0  0  0  0  0\n   -1.1790   -0.8060    0.2030 C   0  0  0  0  0\n    0.2490   -1.1950   -0.1920 C   0  0  0  0  0\n    1.1890   -0.0240    0.1020 C   0  0  0  0  0\n    2.6070   -0.3830   -0.3450 C   0  0  0  0  0\n   -0.6000    1.8710    1.1510 O   0  0  0  0  0\n   -2.8810    0.8790   -0.1390 O   0  0  0  0  0\n   -2.0750   -1.8660   -0.1370 O   0  0  0  0  0\n    0.6580   -2.3380    0.5620 O   0  0  0  0  0\n    0.7440    1.1330   -0.6080 O   0  0  0  0  0\n    3.5060    0.6610    0.0350 O   0  0  0  0  0\n   -0.8220    2.4660   -0.8150 H   0  0  0  0  0\n   -1.5830    0.2640   -1.6260 H   0  0  0  0  0\n   -1.2230   -0.6190    1.2760 H   0  0  0  0  0\n    0.2810   -1.4290   -1.2570 H   0  0  0  0  0\n    1.1870    0.1840    1.1730 H   0  0  0  0  0\n    2.9130   -1.3150    0.1290 H   0  0  0  0  0\n    2.6270   -0.5030   -1.4280 H   0  0  0  0  0\n    0.0170    2.5660    1.4200 H   0  0  0  0  0\n   -3.1970    1.6820   -0.5760 H   0  0  0  0  0\n   -3.0000   -1.6840    0.0800 H   0  0  0  0  0\n    0.1020   -3.1180    0.4270 H   0  0  0  0  0\n    4.4250    0.5010   -0.2180 H   0  0  0  0  0\n  1  2  1  0  0  0\n  1  7  1  0  0  0\n  1 11  1  0  0  0\n  1 13  1  0  0  0\n  2  3  1  0  0  0\n  2  8  1  0  0  0\n  2 14  1  0  0  0\n  3  4  1  0  0  0\n  3  9  1  0  0  0\n  3 15  1  0  0  0\n  4  5  1  0  0  0\n  4 10  1  0  0  0\n  4 16  1  0  0  0\n  5  6  1  0  0  0\n  5 11  1  0  0  0\n  5 17  1  0  0  0\n  6 12  1  0  0  0\n  6 18  1  0  0  0\n  6 19  1  0  0  0\n  7 20  1  0  0  0\n  8 21  1  0  0  0\n  9 22  1  0  0  0\n 10 23  1  0  0  0\n 12 24  1  0  0  0\nM  END\n$$$$\n", atp: "ATP\n  CCTOOLS-0919241030\n\n 47 49  0  0  1  0  0  0  0  0999 V2000\n    1.2000   -0.2260   -6.8500 P   0  0  0  0  0\n    1.7400    1.1400   -6.6720 O   0  0  0  0  0\n    2.1230   -1.0360   -7.8910 O   0  0  0  0  0\n   -0.3020   -0.1390   -7.4210 O   0  0  0  0  0\n    0.2550   -0.1300   -4.4460 P   0  0  0  0  0\n    0.8100    1.2340   -4.3040 O   0  0  0  0  0\n   -1.2310   -0.0440   -5.0570 O   0  0  0  0  0\n    1.1920   -0.9900   -5.4330 O   0  0  0  0  0\n   -0.7450    0.0680   -2.0710 P   0  0  0  0  0\n   -2.0970    0.1430   -2.6690 O   0  0  0  0  0\n   -0.1250    1.5490   -1.9570 O   0  0  0  0  0\n    0.2030   -0.8400   -3.0020 O   0  0  0  0  0\n   -0.8440   -0.5870   -0.6040 O   0  0  0  0  0\n   -1.6940    0.2600    0.1700 C   0  0  0  0  0\n   -1.8310   -0.3090    1.5840 C   0  0  0  0  0\n   -0.5420   -0.3550    2.2340 O   0  0  0  0  0\n   -2.6830    0.6300    2.4650 C   0  0  0  0  0\n   -4.0330    0.1650    2.5340 O   0  0  0  0  0\n   -2.0110    0.5550    3.8560 C   0  0  0  0  0\n   -2.9260    0.0430    4.8270 O   0  0  0  0  0\n   -0.8300   -0.4180    3.6470 C   0  0  0  0  0\n    0.3320    0.0150    4.4250 N   0  0  0  0  0\n    1.3020    0.8790    4.0120 C   0  0  0  0  0\n    2.1840    1.0420    4.9550 N   0  0  0  0  0\n    1.8330    0.3000    6.0330 C   0  0  0  0  0\n    2.3910    0.0770    7.3030 C   0  0  0  0  0\n    3.5640    0.7060    7.6810 N   0  0  0  0  0\n    1.7630   -0.7470    8.1350 N   0  0  0  0  0\n    0.6440   -1.3520    7.7830 C   0  0  0  0  0\n    0.0880   -1.1780    6.6020 N   0  0  0  0  0\n    0.6440   -0.3710    5.7040 C   0  0  0  0  0\n    2.1000   -0.5460   -8.7250 H   0  0  0  0  0\n   -0.6160   -1.0480   -7.5220 H   0  0  0  0  0\n   -1.5540   -0.9520   -5.1320 H   0  0  0  0  0\n    0.7520    1.4550   -1.5630 H   0  0  0  0  0\n   -2.6780    0.3120   -0.2960 H   0  0  0  0  0\n   -1.2630    1.2590    0.2210 H   0  0  0  0  0\n   -2.2750   -1.3040    1.5500 H   0  0  0  0  0\n   -2.6510    1.6490    2.0780 H   0  0  0  0  0\n   -4.5150    0.7880    3.0940 H   0  0  0  0  0\n   -1.6460    1.5370    4.1570 H   0  0  0  0  0\n   -3.6670    0.6620    4.8670 H   0  0  0  0  0\n   -1.1190   -1.4300    3.9310 H   0  0  0  0  0\n    1.3340    1.3570    3.0440 H   0  0  0  0  0\n    3.9380    0.5480    8.5620 H   0  0  0  0  0\n    4.0150    1.3030    7.0640 H   0  0  0  0  0\n    0.1660   -2.0140    8.4900 H   0  0  0  0  0\n  1  2  2  0  0  0\n  1  3  1  0  0  0\n  1  4  1  0  0  0\n  1  8  1  0  0  0\n  3 32  1  0  0  0\n  4 33  1  0  0  0\n  5  6  2  0  0  0\n  5  7  1  0  0  0\n  5  8  1  0  0  0\n  5 12  1  0  0  0\n  7 34  1  0  0  0\n  9 10  2  0  0  0\n  9 11  1  0  0  0\n  9 12  1  0  0  0\n  9 13  1  0  0  0\n 11 35  1  0  0  0\n 13 14  1  0  0  0\n 14 15  1  0  0  0\n 14 36  1  0  0  0\n 14 37  1  0  0  0\n 15 16  1  0  0  0\n 15 17  1  0  0  0\n 15 38  1  0  0  0\n 16 21  1  0  0  0\n 17 18  1  0  0  0\n 17 19  1  0  0  0\n 17 39  1  0  0  0\n 18 40  1  0  0  0\n 19 20  1  0  0  0\n 19 21  1  0  0  0\n 19 41  1  0  0  0\n 20 42  1  0  0  0\n 21 22  1  0  0  0\n 21 43  1  0  0  0\n 22 23  1  0  0  0\n 22 31  1  0  0  0\n 23 24  2  0  0  0\n 23 44  1  0  0  0\n 24 25  1  0  0  0\n 25 26  1  0  0  0\n 25 31  2  0  0  0\n 26 27  1  0  0  0\n 26 28  2  0  0  0\n 27 45  1  0  0  0\n 27 46  1  0  0  0\n 28 29  1  0  0  0\n 29 30  2  0  0  0\n 29 47  1  0  0  0\n 30 31  1  0  0  0\nM  END\n$$$$\n", nadph: "NAP\n  CCTOOLS-0919241038\n\n 76 80  0  0  1  0  0  0  0  0999 V2000\n   -0.0350   -0.9720    0.7190 P   0  0  0  0  0\n    0.4900   -0.2560    1.9030 O   0  0  0  0  0\n   -0.7250   -2.3490    1.1870 O   0  0  0  0  0\n   -1.1260   -0.0510   -0.0260 O   0  0  0  0  0\n   -2.1090    0.2970    0.9520 C   0  0  0  0  0\n   -3.1810    1.1770    0.3070 C   0  0  0  0  0\n   -3.9200    0.4160   -0.6630 O   0  0  0  0  0\n   -4.1810    1.6550    1.3770 C   0  0  0  0  0\n   -4.1960    3.0820    1.4560 O   0  0  0  0  0\n   -5.5500    1.1240    0.8760 C   0  0  0  0  0\n   -6.5760    2.0990    1.0710 O   0  0  0  0  0\n   -5.2790    0.9010   -0.6330 C   0  0  0  0  0\n   -6.1960   -0.1010   -1.1830 N   0  0  0  0  0\n   -5.9780   -1.4450   -1.2490 C   0  0  0  0  0\n   -7.0000   -2.0360   -1.7950 N   0  0  0  0  0\n   -7.9380   -1.1110   -2.1140 C   0  0  0  0  0\n   -9.2100   -1.1580   -2.7080 C   0  0  0  0  0\n   -9.7590   -2.3630   -3.1120 N   0  0  0  0  0\n   -9.8740   -0.0190   -2.8740 N   0  0  0  0  0\n   -9.3580    1.1350   -2.4920 C   0  0  0  0  0\n   -8.1710    1.2270   -1.9310 N   0  0  0  0  0\n   -7.4350    0.1410   -1.7200 C   0  0  0  0  0\n    1.1750   -1.2940   -0.2930 O   0  0  0  0  0\n    2.3900   -1.8580    0.5990 P   0  0  0  0  0\n    2.1420   -3.3480    0.9250 O   0  0  0  0  0\n    2.4810   -1.0510    1.9140 O   0  5  0  0  0\n    3.7700   -1.7100   -0.2180 O   0  0  0  0  0\n    4.8180   -2.1140    0.6650 C   0  0  0  0  0\n    6.1640   -1.9970   -0.0530 C   0  0  0  0  0\n    6.4660   -0.6130   -0.3320 O   0  0  0  0  0\n    7.3100   -2.4740    0.8660 C   0  0  0  0  0\n    7.6700   -3.8220    0.5590 O   0  0  0  0  0\n    8.4780   -1.5130    0.5400 C   0  0  0  0  0\n    9.5950   -2.2390    0.0250 O   0  0  0  0  0\n    7.8950   -0.5680   -0.5340 C   0  0  0  0  0\n    8.3950    0.7950   -0.3410 N   0  3  0  0  0\n    9.3640    1.2370   -1.1160 C   0  0  0  0  0\n    9.8690    2.5270   -0.9550 C   0  0  0  0  0\n   10.9610    3.0210   -1.8200 C   0  0  0  0  0\n   11.4300    2.2990   -2.6780 O   0  0  0  0  0\n   11.4370    4.2720   -1.6580 N   0  0  0  0  0\n    9.3200    3.3490    0.0370 C   0  0  0  0  0\n    8.3000    2.8400    0.8210 C   0  0  0  0  0\n    7.8590    1.5470    0.6010 C   0  0  0  0  0\n   -7.7650    1.3700    1.8750 P   0  0  0  0  0\n   -7.2260    0.7740    3.1190 O   0  0  0  0  0\n   -8.9030    2.4470    2.2460 O   0  0  0  0  0\n   -8.4020    0.2110    0.9570 O   0  0  0  0  0\n   -1.0530   -2.7830    0.3870 H   0  0  0  0  0\n   -2.5700   -0.6100    1.3430 H   0  0  0  0  0\n   -1.6330    0.8430    1.7670 H   0  0  0  0  0\n   -2.7140    2.0370   -0.1750 H   0  0  0  0  0\n   -3.9360    1.2230    2.3470 H   0  0  0  0  0\n   -3.3230    3.3530    1.7720 H   0  0  0  0  0\n   -5.8090    0.1860    1.3680 H   0  0  0  0  0\n   -5.3640    1.8390   -1.1820 H   0  0  0  0  0\n   -5.0870   -1.9460   -0.8990 H   0  0  0  0  0\n   -9.2650   -3.1870   -2.9850 H   0  0  0  0  0\n  -10.6380   -2.3820   -3.5210 H   0  0  0  0  0\n   -9.9320    2.0370   -2.6460 H   0  0  0  0  0\n    4.6580   -3.1480    0.9700 H   0  0  0  0  0\n    4.8190   -1.4720    1.5460 H   0  0  0  0  0\n    6.1520   -2.5770   -0.9760 H   0  0  0  0  0\n    7.0220   -2.3850    1.9130 H   0  0  0  0  0\n    8.3870   -4.0640    1.1620 H   0  0  0  0  0\n    8.7660   -0.9480    1.4270 H   0  0  0  0  0\n    9.8740   -2.8520    0.7190 H   0  0  0  0  0\n    8.1490   -0.9270   -1.5320 H   0  0  0  0  0\n    9.7780    0.5910   -1.8760 H   0  0  0  0  0\n   12.1530    4.5950   -2.2260 H   0  0  0  0  0\n   11.0600    4.8490   -0.9760 H   0  0  0  0  0\n    9.6840    4.3550    0.1870 H   0  0  0  0  0\n    7.8530    3.4450    1.5960 H   0  0  0  0  0\n    7.0630    1.1460    1.2110 H   0  0  0  0  0\n   -9.5940    1.9700    2.7250 H   0  0  0  0  0\n   -8.7400    0.6400    0.1600 H   0  0  0  0  0\n  1  2  2  0  0  0\n  1  3  1  0  0  0\n  1  4  1  0  0  0\n  1 23  1  0  0  0\n  3 49  1  0  0  0\n  4  5  1  0  0  0\n  5  6  1  0  0  0\n  5 50  1  0  0  0\n  5 51  1  0  0  0\n  6  7  1  0  0  0\n  6  8  1  0  0  0\n  6 52  1  0  0  0\n  7 12  1  0  0  0\n  8  9  1  0  0  0\n  8 10  1  0  0  0\n  8 53  1  0  0  0\n  9 54  1  0  0  0\n 10 11  1  0  0  0\n 10 12  1  0  0  0\n 10 55  1  0  0  0\n 11 45  1  0  0  0\n 12 13  1  0  0  0\n 12 56  1  0  0  0\n 13 14  1  0  0  0\n 13 22  1  0  0  0\n 14 15  2  0  0  0\n 14 57  1  0  0  0\n 15 16  1  0  0  0\n 16 17  1  0  0  0\n 16 22  2  0  0  0\n 17 18  1  0  0  0\n 17 19  2  0  0  0\n 18 58  1  0  0  0\n 18 59  1  0  0  0\n 19 20  1  0  0  0\n 20 21  2  0  0  0\n 20 60  1  0  0  0\n 21 22  1  0  0  0\n 23 24  1  0  0  0\n 24 25  2  0  0  0\n 24 26  1  0  0  0\n 24 27  1  0  0  0\n 27 28  1  0  0  0\n 28 29  1  0  0  0\n 28 61  1  0  0  0\n 28 62  1  0  0  0\n 29 30  1  0  0  0\n 29 31  1  0  0  0\n 29 63  1  0  0  0\n 30 35  1  0  0  0\n 31 32  1  0  0  0\n 31 33  1  0  0  0\n 31 64  1  0  0  0\n 32 65  1  0  0  0\n 33 34  1  0  0  0\n 33 35  1  0  0  0\n 33 66  1  0  0  0\n 34 67  1  0  0  0\n 35 36  1  0  0  0\n 35 68  1  0  0  0\n 36 37  1  0  0  0\n 36 44  2  0  0  0\n 37 38  2  0  0  0\n 37 69  1  0  0  0\n 38 39  1  0  0  0\n 38 42  1  0  0  0\n 39 40  2  0  0  0\n 39 41  1  0  0  0\n 41 70  1  0  0  0\n 41 71  1  0  0  0\n 42 43  2  0  0  0\n 42 72  1  0  0  0\n 43 44  1  0  0  0\n 43 73  1  0  0  0\n 44 74  1  0  0  0\n 45 46  2  0  0  0\n 45 47  1  0  0  0\n 45 48  1  0  0  0\n 47 75  1  0  0  0\n 48 76  1  0  0  0\nM  CHG  1  26  -1\nM  CHG  1  36   1\nM  END\n$$$$\n" };
+const IMG = {
+  sun: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Sunlight_through_leaves_%282017%29.jpg/1280px-Sunlight_through_leaves_%282017%29.jpg',
+  pal: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Angiosperm_Leaf_Palisade_Mesophyll_in_Nymphea_%2836909777763%29.jpg/1280px-Angiosperm_Leaf_Palisade_Mesophyll_in_Nymphea_%2836909777763%29.jpg',
+  spo: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Angiosperm_Morphology_Spongy_Mesophyll_in_Ficus_Leaf_%2836376645382%29.jpg/1280px-Angiosperm_Morphology_Spongy_Mesophyll_in_Ficus_Leaf_%2836376645382%29.jpg',
+  stoma: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Stoma.jpg/1280px-Stoma.jpg',
+  grana: 'https://upload.wikimedia.org/wikipedia/commons/7/71/Lettuce_Thylakoid.jpg'
+};
+const HOOK_PHOTO = {p1: IMG.sun, p2: IMG.grana, p3: IMG.spo, p4: IMG.grana, p5: IMG.sun, p6: IMG.stoma, p7: IMG.pal};
+
+const PARTS = [
+  {id:'p1', n:'The mystery', ic:'🌍', badge:'Willow Detective', ok:'Station 1 complete'},
+  {id:'p2', n:'Chemical process', ic:'⚗️', badge:'Equation Engineer'},
+  {id:'p3', n:'Leaf structure', ic:'🍃', badge:'Leaf Architect'},
+  {id:'p4', n:'Chloroplast', ic:'🔬', badge:'Organelle Cartographer'},
+  {id:'p5', n:'Light reactions', ic:'☀️', badge:'Light Engineer'},
+  {id:'p6', n:'Calvin cycle', ic:'🔁', badge:'Calvin Conductor'},
+  {id:'p7', n:'Biosynthesis', ic:'🌳', badge:'Sugar Architect'}
+];
+const RANKS = [
+  {at:0, n:'Seedling', ic:'🌱'},
+  {at:120, n:'Sprout', ic:'🌿'},
+  {at:260, n:'Botanist', ic:'🔬'},
+  {at:420, n:'Photosynthesis Pro', ic:'☀️'}
+];
+
+/* hook: the story question at the start of each station */
+const HOOKS = {
+  p1: {story:'In the 1640s, the Flemish scientist Jan van Helmont planted a 5-pound willow tree in a pot holding 200 pounds of dried soil. He watered it for five years and kept the soil dry of anything else. The tree grew to about 169 pounds. The soil had lost only about 2 ounces.',
+       q:'Where did about 164 pounds of new wood come from?', xp:10,
+       o:['From the soil','From the water','From the air (CO₂), mostly, plus water','From sunlight turning into wood'], a:2,
+       e:'Carbon comes from CO₂ in the air. Hydrogen and oxygen come from water. The soil supplied minerals, but very little mass.'},
+  p2: {story:'Every carbon atom in a sugar molecule was once part of a gas molecule floating in the air. Let us follow one.',
+       q:'A carbon atom enters the leaf inside CO₂. What molecule does it end up in?', xp:10,
+       o:['O₂','Glucose','Water','Chlorophyll'], a:1,
+       e:'The Calvin cycle fixes carbon into sugar. The O₂ that is released comes from water, not from CO₂.'},
+  p3: {story:'On a hot, dry afternoon, many leaves shut their pores. Their owners are plants, not people, and they have a problem.',
+       q:'Stomata stay closed all afternoon. What happens to photosynthesis?', xp:10,
+       o:['It speeds up','It slows down, because less CO₂ enters','It stops, because light is not needed','No change at all'], a:1,
+       e:'Closed pores block CO₂. Even with plenty of light, the Calvin cycle slows down. The plant trades growth for water.'},
+  p4: {story:'Under the electron microscope, the inside of a chloroplast looks like a stack of coins. Each coin is a membrane.',
+       q:'What is the stack of membrane discs in this photo called?', xp:10,
+       o:['Stroma','Grana','Outer membrane','Starch granule'], a:1,
+       e:'Grana are stacks of thylakoids. The stroma lamellae are the sheets that connect the stacks.'},
+  p5: {story:'Chemists have made herbicides that block one protein in the thylakoid membrane. Farmers need to know exactly what stops first.',
+       q:'If Photosystem II is blocked, what stops first?', xp:10,
+       o:['The Calvin cycle right away','Water splitting, O₂ release, and ATP/NADPH production','Glucose export from the leaf','Nothing, because water is not needed'], a:1,
+       e:'PSII splits water. Without it, electrons are not replaced, so no O₂, no proton gradient, and no ATP or NADPH are made.'},
+  p6: {story:'RuBisCO is the enzyme that grabs CO₂ from the air. Many biologists consider it the most abundant protein on Earth.',
+       q:'What does RuBisCO do?', xp:10,
+       o:['Splits water into O₂ and H⁺','Attaches CO₂ to RuBP (carbon fixation)','Makes ATP from ADP','Stores glucose as starch'], a:1,
+       e:'RuBisCO is the carbon-fixing enzyme. It attaches CO₂ to a 5-carbon sugar, RuBP, starting the Calvin cycle.'},
+  p7: {story:'Starch, cellulose, and table sugar are all built from glucose. Yet cellulose makes strong fiber and starch makes a soft, digestible food store.',
+       q:'Why do starch and cellulose behave so differently if both are built from glucose?', xp:10,
+       o:['They contain different elements','The glucose units are linked differently (α vs β bonds)','Cellulose is alive and starch is not','Cellulose contains no glucose'], a:1,
+       e:'Starch uses α-linkages that coil into a helix. Cellulose uses β-linkages that form straight chains which bond into strong fibers.'}
+};
+
+/* challenges: choice (all questions correct), sort (bins), order (sequence), balance / calvin (custom) */
+const CHALLENGES = {
+  p1: [
+    {id:'c1a', kind:'sort', xp:40, title:'Sort the photosynthesis parts', prompt:'Tap an item, then tap the bin it belongs in.',
+      bins:['Ingredient','Product','Energy source'],
+      items:[{t:'CO₂', b:0},{t:'H₂O', b:0},{t:'Glucose', b:1},{t:'O₂', b:1},{t:'Sunlight', b:2}]},
+    {id:'c1b', kind:'choice', xp:40, title:'Limiting factors', prompt:'Use the sliders above to check your reasoning.',
+      qs:[
+        {q:'Light is at 100%, but CO₂ is only at 5%. What is the limiting factor?', o:['Light','CO₂','Neither'], a:1, e:'CO₂ is scarce, so more light cannot raise the rate.'},
+        {q:'Light is at 10% and CO₂ is at 100%. Which change would help most?', o:['Add more CO₂','Add more light'], a:1, e:'Light is the scarce input here, so light is the limit.'}
+      ]}
+  ],
+  p2: [
+    {id:'c2a', kind:'choice', xp:40, title:'Read the equation', prompt:'Answer each question using the balanced equation.',
+      qs:[
+        {q:'How many CO₂ molecules are needed to make one glucose?', o:['1','3','6','12'], a:2, e:'Glucose has 6 carbons, and each CO₂ supplies one, so 6 CO₂.'},
+        {q:'Where does the O₂ come from?', o:['CO₂','H₂O','Glucose','Light'], a:1, e:'Water is split in the light reactions, so the O₂ comes from water.'},
+        {q:'Why does the equation show light on the arrow?', o:['Glucose stores less energy than CO₂','Making glucose stores energy, so it needs light (endergonic)','Light is a product','Light is only for heating'], a:1, e:'The products hold more chemical energy than the reactants, so energy must be supplied.'}
+      ]},
+    {id:'c2b', kind:'balance', xp:50, title:'Balance the equation', prompt:'Use the + and − buttons above until every atom is balanced. The lab will check it automatically.'}
+  ],
+  p3: [
+    {id:'c3a', kind:'order', xp:40, title:'Stack the leaf', prompt:'Tap the layers in order from the top surface of the leaf down to the bottom.',
+      items:['Cuticle','Upper epidermis','Palisade mesophyll','Spongy mesophyll','Lower epidermis (stomata)']},
+    {id:'c3b', kind:'choice', xp:40, title:'Weather scenarios', prompt:'Decide what the stomata should do.',
+      qs:[
+        {q:'Hot, dry, windy afternoon, water is scarce', o:['Open wide','Close partly to save water'], a:1, e:'Closing saves water, even though it slows CO₂ uptake.'},
+        {q:'Calm, bright, humid morning, CO₂ in the leaf is falling', o:['Stay closed','Open to bring CO₂ in'], a:1, e:'Open stomata let CO₂ replace what the Calvin cycle has used.'},
+        {q:'Night, no light', o:['Mostly closed','Wide open'], a:0, e:'Without light there is no photosynthesis. Most plants close their stomata at night.'}
+      ]}
+  ],
+  p4: [
+    {id:'c4a', kind:'sort', xp:40, title:'Which zone?', prompt:'Sort each process into the zone where it happens.',
+      bins:['Thylakoid membrane (grana)','Stroma'],
+      items:[{t:'Chlorophyll absorbs light', b:0},{t:'Water is split, O₂ released', b:0},{t:'ATP synthase makes ATP', b:0},{t:'RuBisCO fixes CO₂', b:1},{t:'Calvin cycle', b:1},{t:'Starch stored', b:1}]}
+  ],
+  p5: [
+    {id:'c5a', kind:'order', xp:50, title:'Put the light reactions in order', prompt:'Tap the events in the order they happen.',
+      items:['Light hits PSII','Water is split and O₂ is released','Electrons flow and H⁺ is pumped into the lumen','Light re-energizes PSI','NADPH is made','H⁺ flows through ATP synthase, making ATP']},
+    {id:'c5b', kind:'choice', xp:40, title:'Where is it?', prompt:'Use the animated thylakoid to answer.',
+      qs:[
+        {q:'Where do H⁺ ions build up?', o:['Stroma','Thylakoid lumen'], a:1, e:'Protons are pumped into the lumen, creating a gradient that drives ATP synthase.'},
+        {q:'Where are the ATP and NADPH used?', o:['Thylakoid lumen','Stroma (Calvin cycle)'], a:1, e:'The Calvin cycle in the stroma needs ATP and NADPH from the light reactions.'}
+      ]}
+  ],
+  p6: [
+    {id:'c6a', kind:'calvin', xp:60, title:'Build one glucose', prompt:'Fix 6 CO₂ with the cycle above. The cycle makes one glucose after six fixations.'},
+    {id:'c6b', kind:'choice', xp:40, title:'Cost check', prompt:'Use the tally to answer.',
+      qs:[
+        {q:'How many ATP does the Calvin cycle need for one glucose (6 CO₂)?', o:['6','12','18','24'], a:2, e:'Each CO₂ costs 3 ATP, so 6 CO₂ costs 18 ATP.'},
+        {q:'How many NADPH for one glucose?', o:['6','12','18','24'], a:1, e:'Each CO₂ costs 2 NADPH, so 6 CO₂ costs 12 NADPH.'}
+      ]}
+  ],
+  p7: [
+    {id:'c7a', kind:'sort', xp:40, title:'Match the product to its job', prompt:'Tap a product, then tap the job it does.',
+      bins:['Energy storage','Transport','Structure'],
+      items:[{t:'Starch', b:0},{t:'Sucrose', b:1},{t:'Cellulose', b:2}]},
+    {id:'c7b', kind:'choice', xp:40, title:'Budget your sugar', prompt:'Use the calculator above.',
+      qs:[
+        {q:'How many ATP does the Calvin cycle need for 2 glucose?', o:['18','24','36','48'], a:2, e:'18 ATP per glucose, so 36 ATP for two.'},
+        {q:'How many O₂ are released when 3 glucose are made?', o:['6','12','18'], a:2, e:'6 O₂ per glucose, so 18 O₂ for three glucose.'}
+      ]}
+  ]
+};
+
+const FINAL = [
+  {q:'Which molecule carries high-energy electrons from the light reactions into the Calvin cycle?', o:['NADPH','ATP','O₂','CO₂'], a:0, e:'NADPH is the electron carrier. ATP carries energy, but not electrons.'},
+  {q:'Which statement about chlorophyll is correct?', o:['It absorbs green light best','It reflects green light, so leaves look green','It is found only in the stroma','It splits CO₂'], a:1, e:'Chlorophyll absorbs red and blue light and reflects green.'},
+  {q:'Where do the Calvin enzymes, including RuBisCO, work?', o:['Thylakoid lumen','Stroma','Outer membrane','Guard cells'], a:1, e:'RuBisCO and the rest of the Calvin cycle run in the stroma.'},
+  {q:'Stomata stay closed all day on a hot, dry day. What happens to photosynthesis?', o:['It speeds up','It slows down because less CO₂ enters','It stops totally because light is not needed','No change'], a:1, e:'Closed stomata block CO₂, which limits the Calvin cycle even when light is plentiful.'},
+  {q:'The arrow in the photosynthesis equation has light energy over it. What does this tell you?', o:['The reaction releases energy','The reaction absorbs energy and stores it in glucose (endergonic)','Light is a product','Light is not involved'], a:1, e:'Light energy is absorbed and stored in the chemical bonds of glucose.'}
+];
+
+/* ============================================================
+   STATE (saved on this device; safe if storage is blocked)
+   ============================================================ */
+const KEY = 'photosynthesis-expedition-v2';
+function load(){ try { return Object.assign({xp:0, badges:[], done:{}, reflect:{}, hookDone:{}, cap:null, finalBest:null, name:''}, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){ return {xp:0,badges:[],done:{},reflect:{},hookDone:{},cap:null,finalBest:null,name:''}; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+let S = load();
+
+function rankIdx(){ let r = 0; RANKS.forEach((x, i) => { if (S.xp >= x.at) r = i; }); return r; }
+function toast(msg){ const t = $('#toast'); t.innerHTML = msg; t.classList.add('show'); clearTimeout(toast._h); toast._h = setTimeout(() => t.classList.remove('show'), 2800); }
+function confetti(n = 70){
+  const cols = ['#4ade80','#fbbf24','#38bdf8','#c084fc','#fb923c','#f87171'];
+  for (let i = 0; i < n; i++){
+    const d = document.createElement('div'); d.className = 'conf';
+    d.style.left = Math.random() * 100 + 'vw'; d.style.background = cols[i % cols.length];
+    d.style.animationDuration = (1.8 + Math.random() * 1.6) + 's'; d.style.animationDelay = (Math.random() * .4) + 's';
+    d.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
+  }
+}
+function addXP(n, why){
+  const before = rankIdx();
+  S.xp += n; save(); renderHUD();
+  toast('+' + n + ' XP' + (why ? ' · ' + why : ''));
+  if (rankIdx() !== before){ confetti(120); setTimeout(() => toast('New rank: ' + RANKS[rankIdx()].ic + ' ' + RANKS[rankIdx()].n), 1600); }
+}
+function award(badge){
+  if (S.badges.includes(badge)) return;
+  S.badges.push(badge); save(); renderHUD(); confetti(90);
+  setTimeout(() => toast('🏅 Badge unlocked: ' + badge), 300);
+}
+function renderHUD(){
+  const r = rankIdx(), next = RANKS[r + 1];
+  $('#rankIc').textContent = RANKS[r].ic; $('#rankName').textContent = RANKS[r].n;
+  const lo = RANKS[r].at, hi = next ? next.at : lo + 1;
+  $('#xpFill').style.width = (next ? Math.min(100, (S.xp - lo) / (hi - lo) * 100) : 100) + '%';
+  $('#xpTxt').textContent = S.xp + ' XP' + (next ? ' · ' + (hi - S.xp) + ' to ' + next.n : ' · max rank');
+  $('#badgeShelf').innerHTML = PARTS.map(p => `<span class="bdg ${S.badges.includes(p.badge) ? 'on' : ''}" title="${p.badge}">${p.ic}</span>`).join('') +
+    `<span class="bdg ${S.badges.includes('Photosynthesis Pro') ? 'on' : ''}" title="Photosynthesis Pro">🏆</span>`;
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+const PART_IDS = PARTS.map(p => p.id);
+function partDoneCount(id){ return (CHALLENGES[id] || []).filter(c => S.done[c.id]).length; }
+function renderTabs(active){
+  $('#tabs').innerHTML = PARTS.map((p, i) => {
+    const total = (CHALLENGES[p.id] || []).length, got = partDoneCount(p.id);
+    const isDone = total && got === total;
+    return `<button class="tab ${p.id === active ? 'active' : ''} ${isDone ? 'done' : ''}" data-go="${p.id}" aria-current="${p.id === active ? 'page' : 'false'}"><span class="n">${isDone ? '✓' : i + 1}</span>${p.n}</button>`;
+  }).join('');
+}
+function go(id){
+  if (!PART_IDS.includes(id)) id = 'p1';
+  PART_IDS.forEach(p => $('#' + p).classList.toggle('active', p === id));
+  renderTabs(id);
+  try { history.replaceState(null, '', '#' + id); } catch(e){}
+  window.scrollTo({top: 0, behavior: 'smooth'});
+  onEnter(id);
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
+
+/* ============================================================
+   HOOK (story + prediction)
+   ============================================================ */
+function renderHooks(){
+  PART_IDS.forEach(id => {
+    const h = HOOKS[id]; const box = $(`[data-hook="${id}"]`); if (!box) return;
+    const credit = id === 'p1' ? 'Sunlight through leaves: akshatsgi / Wikimedia Commons (CC BY-SA 4.0)' :
+                   id === 'p2' ? 'Thylakoid TEM: Yuv345 / Wikimedia Commons (CC BY-SA 4.0)' :
+                   id === 'p3' ? 'Ficus spongy mesophyll: Berkshire Community College Bioscience Image Library (CC0)' :
+                   id === 'p4' ? 'Thylakoid TEM: Yuv345 / Wikimedia Commons (CC BY-SA 4.0)' :
+                   id === 'p5' ? 'Sunlight through leaves: akshatsgi / Wikimedia Commons (CC BY-SA 4.0)' :
+                   id === 'p6' ? 'Stoma SEM: Judyta Dulnik / Wikimedia Commons (CC BY-SA 4.0)' :
+                   'Palisade mesophyll: Berkshire Community College Bioscience Image Library (CC0)';
+    box.innerHTML = `<div class="hook">
+      <div class="photo" style="background-image:url('${HOOK_PHOTO[id]}')" role="img" aria-label="Photograph for ${PARTS.find(p => p.id === id).n}"></div>
+      <span class="credit">${credit}</span>
+      <div class="body">
+        <div class="kicker">Hook · story &amp; prediction</div>
+        <p class="story">${h.story}</p>
+        <div class="q">${h.q}</div>
+        <div class="opts" data-hookopts="${id}">${h.o.map((t, i) => `<button class="opt" data-i="${i}">${t}</button>`).join('')}</div>
+        <div class="fb" data-hookfb="${id}" aria-live="polite"></div>
+      </div>
+    </div>`;
+    if (S.hookDone[id]) lockHook(id, true);
+  });
+}
+function lockHook(id, silent){
+  const h = HOOKS[id];
+  const opts = $$(`[data-hookopts="${id}"] .opt`);
+  opts.forEach((b, i) => { b.disabled = true; if (i === h.a) b.classList.add('right'); });
+  $(`[data-hookfb="${id}"]`).innerHTML = (S.hookDone[id] === h.a ? '<span style="color:var(--leaf)">✓ Nice prediction.</span> ' : '<span style="color:var(--sun)">Prediction recorded.</span> ') + h.e;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-hookopts] .opt'); if (!b) return;
+  const id = b.parentElement.dataset.hookopts;
+  if (S.hookDone[id] !== undefined) return;
+  const i = +b.dataset.i; S.hookDone[id] = i;
+  if (i === HOOKS[id].a){ addXP(HOOKS[id].xp, 'Good prediction'); }
+  save(); lockHook(id);
+});
+
+/* ============================================================
+   CHALLENGES
+   ============================================================ */
+function challengeHTML(ch){
+  const done = !!S.done[ch.id];
+  return `<div class="chal ${done ? 'done' : ''}" data-ch="${ch.id}">
+    <div class="tag">${done ? '✓ Completed' : '⚡ Challenge'} · ${ch.xp} XP</div>
+    <h3>${ch.title}</h3>
+    <p class="prompt">${ch.prompt || ''}</p>
+    <div class="ch-body"></div>
+    <div class="status" aria-live="polite"></div>
+  </div>`;
+}
+function renderChallenges(){
+  PART_IDS.forEach(id => {
+    const box = $(`[data-chals="${id}"]`); if (!box) return;
+    box.innerHTML = (CHALLENGES[id] || []).map(challengeHTML).join('');
+    (CHALLENGES[id] || []).forEach(ch => mountChallenge(ch));
+  });
+}
+function markStatus(chId, msg, good){
+  const el = $(`[data-ch="${chId}"] .status`); if (!el) return;
+  el.textContent = msg; el.className = 'status ' + (good === true ? 'good' : good === false ? 'bad' : '');
+}
+function passChallenge(ch){
+  if (S.done[ch.id]) return;
+  S.done[ch.id] = true; save();
+  const card = $(`[data-ch="${ch.id}"]`);
+  if (card){ card.classList.add('done'); card.querySelector('.tag').textContent = '✓ Completed · ' + ch.xp + ' XP'; }
+  markStatus(ch.id, 'Nice work. Challenge complete!', true);
+  addXP(ch.xp, ch.title);
+  const part = PARTS.find(p => (CHALLENGES[p.id] || []).some(c => c.id === ch.id));
+  if (part && partDoneCount(part.id) === CHALLENGES[part.id].length){
+    award(part.badge);
+  }
+  renderTabs(currentPart());
+}
+function currentPart(){ const a = PART_IDS.find(id => $('#' + id).classList.contains('active')); return a || 'p1'; }
+
+function mountChallenge(ch){
+  const body = $(`[data-ch="${ch.id}"] .ch-body`); if (!body) return;
+  const done = !!S.done[ch.id];
+  if (ch.kind === 'choice'){
+    body.innerHTML = ch.qs.map((q, qi) => `<div class="qbox" data-qi="${qi}"><div class="q">${q.q}</div><div class="opts">${q.o.map((t, i) => `<button class="opt" data-i="${i}">${t}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+    const solved = new Set();
+    if (done) ch.qs.forEach((q, qi) => { const bx = body.querySelector(`[data-qi="${qi}"]`); bx.querySelectorAll('.opt').forEach((b, i) => { b.disabled = true; if (i === q.a) b.classList.add('right'); }); bx.querySelector('.fb').textContent = q.e; });
+    body.addEventListener('click', e => {
+      const b = e.target.closest('.opt'); if (!b || b.disabled || S.done[ch.id]) return;
+      const qbx = b.closest('.qbox'), qi = +qbx.dataset.qi, q = ch.qs[qi], i = +b.dataset.i;
+      if (i === q.a){
+        qbx.querySelectorAll('.opt').forEach(x => x.disabled = true);
+        b.classList.add('right'); qbx.querySelector('.fb').innerHTML = '<span style="color:var(--leaf)">✓ Correct.</span> ' + q.e;
+        solved.add(qi);
+        if (solved.size === ch.qs.length) passChallenge(ch);
+      } else {
+        b.classList.add('wrong'); b.disabled = true;
+        qbx.querySelector('.fb').innerHTML = '<span style="color:var(--bad)">Not quite, try again.</span>';
+      }
+    });
+  }
+  else if (ch.kind === 'sort'){
+    const assign = {}; let sel = null;
+    const draw = () => {
+      body.innerHTML = `<div class="bank">${ch.items.map((it, i) => assign[i] === undefined
+          ? `<button class="tile ${sel === i ? 'sel' : ''}" data-it="${i}">${it.t}</button>` : '').join('')}</div>
+        <div class="bins">${ch.bins.map((bn, bi) => `<div class="bin ${sel !== null ? 'target' : ''}" data-bin="${bi}"><h4>${bn}</h4><div class="items">${ch.items.map((it, i) => assign[i] === bi ? `<span class="${checked ? (it.b === bi ? 'ok' : 'no') : ''}">${it.t}</span>` : '').join('')}</div></div>`).join('')}</div>
+        <div class="btns">${checked ? '' : `<button class="btn primary" data-check="1" ${Object.keys(assign).length < ch.items.length ? 'disabled' : ''}>Check my sorting</button>`}${checked && !done ? '<button class="btn" data-retry="1">Try again</button>' : ''}</div>`;
+    };
+    let checked = !!done;
+    if (done){ ch.items.forEach((it, i) => assign[i] = it.b); }
+    draw();
+    body.addEventListener('click', e => {
+      if (S.done[ch.id]) return;
+      const it = e.target.closest('[data-it]'), bn = e.target.closest('[data-bin]'), ck = e.target.closest('[data-check]'), rt = e.target.closest('[data-retry]');
+      if (it){ sel = +it.dataset.it; draw(); return; }
+      if (bn && sel !== null){ assign[sel] = +bn.dataset.bin; sel = null; draw(); return; }
+      if (ck){
+        checked = true; const wrong = ch.items.filter((it, i) => assign[i] !== it.b).length;
+        draw();
+        if (wrong === 0){ markStatus(ch.id, 'Every item is in the right place.', true); passChallenge(ch); }
+        else markStatus(ch.id, wrong + ' item' + (wrong > 1 ? 's are' : ' is') + ' in the wrong bin. Try again.', false);
+        return;
+      }
+      if (rt){ checked = false; Object.keys(assign).forEach(k => delete assign[k]); draw(); markStatus(ch.id, '', null); }
+    });
+  }
+  else if (ch.kind === 'order'){
+    const expected = ch.items.slice(); const seq = []; const shuffled = ch.items.map((t, i) => i).sort(() => Math.random() - .5);
+    const draw = () => {
+      body.innerHTML = `<div class="slots">${ch.items.map((t, i) => `<div class="slot ${seq[i] !== undefined ? 'filled' : ''}">${i + 1}. ${seq[i] !== undefined ? expected[seq[i]] : '…'}</div>`).join('')}</div>
+        <div class="bank">${shuffled.map(k => seq.includes(k) ? '' : `<button class="tile" data-ord="${k}">${expected[k]}</button>`).join('')}</div>`;
+    };
+    if (done){ ch.items.forEach((t, i) => seq.push(i)); }
+    draw();
+    body.addEventListener('click', e => {
+      if (S.done[ch.id]) return;
+      const b = e.target.closest('[data-ord]'); if (!b) return;
+      const k = +b.dataset.ord;
+      if (k === seq.length){
+        seq.push(k); draw();
+        if (seq.length === ch.items.length){ markStatus(ch.id, 'Perfect order!', true); passChallenge(ch); }
+        else markStatus(ch.id, '', null);
+      } else {
+        b.classList.add('shake'); markStatus(ch.id, 'Not yet. Think about what has to happen first.', false);
+      }
+    });
+  }
+  else if (ch.kind === 'balance'){
+    body.innerHTML = `<p class="lead" style="margin:0">Use the equation builder above. Balanced equations unlock this challenge automatically.</p>` + (done ? '<p style="margin:8px 0 0;color:var(--leaf);font-weight:700">Balanced ✓</p>' : '');
+  }
+  else if (ch.kind === 'calvin'){
+    body.innerHTML = `<p class="lead" style="margin:0">Progress: <b id="calvinProg">${co2}</b> / 6 CO₂ fixed. The cycle makes one glucose after six fixations.</p>` + (done ? '<p style="margin:8px 0 0;color:var(--leaf);font-weight:700">Glucose made ✓</p>' : '');
+  }
+}
+
+/* ============================================================
+   REFLECTION (claim-evidence-reasoning, saved per station)
+   ============================================================ */
+function renderReflect(){
+  PART_IDS.forEach(id => {
+    const box = $(`[data-reflect="${id}"]`); if (!box) return;
+    const claimed = S.reflect[id + '_xp'];
+    box.innerHTML = `<div class="reflect">
+      <label for="ref-${id}">Reflect: state your claim, the evidence you saw, and your reasoning.</label>
+      <textarea id="ref-${id}" placeholder="Claim: ... Evidence: ... Reasoning: ...">${S.reflect[id] || ''}</textarea>
+      <div class="btns"><button class="btn" data-saveref="${id}">Save reflection</button><span class="pill">${claimed ? 'Reflection saved · +10 XP earned' : 'Write 40+ characters to earn 10 XP'}</span></div>
+    </div>`;
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-saveref]'); if (!b) return;
+  const id = b.dataset.saveref, txt = $('#ref-' + id).value.trim();
+  S.reflect[id] = txt; save();
+  if (txt.length >= 40 && !S.reflect[id + '_xp']){ S.reflect[id + '_xp'] = true; save(); addXP(10, 'Reflection'); }
+  else toast(txt.length >= 40 ? 'Reflection saved' : 'Reflection saved. Write a little more to earn XP.');
+  renderReflect();
+});
+
+/* ============================================================
+   EXPLORE: station 1 limiting factors
+   ============================================================ */
+function calcRate(){
+  const l = +$('#lightIn').value, c = +$('#co2In').value;
+  $('#lightVal').textContent = l + '%'; $('#co2Val').textContent = c + '%';
+  const norm = 1 - Math.exp(-100 / 30);
+  const fl = (1 - Math.exp(-l / 30)) / norm, fc = (1 - Math.exp(-c / 30)) / norm;
+  const rate = Math.round(100 * Math.min(fl, fc));
+  $('#rateBar').style.width = rate + '%'; $('#rateTxt').textContent = rate + ' / 100';
+  let lim;
+  if (fl > .9 && fc > .9) lim = 'Neither is limiting now: both are plentiful, so the rate is near its maximum.';
+  else if (fl < fc) lim = 'Light is limiting. Adding more CO₂ will not help until there is more light.';
+  else lim = 'CO₂ is limiting. Adding more light will not help until there is more CO₂.';
+  $('#limTxt').textContent = lim;
+}
+$('#lightIn').addEventListener('input', calcRate);
+$('#co2In').addEventListener('input', calcRate);
+
+/* ============================================================
+   EXPLORE: station 2 balancer + 3D viewer
+   ============================================================ */
+const coef = {a:1, b:1, c:1, d:1};
+const MOLS = [
+  {k:'a', side:'r', name:'Carbon dioxide', f:'CO₂', sdf:SDF.co2, key:'co2'},
+  {k:'b', side:'r', name:'Water', f:'H₂O', sdf:SDF.h2o, key:'h2o'},
+  {k:'c', side:'p', name:'Glucose', f:'C₆H₁₂O₆', sdf:SDF.glc, key:'glc'},
+  {k:'d', side:'p', name:'Oxygen', f:'O₂', sdf:SDF.o2, key:'o2'}
+];
+function renderBalancer(){
+  const {a,b,c,d} = coef;
+  $('#bEq').innerHTML = `<span class="light">☀ light energy</span><span class="co">${a}</span>CO₂ + <span class="co">${b}</span>H₂O <span style="color:var(--sun)">→</span> <span class="co">${c}</span>C₆H₁₂O₆ + <span class="co">${d}</span>O₂`;
+  $('#bGrid').innerHTML = MOLS.map(m => `<div class="molcard"><div class="nm">${m.name}</div><div style="font-size:13px;color:var(--muted)">${m.side === 'r' ? 'reactant' : 'product'} · <b>${m.f}</b></div><div class="molctrl"><button data-bm="${m.k}" data-d="-1" aria-label="Fewer ${m.f}">−</button><span class="n">${coef[m.k]}</span><button data-bm="${m.k}" data-d="1" aria-label="More ${m.f}">+</button></div></div>`).join('');
+  const C_r = a, C_p = 6*c, H_r = 2*b, H_p = 12*c, O_r = 2*a + b, O_p = 6*c + 2*d;
+  const row = (el, r, p) => `<tr><td>${el}</td><td>${r}</td><td>${p}</td><td class="${r === p ? 'ok' : 'bad2'}">${r === p ? '✓' : '✗'}</td></tr>`;
+  $('#bTally').innerHTML = `<tr><th>Atom</th><th>Reactants</th><th>Products</th><th></th></tr>` + row('Carbon', C_r, C_p) + row('Hydrogen', H_r, H_p) + row('Oxygen', O_r, O_p);
+  const ok = C_r === C_p && H_r === H_p && O_r === O_p;
+  $('#bMsg').innerHTML = ok ? '<b style="color:var(--leaf)">Balanced! 6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂.</b>' : 'Hint: one glucose needs 6 carbons, so start with 6 CO₂.';
+  if (ok && !S.done.c2b){ passChallenge(CHALLENGES.p2[1]); }
+  if (S.done.c2b){ const sec = $('[data-ch="c2b"] .ch-body'); if (sec) sec.innerHTML = '<p style="margin:0;color:var(--leaf);font-weight:700">Balanced ✓</p>'; }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-bm]'); if (!b) return;
+  const k = b.dataset.bm; coef[k] = Math.max(1, Math.min(12, coef[k] + (+b.dataset.d)));
+  renderBalancer();
+});
+$('#bAuto').addEventListener('click', () => { Object.assign(coef, {a:6,b:6,c:1,d:6}); renderBalancer(); });
+$('#bReset').addEventListener('click', () => { Object.assign(coef, {a:1,b:1,c:1,d:1}); renderBalancer(); });
+
+/* ============================================================
+   3D MOLECULES (3Dmol.js). Loads only when the library is reachable.
+   ============================================================ */
+const VIEW = {};
+function viewer(id){
+  if (VIEW[id]) return VIEW[id];
+  if (!window.$3Dmol || !$('#' + id)) return null;
+  VIEW[id] = $3Dmol.createViewer($('#' + id), {backgroundColor:0x000000, backgroundAlpha:0});
+  return VIEW[id];
+}
+function showSDF(id, sdfKey, note){
+  const v = viewer(id); if (!v){ $('#' + id + 'note') && ($('#' + id + 'note').textContent = ''); $('#' + id).innerHTML = '<p style="padding:20px;color:var(--muted)">The 3D viewer needs an internet connection to load its library.</p>'; return; }
+  v.clear(); v.addModel(sdfKey, 'sdf');
+  v.setStyle({}, {stick:{radius:.17, colorscheme:'Jmol'}, sphere:{scale:.28, colorscheme:'Jmol'}});
+  v.zoomTo(); v.zoom(1.6); v.spin('y', .6); v.render();
+  if ($('#' + id + 'note')) $('#' + id + 'note').textContent = note || '';
+}
+function showPDB(id, pdbId, style, note, cb){
+  const v = viewer(id); if (!v){ $('#' + id).innerHTML = '<p style="padding:20px;color:var(--muted)">The 3D viewer needs an internet connection to load its library.</p>'; return; }
+  v.clear();
+  $3Dmol.download('pdb:' + pdbId, v, {}, function(){
+    v.setStyle({}, style);
+    v.zoomTo(); v.spin('y', .35); v.render();
+    if (cb) cb();
+  });
+  if ($('#' + id + 'note')) $('#' + id + 'note').textContent = note || '';
+}
+function molPick(){
+  const chips = [{k:'co2', t:'CO₂'}, {k:'h2o', t:'H₂O'}, {k:'o2', t:'O₂'}, {k:'glc', t:'Glucose'}];
+  $('#molPick').innerHTML = chips.map(c => `<button class="chip ${c.k === 'co2' ? 'sel' : ''}" data-mol="${c.k}">${c.t}</button>`).join('');
+  showSDF('v2', SDF.co2, 'Carbon dioxide: linear O=C=O. Tap a molecule to rotate it.');
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-mol]'); if (!c) return;
+  $$('#molPick .chip').forEach(x => x.classList.toggle('sel', x === c));
+  const m = {co2:[SDF.co2,'Carbon dioxide: linear, O=C=O.'], h2o:[SDF.h2o,'Water: bent, about 104.5°.'], o2:[SDF.o2,'Oxygen: a double bond. Its O comes from water.'], glc:[SDF.glc,'Glucose ring: 6 carbons, 12 hydrogens, 6 oxygens.']}[c.dataset.mol];
+  showSDF('v2', m[0], m[1]);
+});
+function lrPick(){
+  const chips = [{k:'psii', t:'Photosystem II'}, {k:'atp', t:'ATP'}, {k:'nadph', t:'NADPH'}];
+  $('#lrPick').innerHTML = chips.map((c, i) => `<button class="chip ${i === 0 ? 'sel' : ''}" data-lr3="${c.k}">${c.t}</button>`).join('');
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-lr3]'); if (!c) return;
+  $$('#lrPick .chip').forEach(x => x.classList.toggle('sel', x === c));
+  const k = c.dataset.lr3;
+  if (k === 'psii') showPDB('v5', '3WU2', {cartoon:{color:'spectrum'}}, 'Photosystem II (PDB 3WU2): the protein that splits water. Drag to rotate.');
+  else if (k === 'atp') showSDF('v5', SDF.atp, 'ATP: adenine, ribose, and three phosphates. The bonds to the last two phosphates store energy.');
+  else showSDF('v5', SDF.nadph, 'NADPH: an electron carrier with an extra phosphate. It delivers electrons to the Calvin cycle.');
+});
+
+/* ============================================================
+   LEAF / CHLOROPLAST PHOTO STATIONS
+   ============================================================ */
+const LEAF_PHOTO = [
+  {k:'pal', t:'Palisade layer', img:IMG.pal, alt:'Light micrograph of a leaf cross-section showing columns of palisade mesophyll cells', credit:'Palisade mesophyll (Nymphaea): Berkshire Community College Bioscience Image Library, CC0',
+   pts:[
+     {x:30, y:52, t:'Palisade cells', d:'Tall columns packed with chloroplasts. They are the main light-capturing cells, so most photosynthesis happens here.'},
+     {x:50, y:24, t:'Upper epidermis', d:'A clear protective layer of cells on top. It has few stomata on most leaves.'}
+   ]},
+  {k:'spo', t:'Spongy layer & vein', img:IMG.spo, alt:'Light micrograph of a leaf showing spongy mesophyll with air spaces and a vascular bundle', credit:'Spongy mesophyll (Ficus): Berkshire Community College Bioscience Image Library, CC0',
+   pts:[
+     {x:50, y:55, t:'Spongy mesophyll', d:'Loose cells with big air spaces. Gases diffuse through these spaces to reach the photosynthetic cells.'},
+     {x:50, y:20, t:'Vascular bundle', d:'Xylem (water up) and phloem (sugar out) run together in bundles like this one.'},
+     {x:50, y:88, t:'Lower epidermis', d:'The underside has most of the stomata, the pores that let CO₂ in and O₂ out.'}
+   ]},
+  {k:'stoma', t:'Stoma up close', img:IMG.stoma, alt:'Scanning electron micrograph of a single stoma with its two guard cells and a central pore', credit:'Stoma SEM: Judyta Dulnik, Wikimedia Commons, CC BY-SA 4.0',
+   pts:[
+     {x:32, y:46, t:'Guard cell', d:'One of two cells that bend apart to open the pore. When they swell, the pore opens; when they go limp, it closes.'},
+     {x:50, y:51, t:'Stomatal pore', d:'The opening itself. CO₂ enters here and O₂ and water vapor leave.'}
+   ]}
+];
+let leafIdx = 0;
+function renderLeaf(){
+  const P = LEAF_PHOTO[leafIdx];
+  $('#leafTabs').innerHTML = LEAF_PHOTO.map((p, i) => `<button class="chip ${i === leafIdx ? 'sel' : ''}" data-leaf="${i}">${p.t}</button>`).join('');
+  $('#leafImg').src = P.img; $('#leafImg').alt = P.alt;
+  $('#leafDots').innerHTML = P.pts.map((pt, i) => `<button class="dot" data-pt="${i}" style="left:${pt.x}%;top:${pt.y}%" aria-label="${pt.t}">${i + 1}</button>`).join('');
+  $('#leafCall').innerHTML = `<h4>Tap a numbered marker</h4><p>Each marker explains one part of the photo.</p>`;
+  $('#leafCredit').textContent = P.credit;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-leaf]'); if (t){ leafIdx = +t.dataset.leaf; renderLeaf(); return; }
+  const d = e.target.closest('#leafDots [data-pt]'); if (d){
+    $$('#leafDots .dot').forEach(x => x.classList.toggle('sel', x === d));
+    const pt = LEAF_PHOTO[leafIdx].pts[+d.dataset.pt];
+    $('#leafCall').innerHTML = `<h4>${pt.t}</h4><p>${pt.d}</p>`;
+  }
+});
+const GR = {
+  img: IMG.grana, credit:'Thylakoid TEM: Yuv345, Wikimedia Commons, CC BY-SA 4.0',
+  pts:[
+    {x:35, y:50, t:'Grana', d:'A stack of thylakoid discs. Chlorophyll in these membranes absorbs light energy.'},
+    {x:79, y:49, t:'Stroma lamellae', d:'Flat membrane sheets that connect one granum to the next, so the electron chain can work across the chloroplast.'}
+  ]
+};
+function renderGrana(){
+  $('#grImg').src = GR.img;
+  $('#grDots').innerHTML = GR.pts.map((pt, i) => `<button class="dot" data-gp="${i}" style="left:${pt.x}%;top:${pt.y}%" aria-label="${pt.t}">${i + 1}</button>`).join('');
+  $('#grCall').innerHTML = '<h4>Tap a numbered marker</h4><p>Markers point at the structures labeled in the micrograph.</p>';
+  $('#grCredit').textContent = GR.credit;
+}
+document.addEventListener('click', e => {
+  const d = e.target.closest('#grDots [data-gp]'); if (!d) return;
+  $$('#grDots .dot').forEach(x => x.classList.toggle('sel', x === d));
+  const pt = GR.pts[+d.dataset.gp];
+  $('#grCall').innerHTML = `<h4>${pt.t}</h4><p>${pt.d}</p>`;
+});
+
+/* ============================================================
+   CANVAS ANIMATION ENGINE (smooth easing, glowing particles, trails)
+   ============================================================ */
+const DPR = () => Math.min(2, window.devicePixelRatio || 1);
+function setupCanvas(id, W, H){
+  const c = $('#' + id); if (!c) return null;
+  const d = DPR();
+  c.width = W * d; c.height = H * d;
+  c.style.width = '100%'; c.style.height = 'auto'; c.style.aspectRatio = W + ' / ' + H;
+  const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+  return {g, W, H};
+}
+const easeIO = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+function spline(pts, per = 28){
+  const P = [pts[0], ...pts, pts[pts.length - 1]], out = [];
+  for (let i = 1; i < P.length - 2; i++){
+    for (let k = 0; k < per; k++){
+      const t = k / per, p0 = P[i-1], p1 = P[i], p2 = P[i+1], p3 = P[i+2];
+      const f = (a, b, c, d) => 0.5 * ((2*b) + (-a + c)*t + (2*a - 5*b + 4*c - d)*t*t + (-a + 3*b - 3*c + d)*t*t*t);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+function mkPath(pts){
+  const P = spline(pts), L = [0];
+  for (let i = 1; i < P.length; i++) L.push(L[i-1] + Math.hypot(P[i][0] - P[i-1][0], P[i][1] - P[i-1][1]));
+  return {P, L, total: L[L.length - 1]};
+}
+function posOn(path, s){
+  const target = Math.max(0, Math.min(1, s)) * path.total;
+  let lo = 0, hi = path.L.length - 1;
+  while (hi - lo > 1){ const m = (lo + hi) >> 1; if (path.L[m] < target) lo = m; else hi = m; }
+  const seg = path.L[hi] - path.L[lo], f = seg ? (target - path.L[lo]) / seg : 0;
+  const a = path.P[lo], b = path.P[hi];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+}
+function arcPts(a0, a1, r, n, cx = 300, cy = 250){
+  const pts = [];
+  for (let i = 0; i <= n; i++){ const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; pts.push([cx + r*Math.cos(a), cy + r*Math.sin(a)]); }
+  return pts;
+}
+function makeScene(id, W, H, draw){
+  const ctx = setupCanvas(id, W, H); if (!ctx) return null;
+  const g0 = ctx.g;
+  const sc = {g: g0, W, H, draw, parts: [], floats: [], hi: new Set(), lumenH: 0, atp: 0, nadph: 0,
+    rot: 0, rotSpeed: .8, ang: 0, angT: 0, glu: false, showProt: false, showGrad: false};
+  sc.fire = (path, o = {}) => new Promise(res => sc.parts.push({path, t: 0, dur: o.dur || 1000, color: o.color || '#fde047',
+    r: o.r || 5, tl: o.trail != null ? o.trail : 18, e: o.ease !== false, trail: [], res, delay: o.delay || 0}));
+  sc.float = (x, y, text, color = '#fef3c7', dur = 1.4) => sc.floats.push({x, y, text, color, dur, t: 0});
+  let last = performance.now();
+  function frame(now){
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    sc.rot += dt * sc.rotSpeed;
+    sc.ang += (sc.angT - sc.ang) * Math.min(1, dt * 6);
+    const g = sc.g;
+    g.clearRect(0, 0, W, H);
+    sc.draw(g, sc, now / 1000);
+    for (const p of sc.parts){
+      if (p.delay > 0){ p.delay -= dt; continue; }
+      p.t = Math.min(1, p.t + dt / p.dur);
+      const pt = posOn(p.path, p.e ? easeIO(p.t) : p.t);
+      p.trail.push(pt); if (p.trail.length > p.tl) p.trail.shift();
+      drawParticle(g, p);
+    }
+    sc.parts = sc.parts.filter(p => { if (p.t >= 1){ p.res(); return false; } return true; });
+    for (const f of sc.floats){
+      f.t += dt / f.dur; const k = Math.min(1, f.t);
+      g.save(); g.globalAlpha = 1 - k; g.font = '700 15px Inter, system-ui'; g.textAlign = 'center';
+      g.fillStyle = f.color; g.fillText(f.text, f.x, f.y - 34 * k); g.restore();
+    }
+    sc.floats = sc.floats.filter(f => f.t < 1);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return sc;
+}
+function drawParticle(g, p){
+  const n = p.trail.length;
+  for (let i = 0; i < n - 1; i++){
+    const a = (i + 1) / n;
+    g.beginPath(); g.strokeStyle = p.color; g.globalAlpha = a * .5; g.lineWidth = p.r * 2 * a; g.lineCap = 'round';
+    g.moveTo(p.trail[i][0], p.trail[i][1]); g.lineTo(p.trail[i+1][0], p.trail[i+1][1]); g.stroke();
+  }
+  g.globalAlpha = 1;
+  const pt = p.trail[n - 1]; if (!pt) return;
+  const grd = g.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], p.r * 3.2);
+  grd.addColorStop(0, '#ffffff'); grd.addColorStop(.3, p.color); grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grd; g.beginPath(); g.arc(pt[0], pt[1], p.r * 3.2, 0, Math.PI * 2); g.fill();
+}
+function roundRect(g, x, y, w, h, r){
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function box(g, x, y, w, h, title, sub, c1, c2, hot){
+  g.save();
+  if (hot){ g.shadowColor = '#fde047'; g.shadowBlur = 26; }
+  const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+  g.fillStyle = gr; roundRect(g, x, y, w, h, 16); g.fill();
+  g.shadowBlur = 0; g.lineWidth = hot ? 3 : 1.5; g.strokeStyle = hot ? '#fde047' : 'rgba(255,255,255,.5)'; g.stroke();
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '700 15px Inter, system-ui';
+  g.fillText(title, x + w/2, y + h/2 - 2);
+  g.font = '500 12px Inter, system-ui'; g.fillStyle = '#e0f2fe'; g.fillText(sub, x + w/2, y + h/2 + 15);
+  g.restore();
+}
+/* A phospholipid bilayer: heads (phosphate + glycerol) face water on both sides,
+   fatty-acid tails pack together in the middle. Tails wiggle, heads jiggle (Brownian motion). */
+function drawBilayer(g, time, o){
+  const {cy, gap, sp, rad, x0, x1} = o;
+  const band = g.createLinearGradient(0, cy - gap - 14, 0, cy + gap + 14);
+  band.addColorStop(0, 'rgba(132,204,22,0)'); band.addColorStop(.5, 'rgba(132,204,22,.20)'); band.addColorStop(1, 'rgba(132,204,22,0)');
+  g.fillStyle = band; g.fillRect(x0, cy - gap - 14, x1 - x0, 2 * gap + 28);
+  for (let x = x0 + sp / 2; x < x1; x += sp){
+    for (const dir of [-1, 1]){
+      const ph = time * 1.3 + x * .03 + (dir > 0 ? 1.7 : 0);
+      const hx = x + Math.cos(ph * .8) * rad * .25, hy = cy + dir * gap + Math.sin(ph) * rad * .3;
+      const endY = cy - dir * 3;
+      for (const off of [-rad * .45, rad * .45]){
+        const wob = Math.sin(ph * 1.2 + off) * rad * .9;
+        g.beginPath(); g.moveTo(hx + off * .4, hy);
+        g.bezierCurveTo(hx + off + wob, hy + (endY - hy) * .33, x + off * 1.3 - wob, hy + (endY - hy) * .7, x + off * 1.1, endY);
+        g.strokeStyle = 'rgba(190,242,100,.6)'; g.lineWidth = rad * .7; g.lineCap = 'round'; g.stroke();
+      }
+      const hg = g.createRadialGradient(hx - rad * .3, hy - rad * .3, 0, hx, hy, rad * 1.1);
+      hg.addColorStop(0, '#fffbe6'); hg.addColorStop(.6, '#fde68a'); hg.addColorStop(1, '#b7791f');
+      g.fillStyle = hg; g.beginPath(); g.arc(hx, hy, rad, 0, Math.PI * 2); g.fill();
+    }
+  }
+}
+function dotLabel(g, x, y, t, color, hot){
+  g.save(); if (hot){ g.shadowColor = '#fde047'; g.shadowBlur = 20; }
+  const gr = g.createRadialGradient(x - 4, y - 4, 2, x, y, 20); gr.addColorStop(0, '#fff'); gr.addColorStop(1, color);
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, 16, 0, Math.PI * 2); g.fill();
+  g.shadowBlur = 0; g.fillStyle = '#052e16'; g.font = '800 11px Inter, system-ui'; g.textAlign = 'center'; g.fillText(t, x, y + 4);
+  g.restore();
+}
+function molWater(g, x, y){
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x - 22, y + 16); g.moveTo(x, y); g.lineTo(x + 22, y + 16); g.stroke();
+  const o = g.createRadialGradient(x - 4, y - 4, 2, x, y, 18); o.addColorStop(0, '#fecaca'); o.addColorStop(1, '#dc2626');
+  g.fillStyle = o; g.beginPath(); g.arc(x, y, 16, 0, Math.PI * 2); g.fill();
+  for (const dx of [-22, 22]){ g.fillStyle = '#f8fafc'; g.beginPath(); g.arc(x + dx, y + 16, 9, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#e0f2fe'; g.font = '700 13px Inter, system-ui'; g.textAlign = 'center'; g.fillText('2 H₂O', x, y + 46);
+}
+
+/* ============================================================
+   LIGHT REACTIONS: animated thylakoid
+   ============================================================ */
+const LRP = {
+  photon:  mkPath([[185, -6], [185, 80], [185, 150]]),
+  photonI: mkPath([[660, -6], [660, 80], [660, 150]]),
+  water:   mkPath([[150, 350], [170, 310], [200, 268]]),
+  o2:      mkPath([[120, 320], [96, 270], [78, 210]]),
+  e1:      mkPath([[185, 200], [250, 192], [318, 222], [380, 222], [440, 220], [520, 204], [600, 206]]),
+  e2:      mkPath([[660, 170], [612, 124], [570, 98], [640, 74], [735, 72]]),
+  hpump:   mkPath([[440, 246], [446, 290], [452, 334]]),
+  nadph:   mkPath([[792, 74], [820, 44], [852, 20]]),
+  atp:     mkPath([[800, 350], [800, 262], [800, 190], [800, 110]])
+};
+function drawLR(g, sc, time){
+  const W = 900, H = 460, hi = sc.hi;
+  const sG = g.createLinearGradient(0, 0, 0, 190); sG.addColorStop(0, '#052e1f'); sG.addColorStop(1, '#0b3d2a');
+  g.fillStyle = sG; g.fillRect(0, 0, W, 190);
+  const k = Math.min(1, sc.lumenH / 12);
+  const lG = g.createLinearGradient(0, 250, 0, H);
+  lG.addColorStop(0, 'rgba(37,99,235,' + (.16 + .35 * k).toFixed(2) + ')'); lG.addColorStop(1, 'rgba(30,27,75,' + (.55 + .3 * k).toFixed(2) + ')');
+  g.fillStyle = lG; g.fillRect(0, 250, W, H - 250);
+  g.font = '600 12px Inter, system-ui'; g.textAlign = 'center';
+  g.fillStyle = '#a7f3d0'; g.fillText('STROMA · low H⁺', 450, 24);
+  g.fillStyle = '#bfdbfe'; g.fillText('THYLAKOID LUMEN · H⁺ stored: ' + Math.round(sc.lumenH), 450, 440);
+  g.textAlign = 'left'; g.fillStyle = '#fde68a';
+  g.fillText('ATP made: ' + sc.atp, 24, 52); g.fillStyle = '#e9d5ff'; g.fillText('NADPH made: ' + sc.nadph, 24, 72);
+  drawBilayer(g, time, {cy: 220, gap: 26, sp: 19, rad: 4.4, x0: 0, x1: W, W});
+  molWater(g, 105, 360);
+  dotLabel(g, 318, 222, 'PQ', '#f59e0b', hi.has('pq'));
+  dotLabel(g, 460, 330, 'PC', '#ca8a04', hi.has('pc'));
+  dotLabel(g, 560, 98, 'Fd', '#0f766e', hi.has('fd'));
+  box(g, 120, 150, 140, 140, 'PSII', 'absorbs light', '#15803d', '#065f46', hi.has('psii'));
+  box(g, 380, 165, 120, 110, 'Cyt b₆f', 'pumps H⁺', '#c2410c', '#7c2d12', hi.has('b6f'));
+  box(g, 600, 150, 140, 140, 'PSI', 'absorbs light', '#166534', '#14532d', hi.has('psi'));
+  box(g, 740, 46, 140, 52, 'NADP⁺ reductase', 'makes NADPH', '#7e22ce', '#4c1d95', hi.has('nadp'));
+  // ATP synthase: Fo rotor in the membrane, stalk, F1 head in the stroma
+  g.fillStyle = '#a16207'; roundRect(g, 782, 204, 36, 50, 8); g.fill();
+  g.fillStyle = '#ca8a04'; g.fillRect(795, 150, 10, 60);
+  const f1 = g.createRadialGradient(792, 112, 4, 800, 122, 36); f1.addColorStop(0, '#fef9c3'); f1.addColorStop(1, '#a16207');
+  g.save(); if (hi.has('atp')){ g.shadowColor = '#fde047'; g.shadowBlur = 24; }
+  g.fillStyle = f1; g.beginPath(); g.arc(800, 122, 34, 0, Math.PI * 2); g.fill(); g.restore();
+  g.strokeStyle = '#78350f'; g.lineWidth = 4;
+  for (let i = 0; i < 3; i++){ const a = sc.rot + i * Math.PI * 2 / 3; g.beginPath(); g.moveTo(800, 122); g.lineTo(800 + 24 * Math.cos(a), 122 + 24 * Math.sin(a)); g.stroke(); }
+  g.fillStyle = '#422006'; g.font = '800 11px Inter, system-ui'; g.textAlign = 'center'; g.fillText('ATP synthase', 800, 96);
+}
+let LRSC = null, lrIdx = -1, lrRunning = false;
+const LR_STEPS = [
+  {t:'1 · Light is absorbed by PSII', d:'Photosystem II is packed with chlorophyll. It absorbs mostly red and blue light and reflects green, which is why leaves look green.', hi:['psii'],
+   run: async s => { s.float(185, 128, 'light', '#fef08a', 1.2); await s.fire(LRP.photon, {dur: 800, color: '#fef9c3', r: 4.5, trail: 26}); s.float(185, 210, 'excites chlorophyll', '#fef08a', 1.4); }},
+  {t:'2 · Water is split', d:'Energy from PSII splits water: 2 H₂O → 4 H⁺ + 4 e⁻ + O₂. The electrons replace the ones PSII lost. The O₂ escapes from the leaf.', hi:['psii', 'water'],
+   run: async s => {
+     const ps = [0, 1, 2, 3].map(i => s.fire(LRP.water, {dur: 1000, color: '#60a5fa', r: 3.6, trail: 14, delay: i * 160}));
+     await Promise.all(ps); s.lumenH += 4; s.float(452, 290, '+4 H⁺ into the lumen', '#93c5fd', 1.6);
+     await s.fire(LRP.o2, {dur: 900, color: '#f87171', r: 4.5, trail: 12}); s.float(70, 200, 'O₂', '#fca5a5', 1.2);
+   }},
+  {t:'3 · Electrons flow; H⁺ is pumped in', d:'Electrons pass to plastoquinone (PQ) and then cytochrome b₆f. Energy from that flow pumps H⁺ into the thylakoid lumen, building a gradient.', hi:['pq', 'b6f', 'pc'],
+   run: async s => {
+     const e = s.fire(LRP.e1, {dur: 2600, color: '#fde047', r: 4.5, trail: 28});
+     const h = [0, 1, 2].map(i => s.fire(LRP.hpump, {dur: 1000, color: '#60a5fa', r: 3.6, trail: 14, delay: 400 + i * 380}));
+     await Promise.all(h); s.lumenH += 3;
+     await e;
+   }},
+  {t:'4 · Photosystem I re-energizes', d:'Light strikes PSI and boosts the electrons again. They travel through ferredoxin (Fd) toward NADP⁺.', hi:['psi', 'fd'],
+   run: async s => { await s.fire(LRP.photonI, {dur: 800, color: '#fef9c3', r: 4.5, trail: 26}); await s.fire(LRP.e2, {dur: 1900, color: '#fde047', r: 4.5, trail: 28}); s.float(640, 60, 'e⁻ to Fd', '#fde047', 1.2); }},
+  {t:'5 · NADPH is made', d:'NADP⁺ reductase adds electrons and H⁺ to NADP⁺, making NADPH, the electron carrier for the Calvin cycle.', hi:['nadp'],
+   run: async s => { await s.fire(LRP.nadph, {dur: 1000, color: '#c084fc', r: 4.5, trail: 22}); s.nadph++; s.float(830, 22, 'NADPH', '#e9d5ff', 1.6); }},
+  {t:'6 · ATP is made (chemiosmosis)', d:'H⁺ flows back into the stroma through ATP synthase. That flow turns the enzyme and drives ADP + Pᵢ → ATP.', hi:['atp'],
+   run: async s => {
+     s.rotSpeed = 5;
+     await Promise.all([0, 1, 2].map(i => s.fire(LRP.atp, {dur: 1500, color: '#60a5fa', r: 3.6, trail: 14, delay: i * 280})));
+     s.rotSpeed = .8; s.lumenH = Math.max(0, s.lumenH - 3); s.atp++; s.float(860, 110, 'ATP', '#fde68a', 1.8);
+   }}
+];
+function lrRenderSteps(){
+  const box = $('#lrSteps'); if (!box) return;
+  box.innerHTML = LR_STEPS.map((s, i) => `<button class="sdot ${i === lrIdx ? 'cur' : (i < lrIdx ? 'past' : '')}" data-s="${i}" aria-label="Step ${i + 1}">${i + 1}</button>`).join('');
+}
+function lrShow(i){
+  if (i < 0 || i >= LR_STEPS.length || !LRSC) return;
+  lrIdx = i; const st = LR_STEPS[i];
+  $('#lrTitle').textContent = st.t; $('#lrText').textContent = st.d;
+  LRSC.hi = new Set(st.hi);
+  lrRenderSteps();
+  if (!lrRunning){ lrRunning = true; Promise.resolve(st.run(LRSC)).then(() => { lrRunning = false; }); }
+}
+function initLR(){
+  LRSC = makeScene('lrCanvas', 900, 460, drawLR);
+  if (LRSC) lrRenderSteps();
+}
+document.addEventListener('click', e => { const b = e.target.closest('#lrSteps .sdot'); if (b){ lrAuto = false; lrShow(+b.dataset.s); } });
+let lrAuto = false;
+$('#lrNext').addEventListener('click', () => { lrAuto = false; lrShow(Math.min(LR_STEPS.length - 1, lrIdx + 1)); });
+$('#lrPrev').addEventListener('click', () => { lrAuto = false; lrShow(Math.max(0, lrIdx - 1)); });
+$('#lrPlay').addEventListener('click', async () => {
+  lrAuto = true;
+  for (let i = 0; i < LR_STEPS.length; i++){
+    if (!lrAuto) break;
+    while (lrRunning) await wait(100);
+    lrShow(i);
+    await wait(600);
+  }
+  while (lrRunning) await wait(100);
+  lrAuto = false;
+});
+
+/* ============================================================
+   THYLAKOID BILAYER ZOOM (station 4)
+   ============================================================ */
+let BLSC = null;
+function drawBL(g, sc, time){
+  const W = 900, H = 320, cy = 160;
+  const sG = g.createLinearGradient(0, 0, 0, cy - 52); sG.addColorStop(0, '#052e1f'); sG.addColorStop(1, '#0b3d2a');
+  g.fillStyle = sG; g.fillRect(0, 0, W, cy - 52);
+  const lG = g.createLinearGradient(0, cy + 52, 0, H); lG.addColorStop(0, '#1e3a8a'); lG.addColorStop(1, '#1e1b4b');
+  g.fillStyle = lG; g.fillRect(0, cy + 52, W, H - cy - 52);
+  drawBilayer(g, time, {cy, gap: 52, sp: 34, rad: 8, x0: 0, x1: W, W});
+  if (sc.showProt){
+    [[220, 120, 'protein'], [430, 96, 'channel'], [650, 130, 'PSII-like']].forEach(([x, w, lbl]) => {
+      const gr = g.createLinearGradient(x, cy - 92, x, cy + 92); gr.addColorStop(0, 'rgba(163,230,53,.9)'); gr.addColorStop(1, 'rgba(21,128,61,.95)');
+      g.fillStyle = gr; roundRect(g, x, cy - 92, w, 184, 22); g.fill();
+      g.strokeStyle = '#fde68a'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#052e16'; g.font = '700 12px Inter, system-ui'; g.textAlign = 'center'; g.fillText(lbl, x + w/2, cy + 4);
+    });
+  }
+  if (sc.showGrad){
+    for (let i = 0; i < 70; i++){
+      const x = (i * 137.5) % W, y = cy + 66 + ((i * 53) % (H - cy - 80)) + Math.sin(time * 1.4 + i) * 3;
+      g.fillStyle = 'rgba(96,165,250,.85)'; g.beginPath(); g.arc(x + Math.cos(time + i) * 3, y, 4, 0, Math.PI * 2); g.fill();
+    }
+    for (let i = 0; i < 16; i++){
+      const x = (i * 211) % W, y = 24 + ((i * 47) % 70) + Math.sin(time + i * 2) * 2;
+      g.fillStyle = 'rgba(96,165,250,.35)'; g.beginPath(); g.arc(x, y, 3.5, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.textAlign = 'left'; g.fillStyle = '#a7f3d0'; g.font = '600 13px Inter, system-ui';
+  g.fillText('STROMA (outside)', 16, 26);
+  g.fillStyle = '#bfdbfe'; g.fillText('THYLAKOID LUMEN (inside)', 16, H - 14);
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(700, 48); g.lineTo(700, cy - 60); g.stroke();
+  pillText(g, 'Hydrophilic head: phosphate + glycerol', 560, 40, '#fef3c7');
+  g.beginPath(); g.moveTo(560, cy + 10); g.lineTo(560, cy + 6); g.stroke();
+  pillText(g, 'Hydrophobic fatty-acid tails (packed inside)', 560, cy + 100, '#d9f99d');
+  g.beginPath(); g.moveTo(580, cy + 84); g.lineTo(580, cy + 14); g.stroke();
+}
+function pillText(g, text, x, y, color){
+  g.font = '600 13px Inter, system-ui'; const w = g.measureText(text).width + 16;
+  g.fillStyle = 'rgba(2,20,14,.85)'; roundRect(g, x - 8, y - 16, w, 24, 8); g.fill();
+  g.fillStyle = color; g.textAlign = 'left'; g.fillText(text, x, y);
+}
+function initBilayer(){
+  BLSC = makeScene('blCanvas', 900, 320, drawBL);
+}
+$('#blProt') && $('#blProt').addEventListener('click', e => {
+  if (!BLSC) return; BLSC.showProt = !BLSC.showProt;
+  e.currentTarget.classList.toggle('primary', BLSC.showProt);
+  e.currentTarget.textContent = BLSC.showProt ? 'Hide embedded proteins' : 'Show embedded proteins';
+});
+$('#blGrad') && $('#blGrad').addEventListener('click', e => {
+  if (!BLSC) return; BLSC.showGrad = !BLSC.showGrad;
+  e.currentTarget.classList.toggle('primary', BLSC.showGrad);
+  e.currentTarget.textContent = BLSC.showGrad ? 'Hide H⁺ gradient' : 'Show H⁺ gradient';
+});
+
+/* ============================================================
+   CALVIN CYCLE (animated)
+   ============================================================ */
+let co2 = 0, busyCalvin = false, CSC = null;
+const CALV = {
+  fix:    mkPath([[-30, 40], [80, 92], [135, 146], [157, 167]]),
+  reduce: mkPath(arcPts(214, 326, 165, 14)),
+  exit:   mkPath([[400, 118], [480, 146], [520, 292], [505, 350]])
+};
+function drawCalvin(g, sc, time){
+  const cx = 300, cy = 250, R = 165;
+  g.lineWidth = 22; g.strokeStyle = 'rgba(45,97,72,.55)'; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+  const zones = [['fix', 210, '#4ade80'], ['red', 330, '#facc15'], ['reg', 90, '#93c5fd']];
+  for (const [k, a, col] of zones){
+    if (!sc.hi.has(k)) continue;
+    g.save(); g.shadowColor = col; g.shadowBlur = 28; g.strokeStyle = col; g.lineWidth = 22; g.globalAlpha = .55;
+    g.beginPath(); g.arc(cx, cy, R, (a - 24) * Math.PI / 180, (a + 24) * Math.PI / 180); g.stroke(); g.restore();
+  }
+  for (let k = 0; k < 6; k++){
+    const a = sc.ang + k * Math.PI / 3, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+    const gr = g.createRadialGradient(x - 3, y - 3, 1, x, y, 12); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#64748b');
+    g.save(); g.shadowColor = '#e2e8f0'; g.shadowBlur = 10; g.fillStyle = gr; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.fill(); g.restore();
+  }
+  box(g, 60, 140, 190, 66, '1 · Carbon fixation', 'CO₂ + RuBP → 3-PGA', '#14532d', '#166534', sc.hi.has('fix'));
+  box(g, 350, 140, 190, 66, '2 · Reduction', '3-PGA → G3P (ATP, NADPH)', '#713f12', '#92400e', sc.hi.has('red'));
+  box(g, 205, 390, 190, 66, '3 · Regeneration', 'G3P → RuBP (ATP)', '#1e3a8a', '#1e40af', sc.hi.has('reg'));
+  box(g, 412, 326, 176, 58, '1 G3P out', 'glucose · starch · sucrose', '#3b0764', '#581c87', sc.hi.has('out'));
+  g.fillStyle = '#0a2218'; g.beginPath(); g.arc(cx, cy, 78, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#2d6148'; g.lineWidth = 1.5; g.stroke();
+  g.textAlign = 'center'; g.fillStyle = '#e8fff3'; g.font = '700 15px Inter, system-ui'; g.fillText('Turns', cx, cy - 16);
+  g.fillStyle = '#fbbf24'; g.font = '800 30px Fraunces, Georgia, serif'; g.fillText(String(co2), cx, cy + 16);
+  g.fillStyle = '#a7d4bf'; g.font = '500 12px Inter, system-ui'; g.fillText('CO₂ fixed', cx, cy + 36);
+  if (sc.glu){
+    const gx = 540, gy = 462;
+    g.save(); g.shadowColor = '#fb923c'; g.shadowBlur = 22; g.strokeStyle = '#fed7aa'; g.lineWidth = 3; g.beginPath();
+    for (let i = 0; i < 6; i++){ const a = (i * 60 - 30) * Math.PI / 180; const px = gx + 26 * Math.cos(a), py = gy + 16 * Math.sin(a); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.closePath(); g.stroke(); g.restore();
+    g.fillStyle = '#fed7aa'; g.font = '700 12px Inter, system-ui'; g.textAlign = 'center'; g.fillText('glucose', gx, gy + 36);
+  }
+}
+function initCalvin(){
+  CSC = makeScene('calvinCanvas', 600, 500, drawCalvin);
+}
+function calvinTally(){
+  const atp = co2 * 3, nadph = co2 * 2, g3p = Math.floor(co2 / 3), glu = Math.floor(co2 / 6);
+  $('#calvinTally').innerHTML = `<tr><th>Quantity</th><th>Used / made</th><th>Rule</th></tr>
+    <tr><td>CO₂ fixed</td><td><b>${co2}</b></td><td>1 per turn</td></tr>
+    <tr><td>ATP used</td><td><b>${atp}</b></td><td>3 per CO₂</td></tr>
+    <tr><td>NADPH used</td><td><b>${nadph}</b></td><td>2 per CO₂</td></tr>
+    <tr><td>G3P exported</td><td><b>${g3p}</b></td><td>1 per 3 CO₂</td></tr>
+    <tr><td>Glucose made</td><td><b>${glu}</b></td><td>2 G3P = 6 CO₂</td></tr>`;
+  $('#glucBar').style.width = (co2 >= 6 ? 100 : (co2 % 6) / 6 * 100) + '%';
+  $('#calvinMsg').innerHTML = co2 === 0 ? 'Press <b>Fix 1 CO₂</b> to start the cycle.'
+    : (co2 >= 6 ? '<b style="color:var(--leaf)">One glucose made! 🎉</b> It took 6 turns, 18 ATP, and 12 NADPH.'
+    : (co2 % 3 === 0 ? '<b>One G3P just left the cycle.</b> Two G3P make one glucose.' : 'The cycle is regenerating RuBP for the next CO₂.'));
+  const p = $('#calvinProg'); if (p) p.textContent = co2;
+  if (co2 >= 6 && !S.done.c6a){ passChallenge(CHALLENGES.p6[0]); }
+}
+async function fixOne(){
+  if (busyCalvin || !CSC) return;
+  busyCalvin = true;
+  co2++; calvinTally();
+  CSC.hi = new Set(['fix']);
+  await CSC.fire(CALV.fix, {dur: 1000, color: '#e2e8f0', r: 6, trail: 22});
+  CSC.float(157, 130, 'CO₂ fixed', '#e2e8f0', 1.2);
+  CSC.hi = new Set(['red']);
+  CSC.angT += Math.PI / 3;
+  await CSC.fire(CALV.reduce, {dur: 900, color: '#facc15', r: 4.5, trail: 18});
+  CSC.float(445, 118, '2 ATP · 2 NADPH', '#facc15', 1.4);
+  if (co2 % 3 === 0){
+    CSC.hi = new Set(['out']);
+    await CSC.fire(CALV.exit, {dur: 1000, color: '#c084fc', r: 5, trail: 22});
+    CSC.float(505, 312, 'G3P out', '#e9d5ff', 1.2);
+  }
+  if (co2 >= 6) { CSC.glu = true; }
+  CSC.hi = new Set();
+  busyCalvin = false;
+}
+$('#fixBtn').addEventListener('click', fixOne);
+$('#fix3Btn').addEventListener('click', async () => { for (let i = 0; i < 3; i++){ while (busyCalvin) await wait(80); await fixOne(); } });
+$('#fixReset').addEventListener('click', () => {
+  if (S.done.c6a) return;
+  co2 = 0; if (CSC){ CSC.angT = 0; CSC.glu = false; }
+  calvinTally();
+});
+
+/* ============================================================
+   BIOSYNTHESIS
+   ============================================================ */
+const PROD = {
+  glucose:{t:'Glucose', c:'#fb923c', d:'The direct sugar product of the Calvin cycle. Cells break it down during respiration to release the energy stored by photosynthesis.'},
+  starch:{t:'Starch', c:'#fde68a', d:'Glucose units joined by α-1,4 bonds into coiled chains. Plants store starch in chloroplasts during the day and in roots, tubers, and seeds for later.'},
+  sucrose:{t:'Sucrose', c:'#fdba74', d:'Glucose joined to fructose. It is the main transport sugar in phloem, moved from leaves to roots, fruits, and growing tissue.'},
+  cellulose:{t:'Cellulose', c:'#bbf7d0', d:'Straight chains of glucose joined by β-1,4 bonds. Many chains bond into strong fibers that build cell walls. It is the most abundant organic polymer on Earth.'}
+};
+function renderProducts(){
+  $('#prodGrid').innerHTML = Object.keys(PROD).map(k => `<button class="molcard prod" data-prod="${k}" style="font:inherit;color:inherit;cursor:pointer"><div style="width:44px;height:44px;border-radius:50%;margin:4px auto 8px;background:${PROD[k].c};box-shadow:0 0 16px ${PROD[k].c}"></div><div class="nm">${PROD[k].t}</div></button>`).join('');
+  showProd('starch');
+}
+function showProd(k){
+  $$('.prod').forEach(c => c.style.borderColor = c.dataset.prod === k ? 'var(--leaf)' : '');
+  $('#prodInfo').innerHTML = `<h3 style="font-size:20px">${PROD[k].t}</h3><p style="margin:6px 0 0;color:#d6f5e3">${PROD[k].d}</p>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('.prod'); if (b) showProd(b.dataset.prod); });
+function budget(){
+  const n = +$('#gluN').value; $('#gluNVal').textContent = n;
+  $('#budget').innerHTML = `<tr><th>For ${n} glucose</th><th>Total</th></tr>
+    <tr><td>CO₂ fixed</td><td><b>${6*n}</b></td></tr>
+    <tr><td>H₂O used (net)</td><td><b>${6*n}</b></td></tr>
+    <tr><td>ATP used (Calvin)</td><td><b>${18*n}</b></td></tr>
+    <tr><td>NADPH used (Calvin)</td><td><b>${12*n}</b></td></tr>
+    <tr><td>O₂ released</td><td><b>${6*n}</b></td></tr>`;
+}
+$('#gluN').addEventListener('input', budget);
+
+/* capstone */
+const CAP_CHECKS = ['Van Helmont: the tree gained about 164 lb while the soil lost about 2 oz', 'Labeled ¹⁴CO₂ ends up in sugar', 'Labeled H₂¹⁸O releases labeled ¹⁸O₂', 'Starch is lost when leaves are kept in the dark'];
+function renderCapstone(){
+  const txt = $('#capText'); txt.value = S.cap && S.cap.text || '';
+  $('#capChecks').innerHTML = CAP_CHECKS.map((c, i) => `<label class="pill" style="cursor:pointer;display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-cap="${i}" ${S.cap && S.cap.checks && S.cap.checks[i] ? 'checked' : ''}> ${c}</label>`).join('');
+  $('#capStatus').textContent = S.cap && S.cap.xp ? 'Capstone saved · +60 XP earned' : 'Not saved yet';
+}
+$('#capSave').addEventListener('click', () => {
+  const txt = $('#capText').value.trim();
+  const checks = $$('[data-cap]').map(x => x.checked);
+  S.cap = {text:txt, checks, xp:S.cap && S.cap.xp || false}; save();
+  if (txt.length >= 80 && !S.cap.xp){ S.cap.xp = true; save(); addXP(60, 'Capstone'); toast('Capstone saved. Keep going to the final assessment!'); }
+  else if (txt.length < 80) toast('Write a little more (80+ characters) to earn the capstone XP.');
+  else toast('Capstone saved');
+  renderCapstone();
+});
+
+/* final assessment */
+let finalIdx = 0, finalScore = 0;
+function renderFinal(){
+  const box = $('#finalArea');
+  if (finalIdx >= FINAL.length){
+    const pct = Math.round(finalScore / FINAL.length * 100);
+    if (S.finalBest === null || pct > S.finalBest){ S.finalBest = pct; save(); }
+    const passed = finalScore >= 4;
+    if (passed) { award('Photosynthesis Pro'); }
+    box.innerHTML = `<div class="certs"><div class="kicker">Your result</div><div class="score">${finalScore} / ${FINAL.length}</div>
+      <p class="lead" style="margin:6px auto;max-width:48ch">${passed ? 'You can explain inputs, outputs, and where each stage happens. Photosynthesis Pro!' : 'Good start. Revisit the stations you missed, then try again.'}</p>
+      <span class="pill gold">Best score on this device: ${S.finalBest}%</span>
+      <div class="btns" style="justify-content:center"><button class="btn primary" id="retry">Try again</button></div></div>`;
+    $('#retry').addEventListener('click', () => { finalIdx = 0; finalScore = 0; renderFinal(); });
+    return;
+  }
+  const q = FINAL[finalIdx];
+  box.innerHTML = `<div class="kicker">Question ${finalIdx + 1} of ${FINAL.length}</div><div class="q" style="font:700 19px var(--serif);margin:6px 0 12px">${q.q}</div>
+    <div class="opts">${q.o.map((t, i) => `<button class="opt" data-i="${i}">${t}</button>`).join('')}</div>
+    <div class="fb" id="finalFb" aria-live="polite"></div>
+    <div class="btns" id="finalNext" style="display:none"><button class="btn primary" id="nextQ">${finalIdx === FINAL.length - 1 ? 'See results' : 'Next question →'}</button></div>`;
+  let answered = false;
+  box.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    if (answered) return; answered = true;
+    const i = +b.dataset.i;
+    box.querySelectorAll('.opt').forEach(x => x.disabled = true);
+    if (i === q.a){ finalScore++; b.classList.add('right'); $('#finalFb').innerHTML = '<span style="color:var(--leaf)">✓ Correct.</span> ' + q.e; addXP(5, 'Final question'); }
+    else { b.classList.add('wrong'); box.querySelectorAll('.opt')[q.a].classList.add('right'); $('#finalFb').innerHTML = '<span style="color:var(--bad)">Not quite.</span> ' + q.e; }
+    $('#finalNext').style.display = '';
+  }));
+  $('#nextQ').addEventListener('click', () => { finalIdx++; renderFinal(); });
+}
+$('#certName').value = S.name || '';
+$('#certName').addEventListener('input', () => { S.name = $('#certName').value; save(); $('#certOut').textContent = S.name.trim() || 'Your name'; });
+$('#certPrint').addEventListener('click', () => {
+  $('#certOut').textContent = (S.name || '').trim() || 'Your name';
+  $('#certPreview').style.display = '';
+  document.body.classList.add('printing');
+  window.addEventListener('afterprint', () => document.body.classList.remove('printing'), {once:true});
+  window.print();
+});
+
+/* ============================================================
+   NOTEBOOK, EVIDENCE LOCKER, CARBON TRACKER, CER (capillary-style journey)
+   ============================================================ */
+S.notes = S.notes || {}; S.cases = S.cases || []; S.traced = S.traced || false;
+const esc2 = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Notebook: students record what they notice and wonder at every station */
+function renderNotice(){
+  PART_IDS.forEach(id => {
+    const box = $(`[data-notice="${id}"]`); if (!box) return;
+    const n = S.notes[id] || {notice: [], wonder: [], xp: false};
+    const li = arr => arr.length ? arr.map(x => `<li>${esc2(x)}</li>`).join('') : '<li class="muted2">nothing yet</li>';
+    box.innerHTML = `<div class="notebook">
+      <div class="nb-head"><span class="kicker">📓 Notebook</span><span class="pill">${n.notice.length} notice · ${n.wonder.length} wonder${n.xp ? ' · +10 XP earned' : ''}</span></div>
+      <div class="nb-cols">
+        <div><h4>I notice…</h4><ul class="nb-list">${li(n.notice)}</ul>
+          <div class="nb-row"><input class="nbin" id="nb-${id}-notice" placeholder="What do you see?" maxlength="160" aria-label="Notice"><button class="btn" data-addnote="${id}|notice">Add</button></div></div>
+        <div><h4>I wonder…</h4><ul class="nb-list">${li(n.wonder)}</ul>
+          <div class="nb-row"><input class="nbin" id="nb-${id}-wonder" placeholder="What question do you have?" maxlength="160" aria-label="Wonder"><button class="btn" data-addnote="${id}|wonder">Add</button></div></div>
+      </div>
+      <p class="nb-hint">Add at least two notices and two wonders to earn 10 XP.</p></div>`;
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-addnote]'); if (!b) return;
+  const [id, type] = b.dataset.addnote.split('|');
+  const inp = $('#nb-' + id + '-' + type);
+  const v = (inp.value || '').trim();
+  if (v.length < 3){ toast('Write a little more first'); return; }
+  S.notes[id] = S.notes[id] || {notice: [], wonder: [], xp: false};
+  S.notes[id][type].push(v); save();
+  const n = S.notes[id];
+  if (!n.xp && n.notice.length >= 2 && n.wonder.length >= 2){ n.xp = true; save(); addXP(10, 'Notebook'); }
+  renderNotice();
+});
+
+/* Evidence locker (Station 1): unlock case files one at a time */
+const CASES = [
+  {t:'Van Helmont\'s willow (1640s)', d:'The tree gained about 164 lb while the soil lost only about 2 oz. Most of the mass had to come from somewhere other than the soil.'},
+  {t:'Starch needs light', d:'Leaves kept in the dark lose their starch. Starch is built during photosynthesis, which needs light.'},
+  {t:'Oxygen from pondweed', d:'Pondweed in light gives off bubbles of O₂. More light means more bubbles, which shows O₂ is made by photosynthesis.'},
+  {t:'Labeled carbon in sugar', d:'Plants given ¹⁴CO₂ later make ¹⁴-labeled sugar. The carbon from the air ends up in glucose.'},
+  {t:'Labeled water, labeled oxygen', d:'In experiments using H₂¹⁸O, the O₂ released also carries ¹⁸O. The oxygen in O₂ comes from water.'}
+];
+function renderEvidence(){
+  const g = $('#lockerGrid'); if (!g) return;
+  g.innerHTML = CASES.map((c, i) => `<button class="case ${S.cases.includes(i) ? 'open' : ''}" data-case="${i}"><b>Case file ${i + 1}</b><span>${S.cases.includes(i) ? esc2(c.t) : 'Tap to unlock'}</span></button>`).join('');
+  $('#lockerCount').textContent = S.cases.length + '/' + CASES.length;
+  if (!S.cases.length) $('#lockerOut').innerHTML = 'No case files open yet.';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-case]'); if (!b) return;
+  const i = +b.dataset.case;
+  if (!S.cases.includes(i)){
+    S.cases.push(i); save(); addXP(1, 'Case file unlocked');
+    if (S.cases.length === CASES.length) addXP(10, 'Evidence locker complete');
+  }
+  renderEvidence();
+  $('#lockerOut').innerHTML = `<b>${esc2(CASES[i].t)}:</b> ${CASES[i].d}`;
+});
+
+/* Carbon tracker (Station 3): follow one tagged CO2 from the air into sugar */
+const TR_PATH = mkPath([[600, 352], [600, 262], [580, 212], [500, 160], [440, 118], [300, 84], [150, 70]]);
+const TR_STAGES = [
+  {n:'Air below the leaf', s:0, d:'Air holds about 0.04% CO₂. Inside the leaf, the Calvin cycle has used up CO₂, so the air in the leaf has less of it. That difference pulls CO₂ in.'},
+  {n:'Stoma', s:.12, d:'The guard cells are open, so CO₂ slips through the pore into the air spaces inside the leaf. Water vapor leaves through the same pore.'},
+  {n:'Spongy mesophyll', s:.36, d:'Big air spaces let CO₂ diffuse sideways to every cell. The gas dissolves into a thin film of water on the cell walls.'},
+  {n:'Palisade cell', s:.6, d:'CO₂ crosses the plasma membrane into the cytoplasm, then moves into the chloroplast.'},
+  {n:'Chloroplast stroma', s:.82, d:'RuBisCO attaches CO₂ to RuBP, a 5-carbon sugar. This is carbon fixation, the first step of the Calvin cycle.'},
+  {n:'Glucose', s:1, d:'After six CO₂ are fixed (six turns), two G3P sugars combine into one glucose. Your tagged carbon is now stored as sugar.'}
+];
+let TRSC = null, trTimers = [];
+function drawTrace(g, sc, time){
+  const W = 900, H = 380;
+  g.fillStyle = '#0c1f2e'; g.fillRect(0, 0, W, 70);
+  g.fillStyle = 'rgba(147,197,253,.55)'; g.font = '600 12px Inter, system-ui'; g.textAlign = 'left';
+  g.fillText('AIR  (≈0.04% CO₂)', 16, 22);
+  g.fillStyle = '#bbf7d0'; g.fillRect(0, 70, W, 14);
+  for (let x = 30; x < W - 20; x += 22){
+    g.fillStyle = '#166534'; roundRect(g, x, 84, 20, 76, 8); g.fill();
+    g.fillStyle = '#86efac';
+    for (let k = 0; k < 2; k++){ g.beginPath(); g.ellipse(x + 10, 102 + k * 26, 6, 3.5, 0, 0, Math.PI * 2); g.fill(); }
+  }
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 46; i++){
+    g.fillStyle = 'rgba(101,163,13,.45)'; g.strokeStyle = 'rgba(190,242,100,.5)';
+    g.beginPath(); g.ellipse(40 + rnd() * 820, 170 + rnd() * 56, 12 + rnd() * 10, 8 + rnd() * 6, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  }
+  g.fillStyle = '#bbf7d0'; g.fillRect(0, 230, W, 14);
+  g.fillStyle = '#22c55e'; g.strokeStyle = '#14532d'; g.lineWidth = 1.5;
+  const open = sc.open !== false;
+  g.beginPath(); g.ellipse(592, 238, 6, 12, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(608, 238, 6, 12, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  if (open){ g.fillStyle = '#0c1f2e'; g.fillRect(598, 228, 4, 20); }
+  g.fillStyle = '#0c1f2e'; g.fillRect(0, 244, W, H - 244);
+  g.fillStyle = 'rgba(147,197,253,.55)'; g.fillText('AIR below leaf', 16, H - 14);
+  g.fillStyle = '#e8fff3'; g.font = '700 12px Inter, system-ui';
+  g.fillText('Upper epidermis', 16, 80); g.fillText('Palisade layer', 16, 150); g.fillText('Spongy layer', 16, 210);
+  g.setLineDash([4, 6]); g.strokeStyle = 'rgba(226,232,240,.35)'; g.lineWidth = 2;
+  g.beginPath(); TR_PATH.P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.setLineDash([]);
+  TR_STAGES.forEach((st, i) => {
+    const [x, y] = posOn(TR_PATH, st.s), on = sc.stage === i;
+    g.save(); if (on){ g.shadowColor = '#fde047'; g.shadowBlur = 18; }
+    g.fillStyle = on ? '#fde047' : 'rgba(226,232,240,.55)';
+    g.beginPath(); g.arc(x, y, on ? 7 : 4.5, 0, Math.PI * 2); g.fill(); g.restore();
+  });
+  if (sc.glu){
+    const gx = 110, gy = 56;
+    g.save(); g.shadowColor = '#fb923c'; g.shadowBlur = 20; g.strokeStyle = '#fed7aa'; g.lineWidth = 3; g.beginPath();
+    for (let i = 0; i < 6; i++){ const a = (i * 60 - 30) * Math.PI / 180; const px = gx + 24 * Math.cos(a), py = gy + 16 * Math.sin(a); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.closePath(); g.stroke(); g.restore();
+    g.fillStyle = '#fed7aa'; g.font = '700 12px Inter, system-ui'; g.textAlign = 'center'; g.fillText('glucose', gx, gy + 34);
+  }
+}
+function initTrace(){
+  TRSC = makeScene('traceCanvas', 900, 380, drawTrace);
+  if (!TRSC) return;
+  TRSC.stage = 0; TRSC.open = true; TRSC.glu = false;
+  showTrStage(0);
+}
+function showTrStage(i){
+  if (TRSC) TRSC.stage = i;
+  const st = TR_STAGES[i];
+  $('#trInfo').innerHTML = `<div class="kicker">Stage ${i + 1} of ${TR_STAGES.length}</div><h4 style="font:700 19px var(--serif);margin:4px 0">${st.n}</h4><p style="margin:0;color:#d6f5e3">${st.d}</p>`;
+  $$('#trStages .chip').forEach((c, j) => c.classList.toggle('sel', j === i));
+}
+function followCO2(){
+  if (!TRSC) return;
+  trTimers.forEach(clearTimeout); trTimers = [];
+  TRSC.glu = false;
+  TRSC.fire(TR_PATH, {dur: 9000, color: '#e2e8f0', r: 6, trail: 40}).then(() => {
+    TRSC.glu = true;
+    if (!S.traced){ S.traced = true; save(); addXP(10, 'Traced your carbon'); }
+  });
+  TR_STAGES.forEach((st, i) => trTimers.push(setTimeout(() => showTrStage(i), st.s * 9000)));
+}
+$('#trGo').addEventListener('click', followCO2);
+document.addEventListener('click', e => { const c = e.target.closest('#trStages [data-st]'); if (c) showTrStage(+c.dataset.st); });
+
+/* Claim–Evidence–Reasoning builder (Station 7) */
+const CER_EVID = [
+  'Van Helmont: the tree gained about 164 lb while the soil lost about 2 oz',
+  'Labeled ¹⁴CO₂ ends up in sugar',
+  'Labeled H₂¹⁸O releases labeled ¹⁸O₂',
+  'Starch is lost when leaves are kept in the dark'
+];
+function renderCERExtras(){
+  const c = $('#capCompare'); if (!c) return;
+  const start = S.hookDone.p1 !== undefined ? HOOKS.p1.o[S.hookDone.p1] : null;
+  c.textContent = start ? 'Your starting prediction: “' + start + '”' : 'Starting prediction: not recorded yet. Make it at Station 1.';
+  if (S.cap && S.cap.claim !== undefined) $('#capClaim').value = S.cap.claim;
+}
+$('#capCopy').addEventListener('click', async () => {
+  const claim = $('#capClaim').value || '(no claim selected)';
+  const txt = $('#capText').value.trim();
+  const picks = $$('[data-cap]').filter(x => x.checked).map(x => CAP_CHECKS[+x.dataset.cap]);
+  const start = S.hookDone.p1 !== undefined ? HOOKS.p1.o[S.hookDone.p1] : '(not recorded)';
+  const out = `CLAIM: ${claim}\nEVIDENCE: ${picks.join('; ') || '(none selected)'}\nREASONING: ${txt || '(not written)'}\nMY STARTING PREDICTION: ${start}`;
+  S.cap = Object.assign(S.cap || {}, {claim: $('#capClaim').value}); save();
+  try { await navigator.clipboard.writeText(out); toast('Copied your CER to the clipboard'); }
+  catch (err) { toast('Copy blocked by the browser. Select the text and copy it manually.'); }
+});
+$('#capClaim') && $('#capClaim').addEventListener('change', e => { S.cap = Object.assign(S.cap || {}, {claim: e.target.value}); save(); });
+
+/* ============================================================
+   ENTRY
+   ============================================================ */
+const loaded = {};
+function onEnter(id){
+  if (id === 'p2' && !loaded.p2){ loaded.p2 = true; molPick(); renderBalancer(); }
+  if (id === 'p5' && !loaded.p5){ loaded.p5 = true; lrPick(); lrRenderSteps(); setTimeout(() => { const b = $('[data-lr3="psii"]'); if (b) b.click(); }, 50); }
+  if (id === 'p6' && !loaded.p6){ loaded.p6 = true; calvinTally(); showPDB('v6', '1RCX', {cartoon:{color:'spectrum'}}, '', null); }
+  if (id === 'p7' && !loaded.p7){ loaded.p7 = true; renderProducts(); budget(); showSDF('v7', SDF.glc, ''); }
+}
+function init(){
+  initLR(); initCalvin(); initBilayer(); initTrace(); renderNotice(); renderEvidence(); renderCERExtras();
+  renderHooks();
+  renderChallenges();
+  renderReflect();
+  renderLeaf(); renderGrana();
+  renderCapstone();
+  renderFinal();
+  calcRate();
+  renderHUD();
+  const start = (location.hash || '').replace('#', '');
+  go(PART_IDS.includes(start) ? start : 'p1');
+  // restore completed challenge states visually
+  PART_IDS.forEach(id => (CHALLENGES[id] || []).forEach(ch => { if (S.done[ch.id]) { const c = $(`[data-ch="${ch.id}"]`); if (c) c.classList.add('done'); } }));
+  // Balancer and Calvin challenges are gated by their own tools; the Calvin challenge also counts the cycle
+  renderTabs(start && PART_IDS.includes(start) ? start : 'p1');
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const NSpulse = null;
+function pulse(svgSel, pathSel, color, dur = 1100, r = 6){
+  return new Promise(res => {
+    const svg = $(svgSel), p = $(pathSel);
+    if (!svg || !p) return res();
+    const len = p.getTotalLength();
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('r', r); c.setAttribute('fill', color);
+    c.setAttribute('filter', 'drop-shadow(0 0 5px ' + color + ')');
+    svg.appendChild(c);
+    const t0 = performance.now();
+    (function step(now){
+      const k = Math.min(1, (now - t0) / dur);
+      const pt = p.getPointAtLength(k * len);
+      c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y);
+      if (k < 1) requestAnimationFrame(step); else { c.remove(); res(); }
+    })(t0);
+  });
+}
+init();
+})();
+</script>
+</body>
+</html>

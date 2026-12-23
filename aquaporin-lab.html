@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aquaporin Lab · Water Through the Membrane</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<style>
+:root{
+  --bg:#050918; --bg2:#0b1230;
+  --card:rgba(14,22,46,.74); --card2:rgba(20,30,62,.6);
+  --line:rgba(148,163,184,.16); --line2:rgba(148,163,184,.28);
+  --text:#e6edf7; --muted:#9fb0c9; --dim:#63789a;
+  --teal:#2dd4bf; --sky:#38bdf8; --amber:#fbbf24; --coral:#fb7185; --violet:#a78bfa; --green:#4ade80;
+  --r:20px;
+  --fh:'Fraunces',Georgia,serif; --fb:'DM Sans',system-ui,-apple-system,sans-serif; --fm:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--fb);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(900px 560px at 8% -8%, rgba(45,212,191,.16), transparent 60%),
+  radial-gradient(860px 620px at 100% 0%, rgba(56,189,248,.13), transparent 60%),
+  radial-gradient(900px 700px at 50% 125%, rgba(167,139,250,.13), transparent 60%),
+  linear-gradient(180deg,var(--bg2),var(--bg))}
+.bubble{position:fixed;bottom:-40px;border-radius:50%;border:1px solid rgba(125,211,252,.22);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.18),rgba(125,211,252,.05) 60%);z-index:-1;pointer-events:none;animation:rise linear infinite;opacity:.7}
+@keyframes rise{to{transform:translateY(-110vh);opacity:0}}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 18px 40px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:8px 2px 14px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:50px;height:50px;filter:drop-shadow(0 6px 18px rgba(45,212,191,.35))}
+.kicker{font-family:var(--fm);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+h1{font-family:var(--fh);font-weight:700;font-size:clamp(26px,3.6vw,38px);margin:2px 0 0;letter-spacing:-.01em;line-height:1.05}
+h1 em{font-style:italic;font-weight:500;background:linear-gradient(90deg,var(--teal),var(--sky),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% auto;animation:shimmer 6s linear infinite}
+@keyframes shimmer{to{background-position:200% center}}
+.hud-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ring{position:relative;width:52px;height:52px}
+.ring svg{width:52px;height:52px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ring .bg-c{stroke:rgba(148,163,184,.18)}
+.ring .fg-c{stroke:url(#ringGrad);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--fm);font-size:11px;font-weight:600}
+.btn{font:600 14px var(--fb);color:#04121a;background:linear-gradient(135deg,var(--teal),var(--sky));border:0;border-radius:12px;padding:10px 16px;cursor:pointer;transition:transform .15s,box-shadow .2s,opacity .2s;box-shadow:0 8px 22px rgba(45,212,191,.18)}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 28px rgba(45,212,191,.28)}
+.btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:rgba(148,163,184,.08);color:var(--text);box-shadow:none;border:1px solid var(--line2)}
+.btn.ghost:hover:not(:disabled){background:rgba(148,163,184,.16)}
+.btn.small{padding:7px 12px;font-size:13px}
+.btn.amber{background:linear-gradient(135deg,#fde68a,var(--amber));color:#2a1a00}
+
+/* driving question */
+.dq{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-radius:var(--r);background:linear-gradient(120deg,rgba(45,212,191,.12),rgba(56,189,248,.06) 50%,rgba(167,139,250,.1));border:1px solid rgba(45,212,191,.22);margin-bottom:16px}
+.dq .q{font-family:var(--fh);font-style:italic;font-size:clamp(17px,2vw,21px);line-height:1.35;color:#f1f7ff}
+.dq b{color:var(--amber);font-weight:700}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:10px 0 12px;margin:0 -4px 6px;background:linear-gradient(180deg,rgba(5,9,24,.96),rgba(5,9,24,.7) 80%,transparent);backdrop-filter:blur(8px);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;display:flex;align-items:center;gap:10px;font:600 14px var(--fb);color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;cursor:pointer;transition:all .25s;white-space:nowrap}
+.tab .n{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:rgba(148,163,184,.14);font-family:var(--fm);font-size:12px;color:var(--text)}
+.tab:hover{color:var(--text);border-color:var(--line2)}
+.tab.active{color:#04121a;background:linear-gradient(135deg,var(--teal),var(--sky));border-color:transparent;box-shadow:0 10px 24px rgba(45,212,191,.22)}
+.tab.active .n{background:rgba(4,18,26,.18);color:#04121a}
+.pane{display:none;animation:fadeUp .5s ease both}
+.pane.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* sim layout */
+.sim-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;align-items:start}
+.slot{min-width:0}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;backdrop-filter:blur(10px);box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.card h3{font-family:var(--fh);font-size:18px;margin:0 0 10px;font-weight:600}
+.ctrl{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0}
+.ctrl>label{font-size:13px;color:var(--muted);font-weight:500}
+.seg{display:inline-flex;background:rgba(148,163,184,.08);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{font:600 13px var(--fb);color:var(--muted);background:transparent;border:0;border-radius:9px;padding:7px 11px;cursor:pointer;transition:all .2s}
+.seg button.on{background:linear-gradient(135deg,var(--teal),var(--sky));color:#04121a}
+.seg button:not(.on):hover{color:var(--text)}
+.switch{position:relative;width:52px;height:30px;border-radius:20px;border:1px solid var(--line2);background:rgba(148,163,184,.12);cursor:pointer;padding:0;transition:background .25s}
+.switch span{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#e2e8f0;transition:transform .25s cubic-bezier(.3,.9,.3,1.2)}
+.switch.on{background:linear-gradient(135deg,var(--coral),#f43f5e);border-color:transparent}
+.switch.on span{transform:translateX(22px)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats div{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stats b{display:block;font-family:var(--fm);font-size:22px;color:#f8fbff;font-weight:600}
+.stats span{font-size:12px;color:var(--muted)}
+.missions{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.missions li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);padding:9px 10px;border-radius:12px;background:rgba(148,163,184,.05);border:1px solid transparent;transition:all .4s}
+.missions li .dot{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:12px;color:#04121a;transition:all .4s}
+.missions li.done{color:var(--text);background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.25)}
+.missions li.done .dot{background:var(--green);border-color:var(--green);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+.narr p{margin:6px 0 0;font-size:15px;line-height:1.55;color:#dbe6f5;min-height:72px}
+
+/* stage */
+.stage-wrap{position:relative;height:clamp(340px,60vh,560px);border-radius:24px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(56,189,248,.08),transparent 60%),radial-gradient(120% 90% at 50% 110%,rgba(251,191,36,.07),transparent 60%),#070c20;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.stage{position:absolute;inset:0}
+.stage canvas{width:100%!important;height:100%!important;display:block;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.lbl{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font-family:var(--fm);font-size:11px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;padding:5px 9px;border-radius:9px;background:rgba(5,9,24,.6);border:1px solid var(--line2);color:var(--text);backdrop-filter:blur(4px)}
+.lbl.out{color:#7dd3fc;border-color:rgba(56,189,248,.4)}
+.lbl.in{color:#fde68a;border-color:rgba(251,191,36,.4)}
+.lbl.aqp{color:#5eead4;border-color:rgba(45,212,191,.45)}
+.lbl.mem{color:#e2e8f0}
+.hud{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;max-width:calc(100% - 24px)}
+.chip{font-family:var(--fm);font-size:11px;padding:6px 10px;border-radius:999px;background:rgba(5,9,24,.65);border:1px solid var(--line2);color:var(--text);backdrop-filter:blur(4px)}
+.chip.teal{color:#5eead4;border-color:rgba(45,212,191,.45)}
+.chip.coral{color:#fda4af;border-color:rgba(251,113,133,.5)}
+.chip.amber{color:#fde68a;border-color:rgba(251,191,36,.45)}
+.stage-hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted);background:rgba(5,9,24,.55);padding:5px 10px;border-radius:10px;pointer-events:none}
+.legend{position:absolute;right:12px;bottom:10px;display:flex;gap:10px;font-size:12px;color:var(--muted);background:rgba(5,9,24,.55);padding:6px 10px;border-radius:10px;pointer-events:none;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.callout{margin-top:14px;display:flex;gap:12px;padding:14px 16px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.callout .ic{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(251,191,36,.14);color:var(--amber);font-weight:700}
+.callout p{margin:0;font-size:14.5px;line-height:1.55;color:#dbe6f5}
+.callout b{color:var(--amber)}
+
+/* problem tab */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.big{font-family:var(--fh);font-size:clamp(20px,2.4vw,26px);line-height:1.3;margin:6px 0 10px;font-weight:600}
+.big em{color:var(--sky);font-style:italic}
+.body{font-size:15.5px;line-height:1.65;color:#d2dded}
+.body b{color:#fff}
+.flip{perspective:1000px}
+.facts{display:grid;gap:12px;margin-top:12px}
+.fact{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
+.fact .k{flex:0 0 auto;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:rgba(45,212,191,.12)}
+.fact h4{margin:0 0 4px;font-size:15px}
+.fact p{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
+.mf{display:grid;gap:12px}
+.mf-item{padding:14px 16px;border-radius:16px;background:var(--card2);border:1px solid var(--line);transition:border-color .3s}
+.mf-item p{margin:0 0 10px;font-size:15px;line-height:1.5}
+.mf-btns{display:flex;gap:8px;flex-wrap:wrap}
+.mf-btns button{font:600 13px var(--fb);padding:8px 14px;border-radius:10px;border:1px solid var(--line2);background:rgba(148,163,184,.08);color:var(--text);cursor:pointer;transition:all .2s}
+.mf-btns button:hover{background:rgba(148,163,184,.18)}
+.fb{margin-top:10px;font-size:14px;line-height:1.5;display:none;padding:10px 12px;border-radius:12px}
+.fb.show{display:block;animation:fadeUp .4s ease both}
+.fb.ok{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:#bbf7d0}
+.fb.no{background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.3);color:#fecdd3}
+.score{font-family:var(--fm);font-size:13px;color:var(--muted);margin-top:4px}
+.sankey{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pill{font-family:var(--fm);font-size:12px;padding:8px 11px;border-radius:12px;background:rgba(148,163,184,.08);border:1px solid var(--line2)}
+
+/* experiment tab */
+.choices{display:grid;gap:8px;margin:8px 0 12px}
+.choice{text-align:left;font:500 14.5px var(--fb);color:var(--text);padding:12px 14px;border-radius:14px;background:rgba(148,163,184,.06);border:1px solid var(--line2);cursor:pointer;transition:all .2s;line-height:1.4}
+.choice:hover:not(:disabled){border-color:var(--sky);background:rgba(56,189,248,.08)}
+.choice.sel{border-color:var(--teal);background:rgba(45,212,191,.12);box-shadow:0 0 0 3px rgba(45,212,191,.12)}
+.choice.right{border-color:var(--green);background:rgba(74,222,128,.12)}
+.choice.wrong{border-color:var(--coral);background:rgba(251,113,133,.1)}
+.choice:disabled{cursor:default;opacity:.85}
+.runs{display:flex;gap:8px;flex-wrap:wrap}
+.bar{height:10px;border-radius:99px;background:rgba(148,163,184,.14);overflow:hidden;margin:12px 0 6px}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--sky));border-radius:99px;transition:width .2s linear}
+.muted{color:var(--muted);font-size:13.5px;line-height:1.5}
+table.res{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+table.res th,table.res td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+table.res th:first-child,table.res td:first-child{text-align:left}
+table.res th{color:var(--muted);font-weight:600;font-size:12px}
+table.res td{font-family:var(--fm);color:#eef5ff}
+.barrow{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}
+.barrow .nm{width:64px;color:var(--muted)}
+.barrow .track{flex:1;height:14px;background:rgba(148,163,184,.1);border-radius:8px;position:relative;overflow:hidden}
+.barrow .fill{position:absolute;top:0;bottom:0;left:50%;border-radius:8px;transition:all .8s cubic-bezier(.2,.8,.2,1)}
+.barrow .val{width:48px;text-align:right;font-family:var(--fm);color:#eef5ff}
+.center-line{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line2)}
+
+/* explain tab */
+.cer{display:grid;gap:12px}
+.cer label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.cer label small{font-weight:400;color:var(--muted)}
+.cer textarea{width:100%;min-height:76px;resize:vertical;font:15px/1.5 var(--fb);color:var(--text);background:rgba(5,9,24,.55);border:1px solid var(--line2);border-radius:14px;padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.cer textarea:focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(45,212,191,.12)}
+.rubric{margin-top:6px;display:grid;gap:8px}
+.rub{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(148,163,184,.06);border:1px solid var(--line);font-size:14px;line-height:1.45}
+.rub .m{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:2px solid var(--line2)}
+.rub.pass{border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.07)}
+.rub.pass .m{background:var(--green);border-color:var(--green);color:#04121a}
+.rub.fail .m{border-color:var(--coral);color:var(--coral)}
+.rub.warn{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.07)}
+.quiz{display:grid;gap:14px}
+.q{padding:14px 16px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
+.q p{margin:0 0 8px;font-weight:600;font-size:15px;line-height:1.45}
+.q .choice{margin:6px 0 0}
+
+/* badges modal */
+.modal{position:fixed;inset:0;background:rgba(2,6,18,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal.show{display:flex;animation:fadeUp .3s ease both}
+.modal .box{width:min(640px,100%);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#0f1b3d,#0a1230);border:1px solid var(--line2);border-radius:24px;padding:22px;box-shadow:0 40px 80px rgba(0,0,0,.5)}
+.modal h2{font-family:var(--fh);margin:0 0 4px;font-size:26px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}
+.badge{padding:16px;border-radius:18px;background:rgba(148,163,184,.06);border:1px solid var(--line);text-align:center;transition:all .4s}
+.badge .ico{font-size:34px;filter:grayscale(1) opacity(.35);transition:all .5s}
+.badge h4{margin:8px 0 4px;font-size:15px}
+.badge p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.4}
+.badge.got{background:linear-gradient(160deg,rgba(45,212,191,.16),rgba(167,139,250,.12));border-color:rgba(45,212,191,.4);box-shadow:0 12px 30px rgba(45,212,191,.12)}
+.badge.got .ico{filter:none;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:10px;z-index:80;pointer-events:none}
+.toast{min-width:250px;max-width:340px;padding:12px 14px;border-radius:16px;background:rgba(10,18,40,.95);border:1px solid rgba(45,212,191,.4);box-shadow:0 18px 40px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center;animation:toastIn .5s cubic-bezier(.2,.9,.3,1.2) both;font-size:14px}
+.toast .t-ico{font-size:24px}
+.toast small{display:block;color:var(--muted);font-size:12px}
+.toast.out{animation:toastOut .4s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(10px)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+.foot{margin-top:26px;padding:16px 4px;color:var(--dim);font-size:12.5px;line-height:1.6;border-top:1px solid var(--line)}
+.foot b{color:var(--muted)}
+kbd{font-family:var(--fm);font-size:11px;padding:2px 6px;border-radius:6px;border:1px solid var(--line2);background:rgba(148,163,184,.1);color:var(--text)}
+
+@media (max-width:900px){
+  .sim-grid,.grid2{grid-template-columns:1fr}
+  .stage-wrap{height:min(72vh,520px)}
+}
+@media (max-width:520px){
+  .wrap{padding:12px 12px 36px}
+  .stats{grid-template-columns:1fr 1fr}
+  .tab{font-size:13px;padding:10px 11px}
+  .tab .lbl-long{display:none}
+  .stage-hint{display:none}
+  .legend{font-size:11px}
+  .stage-wrap{height:340px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div id="bubbles"></div>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+    <linearGradient id="dropGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4C24 4 10 22 10 31a14 14 0 0 0 28 0C38 22 24 4 24 4Z" fill="url(#dropGrad)"/><ellipse cx="19" cy="30" rx="3" ry="5" fill="#fff" opacity=".35" transform="rotate(20 19 30)"/></svg>
+      <div>
+        <div class="kicker">Membrane Transport · Water Channels</div>
+        <h1>Aquaporin <em>Lab</em></h1>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="ring" title="Badges earned">
+        <svg viewBox="0 0 52 52"><circle class="bg-c" cx="26" cy="26" r="21"/><circle class="fg-c" id="ringFg" cx="26" cy="26" r="21" stroke-dasharray="131.9" stroke-dashoffset="131.9"/></svg>
+        <span id="ringTxt">0/7</span>
+      </div>
+      <button class="btn ghost small" id="openBadges">Badges</button>
+      <button class="btn ghost small" id="resetAll">Reset progress</button>
+    </div>
+  </header>
+
+  <div class="dq">
+    <div class="q">How can billions of water molecules cross a membrane that repels them, and what happens when the channels are <b>blocked</b>?</div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="explore" role="tab"><span class="n">1</span>Explore the channel</button>
+    <button class="tab" data-tab="problem" role="tab"><span class="n">2</span>The problem</button>
+    <button class="tab" data-tab="experiment" role="tab"><span class="n">3</span>Predict · Run · Explain</button>
+    <button class="tab" data-tab="explain" role="tab"><span class="n">4</span>Build your explanation</button>
+  </nav>
+
+  <!-- ============ TAB 1: EXPLORE ============ -->
+  <section class="pane active" id="pane-explore">
+    <div class="sim-grid">
+      <div class="slot" id="slot-explore">
+        <div class="stage-wrap" id="stageWrap">
+          <div class="stage" id="stage"></div>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="card">
+          <h3>Controls</h3>
+          <div class="ctrl"><label>Aquaporins</label>
+            <div class="seg" id="segAqp"><button data-v="on" class="on">Open (ON)</button><button data-v="off">Off</button></div>
+          </div>
+          <div class="ctrl"><label>Mercury inhibitor (HgCl₂)</label>
+            <button class="switch" id="hgBtn" aria-label="Toggle mercury inhibitor"><span></span></button>
+          </div>
+          <div class="ctrl"><label>Sugar (solute) location</label>
+            <div class="seg" id="segSugar"><button data-v="none" class="on">None</button><button data-v="inside">Inside</button><button data-v="outside">Outside</button></div>
+          </div>
+          <div class="ctrl" style="flex-direction:column;align-items:stretch">
+            <div style="display:flex;justify-content:space-between"><label style="font-size:13px;color:var(--muted)">Simulation speed</label><output id="spdOut" style="font-family:var(--fm);font-size:13px">1.0×</output></div>
+            <input type="range" id="speed" min="0.1" max="2" step="0.1" value="1" />
+          </div>
+          <div class="row">
+            <button class="btn" id="playBtn">Pause</button>
+            <button class="btn ghost" id="resetBtn">Reset scene</button>
+          </div>
+          <p class="muted" style="margin:12px 0 0">Keys: <kbd>Space</kbd> pause · <kbd>R</kbd> reset · drag to orbit · scroll to zoom</p>
+        </div>
+
+        <div class="card">
+          <h3>Live counts</h3>
+          <div class="stats">
+            <div><b id="stOut">0</b><span>water outside</span></div>
+            <div><b id="stIn">0</b><span>water inside</span></div>
+            <div><b id="stAqp">0</b><span>crossings via aquaporin</span></div>
+            <div><b id="stLip">0</b><span>crossings via lipid</span></div>
+            <div><b id="stBound">0</b><span>water bound in sugar shells</span></div>
+            <div><b id="stNet">0</b><span>net water → sugar side</span></div>
+            <div><b id="stSugar">0</b><span>sugar that crossed</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Missions</h3>
+          <ul class="missions" id="missions"></ul>
+        </div>
+
+        <div class="card narr">
+          <div class="kicker">Live narration</div>
+          <p id="narr"></p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="callout">
+      <div class="ic">!</div>
+      <p><b>Case connection:</b> Your kidneys filter roughly 180 liters of fluid a day and reabsorb most of the water. Cells in the kidney's collecting ducts use aquaporin-2 channels, which are inserted into the membrane when the hormone vasopressin signals them, to decide how much water leaves the urine.</p>
+    </div>
+  </section>
+
+  <!-- ============ TAB 2: PROBLEM ============ -->
+  <section class="pane" id="pane-problem">
+    <div class="grid2">
+      <div class="card">
+        <div class="kicker">The phenomenon</div>
+        <div class="big">Water must cross a membrane that <em>repels</em> it.</div>
+        <div class="body">
+          <p>Water is a polar molecule. The middle of the cell membrane is a band of nonpolar fatty-acid tails, which water does not like to enter. So water crosses the lipid bilayer only slowly.</p>
+          <p>Yet kidney tubules and plant roots move huge amounts of water quickly. The solution is a <b>channel protein</b> called an <b>aquaporin</b>.</p>
+        </div>
+        <div class="facts">
+          <div class="fact"><div class="k">🧬</div><div><h4>A pore lined up for water</h4><p>Each aquaporin monomer has its own narrow pore. Water squeezes through it <b>single file</b>, one molecule at a time, and hydrogen bonds guide it through.</p></div></div>
+          <div class="fact"><div class="k">🚫</div><div><h4>A bouncer for the wrong molecules</h4><p>The pore is too narrow for sugars and ions, and it blocks protons (H⁺). That selectivity keeps the cell's chemistry under control.</p></div></div>
+          <div class="fact"><div class="k">💠</div><div><h4>Sugar is wrapped in water</h4><p>Sugar's –OH groups hydrogen-bond water, forming a hydration shell that sticks to the sugar. Those waters cannot cross the membrane, so the free water on the sugar side is reduced.</p></div></div>
+          <div class="fact"><div class="k">⚡</div><div><h4>No energy needed</h4><p>Aquaporins are passive. Water moves down its concentration gradient, so no ATP is spent.</p></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kicker">Myth or fact?</div>
+        <div class="big">Check your ideas before you run the lab.</div>
+        <div class="mf" id="mf"></div>
+        <div class="score" id="mfScore">0 of 4 correct</div>
+        <div class="sankey">
+          <span class="pill">Peter Agre · Nobel Prize in Chemistry, 2003</span>
+          <span class="pill">Mercury blocks AQP1 by binding a cysteine in the pore</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 3: EXPERIMENT ============ -->
+  <section class="pane" id="pane-experiment">
+    <div class="sim-grid">
+      <div class="slot" id="slot-exp"></div>
+      <aside class="side">
+        <div class="card">
+          <div class="kicker">Step 1 · Set up (fixed)</div>
+          <p class="body" style="margin:8px 0 0">A cell has <b>sugar dissolved inside</b> (the cytoplasm side). Sugar cannot cross the membrane or the aquaporins. Water can. Aquaporins start open.</p>
+        </div>
+        <div class="card">
+          <div class="kicker">Step 2 · Predict</div>
+          <p class="muted" style="margin:6px 0 0">What happens to the water in the first 20 seconds?</p>
+          <div class="choices" id="predChoices">
+            <button class="choice" data-p="A">Water moves toward the sugar side (inside) to even out the water concentration.</button>
+            <button class="choice" data-p="B">Water moves toward the pure-water side (outside).</button>
+            <button class="choice" data-p="C">No net water movement, because water moves in both directions equally.</button>
+          </div>
+          <button class="btn" id="lockPred" disabled>Lock my prediction</button>
+          <div class="muted" id="predMsg" style="margin-top:8px"></div>
+        </div>
+        <div class="card">
+          <div class="kicker">Step 3 · Run the experiment</div>
+          <div class="runs" style="margin-top:10px">
+            <button class="btn" id="runA" disabled>Run A · Aquaporins ON</button>
+            <button class="btn ghost" id="runB" disabled>Run B · Aquaporins OFF</button>
+            <button class="btn ghost" id="runC" disabled>Run C · ON + mercury</button>
+          </div>
+          <div class="bar"><div id="expBar"></div></div>
+          <div class="muted" id="expStatus">Each run lasts 20 simulated seconds. Watch the sim at left.</div>
+          <table class="res" id="resTable">
+            <thead><tr><th>Run</th><th>Via aquaporin (net)</th><th>Via lipid (net)</th><th>Net water → sugar</th><th>Sugar crossed</th></tr></thead>
+            <tbody>
+              <tr><td>A · ON</td><td id="rA1">—</td><td id="rA2">—</td><td id="rA3">—</td><td id="rA4">—</td></tr>
+              <tr><td>B · OFF</td><td id="rB1">—</td><td id="rB2">—</td><td id="rB3">—</td><td id="rB4">—</td></tr>
+              <tr><td>C · ON + Hg</td><td id="rC1">—</td><td id="rC2">—</td><td id="rC3">—</td><td id="rC4">—</td></tr>
+            </tbody>
+          </table>
+          <div id="barChart" style="margin-top:12px"></div>
+        </div>
+        <div class="card">
+          <div class="kicker">Step 4 · Explain</div>
+          <p class="muted" style="margin:6px 0 0">Compare Run A with Run B. Which statement best explains the difference?</p>
+          <div class="choices" id="explChoices">
+            <button class="choice" data-e="1" disabled>Aquaporins let water cross quickly. Water moves down its concentration gradient, so a large net flow appears. The lipid bilayer alone allows only slow leakage.</button>
+            <button class="choice" data-e="2" disabled>Aquaporins pump water against its gradient using ATP, so the flow is larger.</button>
+            <button class="choice" data-e="3" disabled>The sugar passes through the aquaporin, pulling water along with it.</button>
+          </div>
+          <div class="fb" id="explFb"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ TAB 4: EXPLAIN ============ -->
+  <section class="pane" id="pane-explain">
+    <div class="grid2">
+      <div class="card">
+        <div class="kicker">Claim · Evidence · Reasoning</div>
+        <div class="big">Explain the net water movement in the sugar cell.</div>
+        <p class="body" style="margin:0 0 12px">Scenario: sugar is dissolved inside the cell, and aquaporins are open. Describe where water goes and whether the sugar moves. Use your own words. The rubric checks whether your CER contains the key ideas.</p>
+        <div class="cer">
+          <div>
+            <label>Claim <small>(what happens to water?)</small></label>
+            <textarea id="cerClaim" placeholder="Water moves toward the sugar inside the cell..."></textarea>
+          </div>
+          <div>
+            <label>Evidence <small>(what did you observe? give numbers)</small></label>
+            <textarea id="cerEv" placeholder="In Run A, about __ more molecules crossed toward the sugar side than away from it..."></textarea>
+          </div>
+          <div>
+            <label>Reasoning <small>(why does it happen? science principle)</small></label>
+            <textarea id="cerRea" placeholder="Water moves down its concentration gradient through aquaporins, which let it pass single file, while the sugar cannot cross..."></textarea>
+          </div>
+          <div class="row" style="margin-top:0">
+            <button class="btn" id="cerCheck">Check my CER</button>
+            <button class="btn ghost" id="cerCopy">Copy my answer</button>
+          </div>
+        </div>
+        <div class="rubric" id="rubric"></div>
+      </div>
+
+      <div class="card">
+        <div class="kicker">Quick check</div>
+        <div class="big">Test your understanding.</div>
+        <div class="quiz" id="quiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <b>Aquaporin Lab.</b> Built for honors and AP Biology. The model is a simplified, teaching-scale simulation of passive water movement: water crosses the lipid bilayer slowly, aquaporins add fast single-file passage, and dissolved solutes cannot cross. Each sugar carries six hydration waters in an octahedral arrangement, which is a simplified number; real hydration shells vary and are more dynamic. Real channel counts, rates, and structures are approximate. Progress is saved in this browser only.
+  </footer>
+</div>
+
+<!-- badges modal -->
+<div class="modal" id="badgeModal" role="dialog" aria-modal="true" aria-labelledby="badgeTitle">
+  <div class="box">
+    <div class="kicker">Your collection</div>
+    <h2 id="badgeTitle">Badges</h2>
+    <p class="muted">Earn them by completing missions, predictions, and checks.</p>
+    <div class="badges" id="badgeGrid"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="closeBadges">Close</button></div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<canvas id="confetti"></canvas>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------- helpers ---------- */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const gauss = () => { let u = 0, v = 0; while (u === 0) u = Math.random(); while (v === 0) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+/* ---------- world constants (units ~ nm-scale, exaggerated for clarity) ---------- */
+const BOX = 4.2;        // half-width of the cell in x and z
+const YT = 5.6;         // top/bottom wall height
+const SUGAR_R = 1.05;   // sugar + hydration-shell exclusion radius
+const SH_R = 0.82;      // distance from sugar center to each bound water oxygen
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
+let shells = [];        // bound (hydration) waters: {sugar, dir, q, ph}
+const HB = 1.25;        // lipid head plane (membrane half-thickness)
+const TT = 1.7;         // membrane entry threshold for particle centers
+const PORE_R = 0.7;     // aquaporin passage radius
+const PORE_SPEED = 3.0; // single-file speed through pore
+const LEAK_SPEED = 0.9; // slow lipid-bilayer crossing speed
+const P_LEAK = 0.01;    // chance an impact on the bilayer lets a water slip through
+const PORE_POS = [[-2.6, -2.0], [0, -2.0], [2.6, -2.0], [-2.6, 2.0], [0, 2.0], [2.6, 2.0]];
+const PORES = PORE_POS.map(([x, z], i) => ({ i, x, z, busy: null, flash: 0 }));
+const MAX_W = 200, MAX_S = 30;
+
+/* ---------- persistent state ---------- */
+const SAVE_KEY = 'aquaporinLab.v1';
+let save = { badges: [], myth: false };
+try { save = Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) {}
+const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+
+const BADGES = [
+  { id: 'first-slip',  name: 'First Slip',          icon: '💧', how: 'Watch a water molecule pass through an aquaporin.' },
+  { id: 'single-file', name: 'Single-File Witness', icon: '➰', how: 'See five molecules cross through the pores.' },
+  { id: 'gatekeeper',  name: 'Gatekeeper',          icon: '🛑', how: 'Block the pores with mercury.' },
+  { id: 'osmosis',     name: 'Osmosis Witness',     icon: '🧪', how: 'Watch net water flow toward the sugar.' },
+  { id: 'predictor',   name: 'Good Predictor',      icon: '🎯', how: 'Predict Run A and let the data confirm it.' },
+  { id: 'myth',        name: 'Myth Buster',         icon: '🔍', how: 'Get all four myth-or-fact checks right.' },
+  { id: 'cer',         name: 'CER Pro',             icon: '📝', how: 'Pass all three parts of the CER rubric.' },
+];
+
+/* ---------- simulation state ---------- */
+const state = { aqp: true, hg: false, sugar: 'none', paused: false, speed: 1 };
+const counts = { aqp: { tb: 0, bt: 0 }, lip: { tb: 0, bt: 0 }, queue: 0, sugarCross: 0 };
+let simT = 0, sugarSetAt = 0, offTime = 0;
+const particles = [];
+let nextId = 0;
+
+function resetCounts() {
+  counts.aqp.tb = counts.aqp.bt = counts.lip.tb = counts.lip.bt = 0;
+  counts.queue = 0; counts.sugarCross = 0;
+}
+
+function makeParticle(kind, side) {
+  const r = kind === 0 ? 0.42 : SUGAR_R;
+  const tt = TT + (r - 0.42); // membrane entry threshold for this particle's center
+  let x, y, z, tries = 0, ok = false;
+  do {
+    x = rnd(-BOX + r, BOX - r); z = rnd(-BOX + r, BOX - r);
+    y = side > 0 ? rnd(tt + 0.05, YT - r) : rnd(-YT + r, -tt - 0.05);
+    ok = particles.every(q => (q.x - x) ** 2 + (q.y - y) ** 2 + (q.z - z) ** 2 > (q.r + r) ** 2);
+    tries++;
+  } while (!ok && tries < 200);
+  const v = kind === 0 ? 1.2 : 0.7;
+  const p = {
+    id: nextId++, kind, r, tt, x, y, z,
+    vx: gauss() * v, vy: gauss() * v, vz: gauss() * v,
+    side, transit: 0, pore: -1, entry: 0, dir: 0,
+    q: new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(0, 6.28), rnd(0, 6.28), rnd(0, 6.28))),
+    w: new THREE.Vector3(gauss(), gauss(), gauss()).multiplyScalar(1.6),
+  };
+  particles.push(p);
+  return p;
+}
+
+/* hydration shell: each sugar's -OH groups hydrogen-bond six water molecules
+   in an octahedral arrangement. Each water's H points at the sugar, its O faces out. */
+const OCT = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+function makeShellFor(sugarP) {
+  const rot = new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(0, 6.28), rnd(0, 6.28), rnd(0, 6.28)));
+  return OCT.map(([x, y, z]) => {
+    const dir = new THREE.Vector3(x, y, z).applyQuaternion(rot);
+    return { sugar: sugarP, dir, q: new THREE.Quaternion().setFromUnitVectors(Y_AXIS, dir.clone().negate()), ph: rnd(0, 6.28) };
+  });
+}
+
+function setupScene(sugar) {
+  particles.length = 0;
+  PORES.forEach(p => { p.busy = null; p.flash = 0; });
+  state.sugar = sugar;
+  const nTop = sugar === 'outside' ? 32 : sugar === 'inside' ? 70 : 50;
+  const nBot = sugar === 'outside' ? 70 : sugar === 'inside' ? 32 : 50;
+  for (let i = 0; i < nTop; i++) makeParticle(0, 1);
+  for (let i = 0; i < nBot; i++) makeParticle(0, -1);
+  shells = [];
+  if (sugar !== 'none') {
+    const s = sugar === 'inside' ? -1 : 1;
+    for (let i = 0; i < 8; i++) {
+      const sp = makeParticle(1, s);
+      shells.push(...makeShellFor(sp));
+    }
+  }
+  resetCounts();
+  sugarSetAt = simT;
+}
+
+function poreIndex(x, z) {
+  for (let i = 0; i < PORES.length; i++) {
+    const dx = x - PORES[i].x, dz = z - PORES[i].z;
+    if (dx * dx + dz * dz < PORE_R * PORE_R) return i;
+  }
+  return -1;
+}
+
+/* a particle has hit the membrane plane from its own side */
+function attempt(p) {
+  const s = p.side;
+  if (p.kind === 0 && state.aqp) {
+    const pi = poreIndex(p.x, p.z);
+    if (pi >= 0 && !state.hg) {
+      const pore = PORES[pi];
+      if (!pore.busy) {
+        pore.busy = p; p.transit = 1; p.pore = pi; p.entry = s; p.dir = -s; p.y = s * TT;
+        return;
+      }
+      counts.queue++; // single-file block: the pore is already occupied
+    }
+  }
+  if (p.kind === 0 && Math.random() < P_LEAK) {
+    p.transit = 2; p.pore = -1; p.entry = s; p.dir = -s; p.y = s * TT;
+    return;
+  }
+  p.y = s * p.tt; p.vy = Math.abs(p.vy) * s; // bounce back
+}
+
+function advanceTransit(p, dt) {
+  const spd = p.transit === 1 ? PORE_SPEED : LEAK_SPEED;
+  p.y += p.dir * spd * dt;
+  if (p.transit === 1) {
+    const pc = PORES[p.pore];
+    const k = Math.min(1, dt * 10);
+    p.x += (pc.x - p.x) * k; p.z += (pc.z - p.z) * k;
+  }
+  if (p.y * p.entry <= -TT) {
+    const to = -p.entry;
+    const key = p.entry > 0 ? 'tb' : 'bt';
+    if (p.transit === 1) { counts.aqp[key]++; PORES[p.pore].busy = null; PORES[p.pore].flash = 1; }
+    else counts.lip[key]++;
+    p.transit = 0; p.side = to; p.y = to * TT;
+    p.vy = to * (0.8 + Math.random() * 0.6);
+  }
+}
+
+const dq = new THREE.Quaternion();
+function step(dt) {
+  for (const p of particles) {
+    if (p.transit) { advanceTransit(p, dt); continue; }
+    const k = p.kind === 0 ? 0.8 : 0.3;
+    p.vx += gauss() * k * dt; p.vy += gauss() * k * dt; p.vz += gauss() * k * dt;
+    const sp = Math.hypot(p.vx, p.vy, p.vz) || 1e-6;
+    const lo = p.kind === 0 ? 0.6 : 0.3, hi = p.kind === 0 ? 2.2 : 1.1;
+    const tgt = Math.min(hi, Math.max(lo, sp)), f = tgt / sp;
+    p.vx *= f; p.vy *= f; p.vz *= f;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    const lim = BOX - p.r;
+    if (p.x > lim) { p.x = lim; p.vx = -Math.abs(p.vx); } else if (p.x < -lim) { p.x = -lim; p.vx = Math.abs(p.vx); }
+    if (p.z > lim) { p.z = lim; p.vz = -Math.abs(p.vz); } else if (p.z < -lim) { p.z = -lim; p.vz = Math.abs(p.vz); }
+    const yl = YT - p.r;
+    if (p.side > 0 && p.y > yl) { p.y = yl; p.vy = -Math.abs(p.vy); }
+    if (p.side < 0 && p.y < -yl) { p.y = -yl; p.vy = Math.abs(p.vy); }
+    if (p.y * p.side < p.tt) {
+      if (p.vy * p.side < 0) attempt(p);
+      else p.y = p.side * p.tt;
+    }
+    const ang = p.w.length() * dt;
+    if (ang > 0) { dq.setFromAxisAngle(p.w.clone().normalize(), ang); p.q.multiply(dq); }
+  }
+  collide();
+}
+
+function collide() {
+  const n = particles.length;
+  for (let i = 0; i < n; i++) {
+    const a = particles[i];
+    if (a.transit) continue;
+    for (let j = i + 1; j < n; j++) {
+      const b = particles[j];
+      if (b.transit) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+      const d2 = dx * dx + dy * dy + dz * dz;
+      const rr = a.r + b.r;
+      if (d2 < rr * rr && d2 > 1e-8) {
+        const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, nz = dz / d;
+        const ov = (rr - d) / 2;
+        a.x -= nx * ov; a.y -= ny * ov; a.z -= nz * ov;
+        b.x += nx * ov; b.y += ny * ov; b.z += nz * ov;
+        const va = a.vx * nx + a.vy * ny + a.vz * nz;
+        const vb = b.vx * nx + b.vy * ny + b.vz * nz;
+        const dv = vb - va;
+        a.vx += dv * nx; a.vy += dv * ny; a.vz += dv * nz;
+        b.vx -= dv * nx; b.vy -= dv * ny; b.vz -= dv * nz;
+      }
+    }
+  }
+}
+
+/* ---------- three.js scene ---------- */
+const stageWrap = $('#stageWrap');
+const stageEl = $('#stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+stageEl.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+camera.position.set(0, 5.6, 14.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 0, 0);
+controls.minDistance = 7;
+controls.maxDistance = 24;
+controls.maxPolarAngle = Math.PI * 0.9;
+
+scene.add(new THREE.HemisphereLight(0xd6f3ff, 0x1b1030, 0.95));
+const key = new THREE.DirectionalLight(0xffffff, 1.15);
+key.position.set(4, 9, 7);
+scene.add(key);
+const rim = new THREE.PointLight(0x2dd4bf, 1.4, 40);
+rim.position.set(-7, 3, -5);
+scene.add(rim);
+const warm = new THREE.PointLight(0xfbbf24, 0.9, 36);
+warm.position.set(6, -4, 6);
+scene.add(warm);
+
+// compartments (translucent fills with edges)
+function compartment(yMid, color, opacity) {
+  const h = YT - TT;
+  const geo = new THREE.BoxGeometry(BOX * 2, h, BOX * 2);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }));
+  mesh.position.y = yMid;
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.35 }));
+  edges.position.y = yMid;
+  scene.add(mesh, edges);
+}
+compartment((YT + TT) / 2, 0x38bdf8, 0.055);   // outside (extracellular)
+compartment(-(YT + TT) / 2, 0xfbbf24, 0.05);   // inside (cytoplasm)
+
+// lipid bilayer: heads + tails, leaving holes for aquaporins
+const LIP_STEP = 0.5;
+const lipidXZ = [];
+for (let x = -4.5; x <= 4.51; x += LIP_STEP) for (let z = -4.5; z <= 4.51; z += LIP_STEP) {
+  const nearPore = PORES.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < 1.35 * 1.35);
+  if (!nearPore) lipidXZ.push([x, z]);
+}
+const headGeo = new THREE.SphereGeometry(0.2, 12, 10);
+const tailGeo = new THREE.CylinderGeometry(0.075, 0.075, HB * 0.9, 8);
+const headMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.45, metalness: 0.05 });
+const tailMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.6 });
+const heads = new THREE.InstancedMesh(headGeo, headMat, lipidXZ.length * 2);
+const tails = new THREE.InstancedMesh(tailGeo, tailMat, lipidXZ.length * 2);
+{
+  const m = new THREE.Matrix4();
+  let i = 0;
+  for (const [x, z] of lipidXZ) {
+    for (const s of [1, -1]) {
+      m.makeTranslation(x, s * HB, z); heads.setMatrixAt(i, m);
+      m.makeTranslation(x, s * HB * 0.5, z); tails.setMatrixAt(i, m);
+      i++;
+    }
+  }
+  heads.instanceMatrix.needsUpdate = true;
+  tails.instanceMatrix.needsUpdate = true;
+}
+scene.add(heads, tails);
+
+// aquaporins: six tilted transmembrane helices per monomer around a pore
+const aqpMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, roughness: 0.35, metalness: 0.1, emissive: 0x0b3b36, emissiveIntensity: 0.6 });
+const capMat = new THREE.MeshStandardMaterial({ color: 0x67e8f9, roughness: 0.3, emissive: 0x073b44, emissiveIntensity: 0.5 });
+const coreMat = new THREE.MeshBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+const rodLen = HB * 2 + 0.5;
+const rodGeo = new THREE.CylinderGeometry(0.16, 0.16, rodLen, 14);
+const capGeo = new THREE.SphereGeometry(0.2, 14, 10);
+const coreGeo = new THREE.CylinderGeometry(PORE_R, PORE_R, TT * 2, 32, 1, true);
+const up = new THREE.Vector3(0, 1, 0);
+const aqpGroups = [];
+for (const pore of PORES) {
+  const g = new THREE.Group();
+  g.position.set(pore.x, 0, pore.z);
+  const rods = [];
+  for (let k = 0; k < 6; k++) {
+    const ang = (k / 6) * Math.PI * 2 + 0.2;
+    const tilt = 0.22;
+    const dir = new THREE.Vector3(Math.sin(tilt) * Math.cos(ang), Math.cos(tilt), Math.sin(tilt) * Math.sin(ang)).normalize();
+    const rodMesh = new THREE.Mesh(rodGeo, aqpMat);
+    const base = new THREE.Vector3(Math.cos(ang) * 1.0, 0, Math.sin(ang) * 1.0);
+    rodMesh.position.copy(base);
+    rodMesh.quaternion.setFromUnitVectors(up, dir);
+    g.add(rodMesh);
+    rods.push(rodMesh);
+    const c1 = new THREE.Mesh(capGeo, capMat); c1.position.copy(base).addScaledVector(dir, rodLen / 2); g.add(c1);
+    const c2 = new THREE.Mesh(capGeo, capMat); c2.position.copy(base).addScaledVector(dir, -rodLen / 2); g.add(c2);
+  }
+  const core = new THREE.Mesh(coreGeo, coreMat.clone());
+  g.add(core);
+  pore.group = g; pore.rods = rods; pore.core = core;
+  scene.add(g);
+  aqpGroups.push(g);
+}
+
+// water (space-filling): oxygen sphere + two hydrogen spheres, real bond geometry (scaled)
+const oxyGeo = new THREE.SphereGeometry(0.22, 22, 16);
+const hyGeo = new THREE.SphereGeometry(0.14, 16, 12);
+const oxyMat = new THREE.MeshStandardMaterial({ color: 0xff5d6c, roughness: 0.32, metalness: 0.02 });
+const hyMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.3, metalness: 0.02 });
+const sugarMat = new THREE.MeshStandardMaterial({ color: 0xc084fc, roughness: 0.4, emissive: 0x2e1065, emissiveIntensity: 0.5 });
+const sugarGeo = new THREE.SphereGeometry(0.42, 22, 16);
+const oxyMesh = new THREE.InstancedMesh(oxyGeo, oxyMat, MAX_W);
+const hyMesh = new THREE.InstancedMesh(hyGeo, hyMat, MAX_W * 2);
+const sugarMesh = new THREE.InstancedMesh(sugarGeo, sugarMat, MAX_S);
+scene.add(oxyMesh, hyMesh, sugarMesh);
+const H1 = new THREE.Vector3(0.25, 0.195, 0), H2 = new THREE.Vector3(-0.25, 0.195, 0);
+const m4 = new THREE.Matrix4(), IDQ = new THREE.Quaternion(), ONE = new THREE.Vector3(1, 1, 1);
+const vPos = new THREE.Vector3(), vH = new THREE.Vector3();
+
+// hydrogen-bond lines from each bound water's H to the sugar surface
+const HB_MAX = 6 * 8;
+const hbPos = new Float32Array(HB_MAX * 2 * 3);
+const hbGeo = new THREE.BufferGeometry();
+hbGeo.setAttribute('position', new THREE.BufferAttribute(hbPos, 3));
+const hbLines = new THREE.LineSegments(hbGeo, new THREE.LineBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.6 }));
+hbLines.frustumCulled = false;
+scene.add(hbLines);
+const vSugarSurf = new THREE.Vector3(), vHB = new THREE.Vector3();
+
+function render() {
+  let w = 0, h = 0, s = 0;
+  for (const p of particles) {
+    vPos.set(p.x, p.y, p.z);
+    if (p.kind === 0) {
+      m4.compose(vPos, p.q, ONE);
+      oxyMesh.setMatrixAt(w, m4);
+      vH.copy(H1).applyQuaternion(p.q).add(vPos);
+      m4.compose(vH, IDQ, ONE); hyMesh.setMatrixAt(h++, m4);
+      vH.copy(H2).applyQuaternion(p.q).add(vPos);
+      m4.compose(vH, IDQ, ONE); hyMesh.setMatrixAt(h++, m4);
+      w++;
+    } else {
+      m4.compose(vPos, p.q, ONE);
+      sugarMesh.setMatrixAt(s++, m4);
+    }
+  }
+  // bound hydration waters: rigid octahedral shell with a gentle thermal wobble
+  let li = 0;
+  for (const sh of shells) {
+    const c = sh.sugar;
+    const k = SH_R + 0.035 * Math.sin(simT * 2.1 + sh.ph);
+    vPos.set(c.x + sh.dir.x * k, c.y + sh.dir.y * k, c.z + sh.dir.z * k);
+    m4.compose(vPos, sh.q, ONE);
+    oxyMesh.setMatrixAt(w++, m4);
+    vH.copy(H1).applyQuaternion(sh.q).add(vPos);
+    m4.compose(vH, IDQ, ONE); hyMesh.setMatrixAt(h++, m4);
+    vHB.copy(vH);
+    vH.copy(H2).applyQuaternion(sh.q).add(vPos);
+    m4.compose(vH, IDQ, ONE); hyMesh.setMatrixAt(h++, m4);
+    // H-bond: from the water's H nearest the sugar to the sugar's surface
+    vSugarSurf.set(c.x + sh.dir.x * 0.42, c.y + sh.dir.y * 0.42, c.z + sh.dir.z * 0.42);
+    hbPos.set([vHB.x, vHB.y, vHB.z, vSugarSurf.x, vSugarSurf.y, vSugarSurf.z], li * 6);
+    li++;
+  }
+  hbGeo.setDrawRange(0, li * 2);
+  hbGeo.attributes.position.needsUpdate = true;
+  oxyMesh.count = w; hyMesh.count = h; sugarMesh.count = s;
+  oxyMesh.instanceMatrix.needsUpdate = true;
+  hyMesh.instanceMatrix.needsUpdate = true;
+  sugarMesh.instanceMatrix.needsUpdate = true;
+}
+
+// pore visuals by state
+const COL_ON = new THREE.Color(0x2dd4bf), COL_OFF = new THREE.Color(0x64748b), COL_HG = new THREE.Color(0xfb7185);
+function applyPoreVisuals(t) {
+  const col = !state.aqp ? COL_OFF : state.hg ? COL_HG : COL_ON;
+  aqpMat.color.copy(col); aqpMat.emissive.copy(col).multiplyScalar(0.25);
+  capMat.color.copy(col).lerp(new THREE.Color(0xffffff), 0.25);
+  for (const p of PORES) {
+    p.core.material.color.copy(col);
+    const base = state.aqp && !state.hg ? 0.1 : 0.04;
+    p.core.material.opacity = base + p.flash * 0.45;
+    p.flash = Math.max(0, p.flash - t * 2.2);
+  }
+}
+
+// HTML labels projected into the scene
+const lblOut = document.createElement('div'); lblOut.className = 'lbl out'; lblOut.textContent = 'Outside the cell';
+const lblIn = document.createElement('div'); lblIn.className = 'lbl in'; lblIn.textContent = 'Inside (cytoplasm)';
+const lblMem = document.createElement('div'); lblMem.className = 'lbl mem'; lblMem.textContent = 'Lipid bilayer';
+const lblAqp = document.createElement('div'); lblAqp.className = 'lbl aqp'; lblAqp.textContent = 'Aquaporin';
+[lblOut, lblIn, lblMem, lblAqp].forEach(el => stageWrap.appendChild(el));
+const LABEL_POS = {
+  out: [-3.6, 3.3, 3.2], in: [-3.6, -3.3, 3.2], mem: [4.7, 0, 1.2], aqp: [PORES[5].x + 1.2, 1.9, PORES[5].z + 0.6],
+};
+const tmpV = new THREE.Vector3();
+function placeLabels() {
+  const w = stageEl.clientWidth, h = stageEl.clientHeight;
+  const put = (el, p) => {
+    tmpV.set(...p).project(camera);
+    const x = (tmpV.x * 0.5 + 0.5) * w, y = (-tmpV.y * 0.5 + 0.5) * h;
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    el.style.display = (tmpV.z < 1 && x > -20 && x < w + 20) ? 'block' : 'none';
+  };
+  put(lblOut, LABEL_POS.out); put(lblIn, LABEL_POS.in); put(lblMem, LABEL_POS.mem); put(lblAqp, LABEL_POS.aqp);
+}
+
+/* ---------- stage sizing + moving between tabs ---------- */
+const ro = new ResizeObserver(() => {
+  const w = Math.max(1, stageEl.clientWidth), h = Math.max(1, stageEl.clientHeight);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+});
+ro.observe(stageEl);
+
+function moveStage(slotId) {
+  const slot = document.getElementById(slotId);
+  if (stageWrap.parentElement !== slot) slot.appendChild(stageWrap);
+}
+
+/* ---------- live stats, missions, narration ---------- */
+const $stOut = $('#stOut'), $stIn = $('#stIn'), $stAqp = $('#stAqp'), $stLip = $('#stLip'), $stNet = $('#stNet'), $stSugar = $('#stSugar'), $stBound = $('#stBound');
+const narrEl = $('#narr');
+const aqpTotal = () => counts.aqp.tb + counts.aqp.bt;
+const lipTotal = () => counts.lip.tb + counts.lip.bt;
+function netToward(tb, bt) { return state.sugar === 'outside' ? bt - tb : tb - bt; }
+const netAll = () => netToward(counts.aqp.tb + counts.lip.tb, counts.aqp.bt + counts.lip.bt);
+const netAqp = () => netToward(counts.aqp.tb, counts.aqp.bt);
+const netLip = () => netToward(counts.lip.tb, counts.lip.bt);
+
+const MISSIONS = [
+  { id: 'm1', text: 'Watch one water molecule slip through an aquaporin', ok: () => aqpTotal() >= 1, badge: 'first-slip' },
+  { id: 'm2', text: 'See single-file flow: five molecules pass through the pores', ok: () => aqpTotal() >= 5, badge: 'single-file' },
+  { id: 'm3', text: 'Turn aquaporins OFF for 10 seconds and compare the crossings', ok: () => offTime >= 10 },
+  { id: 'm4', text: 'Block the pores with mercury (HgCl₂)', ok: () => state.aqp && state.hg, badge: 'gatekeeper' },
+  { id: 'm5', text: 'Put sugar inside and watch net water flow toward it', ok: () => state.sugar === 'inside' && netAll() >= 4, badge: 'osmosis' },
+  { id: 'm6', text: 'Prove sugar stays put: 20 seconds with sugar present', ok: () => state.sugar !== 'none' && simT - sugarSetAt >= 20 && counts.sugarCross === 0 },
+  { id: 'm7', text: 'Spot the hydration shells: water clings to each sugar', ok: () => state.sugar !== 'none' && simT - sugarSetAt >= 3 },
+];
+const $missions = $('#missions');
+MISSIONS.forEach(m => {
+  const li = document.createElement('li'); li.id = 'mi-' + m.id;
+  li.innerHTML = `<span class="dot"></span><span>${m.text}</span>`;
+  $missions.appendChild(li);
+  m.done = false; m.el = li;
+});
+
+function narrate() {
+  let t;
+  if (state.paused) t = 'Paused. Press Space or Play to keep the molecules moving.';
+  else if (state.aqp && state.hg) t = 'Mercury (HgCl₂) binds a cysteine in the pore and jams it. Only the slow lipid route is left, so crossings almost stop.';
+  else if (state.aqp) t = 'Aquaporins are open. Each channel lets water pass single file, one molecule at a time. The hydrophobic lipid tails still keep most water out of the bilayer.';
+  else t = 'Aquaporins are OFF. Water has to slip between the lipid tails, which is slow. Watch how few molecules cross.';
+  if (state.sugar !== 'none') t += ' Each sugar is wrapped in a hydration shell: its –OH groups hydrogen-bond six water molecules, which stay stuck to it. Those waters are not free to move, so less free water is available on the sugar side.';
+  if (state.sugar === 'inside') t += ' Sugar is trapped inside. It cannot cross, so water moves toward it to even out the water concentration.';
+  else if (state.sugar === 'outside') t += ' Sugar is trapped outside. Water moves toward it.';
+  narrEl.textContent = t;
+}
+
+let uiTimer = 0, missionTimer = 0;
+function updateHUD(dt) {
+  uiTimer -= dt;
+  if (uiTimer > 0) return;
+  uiTimer = 0.15;
+  let out = 0, inn = 0;
+  for (const p of particles) if (p.kind === 0 && !p.transit) { if (p.side > 0) out++; else inn++; }
+  $stOut.textContent = out; $stIn.textContent = inn;
+  $stAqp.textContent = aqpTotal(); $stLip.textContent = lipTotal();
+  const n = netAll();
+  $stNet.textContent = (n > 0 ? '+' : '') + n;
+  $stSugar.textContent = counts.sugarCross;
+  $stBound.textContent = shells.length;
+  const chipAqp = state.aqp ? (state.hg ? 'aquaporins: blocked (Hg)' : 'aquaporins: open') : 'aquaporins: off';
+  chipEl.textContent = chipAqp;
+  chipEl.className = 'chip ' + (state.aqp && !state.hg ? 'teal' : state.hg && state.aqp ? 'coral' : '');
+  sugChipEl.textContent = state.sugar === 'none' ? 'no sugar' : 'sugar ' + state.sugar;
+  sugChipEl.className = 'chip ' + (state.sugar === 'none' ? '' : 'amber');
+}
+const chipEl = document.createElement('div'); chipEl.className = 'chip teal';
+const sugChipEl = document.createElement('div'); sugChipEl.className = 'chip';
+const hudEl = document.createElement('div'); hudEl.className = 'hud';
+hudEl.append(chipEl, sugChipEl);
+stageWrap.appendChild(hudEl);
+const legendEl = document.createElement('div'); legendEl.className = 'legend';
+legendEl.innerHTML = '<span><i style="background:#ff5d6c"></i>O</span><span><i style="background:#f1f5f9"></i>H</span><span><i style="background:#c084fc"></i>Sugar</span><span><i style="background:#2dd4bf"></i>Aquaporin</span>';
+stageWrap.appendChild(legendEl);
+const hintEl = document.createElement('div'); hintEl.className = 'stage-hint';
+hintEl.textContent = 'Drag to orbit · scroll to zoom';
+stageWrap.appendChild(hintEl);
+
+/* ---------- badges, toasts, confetti ---------- */
+const $ringFg = $('#ringFg'), $ringTxt = $('#ringTxt');
+const RING_LEN = 2 * Math.PI * 21;
+function updateRing() {
+  const got = save.badges.length;
+  $ringFg.style.strokeDashoffset = RING_LEN * (1 - got / BADGES.length);
+  $ringTxt.textContent = got + '/' + BADGES.length;
+}
+function renderBadges() {
+  $('#badgeGrid').innerHTML = BADGES.map(b => {
+    const got = save.badges.includes(b.id);
+    return `<div class="badge ${got ? 'got' : ''}"><div class="ico">${b.icon}</div><h4>${b.name}</h4><p>${got ? 'Earned' : b.how}</p></div>`;
+  }).join('');
+}
+function toast(icon, title, sub) {
+  const el = document.createElement('div'); el.className = 'toast';
+  el.innerHTML = `<div class="t-ico">${icon}</div><div><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 450); }, 3600);
+}
+function award(id) {
+  if (save.badges.includes(id)) return;
+  const b = BADGES.find(x => x.id === id);
+  save.badges.push(id); persist(); updateRing(); renderBadges();
+  toast(b.icon, 'Badge earned: ' + b.name, b.how);
+  confetti(90);
+}
+
+const cf = $('#confetti'), cx = cf.getContext('2d');
+let confs = [], cfRunning = false;
+function sizeCf() {
+  cf.width = innerWidth * devicePixelRatio; cf.height = innerHeight * devicePixelRatio;
+  cf.style.width = innerWidth + 'px'; cf.style.height = innerHeight + 'px';
+  cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+}
+sizeCf(); addEventListener('resize', sizeCf);
+function confetti(n = 120) {
+  const colors = ['#2dd4bf', '#38bdf8', '#fbbf24', '#fb7185', '#a78bfa'];
+  for (let i = 0; i < n; i++) confs.push({ x: innerWidth / 2, y: innerHeight * 0.35, vx: rnd(-7, 7), vy: rnd(-10, -3), g: 0.22, s: rnd(4, 8), r: rnd(0, 6.28), vr: rnd(-0.2, 0.2), c: colors[i % 5], life: 0 });
+  if (!cfRunning) { cfRunning = true; requestAnimationFrame(cfTick); }
+}
+function cfTick() {
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  confs = confs.filter(c => c.life < 170);
+  for (const c of confs) {
+    c.vy += c.g; c.x += c.vx; c.y += c.vy; c.vx *= 0.99; c.r += c.vr; c.life++;
+    cx.save(); cx.translate(c.x, c.y); cx.rotate(c.r); cx.globalAlpha = 1 - c.life / 170;
+    cx.fillStyle = c.c; cx.fillRect(-c.s / 2, -c.s / 4, c.s, c.s / 2); cx.restore();
+  }
+  if (confs.length) requestAnimationFrame(cfTick); else { cfRunning = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+
+$('#openBadges').onclick = () => { renderBadges(); $('#badgeModal').classList.add('show'); };
+$('#closeBadges').onclick = () => $('#badgeModal').classList.remove('show');
+$('#badgeModal').addEventListener('click', e => { if (e.target.id === 'badgeModal') $('#badgeModal').classList.remove('show'); });
+$('#resetAll').onclick = () => {
+  save = { badges: [], myth: false }; persist(); updateRing(); renderBadges();
+  MISSIONS.forEach(m => { m.done = false; m.el.classList.remove('done'); });
+  mfAnswers = {}; renderMyth(); $('#mfScore').textContent = '0 of 4 correct';
+  toast('↺', 'Progress reset', 'Badges and missions are cleared.');
+};
+
+/* ---------- missions loop ---------- */
+function checkMissions() {
+  for (const m of MISSIONS) {
+    if (m.done) continue;
+    if (m.ok()) {
+      m.done = true; m.el.classList.add('done');
+      m.el.querySelector('.dot').textContent = '✓';
+      toast('✅', 'Mission complete', m.text);
+      if (m.badge) award(m.badge);
+    }
+  }
+}
+
+/* ---------- explore controls ---------- */
+const segAqp = $('#segAqp'), segSugar = $('#segSugar'), hgBtn = $('#hgBtn'), speedEl = $('#speed'), spdOut = $('#spdOut'), playBtn = $('#playBtn');
+function syncControls() {
+  segAqp.querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'on') === state.aqp));
+  segSugar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === state.sugar));
+  hgBtn.classList.toggle('on', state.hg);
+  hgBtn.disabled = !state.aqp;
+  hgBtn.style.opacity = state.aqp ? 1 : 0.45;
+  playBtn.textContent = state.paused ? 'Play' : 'Pause';
+}
+segAqp.onclick = e => { const b = e.target.closest('button'); if (!b) return; state.aqp = b.dataset.v === 'on'; if (!state.aqp) state.hg = false; syncControls(); narrate(); };
+segSugar.onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (experiment.active) return;
+  setupScene(b.dataset.v); syncControls(); narrate();
+};
+hgBtn.onclick = () => { if (!state.aqp) return; state.hg = !state.hg; syncControls(); narrate(); };
+speedEl.oninput = () => { state.speed = parseFloat(speedEl.value); spdOut.textContent = state.speed.toFixed(1) + '×'; };
+playBtn.onclick = () => { state.paused = !state.paused; syncControls(); narrate(); };
+$('#resetBtn').onclick = () => { if (experiment.active) return; state.aqp = true; state.hg = false; setupScene('none'); offTime = 0; syncControls(); narrate(); };
+addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); playBtn.click(); }
+  if (e.key === 'r' || e.key === 'R') $('#resetBtn').click();
+});
+
+/* ---------- predict-run-explain experiment ---------- */
+const experiment = { active: false, label: '', dur: 20, t: 0, cfg: null };
+const results = {};
+let prediction = null, explained = false;
+const $expBar = $('#expBar'), $expStatus = $('#expStatus');
+const predChoices = $$('#predChoices .choice');
+predChoices.forEach(btn => btn.onclick = () => {
+  if (prediction && $('#lockPred').disabled) return;
+  predChoices.forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  prediction = btn.dataset.p;
+  $('#lockPred').disabled = false;
+});
+$('#lockPred').onclick = () => {
+  if (!prediction) return;
+  predChoices.forEach(b => b.disabled = true);
+  $('#lockPred').disabled = true;
+  $('#predMsg').textContent = 'Prediction locked. Now run Run A to test it.';
+  $('#runA').disabled = false;
+};
+function startRun(label, cfg) {
+  if (experiment.active) return;
+  moveStage('slot-exp');
+  experiment.active = true; experiment.label = label; experiment.t = 0; experiment.cfg = cfg;
+  state.aqp = cfg.aqp; state.hg = cfg.hg; state.paused = false;
+  setupScene(cfg.sugar); syncControls(); narrate();
+  $expStatus.textContent = `Running ${label}… (20 simulated seconds)`;
+  $('#runA').disabled = $('#runB').disabled = $('#runC').disabled = true;
+}
+$('#runA').onclick = () => startRun('A', { aqp: true, hg: false, sugar: 'inside' });
+$('#runB').onclick = () => startRun('B', { aqp: false, hg: false, sugar: 'inside' });
+$('#runC').onclick = () => startRun('C', { aqp: true, hg: true, sugar: 'inside' });
+function updateExperiment(dt) {
+  if (!experiment.active) return;
+  experiment.t += dt;
+  $expBar.style.width = Math.min(100, experiment.t / experiment.dur * 100) + '%';
+  if (experiment.t >= experiment.dur) finishRun();
+}
+function finishRun() {
+  experiment.active = false;
+  const L = experiment.label;
+  results[L] = { aqp: netAqp(), lip: netLip(), net: netAll(), sugar: counts.sugarCross };
+  const r = results[L];
+  const f = v => (v > 0 ? '+' : '') + v;
+  $('#r' + L + '1').textContent = f(r.aqp);
+  $('#r' + L + '2').textContent = f(r.lip);
+  $('#r' + L + '3').textContent = f(r.net);
+  $('#r' + L + '4').textContent = r.sugar;
+  $expBar.style.width = '0%';
+  $expStatus.textContent = `Run ${L} finished. Net water toward the sugar: ${f(r.net)} molecules.`;
+  if (L === 'A') {
+    if (prediction === 'A' && r.net >= 2) {
+      $('#predMsg').innerHTML = '<span style="color:#bbf7d0">Your prediction matched the data.</span>';
+      award('predictor');
+    } else if (prediction !== 'A') {
+      $('#predMsg').innerHTML = '<span style="color:#fecdd3">The data show a net flow toward the sugar. Check your reasoning in Step 4.</span>';
+    }
+  }
+  if (results.A && results.B) {
+    $$('#explChoices .choice').forEach(b => b.disabled = false);
+  }
+  renderBars();
+  // re-enable runs in order: A anytime, B after A, C after B
+  $('#runA').disabled = false;
+  $('#runB').disabled = !results.A;
+  $('#runC').disabled = !results.B;
+}
+function renderBars() {
+  const keys = ['A', 'B', 'C'].filter(k => results[k]);
+  if (!keys.length) { $('#barChart').innerHTML = ''; return; }
+  const names = { A: 'A · ON', B: 'B · OFF', C: 'C · ON+Hg' };
+  const maxAbs = Math.max(4, ...keys.map(k => Math.abs(results[k].net)));
+  $('#barChart').innerHTML = '<div class="kicker" style="margin-bottom:6px">Net water moved toward the sugar</div>' + ['A', 'B', 'C'].map(k => {
+    if (!results[k]) return `<div class="barrow"><span class="nm">${names[k]}</span><div class="track"><div class="center-line"></div></div><span class="val">—</span></div>`;
+    const v = results[k].net;
+    const pct = Math.min(48, Math.abs(v) / maxAbs * 48);
+    const left = v >= 0 ? 50 : 50 - pct;
+    const color = k === 'A' ? 'linear-gradient(90deg,#2dd4bf,#38bdf8)' : k === 'B' ? 'linear-gradient(90deg,#94a3b8,#cbd5e1)' : 'linear-gradient(90deg,#fb7185,#f43f5e)';
+    return `<div class="barrow"><span class="nm">${names[k]}</span><div class="track"><div class="center-line"></div><div class="fill" style="left:${left}%;width:${pct}%;background:${color}"></div></div><span class="val">${(v > 0 ? '+' : '') + v}</span></div>`;
+  }).join('');
+}
+$$('#explChoices .choice').forEach(btn => btn.onclick = () => {
+  if (explained) return;
+  const e = btn.dataset.e;
+  const fb = $('#explFb');
+  $$('#explChoices .choice').forEach(b => b.disabled = true);
+  if (e === '1') {
+    btn.classList.add('right');
+    fb.className = 'fb show ok';
+    fb.textContent = 'Right. Aquaporins make the same concentration-driven, passive movement much faster. Without them, only the slow lipid route is available.';
+    explained = true;
+  } else {
+    btn.classList.add('wrong');
+    $$('#explChoices .choice')[0].classList.add('right');
+    fb.className = 'fb show no';
+    fb.textContent = e === '2'
+      ? 'Not quite. Aquaporins are passive channels. They use no ATP, and water moves down its gradient.'
+      : 'Not quite. Sugar cannot pass through aquaporins; that is why water is pulled toward it.';
+    explained = true;
+  }
+});
+
+/* ---------- myth or fact ---------- */
+const MYTHS = [
+  { s: 'Water can cross a membrane only through aquaporins.', ans: false, why: 'Water also slips through the lipid bilayer, but very slowly. Aquaporins make the crossing fast.' },
+  { s: 'Aquaporins use ATP to pump water against its gradient.', ans: false, why: 'Aquaporins are passive. Water moves down its concentration gradient, so no energy is spent.' },
+  { s: 'Sugar passes through aquaporins as easily as water does.', ans: false, why: 'The pore is too narrow for sugars and ions, so they are excluded.' },
+  { s: 'When only water can cross, water moves toward the side with more dissolved sugar.', ans: true, why: 'More sugar means less free water there, so water moves toward it to even out the water concentration.' },
+];
+let mfAnswers = {};
+function renderMyth() {
+  $('#mf').innerHTML = MYTHS.map((m, i) => {
+    const a = mfAnswers[i];
+    const fbCls = a === undefined ? '' : (a === m.ans ? 'ok' : 'no');
+    return `<div class="mf-item"><p>${m.s}</p>
+      <div class="mf-btns"><button data-i="${i}" data-a="1">Fact</button><button data-i="${i}" data-a="0">Myth</button></div>
+      <div class="fb ${a === undefined ? '' : 'show ' + fbCls}">${a === undefined ? '' : (a === m.ans ? '✔ Correct. ' : '✘ Not quite. ') + m.why}</div></div>`;
+  }).join('');
+  $$('#mf button').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    mfAnswers[i] = b.dataset.a === '1';
+    renderMyth();
+    const n = Object.keys(mfAnswers).length;
+    const right = Object.keys(mfAnswers).filter(k => mfAnswers[k] === MYTHS[k].ans).length;
+    $('#mfScore').textContent = `${right} of 4 correct` + (n < 4 ? ` · ${4 - n} to go` : '');
+    if (n === 4 && right === 4) award('myth');
+  });
+}
+renderMyth();
+
+/* ---------- CER builder ---------- */
+const RUBRIC = [
+  { name: 'Claim', test: t => /(toward|into|to the|moves? to)/i.test(t.claim) && /water/i.test(t.claim) && /(sugar|solute|inside|cytoplasm|bottom)/i.test(t.claim),
+    pass: 'Claim names the direction of water and where the sugar is.', fail: 'State the direction water moves (toward what?) and mention the sugar or the inside.' },
+  { name: 'Evidence', test: t => /\d/.test(t.evidence) || /(cross|transit|molecules|net|count)/i.test(t.evidence),
+    pass: 'Evidence points to measured crossings or numbers from the runs.', fail: 'Cite data: a number, net crossings, or counts from Run A or Run B.' },
+  { name: 'Reasoning', test: t => /(gradient|concentration|water potential|more solute|less water|solute)/i.test(t.reasoning) && /(aquaporin|channel|pore)/i.test(t.reasoning),
+    pass: 'Reasoning links the concentration gradient to the aquaporin channel.', fail: 'Explain why: a concentration (or gradient) principle, plus the role of aquaporins.' },
+];
+const MISCON = [
+  { re: /(atp|active transport|pump)/i, msg: 'Aquaporins are passive. No ATP is used.' },
+  { re: /sugar.{0,25}(cross|pass|move through|travel through)/i, msg: 'Sugar cannot pass through the aquaporin or the lipid bilayer.' },
+];
+function cerText() { return { claim: $('#cerClaim').value, evidence: $('#cerEv').value, reasoning: $('#cerRea').value }; }
+$('#cerCheck').onclick = () => {
+  const t = cerText();
+  const box = $('#rubric');
+  const fullText = `${t.claim} ${t.evidence} ${t.reasoning}`;
+  const rows = RUBRIC.map(r => {
+    const pass = r.test(t) && (t[r.name.toLowerCase()] || '').trim().length > 8;
+    return `<div class="rub ${pass ? 'pass' : 'fail'}"><div class="m">${pass ? '✓' : '!'}</div><div><b>${r.name}:</b> ${pass ? r.pass : r.fail}</div></div>`;
+  });
+  MISCON.forEach(mc => { if (mc.re.test(fullText)) rows.push(`<div class="rub warn"><div class="m">?</div><div><b>Check the idea:</b> ${mc.msg}</div></div>`); });
+  const allPass = RUBRIC.every(r => r.test(t) && (t[r.name.toLowerCase()] || '').trim().length > 8);
+  box.innerHTML = rows.join('') + (allPass && !MISCON.some(mc => mc.re.test(fullText)) ? '<div class="rub pass"><div class="m">★</div><div><b>Complete CER.</b> Nice work. Copy it into your notes.</div></div>' : '');
+  if (allPass && !MISCON.some(mc => mc.re.test(fullText))) { award('cer'); }
+};
+$('#cerCopy').onclick = async () => {
+  const t = cerText();
+  const text = `CLAIM: ${t.claim}\nEVIDENCE: ${t.evidence}\nREASONING: ${t.reasoning}`;
+  try { await navigator.clipboard.writeText(text); toast('📋', 'Copied', 'Your CER is on the clipboard.'); }
+  catch (e) { toast('⚠️', 'Copy blocked', 'Select the text and copy it manually.'); }
+};
+
+/* ---------- quick quiz ---------- */
+const QUIZ = [
+  { q: 'Which feature of the aquaporin pore lets water through while keeping out ions and protons?', opts: ['It uses ATP to pull water through', 'A narrow, selective pore that passes water single file and excludes ions and protons', 'Its walls are coated with lipid tails'], a: 1, why: 'The pore is narrow and lined with specific residues, so water passes single file and charged particles are excluded.' },
+  { q: 'Mercury (HgCl₂) is added to open aquaporins. What happens to the net water flow?', opts: ['It speeds up', 'It stops completely', 'It drops to the slow rate of lipid-bilayer leakage'], a: 2, why: 'Mercury jams the pores, so water can only slip through the lipid bilayer, which is much slower.' },
+  { q: 'Why does water move into a cell that has sugar dissolved inside it?', opts: ['The sugar pulls water in with energy', 'Water moves toward the side with lower water concentration (more solute), and the sugar cannot leave', 'The membrane pumps water into the cell'], a: 1, why: 'Water moves down its concentration gradient. The sugar stays put, so the side with more solute ends up with the net water flow.' },
+];
+const quizEl = $('#quiz');
+quizEl.innerHTML = QUIZ.map((q, i) => `<div class="q"><p>${i + 1}. ${q.q}</p>${q.opts.map((o, j) => `<button class="choice" data-q="${i}" data-j="${j}">${o}</button>`).join('')}<div class="fb" id="qfb${i}"></div></div>`).join('');
+quizEl.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+  const qi = +b.dataset.q, j = +b.dataset.j, q = QUIZ[qi];
+  const parent = b.parentElement;
+  parent.querySelectorAll('.choice').forEach(x => { x.disabled = true; });
+  b.classList.add(j === q.a ? 'right' : 'wrong');
+  if (j !== q.a) parent.querySelectorAll('.choice')[q.a].classList.add('right');
+  const fb = $('#qfb' + qi);
+  fb.className = 'fb show ' + (j === q.a ? 'ok' : 'no');
+  fb.textContent = (j === q.a ? '✔ ' : '✘ ') + q.why;
+});
+
+/* ---------- tabs ---------- */
+$$('.tab').forEach(t => t.onclick = () => {
+  $$('.tab').forEach(x => x.classList.toggle('active', x === t));
+  $$('.pane').forEach(p => p.classList.remove('active'));
+  const id = t.dataset.tab;
+  $('#pane-' + id).classList.add('active');
+  if (id === 'explore') moveStage('slot-explore');
+  if (id === 'experiment') moveStage('slot-exp');
+});
+
+/* ---------- animation loop ---------- */
+let last = performance.now();
+let narrTimer = 0, missionTick = 0;
+function frame(now) {
+  const raw = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const simDt = state.paused ? 0 : raw * state.speed;
+  if (simDt > 0) {
+    step(simDt / 2); step(simDt / 2);
+    simT += simDt;
+    if (!state.aqp) offTime += simDt;
+    updateExperiment(simDt);
+  }
+  applyPoreVisuals(raw);
+  render();
+  controls.update();
+  renderer.render(scene, camera);
+  placeLabels();
+  updateHUD(raw);
+  narrTimer -= raw;
+  if (narrTimer <= 0) { narrTimer = 0.5; narrate(); }
+  missionTick -= raw;
+  if (missionTick <= 0) { missionTick = 0.25; checkMissions(); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- decorative bubbles ---------- */
+const bub = $('#bubbles');
+for (let i = 0; i < 12; i++) {
+  const b = document.createElement('div'); b.className = 'bubble';
+  const s = rnd(10, 36);
+  Object.assign(b.style, { width: s + 'px', height: s + 'px', left: rnd(0, 100) + 'vw', animationDuration: rnd(18, 34) + 's', animationDelay: -rnd(0, 30) + 's' });
+  bub.appendChild(b);
+}
+
+/* ---------- boot ---------- */
+setupScene('none');
+syncControls();
+narrate();
+updateRing();
+renderBadges();
+// restore previously earned mission badges display only (missions re-check live)
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

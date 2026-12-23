@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water Potential Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06111f;--ink:#e8f1ff;--muted:#8fa6c4;--line:rgba(148,190,255,.14);--card:rgba(255,255,255,.035);
+  --pp:#22d3ee;--ps:#fbbf24;--psi:#a78bfa;--sol:#f472b6;--cell:#4ade80;--water:#38bdf8;--good:#34d399;--bad:#fb7185;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:
+    radial-gradient(1100px 600px at 0% -10%,rgba(14,116,184,.35),transparent 60%),
+    radial-gradient(900px 520px at 100% 0%,rgba(109,40,217,.28),transparent 55%),
+    radial-gradient(800px 500px at 50% 110%,rgba(8,145,178,.18),transparent 60%),
+    var(--bg);
+  color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
+sub{font-size:.7em}
+/* ---------- hero ---------- */
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.logo{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font:800 34px Sora,sans-serif;color:#fff;
+  background:linear-gradient(135deg,#0ea5e9,#8b5cf6);box-shadow:0 12px 30px -8px rgba(56,189,248,.6),inset 0 1px 0 rgba(255,255,255,.35);position:relative;overflow:hidden;flex:0 0 auto}
+.logo span{position:relative;z-index:2}
+.logo::before{content:"";position:absolute;left:-50%;width:200%;height:200%;top:58%;border-radius:42%;background:rgba(255,255,255,.18);animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font:800 clamp(26px,4vw,40px)/1.05 Sora,sans-serif;margin:0;letter-spacing:-.02em}
+h1 em{font-style:normal;background:linear-gradient(90deg,#7dd3fc,#a78bfa 60%,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:6px 0 0;font-size:15px}
+.flowsteps{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.fs{font:600 12px Inter;color:#cfe3ff;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.fs b{color:#7dd3fc}
+.kit{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 16px}
+.chip{font:600 12.5px 'JetBrains Mono',monospace;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#cfe3ff;white-space:nowrap}
+.chip.k{color:#7dd3fc;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.08)}
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px;border:1px solid var(--line);border-radius:18px;background:rgba(3,10,20,.72);
+  position:sticky;top:6px;z-index:20;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);scrollbar-width:thin}
+.tab{flex:0 0 auto;border:0;cursor:pointer;color:var(--muted);background:transparent;padding:8px 13px 8px 8px;border-radius:12px;font:600 13.5px Inter,sans-serif;display:flex;gap:9px;align-items:center;transition:.2s}
+.tab .n{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.07);font:700 12px Sora,sans-serif;color:#cfe3ff;transition:.2s}
+.tab:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.tab.on{color:#fff;background:linear-gradient(135deg,rgba(14,165,233,.32),rgba(139,92,246,.32));box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.tab.on .n{background:linear-gradient(135deg,#0ea5e9,#8b5cf6);color:#fff}
+.tab.done .n{background:var(--good);color:#052e1f}
+/* ---------- cards ---------- */
+.panel{display:grid;gap:18px;margin-top:18px;animation:fadeUp .45s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 24px 60px -36px rgba(0,0,0,.9);min-width:0}
+.sec-h{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:700 17px Sora,sans-serif;flex-wrap:wrap}
+.sec-h .num{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font:800 14px Sora;color:#06111f}
+.n1{background:linear-gradient(135deg,#c4b5fd,#a78bfa)}.n2{background:linear-gradient(135deg,#7dd3fc,#38bdf8)}.n3{background:linear-gradient(135deg,#86efac,#34d399)}
+.sec-h .tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);padding:7px 12px;border-radius:10px;font:600 13px Inter,sans-serif;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.13)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#0ea5e9,#6366f1);border-color:transparent;color:#fff}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn:disabled{opacity:.35;cursor:default}
+.pulse{animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(99,102,241,.55)}70%{box-shadow:0 0 0 12px rgba(99,102,241,0)}100%{box-shadow:0 0 0 0 rgba(99,102,241,0)}}
+/* ---------- question ---------- */
+.qcard{position:relative;overflow:hidden}
+.qcard::after{content:"Ψ";position:absolute;right:-10px;top:-50px;font:800 220px Sora;color:rgba(167,139,250,.06);pointer-events:none}
+.qtop{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.qnum{font:800 13px Sora;padding:5px 10px;border-radius:9px;background:linear-gradient(135deg,#0ea5e9,#8b5cf6)}
+.badge{font:700 12px Sora;letter-spacing:.1em;text-transform:uppercase;color:#7dd3fc}
+.qtext{font:600 clamp(17px,2.2vw,21px)/1.5 Inter,sans-serif;margin:0 0 14px;color:#f3f8ff;max-width:900px;position:relative;z-index:1}
+.given{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.g{padding:6px 11px;border-radius:10px;font:600 13px 'JetBrains Mono',monospace;border:1px solid}
+.g.pp{color:var(--pp);border-color:rgba(34,211,238,.35);background:rgba(34,211,238,.08)}
+.g.ps{color:var(--ps);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
+.g.psi{color:var(--psi);border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.08)}
+.g.sol{color:var(--sol);border-color:rgba(244,114,182,.35);background:rgba(244,114,182,.08)}
+.g.cell{color:var(--cell);border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.08)}
+.g.k{color:#cbd5e1;border-color:rgba(203,213,225,.25);background:rgba(203,213,225,.05)}
+.g.find{color:#fff;border-style:dashed;border-color:rgba(255,255,255,.4)}
+.predict{margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(56,189,248,.06);border:1px dashed rgba(56,189,248,.32);position:relative;z-index:1}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 14px Sora;color:#bae6fd}
+.link{background:none;border:0;color:var(--muted);font:600 12.5px Inter;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:#fff}
+.pq{margin:6px 0 10px;color:#dbeafe}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:11px 13px;border-radius:12px;font:600 14px Inter;cursor:pointer;transition:.18s}
+.opt:hover{background:rgba(255,255,255,.09);transform:translateY(-1px)}
+.opt.right{border-color:var(--good);background:rgba(52,211,153,.14)}
+.opt.wrong{border-color:var(--bad);background:rgba(251,113,133,.12);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.fb{margin-top:10px;font-size:14px;min-height:0}
+.fb.ok{color:#a7f3d0}.fb.no{color:#fecdd3}
+.answer{margin-top:14px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(52,211,153,.13),rgba(56,189,248,.08));border:1px solid rgba(52,211,153,.35);display:none;position:relative;z-index:1}
+.answer.show{display:block;animation:fadeUp .4s ease}
+.answer .lbl{font:700 12px Sora;letter-spacing:.1em;text-transform:uppercase;color:#6ee7b7}
+.answer .big{font:800 22px Sora;margin:2px 0 4px}
+.answer .eqline{font:600 14px 'JetBrains Mono',monospace;color:#e2e8f0}
+.answer .idea{margin-top:8px;color:#cfe0f5;font-size:14px}
+/* ---------- work steps ---------- */
+.grid2{display:grid;grid-template-columns:1.05fr 1fr;gap:18px}
+@media(max-width:920px){.grid2{grid-template-columns:1fr}}
+.steps{display:grid;gap:7px;margin-bottom:12px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid transparent;transition:.35s;cursor:pointer}
+.step .k{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 12px Sora;background:rgba(255,255,255,.07);color:#94a3b8}
+.step .t{font:700 14px Sora;color:#64748b}
+.step .m,.step .d{display:none}
+.step.shown .t{color:#e2e8f0}
+.step.shown .k{background:rgba(167,139,250,.25);color:#ddd6fe}
+.step.shown .m,.step.shown .d{display:block}
+.step.cur{border-color:rgba(167,139,250,.55);background:rgba(167,139,250,.09);box-shadow:0 0 0 4px rgba(167,139,250,.06)}
+.step.cur .m{animation:fadeUp .45s ease}
+.step .m{font:600 15px 'JetBrains Mono',monospace;margin:5px 0 3px;color:#f8fbff;overflow-x:auto;line-height:1.7}
+.step .d{color:var(--muted);font-size:13.5px}
+.pp{color:var(--pp)}.ps{color:var(--ps)}.psi{color:var(--psi)}.sol{color:var(--sol)}.cell{color:var(--cell)}.w{color:var(--water)}
+.hl{background:rgba(167,139,250,.18);padding:1px 7px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(167,139,250,.45)}
+.nl{width:100%;height:auto;display:block;background:rgba(0,0,0,.22);border-radius:14px;border:1px solid var(--line)}
+.nl text{font-family:Inter,sans-serif}
+.nl .tl{font-size:12px;fill:#94a3b8;font-weight:600}
+.nl .tk{stroke:#64748b;stroke-width:1.5}
+.nl .nlend{font-size:11.5px;fill:#7b8fab;font-weight:600}
+.nl .nw{animation:pop .55s cubic-bezier(.2,1.5,.4,1) both;transform-box:fill-box;transform-origin:center}
+.nl .nw .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s ease forwards}
+.nl .nw .late{animation:fadeIn .3s .8s both}
+.nl .flowline{stroke-dasharray:10 8;animation:dash .7s linear infinite}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes dash{to{stroke-dashoffset:-18}}
+.progress{height:4px;border-radius:4px;background:rgba(255,255,255,.07);margin:-4px 0 12px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#a78bfa,#38bdf8);transition:width .4s}
+/* ---------- canvases ---------- */
+.stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#081627}
+.stage canvas{display:block;width:100%}
+.caption{color:#d3e2f5;font-size:14.5px;margin:12px 0 10px}
+.rule{font-size:13.5px;color:#bae6fd;padding:10px 12px;border-radius:12px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25)}
+/* ---------- sim ---------- */
+.simgrid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}
+@media(max-width:920px){.simgrid{grid-template-columns:1fr}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:10px 2px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.status{padding:11px 14px;border-radius:12px;font-weight:600;margin-top:10px;transition:background .3s,color .3s;font-size:14.5px}
+.status.in{background:rgba(56,189,248,.13);color:#bae6fd;box-shadow:inset 0 0 0 1px rgba(56,189,248,.3)}
+.status.out{background:rgba(244,114,182,.13);color:#fbcfe8;box-shadow:inset 0 0 0 1px rgba(244,114,182,.3)}
+.status.eq{background:rgba(52,211,153,.13);color:#a7f3d0;box-shadow:inset 0 0 0 1px rgba(52,211,153,.3)}
+.status.lyse{background:rgba(251,113,133,.18);color:#fecdd3;box-shadow:inset 0 0 0 1px rgba(251,113,133,.4)}
+.side{display:grid;gap:12px;align-content:start;min-width:0}
+.ctrls{display:grid;gap:13px}
+.ctrl .lbl{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#b6c6dc;margin-bottom:5px}
+.ctrl .val{font:700 13px 'JetBrains Mono',monospace;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:8px;outline:none;cursor:pointer;
+  background:linear-gradient(to right,var(--c) 0,var(--c) var(--p),rgba(255,255,255,.1) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--c);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--c)}
+.seg{display:flex;background:rgba(0,0,0,.28);border-radius:11px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:7px 8px;border-radius:8px;font:600 12.5px Inter;cursor:pointer;white-space:nowrap}
+.seg button.on{background:rgba(255,255,255,.13);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.live{font:600 12.8px 'JetBrains Mono',monospace;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line);line-height:1.8;overflow-x:auto}
+.challenge{padding:12px 14px;border-radius:14px;background:rgba(251,191,36,.08);border:1px dashed rgba(251,191,36,.45);font-size:14px;color:#fde68a}
+.challenge.win{background:rgba(52,211,153,.13);border:1px solid rgba(52,211,153,.5);color:#a7f3d0}
+.ro{display:grid;grid-template-columns:1fr 54px 1fr;gap:8px;align-items:end}
+.tubewrap{text-align:center;font-size:12px;color:var(--muted)}
+.tube{height:110px;border-radius:12px;background:rgba(0,0,0,.32);border:1px solid var(--line);position:relative;overflow:hidden;margin-bottom:5px}
+.tube .fill{position:absolute;left:0;right:0;bottom:0;transition:height .3s}
+.tube .fill::before{content:"";position:absolute;top:-1px;left:0;right:0;height:3px;background:rgba(255,255,255,.7)}
+.tube.c .fill{background:linear-gradient(rgba(74,222,128,.75),rgba(21,128,61,.6))}
+.tube.s .fill{background:linear-gradient(rgba(244,114,182,.75),rgba(157,23,77,.6))}
+.tube .val{position:absolute;top:6px;left:0;right:0;font:700 12.5px 'JetBrains Mono';color:#fff;text-shadow:0 1px 4px #000;z-index:2}
+.tube .zero{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.35)}
+.arrowbox{height:110px;display:grid;place-items:center;font-size:30px;color:var(--water);margin-bottom:22px}
+.arrowbox small{display:block;font-size:10px;color:var(--muted);text-align:center}
+.stats{width:100%;border-collapse:collapse;font-size:13px}
+.stats th,.stats td{padding:5px 6px;text-align:right;border-bottom:1px solid rgba(255,255,255,.06)}
+.stats th:first-child,.stats td:first-child{text-align:left;color:var(--muted);font-weight:600}
+.stats td{font:600 13px 'JetBrains Mono',monospace}
+.stats thead th{font:700 12px Sora;color:#cbd5e1}
+.chartbox{border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:8px 8px 4px}
+.chartbox .mini{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin:0 2px 4px}
+.chartbox canvas{display:block;width:100%}
+.tries{margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(167,139,250,.07);border:1px solid rgba(167,139,250,.25)}
+.tries b{font:700 14px Sora;color:#ddd6fe}
+.tries ul{margin:8px 0 0;padding-left:20px;display:grid;gap:5px;color:#dbe4f3;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:10px}
+.foot{margin-top:24px;text-align:center;color:#5d7392;font-size:12.5px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99}
+@media(max-width:560px){.card{padding:16px;border-radius:18px}.sec-h .tools{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header class="hero">
+    <div class="logo"><span>Ψ</span></div>
+    <div style="flex:1;min-width:260px">
+      <h1>Water Potential <em>Lab</em></h1>
+      <p class="sub">AP Biology · Work through all 7 sample questions, see the math animated, then run the experiment yourself.</p>
+      <div class="flowsteps"><span class="fs"><b>①</b> Predict</span><span class="fs"><b>②</b> Watch the work</span><span class="fs"><b>③</b> Downhill analogy</span><span class="fs"><b>④</b> Experiment in the lab</span></div>
+    </div>
+  </header>
+  <div class="kit">
+    <span class="chip k">Ψ = Ψ<sub>P</sub> + Ψ<sub>S</sub></span>
+    <span class="chip k">Ψ<sub>S</sub> = −iCRT</span>
+    <span class="chip">R = 0.0831 L·bar/mol·K</span>
+    <span class="chip">K = °C + 273</span>
+    <span class="chip">1 MPa = 10 bars</span>
+    <span class="chip">Open beaker → Ψ<sub>P</sub> = 0</span>
+    <span class="chip k">💧 Water flows high Ψ → low Ψ</span>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Questions"></nav>
+  <main id="panel"></main>
+  <p class="foot">Tip: use ← → arrow keys to switch questions · Values in bars unless noted · R = 0.0831 L·bar/mol·K</p>
+</div>
+
+<script>
+(()=>{
+"use strict";
+/* ================= helpers ================= */
+const Rg=0.0831, E_WALL=12, LP=0.03;
+const $=(s,el=document)=>el.querySelector(s);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function f(v,d=2){if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;const s=Math.abs(v).toFixed(d);return(v<0?'−':'')+s;}
+function fs(v,d=2){return(v>=0.5*Math.pow(10,-d)?'+':'')+f(v,d);}
+const sp=(c,t)=>`<span class="${c}">${t}</span>`;
+const PSI=sp('psi','Ψ'),PP=sp('pp','Ψ<sub>P</sub>'),PS=sp('ps','Ψ<sub>S</sub>');
+const COL={pp:'#22d3ee',ps:'#fbbf24',psi:'#a78bfa',sol:'#f472b6',cell:'#4ade80',water:'#38bdf8',white:'#e2e8f0',root:'#a3e635'};
+function rr(ctx,x,y,w,h,r){
+  if(!Array.isArray(r))r=[r,r,r,r];
+  const [a,b,c,d]=r.map(v=>Math.max(0,Math.min(v,w/2,h/2)));
+  ctx.beginPath();ctx.moveTo(x+a,y);ctx.lineTo(x+w-b,y);ctx.quadraticCurveTo(x+w,y,x+w,y+b);
+  ctx.lineTo(x+w,y+h-c);ctx.quadraticCurveTo(x+w,y+h,x+w-c,y+h);ctx.lineTo(x+d,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-d);ctx.lineTo(x,y+a);ctx.quadraticCurveTo(x,y,x+a,y);ctx.closePath();
+}
+function fit(cv,h){
+  const dpr=Math.min(2,window.devicePixelRatio||1);const w=cv.clientWidth;
+  if(cv._w!==w||cv._h!==h||cv._d!==dpr){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px';cv._w=w;cv._h=h;cv._d=dpr;}
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};
+}
+function pill(ctx,x,y,text,fg,bg,align='center',font='700 12px "JetBrains Mono",monospace'){
+  ctx.font=font;const tw=ctx.measureText(text).width,pw=tw+16,ph=21;
+  let x0=align==='center'?x-pw/2:align==='left'?x:x-pw;
+  ctx.fillStyle=bg;rr(ctx,x0,y-ph/2,pw,ph,8);ctx.fill();
+  ctx.fillStyle=fg;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(text,x0+8,y+1);ctx.textBaseline='alphabetic';
+}
+function arrowHead(ctx,x,y,ang,s=8){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-s*Math.cos(ang-0.45),y-s*Math.sin(ang-0.45));ctx.lineTo(x-s*Math.cos(ang+0.45),y-s*Math.sin(ang+0.45));ctx.closePath();ctx.fill();}
+function rdisk(){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());return[Math.cos(a)*r,Math.sin(a)*r];}
+function hex(ctx,x,y,r){ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));}ctx.closePath();ctx.fill();}
+
+/* ================= control factories ================= */
+const T_PLANT={v:'plant',l:'🌿 Plant cell'},T_RBC={v:'rbc',l:'🩸 Red blood cell'},T_ROOT={v:'root',l:'🌱 Root tissue'};
+const CT=(opts,def)=>({key:'cellType',type:'seg',label:'Cell type',options:opts,value:def});
+const C_PP=(v,o={})=>Object.assign({key:'pp',label:'Ψ<sub>P</sub> · cell pressure (turgor)',min:0,max:6,step:0.1,value:v,unit:'bars',color:'pp',d:1,sign:true},o);
+const C_PS=(v,o={})=>Object.assign({key:'ps',label:'Ψ<sub>S</sub> · cell solute potential',min:-10,max:0,step:0.1,value:v,unit:'bars',color:'ps',d:1},o);
+const C_OUT=(v,o={})=>Object.assign({key:'psOut',label:'Ψ<sub>S</sub> · beaker solution',min:-10,max:0,step:0.1,value:v,unit:'bars',color:'sol',d:1},o);
+const C_I=v=>({key:'i',type:'seg',label:'Solute in beaker (i = particles per unit)',options:[{v:1,l:'Sucrose · i=1'},{v:2,l:'NaCl · i=2'},{v:3,l:'CaCl₂ · i=3'}],value:v});
+const C_C=(v,key='C',label='C · beaker concentration')=>({key,label,min:0,max:1,step:0.01,value:v,unit:'M',color:'sol',d:2});
+const C_T=v=>({key:'T',label:'T · temperature',min:0,max:40,step:1,value:v,unit:'',color:'water',fmt:x=>`${x} °C (${x+273} K)`});
+const C_ROOT=v=>({key:'rootPsi',label:'Root tissue Ψ (Ψ<sub>P</sub> = 0, so Ψ = Ψ<sub>S</sub>)',min:-8,max:0,step:0.1,value:v,unit:'bars',color:'cell',d:1});
+
+const liveCell=(pp,ps)=>`Ψ<sub>cell</sub> = (${sp('pp',fs(pp,1))}) + (${sp('ps',f(ps,1))}) = <b class="psi">${f(pp+ps,1)}</b> bars`;
+const liveSol=(o,d=1)=>`Ψ<sub>sol</sub> &nbsp;= 0 + (${sp('sol',f(o,d))}) = <b class="sol">${f(o,d)}</b> bars`;
+const verdict=(c,o)=>{const d=o-c;return Math.abs(d)<0.05?'⚖️ Equal → no net flow':(d>0?'💧 Ψ<sub>sol</sub> higher → water flows IN':'💧 Ψ<sub>cell</sub> higher → water flows OUT');};
+const iName=i=>i===1?'sucrose':i===2?'NaCl':'CaCl₂';
+
+/* ================= QUESTIONS ================= */
+const Q=[
+{ id:1, tab:'Find Ψ', kicker:'Calculate total water potential',
+  text:'If a plant cell’s Ψ<sub>P</sub> = 2 bars and its Ψ<sub>S</sub> = −3.5 bars, what is the resulting Ψ?',
+  given:[['pp','Ψ<sub>P</sub> = +2 bars'],['ps','Ψ<sub>S</sub> = −3.5 bars'],['find','Find: Ψ = ?']],
+  predict:{q:'Before you calculate — what will the cell’s total water potential be?',opts:[
+    {t:'Ψ = +5.5 bars',why:'That adds the sizes of the numbers. Ψ<sub>S</sub> is <b>negative</b> — solutes always lower Ψ.'},
+    {t:'Ψ = −1.5 bars',ok:1,why:'Exactly! (+2) + (−3.5) = −1.5. Pressure raises Ψ, solutes lower it — and here the solutes win.'},
+    {t:'Ψ = −5.5 bars',why:'That treats pressure as negative. Turgor pressure <b>raises</b> Ψ (it is +2).'},
+    {t:'Ψ = +1.5 bars',why:'Check the sign: |−3.5| is bigger than |+2|, so the sum must be negative.'}]},
+  answer:{big:'Ψ = −1.5 bars',body:'Ψ = Ψ<sub>P</sub> + Ψ<sub>S</sub> = 2 bars + (−3.5 bars) = −1.5 bars',idea:'Pressure potential (turgor) pushes Ψ up; solute potential pulls Ψ down. A cell’s Ψ is the result of that tug-of-war.'},
+  nl:[-5,3],
+  steps:[
+    {t:'Write the master equation',m:`${PSI} = ${PP} + ${PS}`,d:'Total water potential = pressure potential + solute potential.',nl:[{type:'mark',v:0,label:'start at 0',color:'white',pos:'down'}]},
+    {t:'Pressure pushes Ψ UP',m:`${PP} = ${sp('pp','+2 bars')}`,d:'Turgor pressure inside the cell wall adds to water potential.',nl:[{type:'hop',from:0,to:2,label:'+2 (Ψₚ)',color:'pp',h:34}]},
+    {t:'Solutes pull Ψ DOWN',m:`${PS} = ${sp('ps','−3.5 bars')}`,d:'Dissolved solutes bind water molecules, lowering their free energy.',nl:[{type:'hop',from:2,to:-1.5,label:'−3.5 (Ψₛ)',color:'ps',h:62}]},
+    {t:'Add them together',m:`${PSI} = (${sp('pp','+2')}) + (${sp('ps','−3.5')}) = ${sp('psi hl','−1.5 bars')}`,d:'The negative solute potential wins the tug-of-war.',nl:[{type:'mark',v:-1.5,label:'Ψcell = −1.5',color:'psi',pos:'down'}]},
+    {t:'What does it mean?',m:`${sp('w','pure water Ψ = 0')} &gt; ${sp('psi','cell Ψ = −1.5')}`,d:'In pure water, water would flow INTO this cell — downhill from 0 to −1.5.',nl:[{type:'flow',from:0,to:-1.5,label:'water would flow in'}]}],
+  analogy:{left:{name:'Plant cell',color:'cell'},right:{name:'Pure water',psi:0,color:'water'},build:{ps:-3.5,pp:2},range:[-5,2.5],
+    caption:'Think of Ψ as <b>altitude</b>. Pure water sits at “sea level” (0). Solutes dig the cell down 3.5 bars; turgor pressure lifts it back up 2 bars. The cell ends at −1.5 — below pure water — so water would flow downhill <b>into</b> the cell.'},
+  sim:{scale:6,controls:[CT([T_PLANT,T_RBC],'plant'),C_PP(2),C_PS(-3.5),C_OUT(0,{label:'Ψ<sub>S</sub> · beaker (0 = pure water)'})],
+    derive:v=>({ps:v.ps,pp:v.pp,psOut:v.psOut,solute:'sugar',outName:v.psOut===0?'Pure water':'Sugar water'}),
+    live:v=>`${liveCell(v.pp,v.ps)}<br>${liveSol(v.psOut)}<br>${verdict(v.pp+v.ps,v.psOut)}`,
+    tries:['Set Ψ<sub>P</sub> to 0 — what is Ψ now? Is the cell more or less “thirsty”?','Switch to <b>Red blood cell</b> in pure water. Why does it burst while the plant cell does not?','Find the Ψ<sub>P</sub> that makes the cell’s Ψ exactly 0 — what happens to the net flow in pure water?']}
+},
+{ id:2, tab:'Into sugar water', kicker:'Predict the direction of flow',
+  text:'The plant cell from question #1 is placed in a beaker of sugar water with Ψ<sub>S</sub> = −4.0 bars. In which direction will the net flow of water be?',
+  given:[['psi','Cell Ψ = −1.5 bars (from #1)'],['sol','Sugar water Ψ<sub>S</sub> = −4.0 bars'],['k','Open beaker → Ψ<sub>P</sub> = 0'],['find','Find: direction']],
+  predict:{q:'Which way will water move?',opts:[
+    {t:'Into the cell',why:'Water moves toward the <b>lower</b> Ψ. The sugar water (−4.0) is lower than the cell (−1.5).'},
+    {t:'Out of the cell',ok:1,why:'Yes! −1.5 is higher than −4.0, so water flows from the cell out into the sugar water.'},
+    {t:'No net flow',why:'That only happens when the two Ψ values are equal. −1.5 ≠ −4.0.'}]},
+  answer:{big:'Net flow OUT of the cell',body:'Ψ<sub>sol</sub> = 0 + (−4.0) = −4.0 bars;  cell −1.5 &gt; −4.0 → water leaves the cell',idea:'An open beaker has no pressure potential, so the solution’s Ψ equals its Ψ<sub>S</sub>. The cell loses water and turgor — that’s what wilting looks like at the cellular level.'},
+  nl:[-5,1],
+  steps:[
+    {t:'Recall the cell (from #1)',m:`${PSI}<sub>cell</sub> = ${sp('psi','−1.5 bars')}`,d:'We already calculated this in question 1.',nl:[{type:'mark',v:-1.5,label:'cell −1.5',color:'cell',pos:'up'}]},
+    {t:'Open beaker → no pressure',m:`${PP}<sub>sol</sub> = ${sp('pp','0 bars')}`,d:'A solution open to the air has a pressure potential of 0.'},
+    {t:'Find the solution’s Ψ',m:`${PSI}<sub>sol</sub> = ${sp('pp','0')} + (${sp('ps','−4.0')}) = ${sp('sol hl','−4.0 bars')}`,d:'With Ψ<sub>P</sub> = 0, the solution’s Ψ is just its Ψ<sub>S</sub>.',nl:[{type:'mark',v:-4,label:'sugar water −4.0',color:'sol',pos:'up'}]},
+    {t:'Compare',m:`${sp('cell','−1.5')} &gt; ${sp('sol','−4.0')}`,d:'Less negative = higher water potential = “higher ground”.'},
+    {t:'Water flows downhill',m:`net flow: ${sp('cell','cell')} → ${sp('sol','sugar water')} (${sp('hl','OUT')})`,d:'The cell loses water, turgor drops, and it may plasmolyze.',nl:[{type:'flow',from:-1.5,to:-4,label:'net flow OUT of the cell'}]}],
+  analogy:{left:{name:'Plant cell',psi:-1.5,color:'cell'},right:{name:'Sugar water',psi:-4,color:'sol'},range:[-5,1],
+    caption:'The cell (−1.5) sits on higher ground than the sugar water (−4.0). Water always flows downhill, so it <b>leaves</b> the cell.'},
+  sim:{scale:6,controls:[CT([T_PLANT,T_RBC],'plant'),C_PP(2),C_PS(-3.5),C_OUT(-4)],
+    derive:v=>({ps:v.ps,pp:v.pp,psOut:v.psOut,solute:'sugar',outName:'Sugar water'}),
+    live:v=>`${liveCell(v.pp,v.ps)}<br>${liveSol(v.psOut)}<br>${verdict(v.pp+v.ps,v.psOut)}`,
+    tries:['Watch closely: once Ψ<sub>P</sub> hits 0, the membrane pulls away from the wall — <b>plasmolysis</b>.','Slide the beaker Ψ<sub>S</sub> until water stops flowing at the start. What value did you find? (Hint: Q3!)','Switch to the red blood cell. What is the shriveled shape called?']}
+},
+{ id:3, tab:'MPa ↔ bars', kicker:'Unit conversion + equilibrium',
+  text:'The original cell from question #1 is placed in a beaker of sugar water with Ψ<sub>S</sub> = −0.15 MPa (megapascals). We know that 1 MPa = 10 bars. In which direction will the net flow of water be?',
+  given:[['psi','Cell Ψ = −1.5 bars (from #1)'],['sol','Ψ<sub>S</sub> = −0.15 MPa'],['k','1 MPa = 10 bars'],['find','Find: direction']],
+  predict:{q:'Convert first, then predict. Which way does water move?',opts:[
+    {t:'Into the cell',why:'Convert: −0.15 MPa = −1.5 bars. That’s the same as the cell, so neither side is “lower”.'},
+    {t:'Out of the cell',why:'Did you compare −0.15 to −1.5 without converting? In the same units they’re equal.'},
+    {t:'No net flow — equilibrium',ok:1,why:'Right! −0.15 MPa × 10 = −1.5 bars, exactly matching the cell. Equal Ψ means no net flow.'}]},
+  answer:{big:'No net flow — equilibrium',body:'−0.15 MPa = −1.5 bars;  Ψ<sub>sol</sub> = 0 + (−1.5) = −1.5 bars = Ψ<sub>cell</sub>',idea:'At equilibrium water still crosses the membrane — but equally in both directions. “No net flow” ≠ “no movement”.'},
+  nl:[-3,1],
+  steps:[
+    {t:'Convert units',m:`${sp('sol','−0.15 MPa')} × (10 bars / 1 MPa) = ${sp('sol hl','−1.5 bars')}`,d:'1 MPa = 10 bars, so multiply by 10.'},
+    {t:'Open beaker',m:`${PSI}<sub>sol</sub> = ${sp('pp','0')} + (${sp('ps','−1.5')}) = ${sp('sol','−1.5 bars')}`,d:'Ψ<sub>P</sub> = 0 for a solution open to the air.',nl:[{type:'mark',v:-1.5,label:'sugar water −1.5',color:'sol',pos:'up'}]},
+    {t:'Recall the cell',m:`${PSI}<sub>cell</sub> = ${sp('psi','−1.5 bars')}`,d:'From question 1.',nl:[{type:'mark',v:-1.5,label:'cell −1.5',color:'cell',pos:'down'}]},
+    {t:'Compare',m:`${sp('cell','−1.5')} = ${sp('sol','−1.5')}`,d:'Same “altitude” — there is no downhill direction.',nl:[{type:'eq',v:-1.5,label:'equal Ψ'}]},
+    {t:'Conclusion',m:`${sp('hl','No NET flow — dynamic equilibrium')}`,d:'Water molecules still cross the membrane, but at equal rates in both directions.'}],
+  analogy:{left:{name:'Plant cell',psi:-1.5,color:'cell'},right:{name:'Sugar water',psi:-1.5,color:'sol'},range:[-3,1],
+    caption:'Both sit at exactly −1.5 bars — level ground. Water sloshes back and forth equally, so there is <b>no net flow</b>.'},
+  sim:{scale:6,controls:[CT([T_PLANT,T_RBC],'plant'),C_PP(2),C_PS(-3.5),{key:'mpa',label:'Ψ<sub>S</sub> · beaker (in MPa!)',min:-1,max:0,step:0.01,value:-0.15,color:'sol',fmt:x=>`${f(x,2)} MPa = ${f(x*10,1)} bars`}],
+    derive:v=>({ps:v.ps,pp:v.pp,psOut:v.mpa*10,solute:'sugar',outName:'Sugar water'}),
+    live:v=>`${sp('sol',f(v.mpa,2)+' MPa')} × 10 = ${sp('sol',f(v.mpa*10,1)+' bars')}<br>${liveCell(v.pp,v.ps)}<br>${liveSol(v.mpa*10)}<br>${verdict(v.pp+v.ps,v.mpa*10)}`,
+    tries:['Notice the blue “crossing” molecules: at equilibrium they still cross — equally both ways.','Change the solution to −0.30 MPa. Which way does water go now?','Raise Ψ<sub>P</sub> to 3 bars. What is the cell’s new Ψ, and which way does water move?']}
+},
+{ id:4, tab:'Sucrose (−iCRT)', kicker:'Solute potential from concentration',
+  text:'The value for Ψ in root tissue was found to be −3.3 bars. If you place the root tissue in a 0.1 M solution of sucrose at 20 °C in an open beaker, what is the Ψ of the solution, and in which direction would the net flow of water be?',
+  given:[['cell','Root Ψ = −3.3 bars'],['sol','0.1 M sucrose (i = 1)'],['k','T = 20 °C'],['k','Open beaker → Ψ<sub>P</sub> = 0'],['find','Find: Ψ<sub>sol</sub> & direction']],
+  predict:{q:'Sucrose doesn’t ionize. Which way will water move?',opts:[
+    {t:'Into the root tissue',ok:1,why:'Yes! Ψ<sub>sol</sub> = −2.43 bars, which is higher than the root’s −3.3, so water flows into the root.'},
+    {t:'Out of the root tissue',why:'Calculate it: −(1)(0.1)(0.0831)(293) = −2.43 bars. That’s <b>higher</b> than −3.3.'},
+    {t:'No net flow',why:'The Ψ values aren’t equal: −2.43 vs −3.3.'}]},
+  answer:{big:'Ψ<sub>sol</sub> = −2.43 bars → water flows INTO the root',body:'Ψ<sub>S</sub> = −(1)(0.1)(0.0831)(293) = −2.43 bars;  −2.43 &gt; −3.3',idea:'Roots absorb water from soil because soil water usually has a higher Ψ than root cells — water flows downhill into the plant.'},
+  nl:[-5,1],
+  steps:[
+    {t:'Solute potential formula',m:`${PS} = −${sp('w','i')}${sp('sol','C')}R${sp('ps','T')}`,d:'i = ionization constant · C = molar concentration · R = 0.0831 L·bar/mol·K · T = temperature in kelvin.'},
+    {t:'Identify the values',m:`i = ${sp('w','1')} · C = ${sp('sol','0.1 M')} · T = 20 + 273 = ${sp('ps','293 K')}`,d:'Sucrose does not ionize in water, so i = 1.'},
+    {t:'Plug in',m:`${PS} = −(${sp('w','1')})(${sp('sol','0.1')})(0.0831)(${sp('ps','293')}) = ${sp('ps hl','−2.43 bars')}`,d:'Units cancel: mol/L × L·bar/mol·K × K = bars.'},
+    {t:'Open beaker',m:`${PSI}<sub>sol</sub> = ${sp('pp','0')} + (${sp('ps','−2.43')}) = ${sp('sol','−2.43 bars')}`,d:'Now compare with the root tissue at −3.3 bars.',nl:[{type:'mark',v:-2.43,label:'sucrose −2.43',color:'sol',pos:'up'},{type:'mark',v:-3.3,label:'root −3.3',color:'cell',pos:'down'}]},
+    {t:'Compare & conclude',m:`${sp('sol','−2.43')} &gt; ${sp('cell','−3.3')} → water flows ${sp('hl','INTO the root')}`,d:'Water always moves toward the lower (more negative) Ψ.',nl:[{type:'flow',from:-2.43,to:-3.3,label:'net flow INTO root'}]}],
+  analogy:{left:{name:'Root tissue',psi:-3.3,color:'root'},right:{name:'0.1 M sucrose',psi:-2.43,color:'sol'},range:[-5,1],
+    caption:'The sucrose solution (−2.43) is higher than the root tissue (−3.3), so water flows downhill <b>into</b> the root.'},
+  sim:{scale:6,controls:[CT([T_ROOT,T_PLANT,T_RBC],'root'),C_ROOT(-3.3),C_I(1),C_C(0.1),C_T(20)],
+    derive:v=>({ps:v.rootPsi,pp:0,psOut:-v.i*v.C*Rg*(v.T+273),solute:v.i===1?'sugar':'salt',outName:`${v.C.toFixed(2)} M ${iName(v.i)}`}),
+    live:v=>{const o=-v.i*v.C*Rg*(v.T+273);return `Ψ<sub>S</sub> = −(${v.i})(${v.C.toFixed(2)})(0.0831)(${v.T+273}) = <b class="sol">${f(o,2)}</b><br>${liveSol(o,2)}<br>Ψ<sub>root</sub> = <b class="cell">${f(v.rootPsi,1)}</b> bars<br>${verdict(v.rootPsi,o)}`;},
+    tries:['Find the sucrose concentration where NO net flow occurs. (Solve 3.3 = C × 0.0831 × 293.)','Heat the beaker to 40 °C. Does Ψ<sub>S</sub> get more or less negative? Why?','Flip the solute to NaCl (i = 2) — a sneak peek at Question 5!']}
+},
+{ id:5, tab:'NaCl (i = 2)', kicker:'Ionization changes everything',
+  text:'NaCl dissociates into 2 particles in water: Na<sup>+</sup> and Cl<sup>−</sup>. If the solution in question 4 contained 0.1 M NaCl instead of 0.1 M sucrose, what is the Ψ of the solution, and in which direction would the net flow of water be?',
+  given:[['cell','Root Ψ = −3.3 bars'],['sol','0.1 M NaCl (i = 2)'],['k','T = 20 °C'],['k','Open beaker → Ψ<sub>P</sub> = 0'],['find','Find: Ψ<sub>sol</sub> & direction']],
+  predict:{q:'Same concentration as Q4, but now the solute splits in two. Which way does water move?',opts:[
+    {t:'Into the root tissue (same as Q4)',why:'Twice as many particles makes Ψ<sub>S</sub> twice as negative: −4.87 bars — now <b>lower</b> than the root.'},
+    {t:'Out of the root tissue',ok:1,why:'Yes! Ψ<sub>sol</sub> = −(2)(0.1)(0.0831)(293) = −4.87 bars, lower than −3.3, so water leaves the root.'},
+    {t:'No net flow',why:'−4.87 ≠ −3.3, so there is a downhill direction.'}]},
+  answer:{big:'Ψ<sub>sol</sub> = −4.87 bars → water flows OUT of the root',body:'Ψ<sub>S</sub> = −(2)(0.1)(0.0831)(293) = −4.87 bars;  −3.3 &gt; −4.87',idea:'Water potential depends on the <b>number of particles</b>, not their identity. That’s why salted soil (or road salt) makes plants wilt.'},
+  nl:[-6,1],
+  steps:[
+    {t:'NaCl dissociates',m:`NaCl → Na⁺ + Cl⁻ ⇒ ${sp('w hl','i = 2')}`,d:'Each formula unit becomes 2 particles. Ψ<sub>S</sub> depends on the number of dissolved particles.'},
+    {t:'Plug into −iCRT',m:`${PS} = −(${sp('w','2')})(${sp('sol','0.1')})(0.0831)(${sp('ps','293')}) = ${sp('ps hl','−4.87 bars')}`,d:'Double the particles → double the solute potential compared with sucrose.'},
+    {t:'Open beaker',m:`${PSI}<sub>sol</sub> = ${sp('pp','0')} + (${sp('ps','−4.87')}) = ${sp('sol','−4.87 bars')}`,d:'Compare with the root tissue at −3.3 bars.',nl:[{type:'mark',v:-4.87,label:'NaCl −4.87',color:'sol',pos:'up'},{type:'mark',v:-3.3,label:'root −3.3',color:'cell',pos:'up'}]},
+    {t:'Compare',m:`${sp('cell','−3.3')} &gt; ${sp('sol','−4.87')}`,d:'Now the root tissue is on the higher ground.'},
+    {t:'Conclusion',m:`water flows ${sp('hl','OUT of the root')} → salt solution`,d:'Same concentration, opposite result — because of i.',nl:[{type:'flow',from:-3.3,to:-4.87,label:'net flow OUT of root'}]}],
+  analogy:{left:{name:'Root tissue',psi:-3.3,color:'root'},right:{name:'0.1 M NaCl',psi:-4.87,color:'sol'},range:[-6,1],
+    caption:'Salt splits into 2 particles, digging the solution down to −4.87 — below the root (−3.3). Now water flows downhill <b>out of</b> the root.'},
+  sim:{scale:6,controls:[CT([T_ROOT,T_PLANT,T_RBC],'root'),C_ROOT(-3.3),C_I(2),C_C(0.1),C_T(20)],
+    derive:v=>({ps:v.rootPsi,pp:0,psOut:-v.i*v.C*Rg*(v.T+273),solute:v.i===1?'sugar':'salt',outName:`${v.C.toFixed(2)} M ${iName(v.i)}`}),
+    live:v=>{const o=-v.i*v.C*Rg*(v.T+273);return `Ψ<sub>S</sub> = −(${v.i})(${v.C.toFixed(2)})(0.0831)(${v.T+273}) = <b class="sol">${f(o,2)}</b><br>${liveSol(o,2)}<br>Ψ<sub>root</sub> = <b class="cell">${f(v.rootPsi,1)}</b> bars<br>${verdict(v.rootPsi,o)}`;},
+    tries:['Switch to sucrose (i = 1) at the same 0.1 M. Why does the direction flip?','What NaCl concentration puts the solution at exactly −3.3 bars? (≈ 0.068 M)','Try CaCl₂ (i = 3). How negative does Ψ<sub>S</sub> get at 0.1 M?']}
+},
+{ id:6, tab:'Find Ψ<sub>P</sub>', kicker:'Equilibrium → solve for pressure',
+  text:'A plant cell with a Ψ<sub>S</sub> of −7.5 bars keeps a constant volume when immersed in an open-beaker solution that has a Ψ<sub>S</sub> of −4 bars. What is the cell’s Ψ<sub>P</sub>?',
+  given:[['ps','Cell Ψ<sub>S</sub> = −7.5 bars'],['sol','Solution Ψ<sub>S</sub> = −4 bars'],['k','Constant volume = equilibrium'],['find','Find: Ψ<sub>P</sub>']],
+  predict:{q:'What turgor pressure keeps the cell from gaining or losing water?',opts:[
+    {t:'Ψ<sub>P</sub> = −3.5 bars',why:'Pressure inside a turgid plant cell pushes outward — it is <b>positive</b>.'},
+    {t:'Ψ<sub>P</sub> = +3.5 bars',ok:1,why:'Yes! (+3.5) + (−7.5) = −4.0, matching the solution, so there is no net flow.'},
+    {t:'Ψ<sub>P</sub> = +11.5 bars',why:'That adds 7.5 + 4. We need Ψ<sub>P</sub> + (−7.5) = −4, so Ψ<sub>P</sub> = 3.5.'},
+    {t:'Ψ<sub>P</sub> = 0 bars',why:'With no pressure, the cell (−7.5) would be lower than the solution (−4) and water would rush in.'}]},
+  answer:{big:'Ψ<sub>P</sub> = +3.5 bars',body:'−4 = Ψ<sub>P</sub> + (−7.5)  →  Ψ<sub>P</sub> = −4 − (−7.5) = 3.5 bars',idea:'The cell wall pushes back. Turgor pressure builds until it raises the cell’s Ψ to match the solution — that’s how plants stay rigid.'},
+  nl:[-9,1],
+  steps:[
+    {t:'Decode “constant volume”',m:`no net flow ⇒ ${PSI}<sub>cell</sub> = ${PSI}<sub>sol</sub>`,d:'If the volume isn’t changing, the cell is at equilibrium with the solution.'},
+    {t:'Solution Ψ (open beaker)',m:`${PSI}<sub>sol</sub> = ${sp('pp','0')} + (${sp('ps','−4')}) = ${sp('sol','−4 bars')}`,d:'Ψ<sub>P</sub> = 0 for an open beaker.',nl:[{type:'mark',v:-4,label:'solution −4',color:'sol',pos:'up'}]},
+    {t:'Set up the cell equation',m:`${PP} + (${sp('ps','−7.5')}) = ${sp('sol','−4')}`,d:'The cell’s Ψ must equal −4.',nl:[{type:'mark',v:-7.5,label:'cell Ψₛ −7.5',color:'ps',pos:'down'}]},
+    {t:'Solve for Ψ<sub>P</sub>',m:`${PP} = −4 − (−7.5) = ${sp('pp hl','+3.5 bars')}`,d:'Pressure lifts the cell’s Ψ from −7.5 up to −4.',nl:[{type:'hop',from:-7.5,to:-4,label:'+3.5 (Ψₚ)',color:'pp',h:48}]},
+    {t:'Why it works',m:`(${sp('pp','+3.5')}) + (${sp('ps','−7.5')}) = ${sp('psi','−4')} = ${PSI}<sub>sol</sub>`,d:'The rigid wall pushes back with +3.5 bars of turgor pressure, so net water uptake stops.',nl:[{type:'eq',v:-4,label:'equal Ψ → constant volume'}]}],
+  analogy:{left:{name:'Plant cell',color:'cell'},right:{name:'Solution',psi:-4,color:'sol'},build:{ps:-7.5,pp:3.5},range:[-9,1.5],
+    caption:'Solutes dig the cell down to −7.5, but turgor pressure lifts it +3.5 to −4.0 — exactly level with the solution. No downhill = <b>constant volume</b>.'},
+  sim:{scale:8,controls:[CT([T_PLANT,T_RBC],'plant'),C_PS(-7.5,{min:-12}),C_OUT(-4),C_PP(1,{label:'Ψ<sub>P</sub> · turgor (your guess!)',max:8})],
+    derive:v=>({ps:v.ps,pp:v.pp,psOut:v.psOut,solute:'generic',outName:'Solution'}),
+    live:v=>`${liveCell(v.pp,v.ps)}<br>${liveSol(v.psOut)}<br>gap = ${f(v.psOut-(v.pp+v.ps),1)} bars · ${verdict(v.pp+v.ps,v.psOut)}`,
+    challenge:{prompt:'🎯 <b>Challenge:</b> drag Ψ<sub>P</sub> until the cell neither gains nor loses water (constant volume).',
+      check:(v,t)=>t!=='rbc'&&Math.abs(v.pp+v.ps-v.psOut)<0.06,
+      win:v=>`🎉 Nailed it! (${fs(v.pp,1)}) + (${f(v.ps,1)}) = ${f(v.psOut,1)} = Ψ<sub>sol</sub>. Turgor pressure exactly balances the solutes.`},
+    tries:['Set Ψ<sub>P</sub> = 0 and press Restart. Watch turgor build <i>on its own</i> as water rushes in — the wall stops the flow.','Switch to the red blood cell. With no wall, can pressure ever balance this?','Make the solution pure water (Ψ<sub>S</sub> = 0). What Ψ<sub>P</sub> would keep volume constant now?']}
+},
+{ id:7, tab:'Glucose Ψ<sub>P</sub>', kicker:'Put it all together',
+  text:'At 20 °C, a plant cell containing 0.6 M glucose is in equilibrium with its surrounding solution containing 0.5 M glucose in an open container. What is the cell’s Ψ<sub>P</sub>?',
+  given:[['cell','Cell: 0.6 M glucose'],['sol','Solution: 0.5 M glucose'],['k','T = 20 °C = 293 K'],['k','i = 1 · equilibrium'],['find','Find: Ψ<sub>P</sub>']],
+  predict:{q:'The cell is in equilibrium. What must its turgor pressure be?',opts:[
+    {t:'Ψ<sub>P</sub> = +2.4 bars',ok:1,why:'Yes! −12.2 = Ψ<sub>P</sub> + (−14.6), so Ψ<sub>P</sub> = +2.4 bars.'},
+    {t:'Ψ<sub>P</sub> = −2.4 bars',why:'Right size, wrong sign. Pressure must <b>raise</b> the cell’s Ψ from −14.6 up to −12.2.'},
+    {t:'Ψ<sub>P</sub> = +12.2 bars',why:'That’s the solution’s Ψ (in magnitude), not the pressure. Set Ψ<sub>cell</sub> = Ψ<sub>sol</sub> and solve.'},
+    {t:'Ψ<sub>P</sub> = 0 (it’s in equilibrium)',why:'Equilibrium means equal Ψ, not zero pressure. With different solute levels, pressure makes up the difference.'}]},
+  answer:{big:'Ψ<sub>P</sub> = +2.4 bars',body:'Ψ<sub>sol</sub> = −(1)(0.5)(0.0831)(293) = −12.2;  Ψ<sub>S,cell</sub> = −(1)(0.6)(0.0831)(293) = −14.6;  Ψ<sub>P</sub> = −12.2 − (−14.6) = 2.4 bars',idea:'Shortcut: Ψ<sub>P</sub> = iRT(C<sub>cell</sub> − C<sub>sol</sub>) = (0.0831)(293)(0.1) ≈ 2.4 bars. The extra 0.1 M inside is balanced by turgor.'},
+  nl:[-16,1],
+  steps:[
+    {t:'Equilibrium means equal Ψ',m:`${PSI}<sub>cell</sub> = ${PSI}<sub>sol</sub>`,d:'T = 20 + 273 = 293 K. Glucose does not ionize, so i = 1.'},
+    {t:'Solution: Ψ<sub>S</sub> = −iCRT',m:`${PS} = −(1)(${sp('sol','0.5')})(0.0831)(293) = ${sp('sol','−12.2')}<br>${PSI}<sub>sol</sub> = 0 + (−12.2) = ${sp('sol hl','−12.2 bars')}`,d:'Open container, so Ψ<sub>P</sub> = 0 for the solution.',nl:[{type:'mark',v:-12.17,label:'solution −12.2',color:'sol',pos:'up'}]},
+    {t:'Cell: Ψ<sub>S</sub> = −iCRT',m:`${PS}<sub>cell</sub> = −(1)(${sp('cell','0.6')})(0.0831)(293) = ${sp('ps','−14.6 bars')}`,d:'More solute inside → more negative solute potential.',nl:[{type:'mark',v:-14.61,label:'cell Ψₛ −14.6',color:'ps',pos:'down'}]},
+    {t:'Set them equal',m:`${sp('sol','−12.2')} = ${PP} + (${sp('ps','−14.6')})`,d:'Pressure has to make up the difference.'},
+    {t:'Solve for Ψ<sub>P</sub>',m:`${PP} = −12.2 − (−14.6) = ${sp('pp hl','+2.4 bars')}`,d:'Turgor pressure raises the cell’s Ψ to match the solution.',nl:[{type:'hop',from:-14.61,to:-12.17,label:'+2.4 (Ψₚ)',color:'pp',h:46},{type:'eq',v:-12.17,label:'equilibrium'}]}],
+  analogy:{left:{name:'Plant cell',color:'cell'},right:{name:'0.5 M glucose',psi:-12.17,color:'sol'},build:{ps:-14.61,pp:2.44},range:[-16,1.5],
+    caption:'The cell’s 0.6 M glucose digs it down to −14.6; turgor lifts it +2.4 to −12.2 — level with the 0.5 M solution. <b>Equilibrium!</b>'},
+  sim:{scale:14,controls:[CT([T_PLANT,T_RBC],'plant'),C_C(0.6,'Cc','C<sub>cell</sub> · glucose inside the cell'),C_C(0.5,'Co','C<sub>sol</sub> · glucose in the beaker'),C_T(20),C_PP(0,{label:'Ψ<sub>P</sub> · turgor (your guess!)',step:0.05,d:2})],
+    derive:v=>({ps:-v.Cc*Rg*(v.T+273),pp:v.pp,psOut:-v.Co*Rg*(v.T+273),solute:'sugar',outName:`${v.Co.toFixed(2)} M glucose`}),
+    live:v=>{const K=v.T+273,c=-v.Cc*Rg*K,o=-v.Co*Rg*K;return `Ψ<sub>S,cell</sub> = −(1)(${v.Cc.toFixed(2)})(0.0831)(${K}) = <b class="ps">${f(c,2)}</b><br>Ψ<sub>S,sol</sub> = −(1)(${v.Co.toFixed(2)})(0.0831)(${K}) = <b class="sol">${f(o,2)}</b><br>Ψ<sub>cell</sub> = (${sp('pp',fs(v.pp,2))}) + (${f(c,2)}) = <b class="psi">${f(v.pp+c,2)}</b><br>gap = ${f(o-(v.pp+c),2)} bars`;},
+    challenge:{prompt:'🎯 <b>Challenge:</b> set Ψ<sub>P</sub> so the cell is in equilibrium with the 0.5 M glucose.',
+      check:(v,t)=>t!=='rbc'&&Math.abs(v.pp-(v.Cc-v.Co)*Rg*(v.T+273))<0.06,
+      win:v=>`🎉 Equilibrium! Ψ<sub>P</sub> = ${fs(v.pp,2)} bars balances the extra ${(v.Cc-v.Co).toFixed(2)} M of glucose inside the cell.`},
+    tries:['Shortcut check: Ψ<sub>P</sub> = RT(C<sub>cell</sub> − C<sub>sol</sub>). Raise T to 40 °C — does the needed Ψ<sub>P</sub> change?','Set both concentrations equal. What Ψ<sub>P</sub> is needed then?','Red blood cell with 0.6 M inside, 0.5 M outside: which way does water go, and why can’t it ever stop?']}
+}];
+
+Q.forEach(q=>{q.state={step:0,pred:null,revealed:false,won:false,vals:defaults(q)};});
+function defaults(q){const v={};q.sim.controls.forEach(c=>v[c.key]=c.value);return v;}
+
+/* ================= progress ================= */
+const STORE='psiLab.v1';let progress={};
+try{progress=JSON.parse(localStorage.getItem(STORE)||'{}')||{};}catch(e){progress={};}
+function saveProg(){try{localStorage.setItem(STORE,JSON.stringify(progress));}catch(e){}}
+
+/* ================= confetti ================= */
+const conf={cv:$('#confetti'),p:[],
+  fire(x,y){const cols=['#38bdf8','#a78bfa','#34d399','#fbbf24','#f472b6','#22d3ee'];
+    for(let i=0;i<140;i++){const a=Math.random()*Math.PI*2,s=4+Math.random()*9;
+      this.p.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:3+Math.random()*4,c:cols[i%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.4,life:1,drop:Math.random()<.35});}},
+  step(){if(!this.p.length){if(this._on){const{ctx,w,h}=fit(this.cv,innerHeight);ctx.clearRect(0,0,w,h);this._on=false;}return;}
+    this._on=true;const{ctx,w,h}=fit(this.cv,innerHeight);ctx.clearRect(0,0,w,h);
+    this.p.forEach(p=>{p.vy+=.28;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life-=.009;
+      ctx.save();ctx.globalAlpha=Math.max(0,p.life);ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;
+      if(p.drop){ctx.beginPath();ctx.arc(0,0,p.r,0,Math.PI*2);ctx.fill();}else ctx.fillRect(-p.r,-p.r/2,p.r*2,p.r);ctx.restore();});
+    this.p=this.p.filter(p=>p.life>0&&p.y<h+40);}};
+function burst(el){const r=el.getBoundingClientRect();conf.fire(r.left+r.width/2,r.top+r.height/2);}
+
+/* ================= number line ================= */
+function renderNL(q){
+  const[mn,mx]=q.nl,W=640,H=200,x0=34,x1=612,y=100;
+  const X=v=>x0+(v-mn)/(mx-mn)*(x1-x0);const st=(mx-mn)>10?2:1;
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="nl" role="img" aria-label="Water potential number line">
+  <defs><linearGradient id="axg" x1="0" x2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+  <text x="${x0}" y="20" class="nlend">◀ lower Ψ (more negative)</text><text x="${W/2}" y="20" class="nlend" text-anchor="middle" style="fill:#cbd5e1">Ψ (bars)</text><text x="${x1}" y="20" text-anchor="end" class="nlend">higher Ψ ▶</text>
+  <line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="url(#axg)" stroke-width="3" stroke-linecap="round"/>`;
+  for(let v=Math.ceil(mn/st)*st;v<=mx+1e-9;v+=st)s+=`<line x1="${X(v)}" y1="${y-5}" x2="${X(v)}" y2="${y+5}" class="tk"/><text x="${X(v)}" y="${y+21}" class="tl" text-anchor="middle">${f(v,0)}</text>`;
+  const items=[];q.steps.forEach((stp,k)=>{if(k>q.state.step)return;(stp.nl||[]).forEach(it=>items.push([it,k===q.state.step]));});
+  const order={flow:0,eq:1,hop:2,mark:3};items.sort((a,b)=>order[a[0].type]-order[b[0].type]);
+  items.forEach(([it,nw])=>{const cls=nw?'nw':'';const col=COL[it.color]||COL.water;
+    if(it.type==='mark'){const lx=X(it.v),ly=it.pos==='down'?y+42:y-20,tw=it.label.length*6.7+16;
+      s+=`<g class="${cls}"><line x1="${lx}" y1="${y}" x2="${lx}" y2="${it.pos==='down'?y+31:y-9}" stroke="${col}" stroke-width="1.5" stroke-dasharray="2 3"/><circle cx="${lx}" cy="${y}" r="7" fill="${col}" stroke="#06111f" stroke-width="2.5"/>
+      <rect x="${lx-tw/2}" y="${ly-11}" width="${tw}" height="21" rx="7" fill="#0b1a2e" stroke="${col}" stroke-opacity=".6"/><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}">${it.label}</text></g>`;}
+    if(it.type==='hop'){const a=X(it.from),b=X(it.to),m=(a+b)/2,h=it.h||50;const ang=Math.atan2(2*h,(b-m));
+      const hx=b,hy=y-2,s8=9;const p1=[hx-s8*Math.cos(ang-.5),hy-s8*Math.sin(ang-.5)],p2=[hx-s8*Math.cos(ang+.5),hy-s8*Math.sin(ang+.5)];
+      s+=`<g class="${cls}"><path class="draw" pathLength="1" d="M${a} ${y-2} Q${m} ${y-2*h} ${b} ${y-2}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round"/>
+      <polygon class="late" points="${hx},${hy} ${p1} ${p2}" fill="${col}"/><text class="late" x="${m}" y="${y-h-8}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${col}">${it.label}</text></g>`;}
+    if(it.type==='flow'){const a=X(it.from),b=X(it.to),dir=Math.sign(b-a),yy=y+64;
+      s+=`<g class="${cls}"><line class="flowline" x1="${a}" y1="${yy}" x2="${b-dir*10}" y2="${yy}" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+      <polygon points="${b+dir*4},${yy} ${b-dir*12},${yy-9} ${b-dir*12},${yy+9}" fill="#38bdf8"/><text x="${(a+b)/2}" y="${yy+24}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd3fc">💧 ${it.label}</text></g>`;}
+    if(it.type==='eq'){const a=X(it.v),yy=y+66;
+      s+=`<g class="${cls}"><text x="${a}" y="${yy+6}" text-anchor="middle" font-size="24" fill="#34d399">⇄</text><text x="${a}" y="${yy+26}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6ee7b7">${it.label} · no net flow</text></g>`;}
+  });
+  return s+'</svg>';
+}
+
+/* ================= Downhill analogy ================= */
+class Analogy{
+  constructor(cv,cfg){this.cv=cv;this.c=cfg;
+    if(cfg.build)cfg.left.psi=cfg.build.ps+cfg.build.pp;
+    this.stars=Array.from({length:46},()=>[Math.random(),Math.random(),Math.random()]);this.replay();}
+  replay(){this.t0=performance.now();this.drops=[];this.rip=[];this.spawn=0;this.last=null;this.alt=0;}
+  levels(t){const c=this.c,R=c.right.psi;
+    if(c.build){const{ps,pp}=c.build;let L,ph;
+      if(t<1.4){L=lerp(0,ps,ease(t/1.4));ph='dig';}else if(t<2.0){L=ps;ph='dig';}
+      else if(t<3.3){L=lerp(ps,ps+pp,ease((t-2.0)/1.3));ph='lift';}else{L=ps+pp;ph='done';}
+      return{L,R:lerp(0,R,ease(clamp(t/1.4,0,1))),ph,flow:t>3.5};}
+    const k=ease(clamp(t/1.4,0,1));return{L:lerp(0,c.left.psi,k),R:lerp(0,R,k),ph:'done',flow:t>1.6};}
+  draw(now){
+    const cw=this.cv.clientWidth;if(!cw)return;
+    const H=Math.round(clamp(cw*0.64,270,370));const{ctx,w:W}=fit(this.cv,H);
+    const t=(now-this.t0)/1000;const dt=this.last?Math.min(.05,(now-this.last)/1000):0;this.last=now;
+    const c=this.c,[mn,mx]=c.range,top=82,bot=H-46;
+    const Y=v=>top+(mx-v)/(mx-mn)*(bot-top);
+    const lv=this.levels(t),yL=Y(lv.L),yR=Y(lv.R);
+    // sky
+    let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d2c4f');g.addColorStop(1,'#061322');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    this.stars.forEach(s=>{ctx.fillStyle=`rgba(255,255,255,${.12+.3*Math.pow(Math.sin(now/900+s[2]*20),2)})`;ctx.fillRect(s[0]*W,s[1]*H*.55,1.6,1.6);});
+    ctx.font='700 13.5px Sora,sans-serif';ctx.fillStyle='#e0f2fe';ctx.textAlign='center';ctx.fillText('Ψ is “altitude” — water flows downhill',W/2,24);
+    // ruler
+    const step=(mx-mn)>10?2:1;ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(40,Y(mx));ctx.lineTo(40,Y(mn));ctx.stroke();
+    ctx.font='600 10.5px Inter,sans-serif';ctx.textAlign='right';ctx.fillStyle='#7b8fab';
+    for(let v=Math.ceil(mn/step)*step;v<=mx;v+=step){ctx.beginPath();ctx.moveTo(36,Y(v));ctx.lineTo(44,Y(v));ctx.stroke();ctx.fillText(f(v,0),33,Y(v)+3.5);}
+    ctx.save();ctx.translate(11,(top+bot)/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillStyle='#94a3b8';ctx.font='700 10.5px Inter';ctx.fillText('Ψ (bars)',0,0);ctx.restore();
+    // terrain
+    const xa=c.build?86:52,xb=W*0.44,xc=W*0.59,xd=W;
+    ctx.beginPath();ctx.moveTo(xa,H);ctx.lineTo(xa,yL);ctx.lineTo(xb,yL);ctx.lineTo(xc,yR);ctx.lineTo(xd,yR);ctx.lineTo(xd,H);ctx.closePath();
+    g=ctx.createLinearGradient(0,Math.min(yL,yR),0,H);g.addColorStop(0,'#4a3424');g.addColorStop(1,'#1a110a');ctx.fillStyle=g;ctx.fill();
+    ctx.save();ctx.clip();ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1;for(let k=1;k<12;k++){ctx.beginPath();ctx.moveTo(xa,Math.min(yL,yR)+k*16);ctx.lineTo(xd,Math.min(yL,yR)+k*16+6);ctx.stroke();}ctx.restore();
+    ctx.beginPath();ctx.moveTo(xa,yL);ctx.lineTo(xb,yL);ctx.lineTo(xc,yR);ctx.lineTo(xd,yR);ctx.strokeStyle='#65a30d';ctx.lineWidth=4;ctx.lineJoin='round';ctx.stroke();
+    // zero line
+    ctx.setLineDash([4,6]);ctx.strokeStyle='rgba(125,211,252,.4)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(44,Y(0));ctx.lineTo(W,Y(0));ctx.stroke();ctx.setLineDash([]);
+    // pools
+    const pd=Math.min(32,(bot-top)*0.15);
+    const pool=(x0,x1,y,col)=>{ctx.fillStyle='#120c07';rr(ctx,x0-3,y-1,x1-x0+6,pd+4,[0,0,14,14]);ctx.fill();
+      const wg=ctx.createLinearGradient(0,y,0,y+pd);wg.addColorStop(0,'#7dd3fc');wg.addColorStop(1,'#0369a1');ctx.fillStyle=wg;rr(ctx,x0,y,x1-x0,pd,[0,0,12,12]);ctx.fill();
+      ctx.strokeStyle=col;ctx.globalAlpha=.8;ctx.lineWidth=2;rr(ctx,x0,y,x1-x0,pd,[0,0,12,12]);ctx.stroke();ctx.globalAlpha=1;
+      ctx.beginPath();for(let x=x0+2;x<=x1-2;x+=4)ctx.lineTo(x,y+1.5+Math.sin(x/9+now/300)*1.3);ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1.5;ctx.stroke();};
+    const lx0=xa+18,lx1=xb-22,rx0=xc+22,rx1=xd-18;
+    pool(lx0,lx1,yL,COL[c.left.color]);pool(rx0,rx1,yR,COL[c.right.color]);
+    // flow
+    const diff=lv.L-lv.R;
+    if(lv.flow){
+      const eq=Math.abs(c.left.psi-c.right.psi)<0.03;
+      let pts;
+      if(eq){
+        ctx.strokeStyle='rgba(56,189,248,.55)';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(xb,yL-2);ctx.lineTo(xc,yR-2);ctx.stroke();
+        this.spawn+=dt;if(this.spawn>.45){this.spawn=0;this.alt^=1;this.drops.push({d:0,dir:this.alt});}
+        ctx.font='800 13px Sora';ctx.fillStyle='#6ee7b7';ctx.textAlign='center';ctx.fillText('⇄ level ground — no NET flow',W/2,Math.min(H-8,yL+pd+26));
+      }else{
+        pts=diff>0?[[xb-34,yL+4],[xb,yL-2],[xc,yR-2],[xc+34,yR+7]]:[[xc+34,yR+4],[xc,yR-2],[xb,yL-2],[xb-34,yL+7]];
+        ctx.lineCap='round';ctx.strokeStyle='rgba(56,189,248,.5)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(...pts[1]);ctx.lineTo(...pts[2]);ctx.stroke();
+        ctx.strokeStyle='rgba(224,242,254,.75)';ctx.lineWidth=2;ctx.setLineDash([6,10]);ctx.lineDashOffset=-now/25;ctx.beginPath();ctx.moveTo(...pts[1]);ctx.lineTo(...pts[2]);ctx.stroke();ctx.setLineDash([]);
+        this.spawn+=dt;if(this.spawn>.14){this.spawn=0;this.drops.push({d:0,v:60+Math.random()*30});}
+        // label along slope
+        const mx_=(xb+xc)/2,my_=(yL+yR)/2,ang=Math.atan2(yR-yL,xc-xb);
+        ctx.save();ctx.translate(mx_,my_+24);ctx.rotate(ang);ctx.font='800 12.5px Sora';ctx.fillStyle='#e0f2fe';ctx.textAlign='center';
+        ctx.fillText(diff>0?'downhill ➜':'⬅ downhill',0,0);ctx.restore();
+        ctx.font='700 11px "JetBrains Mono"';ctx.fillStyle='#bae6fd';ctx.textAlign='center';ctx.fillText(`ΔΨ = ${f(Math.abs(c.left.psi-c.right.psi),2)}`,mx_,Math.min(H-8,Math.max(yL,yR)+pd+24));
+      }
+      // drops
+      const path=eq?null:pts;
+      this.drops.forEach(dp=>{
+        let x,y,ang;
+        if(eq){dp.d+=dt*0.5;const s=dp.dir?dp.d:1-dp.d;x=lerp(xb-20,xc+20,s);y=yL-3+Math.sin(dp.d*Math.PI)*-4;ang=dp.dir?0:Math.PI;}
+        else{dp.v+=dt*90;dp.d+=dp.v*dt;
+          const segs=[];let tot=0;for(let k=0;k<3;k++){const L=Math.hypot(path[k+1][0]-path[k][0],path[k+1][1]-path[k][1]);segs.push(L);tot+=L;}
+          let d=dp.d,k=0;while(k<2&&d>segs[k]){d-=segs[k];k++;}const u=clamp(d/segs[k],0,1);
+          x=lerp(path[k][0],path[k+1][0],u);y=lerp(path[k][1],path[k+1][1],u);ang=Math.atan2(path[k+1][1]-path[k][1],path[k+1][0]-path[k][0]);
+          if(dp.d>=tot){dp.dead=1;this.rip.push({x:path[3][0],y:path[3][1]-4,r:2,a:1});}}
+        ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle='#bae6fd';ctx.shadowColor='#38bdf8';ctx.shadowBlur=8;
+        ctx.beginPath();ctx.moveTo(-9,0);ctx.quadraticCurveTo(-2,-4.5,3,-4);ctx.arc(3,0,4,-Math.PI/2,Math.PI/2);ctx.quadraticCurveTo(-2,4.5,-9,0);ctx.fill();ctx.restore();
+        if(eq&&dp.d>=1)dp.dead=1;});
+      this.drops=this.drops.filter(d=>!d.dead);
+      this.rip.forEach(r=>{r.r+=dt*28;r.a-=dt*1.4;ctx.strokeStyle=`rgba(224,242,254,${Math.max(0,r.a)})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.35,0,0,Math.PI*2);ctx.stroke();});
+      this.rip=this.rip.filter(r=>r.a>0);
+    }
+    // build annotations
+    if(c.build&&t>0.05){const{ps,pp}=c.build,ax=xa-22,ax2=xa-9;
+      const yEnd=lv.ph==='dig'?yL:Y(ps);
+      ctx.fillStyle='rgba(6,17,31,.6)';rr(ctx,44,Math.min(Y(0),yL)-24,xa-46,Math.abs(Y(ps)-Y(0))+40,8);ctx.fill();
+      ctx.strokeStyle=COL.ps;ctx.fillStyle=COL.ps;ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ax,Y(0));ctx.lineTo(ax,yEnd-6);ctx.stroke();arrowHead(ctx,ax,yEnd,Math.PI/2,9);
+      ctx.font='800 11px Inter';ctx.textAlign='center';ctx.fillText('Ψₛ',ax,Y(0)-8);
+      if(lv.ph!=='dig'){ctx.strokeStyle=COL.pp;ctx.fillStyle=COL.pp;ctx.beginPath();ctx.moveTo(ax2,Y(ps));ctx.lineTo(ax2,yL+6);ctx.stroke();arrowHead(ctx,ax2,yL,-Math.PI/2,9);
+        ctx.font='800 11px Inter';ctx.fillText('Ψₚ',ax2,Y(ps)+16);}
+    }
+    // labels
+    const lab=(x,y,name,col,psi)=>{ctx.font='800 13px Sora,sans-serif';ctx.fillStyle=col;ctx.textAlign='center';ctx.fillText(name,x,y-38);pill(ctx,x,y-18,`Ψ = ${f(psi,2)} bars`,'#fff','rgba(6,17,31,.85)');};
+    lab((lx0+lx1)/2,yL,c.left.name,COL[c.left.color],lv.L);lab((rx0+rx1)/2,yR,c.right.name,COL[c.right.color],lv.R);
+  }
+}
+
+/* ================= Simulation ================= */
+class Sim{
+  constructor(q,els){this.q=q;Object.assign(this,els);this.running=true;
+    this.wOut=Array.from({length:170},()=>({x:Math.random(),y:Math.random()}));
+    this.sOut=Array.from({length:64},(_,k)=>({x:Math.random(),y:Math.random(),a:Math.random()*6,k}));
+    this.inner=[];for(let c=0;c<6;c++)for(let k=0;k<32;k++){const[u,v]=rdisk();this.inner.push({c,u,v,k});}
+    this.reset();}
+  get vals(){return this.q.state.vals;}
+  get type(){return this.vals.cellType;}
+  reset(){this.p=this.q.sim.derive(this.vals);this.V=1;this.t=0;this.hist=[];this.cross=[];this.lysed=false;this.lyseT=0;this.acc={i:0,o:0,h:0};
+    const s=this.state();this.hist.push([0,s.psi,this.p.psOut]);}
+  get Vf(){return this.type==='rbc'?1:Math.min(1,1-this.p.pp/E_WALL);}
+  state(V=this.V){const ps=this.p.ps/V,pp=this.type==='rbc'?0:Math.max(0,this.p.pp+E_WALL*(V-1));return{ps,pp,psi:ps+pp};}
+  step(dt){
+    const s=this.state(),d=this.p.psOut-s.psi;
+    if(this.running&&!this.lysed){
+      this.V=clamp(this.V+LP*d*dt,0.3,2.2);this.t+=dt;
+      if(this.type==='rbc'&&this.V>1.6){this.lysed=true;this.lyseT=0;}
+      this.acc.h+=dt;if(this.acc.h>0.1){this.acc.h=0;const s2=this.state();this.hist.push([this.t,s2.psi,this.p.psOut]);if(this.hist.length>500)this.hist.shift();}
+      const base=1.5,g=2.4,rin=Math.min(16,base+Math.max(0,d)*g),rout=Math.min(16,base+Math.max(0,-d)*g);
+      this.acc.i+=rin*dt;this.acc.o+=rout*dt;
+      while(this.acc.i>=1){this.acc.i--;this.cross.push({dir:1,a:Math.random()*Math.PI*2,p:0,sp:.75+Math.random()*.4});}
+      while(this.acc.o>=1){this.acc.o--;this.cross.push({dir:-1,a:Math.random()*Math.PI*2,p:0,sp:.75+Math.random()*.4});}
+      this.cross.forEach(c=>c.p+=dt*c.sp);this.cross=this.cross.filter(c=>c.p<1);
+    }
+    if(this.lysed){this.lyseT+=dt;this.cross=[];}
+    const j=Math.min(3,dt*60);
+    for(const w of this.wOut){w.x=clamp(w.x+(Math.random()-.5)*.006*j,0,1);w.y=clamp(w.y+(Math.random()-.5)*.008*j,0,1);}
+    for(const o of this.sOut){o.x=clamp(o.x+(Math.random()-.5)*.003*j,0,1);o.y=clamp(o.y+(Math.random()-.5)*.004*j,0,1);o.a+=.02*j;}
+    for(const p of this.inner){let u=p.u+(Math.random()-.5)*.05*j,v=p.v+(Math.random()-.5)*.05*j;if(u*u+v*v<1){p.u=u;p.v=v;}}
+  }
+  draw(now){
+    const cw=this.cv.clientWidth;if(!cw)return;
+    const H=Math.round(clamp(cw*0.66,300,470));const{ctx,w:W}=fit(this.cv,H);const time=now/1000;
+    let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c1d33');g.addColorStop(1,'#060f1c');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    const bx0=W*0.05,bx1=W*0.95,by0=H*0.07,by1=H*0.95,ly=H*0.17,sc=this.q.sim.scale;
+    const conc=clamp(Math.abs(this.p.psOut)/sc,0,1.2);
+    // bench glow
+    g=ctx.createRadialGradient(W/2,by1,10,W/2,by1,W*0.5);g.addColorStop(0,'rgba(56,189,248,.14)');g.addColorStop(1,'rgba(56,189,248,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    // liquid
+    ctx.save();rr(ctx,bx0,ly,bx1-bx0,by1-ly,[0,0,28,28]);ctx.clip();
+    g=ctx.createLinearGradient(0,ly,0,by1);g.addColorStop(0,'rgba(56,189,248,.30)');g.addColorStop(1,'rgba(3,105,161,.42)');ctx.fillStyle=g;ctx.fillRect(bx0,ly,bx1-bx0,by1-ly);
+    const tint=this.p.solute==='salt'?'167,139,250':'251,191,36';ctx.fillStyle=`rgba(${tint},${conc*0.10})`;ctx.fillRect(bx0,ly,bx1-bx0,by1-ly);
+    if(this.lysed){const rg=ctx.createRadialGradient(W/2,(ly+by1)/2,5,W/2,(ly+by1)/2,40+this.lyseT*60);rg.addColorStop(0,'rgba(220,38,38,.45)');rg.addColorStop(1,'rgba(220,38,38,0)');ctx.fillStyle=rg;ctx.fillRect(bx0,ly,bx1-bx0,by1-ly);}
+    // surface
+    ctx.beginPath();for(let x=bx0;x<=bx1;x+=6)ctx.lineTo(x,ly+Math.sin(x/22+time*2)*1.6);ctx.strokeStyle='rgba(186,230,253,.7)';ctx.lineWidth=2;ctx.stroke();
+    // outside particles
+    const ix=x=>bx0+12+x*(bx1-bx0-24),iy=y=>ly+10+y*(by1-ly-20);
+    ctx.fillStyle='rgba(125,211,252,.55)';for(const w of this.wOut){ctx.beginPath();ctx.arc(ix(w.x),iy(w.y),2.1,0,Math.PI*2);ctx.fill();}
+    const nS=Math.round(conc*44);
+    for(let k=0;k<Math.min(nS,this.sOut.length);k++){const o=this.sOut[k],x=ix(o.x),y=iy(o.y);
+      if(this.p.solute==='salt'){if(k%2){ctx.fillStyle='#a78bfa';ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill();ctx.fillStyle='#1e1b4b';ctx.font='700 6px Inter';ctx.textAlign='center';ctx.fillText('+',x,y+2.2);}
+        else{ctx.fillStyle='#34d399';ctx.beginPath();ctx.arc(x,y,4.2,0,7);ctx.fill();ctx.fillStyle='#022c22';ctx.font='700 7px Inter';ctx.textAlign='center';ctx.fillText('−',x,y+2.4);}}
+      else{ctx.fillStyle='#fbbf24';ctx.save();ctx.translate(x,y);ctx.rotate(o.a);hex(ctx,0,0,4.4);ctx.restore();}}
+    ctx.restore();
+    // cell
+    const cx=W/2,cy=(ly+by1)/2+6,st=this.state(),V=this.V,Vf=this.Vf,type=this.type;
+    let ext;
+    if(type==='plant'){const w0=Math.min(W*0.36,(by1-ly)*0.95),h0=w0*0.64;ext=this.drawPlant(ctx,cx,cy,w0,h0,V,Vf,st.pp,0,false);}
+    else if(type==='root'){const cw0=Math.min(W*0.135,(by1-ly)*0.34),ch0=cw0*0.78,ws=Math.sqrt(Math.max(V,Vf));let k=0;
+      for(let r=0;r<2;r++)for(let c=0;c<3;c++){this.drawPlant(ctx,cx+(c-1)*cw0*ws,cy+(r-.5)*ch0*ws,cw0,ch0,V,Vf,st.pp,k++,true);}
+      ext={hx:1.5*cw0*ws,hy:ch0*ws,rect:1};
+      ctx.font='700 11px Inter';ctx.fillStyle='#d9f99d';ctx.textAlign='center';ctx.fillText('root tissue',cx,cy+ch0*ws+16);}
+    else ext=this.drawRBC(ctx,cx,cy,Math.min(W*0.14,(by1-ly)*0.28),V,time);
+    // crossers
+    if(!this.lysed)for(const c of this.cross){const ca=Math.cos(c.a),sa=Math.sin(c.a);
+      const r=ext.rect?Math.min(ext.hx/Math.abs(ca||1e-6),ext.hy/Math.abs(sa||1e-6)):1/Math.sqrt((ca/ext.hx)**2+(sa/ext.hy)**2);
+      const ro=r+34,ri=r*0.55,u=c.dir>0?c.p:1-c.p,rad=lerp(ro,ri,u);
+      const x=cx+ca*rad,y=cy+sa*rad,al=Math.sin(c.p*Math.PI);
+      ctx.fillStyle=`rgba(224,242,254,${al})`;ctx.shadowColor='#38bdf8';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(x,y,3.3,0,7);ctx.fill();ctx.shadowBlur=0;}
+    // net flow arrows
+    const d=this.p.psOut-st.psi;
+    if(!this.lysed&&Math.abs(d)>0.03){const al=clamp(Math.abs(d)/1.2,.35,1),len=clamp(16+Math.abs(d)*7,18,44);
+      [0,Math.PI/2,Math.PI,Math.PI*1.5].forEach(a=>{const ca=Math.cos(a),sa=Math.sin(a);
+        const r=(ext.rect?Math.min(ext.hx/Math.abs(ca||1e-6),ext.hy/Math.abs(sa||1e-6)):1/Math.sqrt((ca/ext.hx)**2+(sa/ext.hy)**2))+(ext.wall||0);
+        const pulse=(time*1.2%1)*6,r0=r+14+len,r1=r+14;
+        let s0=d>0?r0:r1,s1=d>0?r1:r0;const off=d>0?-pulse:pulse;s0+=off;s1+=off;
+        ctx.globalAlpha=al;ctx.strokeStyle='#38bdf8';ctx.fillStyle='#38bdf8';ctx.lineWidth=4;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(cx+ca*s0,cy+sa*s0);ctx.lineTo(cx+ca*(s1+(d>0?6:-6)),cy+sa*(s1+(d>0?6:-6)));ctx.stroke();
+        arrowHead(ctx,cx+ca*s1,cy+sa*s1,Math.atan2(sa*(s1-s0),ca*(s1-s0)),11);ctx.globalAlpha=1;});}
+    // glass
+    ctx.strokeStyle='rgba(203,233,255,.6)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx0-8,by0-4);ctx.quadraticCurveTo(bx0,by0,bx0,by0+12);ctx.lineTo(bx0,by1-28);ctx.quadraticCurveTo(bx0,by1,bx0+28,by1);ctx.lineTo(bx1-28,by1);ctx.quadraticCurveTo(bx1,by1,bx1,by1-28);ctx.lineTo(bx1,by0+12);ctx.quadraticCurveTo(bx1,by0,bx1+8,by0-4);ctx.stroke();
+    g=ctx.createLinearGradient(bx0,0,bx0+30,0);g.addColorStop(0,'rgba(255,255,255,.16)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(bx0+4,by0+14,26,by1-by0-50);
+    ctx.strokeStyle='rgba(203,233,255,.35)';ctx.lineWidth=1.2;ctx.font='600 9px Inter';ctx.fillStyle='rgba(203,233,255,.45)';ctx.textAlign='right';
+    for(let k=0;k<5;k++){const y=ly+18+k*(by1-ly-40)/4;ctx.beginPath();ctx.moveTo(bx1-4,y);ctx.lineTo(bx1-(k%2?12:20),y);ctx.stroke();if(!(k%2))ctx.fillText(`${250-k*50} mL`,bx1-24,y+3);}
+    // labels
+    ctx.font='600 11.5px Inter';ctx.fillStyle='#93c5fd';ctx.textAlign='center';ctx.fillText('open beaker → Ψₚ = 0 for the solution',W/2,(by0+ly)/2+4);
+    pill(ctx,W/2,by1-18,`${this.p.outName} · Ψ = ${f(this.p.psOut,2)} bars`,'#fdf2f8','rgba(157,23,77,.75)','center','700 11.5px Inter,sans-serif');
+    // state pill
+    pill(ctx,bx0+14,ly+20,`${type==='rbc'?'Red blood cell':type==='root'?'Root tissue':'Plant cell'} · ${this.stateLabel()}`,'#ecfdf5','rgba(6,78,59,.85)','left','700 11.5px Inter,sans-serif');
+    if(!this.running&&!this.lysed){ctx.fillStyle='rgba(6,17,31,.55)';rr(ctx,W-86,ly+9,72,22,8);ctx.fill();ctx.fillStyle='#fde68a';ctx.font='700 11px Inter';ctx.textAlign='center';ctx.fillText('⏸ paused',W-50,ly+24);}
+  }
+  stateLabel(){const V=this.V,st=this.state();
+    if(this.type==='rbc'){if(this.lysed)return'LYSED (burst)';if(V>1.15)return'swelling';if(V<0.92)return'crenated (shriveled)';return'normal';}
+    if(V<this.Vf-0.01)return'plasmolyzed';if(st.pp>0.3)return'turgid';return'flaccid';}
+  drawInner(ctx,c,x,y,rx,ry,V,small){
+    const sc=this.q.sim.scale,nW=Math.round((small?7:15)*V),nS=Math.round(clamp(Math.abs(this.p.ps)/sc,0,1.2)*(small?4:8));
+    for(const p of this.inner){if(p.c!==c)continue;const px=x+p.u*rx,py=y+p.v*ry;
+      if(p.k<22){if(p.k<nW){ctx.fillStyle='rgba(125,211,252,.85)';ctx.beginPath();ctx.arc(px,py,small?1.7:2.2,0,7);ctx.fill();}}
+      else if(p.k-22<nS){ctx.fillStyle='#fbbf24';hex(ctx,px,py,small?2.8:3.8);}}
+  }
+  drawPlant(ctx,cx,cy,w0,h0,V,Vf,pp,idx,small){
+    const ws=Math.sqrt(Math.max(V,Vf)),s=Math.sqrt(V),th=small?4:6;
+    const WW=w0*ws,HH=h0*ws;
+    // wall
+    ctx.save();if(pp>0.2){ctx.shadowColor=`rgba(34,211,238,${clamp(pp/6,0,.8)})`;ctx.shadowBlur=6+pp*2.5;}
+    ctx.fillStyle='rgba(14,116,144,.35)';rr(ctx,cx-WW/2,cy-HH/2,WW,HH,small?8:16);ctx.fill();
+    ctx.strokeStyle='#4ade80';ctx.lineWidth=th;ctx.stroke();ctx.restore();
+    ctx.strokeStyle='rgba(20,83,45,.9)';ctx.lineWidth=1.3;rr(ctx,cx-WW/2+th/2+1,cy-HH/2+th/2+1,WW-th-2,HH-th-2,small?6:13);ctx.stroke();
+    // protoplast
+    const pw=Math.max(8,w0*s-2*th-3),ph=Math.max(8,h0*s-2*th-3);
+    const plas=clamp((Vf-V)/0.25,0,1);const r=lerp(small?6:12,Math.min(pw,ph)/2*0.95,plas);
+    const pg=ctx.createRadialGradient(cx,cy,2,cx,cy,Math.max(pw,ph)/1.6);pg.addColorStop(0,'rgba(134,239,172,.22)');pg.addColorStop(1,'rgba(34,197,94,.28)');
+    ctx.fillStyle=pg;rr(ctx,cx-pw/2,cy-ph/2,pw,ph,r);ctx.fill();ctx.strokeStyle='#d1fae5';ctx.lineWidth=small?1.1:1.6;ctx.stroke();
+    // vacuole
+    const vw=pw*0.72,vh=ph*0.64,vx=cx+pw*0.06,vy=cy-ph*0.02;
+    ctx.fillStyle='rgba(56,189,248,.24)';rr(ctx,vx-vw/2,vy-vh/2,vw,vh,Math.min(vw,vh)*0.42);ctx.fill();ctx.strokeStyle='rgba(125,211,252,.6)';ctx.lineWidth=1.1;ctx.stroke();
+    // chloroplasts
+    const n=small?4:8;for(let k=0;k<n;k++){const a=k/n*Math.PI*2+0.4;if(!small&&Math.cos(a)<-0.6&&Math.sin(a)>0.2)continue;
+      const ex=cx+Math.cos(a)*(pw/2-(small?5:8)),ey=cy+Math.sin(a)*(ph/2-(small?4:7));
+      ctx.save();ctx.translate(ex,ey);ctx.rotate(a+Math.PI/2);ctx.fillStyle='#16a34a';ctx.strokeStyle='#86efac';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(0,0,small?3.5:6.5,small?2:3.6,0,0,7);ctx.fill();ctx.stroke();ctx.restore();}
+    // nucleus
+    if(!small){const nr=Math.min(pw,ph)*0.1,nx=cx-pw*0.37,ny=cy+ph*0.2;ctx.fillStyle='rgba(167,139,250,.55)';ctx.strokeStyle='#ddd6fe';ctx.lineWidth=1;ctx.beginPath();ctx.arc(nx,ny,nr,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#7c3aed';ctx.beginPath();ctx.arc(nx+nr*.2,ny-nr*.1,nr*.35,0,7);ctx.fill();}
+    this.drawInner(ctx,idx,vx,vy,vw/2*0.85,vh/2*0.8,V,small);
+    // turgor arrows
+    if(!small&&pp>0.3){const L=clamp(pp*2.5,6,16);ctx.strokeStyle='#22d3ee';ctx.fillStyle='#22d3ee';ctx.lineWidth=2;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const sx=vx+dx*vw/2,sy=vy+dy*vh/2;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+dx*L,sy+dy*L);ctx.stroke();arrowHead(ctx,sx+dx*(L+4),sy+dy*(L+4),Math.atan2(dy,dx),6);});}
+    return{hx:pw/2,hy:ph/2,rect:1,wall:(WW-pw)/2};
+  }
+  drawRBC(ctx,cx,cy,r0,V,time){
+    if(this.lysed){const t=this.lyseT;ctx.strokeStyle=`rgba(254,202,202,${Math.max(.25,1-t*.3)})`;ctx.lineWidth=2.5;
+      for(let k=0;k<9;k++){const a=k/9*Math.PI*2+.3,d=r0*.9+Math.min(t,2.5)*24;ctx.beginPath();ctx.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,r0*.35,a-.5+t*.3,a+.5+t*.3);ctx.stroke();}
+      ctx.font='800 20px Sora';ctx.fillStyle='#fecdd3';ctx.textAlign='center';ctx.fillText('💥 LYSED',cx,cy+7);return{hx:r0,hy:r0};}
+    const r=r0*Math.sqrt(V),rx=r*1.12,ry=r*lerp(.9,1.02,clamp((V-1)/.5,0,1));
+    const cren=clamp((0.95-V)/0.3,0,1);
+    ctx.beginPath();for(let a=0;a<=Math.PI*2+.01;a+=0.04){const k=1+cren*0.1*Math.sin(16*a+time*.5);ctx.lineTo(cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k);}ctx.closePath();
+    const g=ctx.createRadialGradient(cx-rx*.25,cy-ry*.3,2,cx,cy,rx*1.1);g.addColorStop(0,'#fca5a5');g.addColorStop(.55,'#dc2626');g.addColorStop(1,'#7f1d1d');
+    ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#fecaca';ctx.lineWidth=1.6;ctx.stroke();
+    const pale=clamp((1.35-V)/0.35,0,1);ctx.fillStyle=`rgba(254,226,226,${0.32*pale})`;ctx.beginPath();ctx.ellipse(cx,cy,rx*.45,ry*.42,0,0,7);ctx.fill();
+    if(V>1.35){ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(254,202,202,.8)';ctx.beginPath();ctx.ellipse(cx,cy,rx+6,ry+6,0,0,7);ctx.stroke();ctx.setLineDash([]);
+      ctx.font='700 11px Inter';ctx.fillStyle='#fecdd3';ctx.textAlign='center';ctx.fillText('stretching… no wall to resist!',cx,cy-ry-14);}
+    this.drawInner(ctx,0,cx,cy,rx*.72,ry*.68,V,false);
+    return{hx:rx,hy:ry};
+  }
+  chartDraw(){
+    const cv=this.chart;if(!cv.clientWidth)return;const{ctx,w:W,h:H}=fit(cv,104);ctx.clearRect(0,0,W,H);
+    let[mn,mx]=this.q.nl;const vals=this.hist.flatMap(h=>[h[1],h[2]]);mn=Math.min(mn,...vals)-.3;mx=Math.max(Math.min(mx,1),...vals)+.3;
+    const Y=v=>6+(mx-v)/(mx-mn)*(H-20),win=15,t1=Math.max(win,this.t),t0=t1-win,X=t=>30+(t-t0)/win*(W-36);
+    ctx.font='600 9.5px Inter';ctx.fillStyle='#64748b';ctx.textAlign='right';ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;
+    const step=(mx-mn)>10?4:(mx-mn)>5?2:1;for(let v=Math.ceil(mn/step)*step;v<=mx;v+=step){ctx.beginPath();ctx.moveTo(30,Y(v));ctx.lineTo(W-6,Y(v));ctx.stroke();ctx.fillText(f(v,0),26,Y(v)+3);}
+    ctx.textAlign='center';ctx.fillText('time (s) →',W/2,H-2);
+    const line=(i,col,dash)=>{ctx.strokeStyle=col;ctx.lineWidth=2.4;ctx.setLineDash(dash);ctx.beginPath();this.hist.forEach((h,k)=>{if(h[0]<t0)return;ctx.lineTo(X(h[0]),Y(h[i]));});ctx.stroke();ctx.setLineDash([]);};
+    line(2,'#f472b6',[5,4]);line(1,'#a78bfa',[]);
+  }
+}
+
+/* ================= tabs & rendering ================= */
+const tabsEl=$('#tabs'),panel=$('#panel');let cur=0,sim=null,ana=null,playTimer=null,uiAcc=0;
+function renderTabs(){tabsEl.innerHTML=Q.map((q,i)=>`<button class="tab ${i===cur?'on':''} ${progress[q.id]?'done':''}" role="tab" aria-selected="${i===cur}" data-i="${i}"><span class="n">${progress[q.id]?'✓':q.id}</span>${q.tab}</button>`).join('');}
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)go(+b.dataset.i);});
+function go(i){if(i<0||i>=Q.length||i===cur&&panel.innerHTML)return;render(i);const t=tabsEl.children[i];if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+
+function ctrlHTML(c,val){
+  if(c.type==='seg')return `<div class="ctrl"><div class="lbl"><span>${c.label}</span></div><div class="seg" data-key="${c.key}">${c.options.map((o,k)=>`<button data-k="${k}" class="${o.v===val?'on':''}">${o.l}</button>`).join('')}</div></div>`;
+  const p=(val-c.min)/(c.max-c.min)*100;
+  return `<div class="ctrl"><div class="lbl"><span>${c.label}</span><b class="val" style="color:${COL[c.color]}" id="v_${c.key}">${fmtCtrl(c,val)}</b></div>
+  <input type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${val}" data-key="${c.key}" style="--c:${COL[c.color]};--p:${p}%" aria-label="${c.key}"></div>`;
+}
+function fmtCtrl(c,v){return c.fmt?c.fmt(v):(c.sign?fs(v,c.d):f(v,c.d))+' '+c.unit;}
+
+function render(i){
+  cur=i;clearInterval(playTimer);playTimer=null;const q=Q[i],S=q.state;renderTabs();
+  const opts=q.predict.opts.map((o,k)=>`<button class="opt" data-k="${k}">${o.t}</button>`).join('');
+  const hasRBC=q.sim.controls[0].options.some(o=>o.v==='rbc');
+  panel.innerHTML=`<div class="panel">
+  <section class="card qcard">
+    <div class="qtop"><span class="qnum">Question ${q.id}</span><span class="badge">${q.kicker}</span></div>
+    <p class="qtext">${q.text}</p>
+    <div class="given">${q.given.map(([c,t])=>`<span class="g ${c}">${t}</span>`).join('')}</div>
+    <div class="predict"><div class="ph"><span>🤔 Predict first</span><button class="link" id="reveal">Skip → show answer</button></div>
+      <div class="pq">${q.predict.q}</div><div class="opts" id="opts">${opts}</div><div class="fb" id="fb"></div></div>
+    <div class="answer" id="ans"><div class="lbl">✅ Answer</div><div class="big">${q.answer.big}</div><div class="eqline">${q.answer.body}</div><div class="idea">💡 ${q.answer.idea}</div></div>
+  </section>
+  <div class="grid2">
+    <section class="card"><h3 class="sec-h"><span class="num n1">1</span>Watch the Work<span class="tools"><button class="btn" id="wPrev" aria-label="Previous step">‹</button><button class="btn primary pulse" id="wPlay">▶ Play</button><button class="btn" id="wNext" aria-label="Next step">›</button></span></h3>
+      <div class="progress"><i id="wBar"></i></div><div class="steps" id="steps"></div><div id="nl"></div></section>
+    <section class="card"><h3 class="sec-h"><span class="num n2">2</span>The Downhill Analogy<span class="tools"><button class="btn" id="aReplay">↺ Replay</button></span></h3>
+      <div class="stage"><canvas id="anaCv" aria-label="Animated analogy: water flowing downhill from higher to lower water potential"></canvas></div>
+      <div class="legend">${q.analogy.build?`<span class="ps"><b>▼ Ψ<sub>S</sub> ${f(q.analogy.build.ps,1)}</b>&nbsp;solutes dig down</span><span class="pp"><b>▲ Ψ<sub>P</sub> +${f(q.analogy.build.pp,1)}</b>&nbsp;pressure lifts up</span>`:''}<span><b style="color:#7dd3fc">┄</b>&nbsp;Ψ = 0 · pure water “sea level”</span></div>
+      <p class="caption">${q.analogy.caption}</p>
+      <div class="rule">💧 Water always flows <b>downhill</b>: from <b>higher Ψ</b> (less negative) to <b>lower Ψ</b> (more negative). Solutes dig down; pressure lifts up.</div></section>
+  </div>
+  <section class="card">
+    <h3 class="sec-h"><span class="num n3">3</span>Simulation Lab<span class="tools"><button class="btn" id="sRun">⏸ Pause</button><button class="btn" id="sRestart">↺ Restart</button><button class="btn" id="sDefault">⟲ Question values</button></span></h3>
+    <div class="simgrid">
+      <div><div class="stage"><canvas id="simCv" aria-label="Simulation of a cell in a beaker"></canvas></div>
+        <div class="legend"><span><i class="dot" style="background:#7dd3fc"></i>water</span><span><i class="dot" style="background:#e0f2fe;box-shadow:0 0 8px #38bdf8"></i>water crossing membrane</span><span><i class="dot" style="background:#fbbf24;border-radius:3px"></i>sugar / solute</span><span><i class="dot" style="background:#a78bfa"></i>Na⁺</span><span><i class="dot" style="background:#34d399"></i>Cl⁻</span><span><span style="color:#38bdf8;font-weight:800">➜</span>net flow</span>${hasRBC?'':''}</div>
+        <div class="status" id="status"></div>
+        <div class="tries"><b>🔬 Try this</b><ul>${q.sim.tries.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>
+      <div class="side">
+        ${q.sim.challenge?`<div class="challenge" id="chal">${q.sim.challenge.prompt}</div>`:''}
+        <div class="ctrls" id="ctrls">${q.sim.controls.map(c=>ctrlHTML(c,S.vals[c.key])).join('')}</div>
+        <div class="live" id="live"></div>
+        <div class="ro"><div class="tubewrap"><div class="tube c"><div class="zero" id="z1"></div><div class="fill" id="tC"></div><div class="val" id="tCv"></div></div>Cell Ψ</div>
+          <div class="arrowbox"><div><div id="tA">⇄</div><small>“altitude”</small></div></div>
+          <div class="tubewrap"><div class="tube s"><div class="zero" id="z2"></div><div class="fill" id="tS"></div><div class="val" id="tSv"></div></div>Solution Ψ</div></div>
+        <table class="stats"><thead><tr><th></th><th class="cell">Cell</th><th class="sol">Solution</th></tr></thead><tbody>
+          <tr><td>Ψ<sub>P</sub></td><td id="rPP"></td><td>0.00</td></tr><tr><td>Ψ<sub>S</sub></td><td id="rPS"></td><td id="rOS"></td></tr>
+          <tr><td>Ψ total</td><td id="rPSI" class="psi"></td><td id="rO" class="sol"></td></tr><tr><td>Volume</td><td id="rV"></td><td></td></tr></tbody></table>
+        <div class="chartbox"><div class="mini"><span><b style="color:#a78bfa">━</b> cell Ψ &nbsp;<b style="color:#f472b6">┅</b> solution Ψ</span><span id="tt">t = 0.0 s</span></div><canvas id="chart"></canvas></div>
+      </div>
+    </div>
+  </section>
+  <div class="pager"><button class="btn" id="prevQ" ${i===0?'disabled':''}>← ${i>0?'Question '+Q[i-1].id:''}</button><button class="btn primary" id="nextQ" ${i===Q.length-1?'disabled':''}>${i<Q.length-1?'Question '+Q[i+1].id+' →':'All done 🎉'}</button></div>
+  </div>`;
+
+  /* predict */
+  const fb=$('#fb'),ans=$('#ans');
+  const showAns=()=>{S.revealed=true;ans.classList.add('show');};
+  const markPred=(k,anim)=>{const o=q.predict.opts[k];[...$('#opts').children].forEach((b,j)=>{b.classList.remove('right','wrong');if(j===k)b.classList.add(o.ok?'right':'wrong');if(S.solved&&q.predict.opts[j].ok)b.classList.add('right');});
+    fb.className='fb '+(o.ok?'ok':'no');fb.innerHTML=(o.ok?'✅ ':'❌ ')+o.why+(o.ok?'':' <i>Try another option!</i>');};
+  $('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const k=+b.dataset.k,o=q.predict.opts[k];
+    S.pred=k;if(o.ok){S.solved=true;showAns();if(!progress[q.id]){progress[q.id]=1;saveProg();renderTabs();}burst(b);}markPred(k);});
+  $('#reveal').onclick=showAns;
+  if(S.pred!==null)markPred(S.pred);if(S.revealed)ans.classList.add('show');
+
+  /* work */
+  const stepsEl=$('#steps'),nlEl=$('#nl'),playBtn=$('#wPlay');
+  const drawSteps=()=>{stepsEl.innerHTML=q.steps.map((s,k)=>`<div class="step ${k<=S.step?'shown':''} ${k===S.step?'cur':''}" data-k="${k}"><div class="k">${k+1}</div><div><div class="t">${k<=S.step?s.t:'Step '+(k+1)+' · …'}</div><div class="m">${s.m}</div><div class="d">${s.d}</div></div></div>`).join('');
+    nlEl.innerHTML=renderNL(q);$('#wBar').style.width=((S.step+1)/q.steps.length*100)+'%';
+    $('#wPrev').disabled=S.step<=0;$('#wNext').disabled=S.step>=q.steps.length-1;};
+  const stopPlay=()=>{clearInterval(playTimer);playTimer=null;playBtn.textContent=S.step>=q.steps.length-1?'↺ Replay':'▶ Play';};
+  playBtn.onclick=()=>{playBtn.classList.remove('pulse');if(playTimer){stopPlay();return;}
+    if(S.step>=q.steps.length-1){S.step=0;drawSteps();}
+    playBtn.textContent='⏸ Pause';playTimer=setInterval(()=>{if(S.step<q.steps.length-1){S.step++;drawSteps();}if(S.step>=q.steps.length-1)stopPlay();},2300);};
+  $('#wNext').onclick=()=>{if(S.step<q.steps.length-1){S.step++;drawSteps();}if(S.step>=q.steps.length-1)stopPlay();};
+  $('#wPrev').onclick=()=>{if(S.step>0){S.step--;drawSteps();}stopPlay();};
+  stepsEl.onclick=e=>{const s=e.target.closest('.step');if(!s)return;S.step=+s.dataset.k;drawSteps();stopPlay();};
+  drawSteps();if(S.step>=q.steps.length-1)playBtn.textContent='↺ Replay';
+
+  /* analogy */
+  ana=new Analogy($('#anaCv'),q.analogy);$('#aReplay').onclick=()=>ana.replay();
+
+  /* sim */
+  sim=new Sim(q,{cv:$('#simCv'),chart:$('#chart')});
+  const ctrls=$('#ctrls'),live=$('#live'),chal=$('#chal');
+  const refreshStatic=(fromUser)=>{live.innerHTML=q.sim.live(S.vals);
+    if(chal){const ok=q.sim.challenge.check(S.vals,S.vals.cellType);chal.classList.toggle('win',ok);
+      chal.innerHTML=ok?q.sim.challenge.win(S.vals):(S.vals.cellType==='rbc'?'🩸 Red blood cells have <b>no cell wall</b>, so Ψ<sub>P</sub> stays ≈ 0 — pressure can’t balance the solutes. Switch back to a plant cell for the challenge.':q.sim.challenge.prompt);
+      if(ok&&fromUser&&!S.won){S.won=true;burst(chal);}if(!ok)S.won=false;}
+    ctrls.querySelectorAll('.ctrl').forEach(el=>{const inp=el.querySelector('input');if(!inp)return;
+      const isPP=inp.dataset.key==='pp';el.style.opacity=isPP&&S.vals.cellType==='rbc'?.4:1;});};
+  ctrls.addEventListener('input',e=>{const inp=e.target;if(inp.type!=='range')return;const c=q.sim.controls.find(c=>c.key===inp.dataset.key);
+    const v=parseFloat(inp.value);S.vals[c.key]=v;inp.style.setProperty('--p',((v-c.min)/(c.max-c.min)*100)+'%');$('#v_'+c.key).textContent=fmtCtrl(c,v);sim.reset();refreshStatic(true);});
+  ctrls.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const seg=b.parentElement,c=q.sim.controls.find(c=>c.key===seg.dataset.key);
+    S.vals[c.key]=c.options[+b.dataset.k].v;[...seg.children].forEach(x=>x.classList.toggle('on',x===b));sim.reset();refreshStatic(true);});
+  const runBtn=$('#sRun');
+  runBtn.onclick=()=>{sim.running=!sim.running;runBtn.textContent=sim.running?'⏸ Pause':'▶ Run';};
+  $('#sRestart').onclick=()=>{sim.reset();sim.running=true;runBtn.textContent='⏸ Pause';};
+  $('#sDefault').onclick=()=>{S.vals=defaults(q);S.won=false;ctrls.innerHTML=q.sim.controls.map(c=>ctrlHTML(c,S.vals[c.key])).join('');sim.reset();sim.running=true;runBtn.textContent='⏸ Pause';refreshStatic(false);};
+  refreshStatic(false);
+  const[mn,mx]=q.nl,zp=clamp((0-mn)/(mx-mn),0,1)*100;$('#z1').style.bottom=$('#z2').style.bottom=zp+'%';
+
+  $('#prevQ').onclick=()=>{go(i-1);window.scrollTo({top:0,behavior:'smooth'});};
+  $('#nextQ').onclick=()=>{if(i<Q.length-1){go(i+1);window.scrollTo({top:0,behavior:'smooth'});}else burst($('#nextQ'));};
+}
+
+function updateUI(){
+  if(!sim)return;const q=Q[cur],st=sim.state(),o=sim.p.psOut,d=o-st.psi,[mn,mx]=q.nl;
+  const status=$('#status');if(!status)return;
+  let cls,txt;const noun=sim.type==='root'?'root tissue':'cell';
+  if(sim.lysed){cls='lyse';txt='💥 Hemolysis! Water kept rushing in and the red blood cell burst — animal cells have no wall to build up pressure (Ψ<sub>P</sub>) and stop the flow.';}
+  else if(Math.abs(d)<0.03){cls='eq';txt=`⚖️ Equilibrium: Ψ<sub>cell</sub> = Ψ<sub>sol</sub> = ${f(o,2)} bars. Water still crosses both ways — at equal rates — so there’s no NET flow.`;}
+  else if(d>0){cls='in';txt=`💧 Net flow INTO the ${noun} — the solution is on higher ground (${f(o,2)} &gt; ${f(st.psi,2)} bars).`;}
+  else{cls='out';txt=`💧 Net flow OUT of the ${noun} — the ${noun} is on higher ground (${f(st.psi,2)} &gt; ${f(o,2)} bars).`;}
+  if(!sim.lysed&&sim.type!=='rbc'&&sim.V<sim.Vf-0.01)txt+=' The membrane has pulled away from the wall: <b>plasmolysis</b>.';
+  if(!sim.lysed&&sim.type!=='rbc'&&d>0.03&&st.pp>0.3)txt+=' Turgor pressure is building against the wall…';
+  status.className='status '+cls;status.innerHTML=txt;
+  $('#rPP').textContent=f(st.pp,2);$('#rPS').textContent=f(st.ps,2);$('#rPSI').textContent=f(st.psi,2);$('#rOS').textContent=f(o,2);$('#rO').textContent=f(o,2);
+  $('#rV').textContent=sim.lysed?'burst':Math.round(sim.V*100)+'%';
+  const h=v=>clamp((v-mn)/(mx-mn),0,1)*100;
+  $('#tC').style.height=h(st.psi)+'%';$('#tS').style.height=h(o)+'%';$('#tCv').textContent=f(st.psi,2);$('#tSv').textContent=f(o,2);
+  $('#tA').textContent=sim.lysed?'💥':Math.abs(d)<0.03?'⇄':d>0?'⬅':'➡';
+  $('#tt').textContent=`t = ${sim.t.toFixed(1)} s`;
+  sim.chartDraw();
+}
+
+/* ================= main loop ================= */
+let last=performance.now();
+function loop(now){const dt=Math.min(.12,(now-last)/1000);last=now;
+  if(sim){let r=dt;while(r>1e-6){const h=Math.min(.03,r);sim.step(h);r-=h;}sim.draw(now);}if(ana)ana.draw(now);
+  uiAcc+=dt;if(uiAcc>0.09){uiAcc=0;updateUI();}
+  conf.step();requestAnimationFrame(loop);}
+render(0);requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

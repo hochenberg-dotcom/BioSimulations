@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photosynthesis Lab</title>
+<meta name="description" content="Interactive photosynthesis simulation for Honors Biology: overview, chemical equation, leaf, chloroplast, light reactions, Calvin cycle and biosynthesis.">
+<style>
+:root{
+  --bg:#05140d; --panel:#0e2a1f; --panel2:#153626; --line:#2d6148;
+  --ink:#eafff4; --muted:#a7d4bd; --leaf:#4ade80;
+  --sun:#fbbf24; --water:#38bdf8; --co2:#cbd5e1; --o2:#f87171; --sugar:#fb923c;
+  --atp:#facc15; --nadph:#c084fc; --e:#fde047;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 10% -10%,#0f3d2b 0,transparent 60%),#05140d;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:10;background:rgba(5,20,13,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:12px 0 6px}
+.brand h1{font-size:19px;margin:0;letter-spacing:.2px}
+.brand .sub{color:var(--muted);font-size:13px}
+.prog{height:6px;background:#0a2218;border-radius:6px;overflow:hidden}
+.prog>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--leaf),var(--sun));transition:width .6s ease}
+nav.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 12px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;transition:.2s;white-space:nowrap}
+.tab b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--panel2);margin-right:6px;font-size:12px}
+.tab:hover{border-color:var(--leaf)}
+.tab.active{background:var(--leaf);color:#052e16;border-color:var(--leaf)}
+.tab.active b{background:#052e16;color:var(--leaf)}
+.tab.done b{background:var(--sun);color:#422006}
+main{padding:18px 0 40px}
+.part{display:none}
+.part.active{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:clamp(24px,4vw,34px);margin:6px 0 4px;letter-spacing:-.3px}
+h3{margin:0 0 8px;font-size:18px}
+.kicker{color:var(--leaf);font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+.lead{color:var(--muted);max-width:72ch;margin:0 0 16px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.stage{background:radial-gradient(circle at 50% 0%,#15452f,#071a12 70%);border-radius:18px;border:1px solid var(--line);padding:10px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.grid2{display:grid;grid-template-columns:1.2fr .9fr;gap:16px;align-items:start;margin-top:16px}
+.grid3{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:repeat(2,1fr)}}
+.btn{border-radius:12px;padding:10px 14px;font:700 14px system-ui;background:var(--panel2);color:var(--ink);cursor:pointer;border:1px solid var(--line);transition:transform .1s,background .2s}
+.btn:hover{background:#1d4a34}.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--leaf);color:#052e16;border-color:var(--leaf)}
+.btn.sun{background:var(--sun);color:#422006;border-color:var(--sun)}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#0a2218;border:1px solid var(--line);color:var(--muted)}
+.chip{border:1px solid var(--line);background:#0a2218;color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px system-ui;cursor:pointer}
+.chip:hover,.chip.sel{border-color:var(--leaf);background:#14532d}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.info{min-height:150px}
+.info p{margin:6px 0;color:#d6f5e3}
+.quiz{border-top:1px dashed var(--line);margin-top:18px;padding-top:14px}
+.kq{color:var(--sun);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.quiz .q{font-weight:700;margin:4px 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:#0a2218;color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font:500 15px system-ui}
+.opt:hover{border-color:var(--leaf)}
+.opt.right{background:#14532d;border-color:var(--leaf)}
+.opt.wrong{background:#4c0519;border-color:#fb7185}
+.fb{margin-top:8px;font-weight:600;min-height:22px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+[data-k]{cursor:pointer}
+.on{filter:drop-shadow(0 0 8px #4ade80)}
+.dim{opacity:.35}
+.at{font:700 18px system-ui;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.sm{font:600 13px system-ui;fill:#e2e8f0;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.lbl{font:700 14px system-ui;fill:#e8fff3;pointer-events:none}
+.lblS{font:500 12px system-ui;fill:#a7d4bd;pointer-events:none}
+.cap{font:600 13px system-ui;fill:#a7d4bd;text-anchor:middle}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 26s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mol{display:flex;flex-direction:column;align-items:center;gap:6px}
+.mol svg{width:100%;max-width:240px;height:auto}
+.molcard{background:#0a2218;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.molcard .nm{font-weight:800;font-size:15px}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
+.ctrl button{width:36px;height:36px;border-radius:50%;border:1px solid var(--leaf);background:#14532d;color:var(--ink);font:800 20px system-ui;cursor:pointer}
+.ctrl button:hover{background:var(--leaf);color:#052e16}
+.ctrl .n{font:800 22px system-ui;min-width:28px;text-align:center}
+.eq{font:700 clamp(18px,3vw,26px)/1.9 system-ui;text-align:center;padding:12px 6px;letter-spacing:.2px}
+.eq .co{display:inline-block;min-width:1.2em;color:var(--sun);transition:transform .25s}
+.eq .pop{transform:scale(1.35)}
+.light{color:var(--sun);font-size:13px;display:block;margin-bottom:-4px}
+table.tally{width:100%;border-collapse:collapse;font-size:15px}
+table.tally th,table.tally td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+table.tally th:first-child,table.tally td:first-child{text-align:left}
+.ok{color:var(--leaf);font-weight:800}.bad{color:#fb7185;font-weight:800}
+.step{display:flex;gap:10px;align-items:flex-start}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.sdot{width:30px;height:30px;border-radius:50%;background:#0a2218;border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:13px;cursor:pointer}
+.sdot.cur{background:var(--leaf);color:#052e16;border-color:var(--leaf)}
+.sdot.past{background:#14532d}
+.flowrow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:center}
+.flowrow .arrow{font-size:26px;color:var(--leaf);text-align:center}
+.prodcard{cursor:pointer;text-align:center;transition:transform .15s}
+.prodcard:hover{transform:translateY(-3px)}
+.prodcard.sel{border-color:var(--leaf);box-shadow:0 0 0 2px rgba(74,222,128,.35)}
+.bar{height:14px;background:#0a2218;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#facc15);transition:width .5s}
+input[type=range]{width:100%;accent-color:var(--leaf)}
+.score{font:800 46px system-ui;color:var(--sun)}
+.certs{border:2px dashed var(--sun);border-radius:18px;padding:18px;text-align:center;background:rgba(251,191,36,.06)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 16px 30px}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}.part.active{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div>
+        <h1>🌿 Photosynthesis Lab</h1>
+        <div class="sub">Honors Biology · 7 interactive parts · explore, predict, check</div>
+      </div>
+      <div style="margin-left:auto" class="pill" id="progTxt">0 of 7 explored</div>
+    </div>
+    <div class="prog"><i id="progBar"></i></div>
+    <nav class="tabs" id="tabs" aria-label="Lab parts">
+      <button class="tab" id="nav-p1" data-go="p1"><b>1</b>Overview</button>
+      <button class="tab" id="nav-p2" data-go="p2"><b>2</b>Chemical process</button>
+      <button class="tab" id="nav-p3" data-go="p3"><b>3</b>Leaf structure</button>
+      <button class="tab" id="nav-p4" data-go="p4"><b>4</b>Chloroplast</button>
+      <button class="tab" id="nav-p5" data-go="p5"><b>5</b>Light reactions</button>
+      <button class="tab" id="nav-p6" data-go="p6"><b>6</b>Calvin cycle</button>
+      <button class="tab" id="nav-p7" data-go="p7"><b>7</b>Biosynthesis</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= PART 1 OVERVIEW ================= -->
+<section class="part" id="p1">
+  <div class="kicker">Part 1 · Big picture</div>
+  <h2>Plants turn light into food</h2>
+  <p class="lead">Photosynthesis is how plants, algae, and some bacteria capture light energy and store it in sugar. Watch what goes in, what comes out, and what the plant does with it.</p>
+
+  <div class="stage">
+    <svg id="scene" viewBox="0 0 900 470" role="img" aria-label="Animated overview: sunlight, carbon dioxide and water enter a leaf; oxygen and glucose leave.">
+      <defs>
+        <radialGradient id="sunG"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+        <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+        <linearGradient id="soilG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c4a2a"/><stop offset="1" stop-color="#3f2415"/></linearGradient>
+      </defs>
+      <rect x="0" y="438" width="900" height="32" fill="url(#soilG)"/>
+      <circle cx="110" cy="92" r="92" fill="url(#sunG)" opacity=".5"/>
+      <g class="spin" style="transform-origin:110px 92px">
+        <g stroke="#fde68a" stroke-width="5" stroke-linecap="round" opacity=".8">
+          <line x1="110" y1="30" x2="110" y2="8"/><line x1="110" y1="154" x2="110" y2="176"/>
+          <line x1="48" y1="92" x2="26" y2="92"/><line x1="172" y1="92" x2="194" y2="92"/>
+          <line x1="69" y1="51" x2="54" y2="36"/><line x1="151" y1="133" x2="166" y2="148"/>
+          <line x1="151" y1="51" x2="166" y2="36"/><line x1="69" y1="133" x2="54" y2="148"/>
+        </g>
+      </g>
+      <circle cx="110" cy="92" r="34" fill="#fde68a"/>
+      <text x="110" y="150" class="lblS" style="fill:#fde68a;text-anchor:middle">Sunlight</text>
+
+      <path id="pLight" d="M150 118 C 220 150, 280 185, 380 222" fill="none" stroke="none"/>
+      <path id="pCO2" d="M40 262 C 150 268, 240 282, 326 286" fill="none" stroke="none"/>
+      <path id="pWater" d="M330 440 L330 312" fill="none" stroke="none"/>
+      <path id="pO2" d="M500 196 C 600 130, 700 116, 850 92" fill="none" stroke="none"/>
+      <path id="pSugar" d="M560 236 C 660 262, 760 300, 860 330" fill="none" stroke="none"/>
+
+      <path d="M330 300 C 318 190 440 118 586 168 C 566 292 452 344 330 300 Z" fill="url(#leafG)" stroke="#166534" stroke-width="3"/>
+      <path d="M330 300 C 420 252 500 214 586 168" fill="none" stroke="#dcfce7" stroke-width="3" opacity=".7"/>
+      <path d="M380 282 Q 430 230 480 222 M430 268 Q 470 240 520 210" fill="none" stroke="#dcfce7" stroke-width="1.5" opacity=".4"/>
+      <rect x="323" y="300" width="14" height="140" fill="#7c4a2a"/>
+
+      <text x="40" y="236" class="lbl">CO₂ in</text>
+      <text x="300" y="332" class="lblS" style="fill:#94a3b8">Water up from roots</text>
+      <text x="350" y="418" class="lbl" style="fill:#38bdf8">H₂O</text>
+      <text x="790" y="72" class="lbl" style="fill:#f87171">O₂ out</text>
+      <text x="705" y="362" class="lbl" style="fill:#fb923c">Glucose (sugar) out</text>
+      <text x="190" y="82" class="lbl" style="fill:#fde047">Light energy</text>
+
+      <g id="ovFlowsHolder"></g>
+    </svg>
+  </div>
+  <div class="legend">
+    <span><span class="dot" style="background:#fde047"></span>Light energy</span>
+    <span><span class="dot" style="background:#cbd5e1"></span>CO₂</span>
+    <span><span class="dot" style="background:#38bdf8"></span>Water</span>
+    <span><span class="dot" style="background:#f87171"></span>O₂</span>
+    <span><span class="dot" style="background:#fb923c"></span>Glucose</span>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Try it: what limits photosynthesis?</h3>
+      <p class="lead" style="margin-bottom:10px">Plants need light <em>and</em> CO₂. Whichever one is in shortest supply limits the rate. Slide each one and predict before you look.</p>
+      <label for="lightIn"><b>Light intensity</b> <span id="lightVal" class="pill">50%</span></label>
+      <input id="lightIn" type="range" min="0" max="100" value="50">
+      <label for="co2In" style="display:block;margin-top:12px"><b>CO₂ level</b> <span id="co2Val" class="pill">50%</span></label>
+      <input id="co2In" type="range" min="0" max="100" value="50">
+      <div style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;font-weight:700"><span>Rate of photosynthesis</span><span id="rateTxt">0</span></div>
+        <div class="bar" style="margin-top:6px"><i id="rateBar"></i></div>
+        <p id="limTxt" class="lead" style="margin:10px 0 0"></p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>The big idea</h3>
+      <p>Photosynthesis is an <b>energy-storing</b> process. Light energy is absorbed by chlorophyll, used to split water and build ATP and NADPH, and then used to build sugar from CO₂.</p>
+      <p>Summary: <b>light + water + carbon dioxide → glucose + oxygen</b></p>
+      <div class="btns"><button class="btn primary" data-go="p2">Next: the chemistry →</button></div>
+    </div>
+  </div>
+  <div class="quiz" data-q="0"></div>
+</section>
+
+<!-- ================= PART 2 CHEMICAL PROCESS ================= -->
+<section class="part" id="p2">
+  <div class="kicker">Part 2 · The chemical process</div>
+  <h2>Balance the equation</h2>
+  <p class="lead">Every atom that goes in must come out. Use the + and − buttons to change the number of each molecule, and watch the atom count. When every row is balanced, the equation is correct.</p>
+
+  <div class="card">
+    <div class="eq" id="eqLine"></div>
+    <div class="btns" style="justify-content:center">
+      <button class="btn sun" id="autoBal">✨ Auto-balance</button>
+      <button class="btn" id="resetBal">Reset to 1s</button>
+    </div>
+    <div class="grid3" id="molGrid" style="margin-top:14px"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Atom tally</h3>
+      <table class="tally" id="tally" aria-live="polite"></table>
+      <p id="balMsg" class="lead" style="margin:12px 0 0"></p>
+    </div>
+    <div class="card">
+      <h3>Why does it need light?</h3>
+      <p>Making glucose is <b>endergonic</b>: the products store more chemical energy than the reactants. The light energy written over the arrow is pushed in and stored in the bonds of glucose.</p>
+      <p>Glucose has 6 C–C and C–H bonds plus many C–O bonds. Breaking CO₂ and H₂O bonds and building new ones costs energy, which is why plants need sunlight to do it.</p>
+      <div class="btns"><button class="btn primary" data-go="p3">Next: inside a leaf →</button></div>
+    </div>
+  </div>
+  <div class="quiz" data-q="1"></div>
+</section>
+
+<!-- ================= PART 3 LEAF ================= -->
+<section class="part" id="p3">
+  <div class="kicker">Part 3 · Leaf structure</div>
+  <h2>A leaf is a gas-exchange factory</h2>
+  <p class="lead">Click any layer (or its name below) to learn what it does. Then open and close the stomata to see how gas exchange changes.</p>
+
+  <div class="stage">
+    <svg id="leafSvg" viewBox="0 0 800 420" role="img" aria-label="Cross-section of a leaf showing cuticle, epidermis, palisade and spongy mesophyll, stoma with guard cells, and a vascular bundle.">
+      <rect x="0" y="0" width="800" height="420" fill="transparent"/>
+      <text x="20" y="22" class="lblS">Cross-section (simplified, not to scale)</text>
+      <rect data-k="cuticle" x="20" y="56" width="760" height="7" rx="3" fill="#bef264"/>
+      <rect data-k="epi" x="20" y="63" width="760" height="15" rx="4" fill="#bbf7d0"/>
+      <g id="palis" data-k="palis"></g>
+      <rect x="20" y="172" width="520" height="84" fill="#3f6212" opacity=".25"/>
+      <g id="spong" data-k="spong"></g>
+      <rect data-k="lowepi" x="20" y="258" width="760" height="14" rx="4" fill="#bbf7d0"/>
+      <rect x="20" y="272" width="760" height="6" rx="3" fill="#bef264"/>
+      <g data-k="guard">
+        <ellipse id="gL" cx="293" cy="266" rx="7" ry="13" fill="#22c55e" stroke="#14532d" stroke-width="1.5"/>
+        <ellipse id="gR" cx="307" cy="266" rx="7" ry="13" fill="#22c55e" stroke="#14532d" stroke-width="1.5"/>
+      </g>
+      <rect x="298" y="258" width="4" height="14" fill="#052e16" id="pore"/>
+      <g data-k="xylem">
+        <rect x="540" y="168" width="110" height="84" rx="14" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
+        <rect x="552" y="180" width="86" height="20" rx="5" fill="#38bdf8"/>
+        <rect x="552" y="222" width="86" height="20" rx="5" fill="#fb923c"/>
+        <text x="595" y="190" class="sm" style="fill:#052e16">xylem</text>
+        <text x="595" y="232" class="sm" style="fill:#052e16">phloem</text>
+      </g>
+      <path id="pXyl" d="M20 190 L552 190" fill="none" stroke="none"/>
+      <path id="pPh" d="M552 232 L790 232" fill="none" stroke="none"/>
+      <path id="pGas" d="M300 372 L300 250" fill="none" stroke="none"/>
+      <text x="300" y="392" class="lbl" style="fill:#cbd5e1;text-anchor:middle">CO₂ in</text>
+      <text x="380" y="392" class="lbl" style="fill:#f87171;text-anchor:middle">O₂ out</text>
+      <text x="606" y="282" class="lblS" style="fill:#fb923c;text-anchor:middle">sugar → rest of plant</text>
+      <text x="150" y="156" class="lblS" style="fill:#38bdf8;text-anchor:middle">water ↑ (xylem)</text>
+      <g id="leafFlows"></g>
+    </svg>
+  </div>
+
+  <div class="chips" id="leafChips">
+    <button class="chip" data-k="cuticle">Cuticle</button>
+    <button class="chip" data-k="epi">Upper epidermis</button>
+    <button class="chip" data-k="palis">Palisade mesophyll</button>
+    <button class="chip" data-k="spong">Spongy mesophyll</button>
+    <button class="chip" data-k="guard">Guard cells &amp; stoma</button>
+    <button class="chip" data-k="lowepi">Lower epidermis</button>
+    <button class="chip" data-k="xylem">Xylem</button>
+    <button class="chip" data-k="phloem">Phloem</button>
+  </div>
+
+  <div class="grid2">
+    <div class="card info" id="leafInfo"><h3>Click a structure</h3><p>Every structure in the drawing responds to a click.</p></div>
+    <div class="card">
+      <h3>Stomata control</h3>
+      <p id="stomaTxt" style="margin-top:0"></p>
+      <div class="btns">
+        <button class="btn primary" id="stomaBtn">Close stomata</button>
+      </div>
+      <p class="lead" style="margin:6px 0 0">Stomata close on hot, dry days to save water. The trade-off: less CO₂ gets in, so photosynthesis slows.</p>
+    </div>
+  </div>
+  <div class="quiz" data-q="2"></div>
+</section>
+
+<!-- ================= PART 4 CHLOROPLAST ================= -->
+<section class="part" id="p4">
+  <div class="kicker">Part 4 · The organelle</div>
+  <h2>Inside a chloroplast</h2>
+  <p class="lead">Chloroplasts are the organelles where photosynthesis happens. They have two membranes, a fluid stroma, and stacks of thylakoids (grana) that hold chlorophyll.</p>
+
+  <div class="stage">
+    <svg id="chloroSvg" viewBox="0 0 640 400" role="img" aria-label="Cutaway of a chloroplast showing outer and inner membranes, stroma, grana stacks, a starch granule, and DNA.">
+      <ellipse data-k="outer" cx="320" cy="200" rx="300" ry="180" fill="#0f766e" fill-opacity=".35" stroke="#5eead4" stroke-width="8"/>
+      <ellipse data-k="stroma" cx="320" cy="200" rx="284" ry="164" fill="#134e4a" fill-opacity=".55"/>
+      <ellipse data-k="inner" cx="320" cy="200" rx="284" ry="164" fill="none" stroke="#99f6e4" stroke-width="3"/>
+      <path data-k="grana" d="M222 200 L268 200 M372 200 L418 200" stroke="#86efac" stroke-width="5"/>
+      <g data-k="grana">
+        <ellipse cx="170" cy="150" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="170" cy="166" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="170" cy="182" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="170" cy="198" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="170" cy="214" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="170" cy="230" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+      </g>
+      <g data-k="grana">
+        <ellipse cx="320" cy="150" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="320" cy="166" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="320" cy="182" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="320" cy="198" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="320" cy="214" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="320" cy="230" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+      </g>
+      <g data-k="grana">
+        <ellipse cx="470" cy="150" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="470" cy="166" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="470" cy="182" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="470" cy="198" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="470" cy="214" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+        <ellipse cx="470" cy="230" rx="52" ry="10" fill="#16a34a" stroke="#bbf7d0"/>
+      </g>
+      <g data-k="starch">
+        <circle cx="430" cy="300" r="24" fill="#e0f2fe" fill-opacity=".9" stroke="#bae6fd" stroke-width="2"/>
+        <circle cx="420" cy="292" r="6" fill="#ffffff"/>
+      </g>
+      <g data-k="dna">
+        <path d="M180 300 q 20 -22 40 0 t 40 0 t 40 0" stroke="#facc15" stroke-width="3" fill="none"/>
+        <circle cx="206" cy="278" r="4" fill="#fde68a"/><circle cx="250" cy="330" r="4" fill="#fde68a"/><circle cx="130" cy="270" r="4" fill="#fde68a"/>
+      </g>
+      <path id="pPhC" d="M60 40 L 150 120" stroke="none" fill="none"/>
+      <path id="pPhGC" d="M40 150 L 110 160" stroke="none" fill="none"/>
+      <path id="pCO2c" d="M60 340 C 130 320 190 300 250 292" stroke="none" fill="none"/>
+      <g id="chloroFlows"></g>
+      <text x="320" y="50" class="lblS" style="fill:#a7f3d0;text-anchor:middle">outer membrane · stroma · thylakoid</text>
+    </svg>
+  </div>
+
+  <div class="chips" id="chloroChips">
+    <button class="chip" data-k="outer">Outer membrane</button>
+    <button class="chip" data-k="inner">Inner membrane</button>
+    <button class="chip" data-k="stroma">Stroma</button>
+    <button class="chip" data-k="grana">Thylakoid &amp; grana</button>
+    <button class="chip" data-k="starch">Starch granule</button>
+    <button class="chip" data-k="dna">DNA &amp; ribosomes</button>
+  </div>
+  <div class="btns">
+    <button class="btn" id="zoneLR">☀ Show light-reaction zone</button>
+    <button class="btn" id="zoneCalvin">⚙ Show Calvin-cycle zone</button>
+    <button class="btn" id="zoneOff">Clear</button>
+  </div>
+
+  <div class="grid2">
+    <div class="card info" id="chloroInfo"><h3>Click a part</h3><p>Use the chips or click the drawing.</p></div>
+    <div class="card">
+      <h3>Where does each stage happen?</h3>
+      <p><b style="color:var(--e)">Light reactions:</b> on the thylakoid membranes (inside the grana). They need light and water.</p>
+      <p><b style="color:#a7f3d0">Calvin cycle:</b> in the stroma, the fluid around the grana. It needs CO₂, ATP, and NADPH, but no light directly.</p>
+      <div class="btns"><button class="btn primary" data-go="p5">Next: light reactions →</button></div>
+    </div>
+  </div>
+  <div class="quiz" data-q="3"></div>
+</section>
+
+<!-- ================= PART 5 LIGHT REACTIONS ================= -->
+<section class="part" id="p5">
+  <div class="kicker">Part 5 · Light-dependent reactions</div>
+  <h2>Capture light, split water, build ATP &amp; NADPH</h2>
+  <p class="lead">Step through the thylakoid membrane. Yellow dots are electrons, blue dots are H⁺ protons. Press Play to watch the whole chain, or step through it yourself.</p>
+
+  <div class="stage">
+    <svg id="lrSvg" viewBox="0 0 900 420" role="img" aria-label="Thylakoid membrane showing Photosystem II, plastoquinone, cytochrome b6f, plastocyanin, Photosystem I, ferredoxin, NADP reductase and ATP synthase.">
+      <text x="450" y="30" class="lblS" style="text-anchor:middle;fill:#a7f3d0">STROMA · low H⁺</text>
+      <text x="450" y="404" class="lblS" style="text-anchor:middle;fill:#bfdbfe">THYLAKOID LUMEN · high H⁺</text>
+      <rect x="0" y="190" width="900" height="44" fill="#14532d" opacity=".7" stroke="#4ade80" stroke-width="2"/>
+      <text x="16" y="212" class="lblS" style="fill:#bbf7d0">thylakoid membrane</text>
+
+      <g data-k="psii"><rect x="130" y="168" width="110" height="88" rx="16" fill="#15803d" stroke="#bbf7d0" stroke-width="2"/><text x="185" y="206" class="at" style="font-size:16px">PSII</text><text x="185" y="226" class="sm">light → e⁻</text></g>
+      <g data-k="water"><circle cx="90" cy="338" r="40" fill="#0369a1" stroke="#7dd3fc" stroke-width="2"/><text x="90" y="332" class="at" style="font-size:15px">2 H₂O</text><text x="90" y="352" class="sm" style="fill:#e0f2fe">split</text></g>
+      <g data-k="pq"><rect x="262" y="200" width="66" height="26" rx="8" fill="#a16207" stroke="#fde68a"/><text x="295" y="213" class="sm">PQ</text></g>
+      <g data-k="b6f"><rect x="380" y="166" width="120" height="92" rx="16" fill="#9a3412" stroke="#fdba74" stroke-width="2"/><text x="440" y="206" class="at" style="font-size:15px">Cyt b₆f</text><text x="440" y="226" class="sm">pumps H⁺</text></g>
+      <g data-k="pc"><circle cx="470" cy="312" r="26" fill="#854d0e" stroke="#fde68a"/><text x="470" y="312" class="sm">PC</text></g>
+      <g data-k="psi"><rect x="576" y="166" width="120" height="92" rx="16" fill="#166534" stroke="#bbf7d0" stroke-width="2"/><text x="636" y="206" class="at" style="font-size:16px">PSI</text><text x="636" y="226" class="sm">light → e⁻</text></g>
+      <g data-k="fd"><circle cx="560" cy="110" r="26" fill="#0f766e" stroke="#99f6e4"/><text x="560" y="110" class="sm">Fd</text></g>
+      <g data-k="nadp"><rect x="744" y="84" width="128" height="62" rx="14" fill="#6b21a8" stroke="#e9d5ff" stroke-width="2"/><text x="808" y="108" class="sm" style="fill:#fff">NADP⁺</text><text x="808" y="128" class="sm" style="fill:#fff">reductase</text></g>
+      <text x="808" y="62" class="at" style="fill:#e9d5ff;font-size:17px">NADPH</text>
+      <g data-k="atp"><rect x="700" y="156" width="30" height="120" rx="12" fill="#a16207" stroke="#fde68a" stroke-width="2"/><circle cx="715" cy="150" r="26" fill="#ca8a04" stroke="#fef08a" stroke-width="2"/><text x="715" y="150" class="sm" style="fill:#422006">ATP</text><text x="715" y="290" class="sm" style="fill:#fde68a">ATP synthase</text></g>
+      <text x="740" y="130" class="at" style="fill:#fde68a;font-size:16px;display:none">ATP</text>
+      <text x="790" y="230" class="lblS" style="fill:#fde68a">H⁺ flow → ATP</text>
+
+      <path id="pPhoton" d="M185 14 L185 166" stroke="none" fill="none"/>
+      <path id="pPhotonI" d="M636 14 L636 164" stroke="none" fill="none"/>
+      <path id="pSplit" d="M160 300 L120 330" stroke="none" fill="none"/>
+      <path id="pE" d="M230 212 Q 270 170 300 212 Q 350 170 435 205 Q 520 230 600 212" stroke="none" fill="none"/>
+      <path id="pE2" d="M600 212 Q 590 150 560 130" stroke="none" fill="none"/>
+      <path id="pNADP" d="M560 110 Q 680 96 744 110" stroke="none" fill="none"/>
+      <path id="pH1" d="M440 258 L440 306" stroke="none" fill="none"/>
+      <path id="pH2" d="M715 306 L715 150" stroke="none" fill="none"/>
+      <path id="pATP" d="M715 124 L740 60" stroke="none" fill="none"/>
+      <g id="lrDots"></g>
+    </svg>
+  </div>
+
+  <div class="steps" id="lrSteps"></div>
+  <div class="card" style="margin-top:12px">
+    <div class="btns" style="margin-top:0">
+      <button class="btn" id="lrPrev">← Back</button>
+      <button class="btn primary" id="lrPlay">▶ Play all</button>
+      <button class="btn" id="lrNext">Next →</button>
+    </div>
+    <div class="step" style="margin-top:6px">
+      <div style="flex:1">
+        <h3 id="lrTitle">Press Play or pick a step</h3>
+        <p id="lrText" style="margin:0;color:#d6f5e3">Light reactions turn light into chemical energy (ATP and NADPH) and release oxygen.</p>
+      </div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card info" id="lrInfo"><h3>Click any molecule</h3><p>Each protein complex and carrier on the membrane has a description.</p></div>
+    <div class="card">
+      <h3>Remember the outputs</h3>
+      <p>Light reactions produce <b style="color:var(--o2)">O₂</b> (from water), <b style="color:var(--atp)">ATP</b> (energy currency), and <b style="color:var(--nadph)">NADPH</b> (electron carrier). The ATP and NADPH power the Calvin cycle next.</p>
+      <div class="btns"><button class="btn primary" data-go="p6">Next: the Calvin cycle →</button></div>
+    </div>
+  </div>
+  <div class="quiz" data-q="4"></div>
+</section>
+
+<!-- ================= PART 6 CALVIN CYCLE ================= -->
+<section class="part" id="p6">
+  <div class="kicker">Part 6 · Light-independent reactions</div>
+  <h2>The Calvin cycle builds sugar from CO₂</h2>
+  <p class="lead">Each press fixes one CO₂ into the cycle. Watch the cost in ATP and NADPH. Every 3 CO₂ releases one G3P sugar; two G3P are needed to make one glucose.</p>
+
+  <div class="grid2" style="margin-top:0">
+    <div class="stage">
+      <svg id="calvinSvg" viewBox="0 0 600 500" role="img" aria-label="Calvin cycle: carbon fixation, reduction, and regeneration in a circle.">
+        <circle cx="300" cy="250" r="165" fill="none" stroke="#2d6148" stroke-width="22" opacity=".6"/>
+        <path id="pCalvin" d="M300 85 A165 165 0 1 1 300 415 A165 165 0 1 1 300 85" fill="none" stroke="none"/>
+        <circle cx="300" cy="250" r="78" fill="#0a2218" stroke="#2d6148"/>
+        <text x="300" y="236" class="lbl" style="text-anchor:middle">Turns</text>
+        <text x="300" y="262" id="turnNum" class="at" style="font-size:30px;fill:var(--sun)">0</text>
+        <text x="300" y="286" class="lblS" style="text-anchor:middle">CO₂ fixed</text>
+        <g>
+          <rect x="60" y="140" width="190" height="66" rx="14" fill="#14532d" stroke="#4ade80"/>
+          <text x="155" y="162" class="lbl" style="text-anchor:middle">1 · Carbon fixation</text>
+          <text x="155" y="184" class="lblS" style="text-anchor:middle">CO₂ + RuBP → 3-PGA</text>
+          <rect x="350" y="140" width="190" height="66" rx="14" fill="#713f12" stroke="#facc15"/>
+          <text x="445" y="162" class="lbl" style="text-anchor:middle">2 · Reduction</text>
+          <text x="445" y="184" class="lblS" style="text-anchor:middle">3-PGA → G3P (uses ATP, NADPH)</text>
+          <rect x="205" y="390" width="190" height="66" rx="14" fill="#1e3a8a" stroke="#93c5fd"/>
+          <text x="300" y="412" class="lbl" style="text-anchor:middle">3 · Regeneration</text>
+          <text x="300" y="434" class="lblS" style="text-anchor:middle">G3P → RuBP (uses ATP)</text>
+        </g>
+        <rect x="430" y="330" width="150" height="54" rx="12" fill="#3b0764" stroke="#c084fc"/>
+        <text x="505" y="352" class="lbl" style="text-anchor:middle">1 G3P out</text>
+        <text x="505" y="372" class="lblS" style="text-anchor:middle">→ glucose, starch, sucrose</text>
+        <g id="calvinDots"></g>
+      </svg>
+    </div>
+    <div class="card">
+      <h3>Run the cycle</h3>
+      <div class="btns" style="margin-top:0">
+        <button class="btn primary" id="fixBtn">Fix 1 CO₂</button>
+        <button class="btn" id="fix3Btn">Run 3 CO₂</button>
+        <button class="btn" id="fixResetBtn">Reset</button>
+      </div>
+      <table class="tally" id="calvinTally" style="margin-top:10px"></table>
+      <p id="calvinMsg" class="lead" style="margin:12px 0 0"></p>
+      <div class="bar" style="margin-top:10px"><i id="glucBar"></i></div>
+      <p class="lead" style="margin:6px 0 0;font-size:13px">Progress toward one glucose (6 CO₂)</p>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Why it is called the “dark” reactions</h3>
+      <p>The Calvin cycle does not need light directly, but it still needs the ATP and NADPH made by the light reactions. In the daytime it runs continuously, so “light-independent” is the better name.</p>
+      <p><b>Key enzyme:</b> RuBisCO, the most abundant protein on Earth, attaches CO₂ to RuBP.</p>
+    </div>
+    <div class="card">
+      <h3>Count the cost</h3>
+      <p>Per CO₂ fixed: <b>3 ATP</b> and <b>2 NADPH</b>. Per glucose (6 CO₂): <b>18 ATP</b> and <b>12 NADPH</b>.</p>
+      <div class="btns"><button class="btn primary" data-go="p7">Next: biosynthesis →</button></div>
+    </div>
+  </div>
+  <div class="quiz" data-q="5"></div>
+</section>
+
+<!-- ================= PART 7 BIOSYNTHESIS ================= -->
+<section class="part" id="p7">
+  <div class="kicker">Part 7 · Biosynthesis</div>
+  <h2>From one sugar to a whole plant</h2>
+  <p class="lead">G3P is the starting material. Plants combine and link glucose units into the molecules they need: fuel, storage, transport, and structure.</p>
+
+  <div class="card">
+    <div class="flowrow">
+      <div class="molcard"><div class="nm">G3P</div><div class="lblS">3-carbon sugar</div></div>
+      <div class="arrow">→</div>
+      <div class="molcard"><div class="nm">Glucose</div><div class="lblS">6-carbon sugar</div></div>
+      <div class="arrow">→</div>
+      <div class="molcard"><div class="nm">Polymers &amp; sugars</div><div class="lblS">choose one below</div></div>
+    </div>
+    <div class="grid3" id="prodGrid" style="margin-top:14px"></div>
+    <div class="card info" id="prodInfo" style="margin-top:14px;min-height:0"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Energy budget calculator</h3>
+      <p class="lead" style="margin-bottom:8px">Choose how many glucose molecules the plant makes. See the total inputs it needs.</p>
+      <label for="gluN"><b>Glucose made</b> <span id="gluNVal" class="pill">1</span></label>
+      <input id="gluN" type="range" min="1" max="5" value="1">
+      <table class="tally" id="budget" style="margin-top:12px"></table>
+    </div>
+    <div class="card">
+      <h3>Structure = function</h3>
+      <div class="chips" style="margin-top:0">
+        <span class="pill">Starch: coiled, stored</span>
+        <span class="pill">Cellulose: straight, strong</span>
+        <span class="pill">Sucrose: moves in phloem</span>
+      </div>
+      <p>The same glucose monomer gives very different materials depending on how it is linked. Starch uses α-linkages, which coil into a helix. Cellulose uses β-linkages, which form straight chains that hydrogen-bond into strong fibers.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="kicker">Final check</div>
+    <h3>Lab assessment · 5 questions</h3>
+    <div id="finalArea"></div>
+  </div>
+  <div class="btns"><button class="btn" data-go="p1">↺ Back to Part 1</button></div>
+</section>
+
+</main>
+<footer>Photosynthesis Lab · Built for Honors Biology · Runs offline in any browser · Your progress saves on this device only.</footer>
+
+<script>
+(() => {
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const PARTS = ['p1','p2','p3','p4','p5','p6','p7'];
+
+/* ---------- progress memory (per device, safe if blocked) ---------- */
+const KEY = 'photosynthesis-lab-v1';
+function loadProg(){ try { return Object.assign({visited:[], best:null}, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){ return {visited:[], best:null}; } }
+function saveProg(p){ try { localStorage.setItem(KEY, JSON.stringify(p)); } catch(e){} }
+const prog = loadProg();
+
+function updateProgress(){
+  const n = prog.visited.filter(p => PARTS.includes(p)).length;
+  $('#progBar').style.width = (n / PARTS.length * 100) + '%';
+  $('#progTxt').textContent = n === PARTS.length ? 'Lab complete! 🎉' : n + ' of 7 explored';
+  PARTS.forEach(p => $('#nav-' + p).classList.toggle('done', prog.visited.includes(p)));
+}
+
+/* ---------- navigation ---------- */
+function go(id){
+  if (!PARTS.includes(id)) id = 'p1';
+  PARTS.forEach(p => {
+    const on = p === id;
+    $('#' + p).classList.toggle('active', on);
+    $('#nav-' + p).classList.toggle('active', on);
+    $('#nav-' + p).setAttribute('aria-current', on ? 'page' : 'false');
+  });
+  if (!prog.visited.includes(id)) { prog.visited.push(id); saveProg(prog); }
+  updateProgress();
+  try { history.replaceState(null, '', '#' + id); } catch(e){}
+  $('#tabs').scrollIntoView({block:'nearest', behavior:'smooth'});
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { go(g.dataset.go); }
+});
+
+/* ---------- molecule art (drawn to scale-like proportions, labeled) ---------- */
+function glucoseSVG(){
+  const cx = 150, cy = 98, r = 66, fy = 0.56;
+  const ang = [300, 0, 60, 120, 180, 240]; // ring O (top-right), C1..C5 clockwise
+  const P = a => { const t = a * Math.PI / 180; return [cx + r * Math.cos(t), cy + r * Math.sin(t) * fy]; };
+  const pts = ang.map(P);
+  let s = '<svg viewBox="0 0 300 200" role="img" aria-label="Glucose ring drawn in Haworth projection">';
+  s += `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#e2e8f0" stroke-width="5" stroke-linejoin="round"/>`;
+  const subs = [[1,'↓OH'],[2,'↓OH'],[3,'↑OH'],[4,'↓OH'],[5,'↑CH₂OH']];
+  subs.forEach(([i,t]) => {
+    const p = pts[i], dx = p[0]-cx, dy = p[1]-cy, L = Math.hypot(dx,dy), ux = dx/L, uy = dy/L;
+    const ex = p[0] + ux*40, ey = p[1] + uy*40;
+    const anchor = ux > 0.3 ? 'start' : (ux < -0.3 ? 'end' : 'middle');
+    s += `<line x1="${p[0]}" y1="${p[1]}" x2="${ex}" y2="${ey}" stroke="#e2e8f0" stroke-width="4"/>`;
+    s += `<text x="${ex + ux*6}" y="${ey + uy*10 + 4}" text-anchor="${anchor}" style="font:700 13px system-ui;fill:#fca5a5">${t}</text>`;
+  });
+  s += `<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="13" fill="#f87171"/><text x="${pts[0][0]}" y="${pts[0][1]}" class="sm" style="fill:#fff;font-weight:800">O</text>`;
+  [1,2,3,4,5].forEach(i => {
+    const p = pts[i], dx = p[0]-cx, dy = p[1]-cy, L = Math.hypot(dx,dy), ux = dx/L, uy = dy/L;
+    s += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#cbd5e1"/>`;
+    s += `<text x="${p[0]-ux*15}" y="${p[1]-uy*15}" class="sm" style="font-size:11px;fill:#94a3b8">${i}</text>`;
+  });
+  s += `<text x="150" y="190" class="cap" style="font-size:12px">Ring form of glucose · C₆H₁₂O₆</text></svg>`;
+  return s;
+}
+const MOL = {
+  co2: `<svg viewBox="0 0 240 130" role="img" aria-label="Carbon dioxide: O=C=O, linear"><g stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"><line x1="66" y1="52" x2="100" y2="52"/><line x1="66" y1="68" x2="100" y2="68"/><line x1="140" y1="52" x2="174" y2="52"/><line x1="140" y1="68" x2="174" y2="68"/></g><circle cx="40" cy="60" r="26" fill="#f87171"/><circle cx="200" cy="60" r="26" fill="#f87171"/><circle cx="120" cy="60" r="20" fill="#475569"/><text x="40" y="60" class="at">O</text><text x="200" y="60" class="at">O</text><text x="120" y="60" class="at">C</text><text x="120" y="112" class="cap">Linear · O=C=O</text></svg>`,
+  h2o: `<svg viewBox="0 0 240 130" role="img" aria-label="Water: bent molecule, H-O-H, about 104.5 degrees"><g stroke="#e2e8f0" stroke-width="5"><line x1="120" y1="50" x2="60" y2="104"/><line x1="120" y1="50" x2="180" y2="104"/></g><circle cx="120" cy="46" r="26" fill="#f87171"/><circle cx="58" cy="108" r="17" fill="#e2e8f0"/><circle cx="182" cy="108" r="17" fill="#e2e8f0"/><text x="120" y="46" class="at">O</text><text x="58" y="108" class="at" style="fill:#0f172a;font-size:15px">H</text><text x="182" y="108" class="at" style="fill:#0f172a;font-size:15px">H</text><text x="120" y="126" class="cap">Bent · ≈104.5°</text></svg>`,
+  o2: `<svg viewBox="0 0 240 130" role="img" aria-label="Oxygen gas: O=O double bond"><g stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"><line x1="96" y1="52" x2="144" y2="52"/><line x1="96" y1="68" x2="144" y2="68"/></g><circle cx="70" cy="60" r="26" fill="#f87171"/><circle cx="170" cy="60" r="26" fill="#f87171"/><text x="70" y="60" class="at">O</text><text x="170" y="60" class="at">O</text><text x="120" y="112" class="cap">O=O double bond</text></svg>`,
+  glu: glucoseSVG()
+};
+const MOLS = [
+  {k:'a', side:'r', name:'Carbon dioxide', f:'CO₂', art:MOL.co2},
+  {k:'b', side:'r', name:'Water', f:'H₂O', art:MOL.h2o},
+  {k:'c', side:'p', name:'Glucose', f:'C₆H₁₂O₆', art:MOL.glu},
+  {k:'d', side:'p', name:'Oxygen', f:'O₂', art:MOL.o2}
+];
+
+/* ---------- PART 1: overview animation & limiting factors ---------- */
+const flows = [];
+function addFlow(o){
+  const svg = document.querySelector(o.svg); if (!svg) return;
+  const g = document.createElementNS(NS, 'g');
+  svg.appendChild(g);
+  const ps = [];
+  for (let i = 0; i < o.n; i++){
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('r', o.r || 4.5); c.setAttribute('fill', o.color); c.setAttribute('opacity', '.95');
+    c.setAttribute('filter', 'drop-shadow(0 0 3px ' + o.color + ')');
+    g.appendChild(c); ps.push({c, t: i / o.n});
+  }
+  flows.push({part:o.part, p:document.querySelector(o.path), g, ps, speed:o.speed||.15, dir:o.dir||1, len:0, enabled:o.enabled||(()=>true)});
+}
+addFlow({svg:'#scene', path:'#pLight', part:'p1', n:8, color:'#fde047', speed:.16, r:4});
+addFlow({svg:'#scene', path:'#pCO2', part:'p1', n:5, color:'#cbd5e1', speed:.12});
+addFlow({svg:'#scene', path:'#pWater', part:'p1', n:6, color:'#38bdf8', speed:.2});
+addFlow({svg:'#scene', path:'#pO2', part:'p1', n:5, color:'#f87171', speed:.13});
+addFlow({svg:'#scene', path:'#pSugar', part:'p1', n:5, color:'#fb923c', speed:.11});
+addFlow({svg:'#leafSvg', path:'#pXyl', part:'p3', n:7, color:'#38bdf8', speed:.2, r:4});
+addFlow({svg:'#leafSvg', path:'#pPh', part:'p3', n:5, color:'#fb923c', speed:.14, r:4});
+addFlow({svg:'#leafSvg', path:'#pGas', part:'p3', n:6, color:'#e2e8f0', speed:.32, r:4, enabled:()=>stomaOpen});
+addFlow({svg:'#leafSvg', path:'#pGas', part:'p3', n:4, color:'#f87171', speed:.32, r:4, dir:-1, enabled:()=>stomaOpen});
+addFlow({svg:'#chloroSvg', path:'#pPhC', part:'p4', n:4, color:'#fde047', speed:.22, r:4});
+addFlow({svg:'#chloroSvg', path:'#pPhGC', part:'p4', n:3, color:'#fde047', speed:.22, r:4});
+addFlow({svg:'#chloroSvg', path:'#pCO2c', part:'p4', n:5, color:'#cbd5e1', speed:.16, r:4});
+addFlow({svg:'#calvinSvg', path:'#pCalvin', part:'p6', n:6, color:'#e2e8f0', speed:.035, r:5});
+
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  for (const f of flows){
+    const sec = document.getElementById(f.part);
+    if (!sec || !sec.classList.contains('active')) continue;
+    if (!f.enabled()) { f.g.style.display = 'none'; continue; }
+    f.g.style.display = '';
+    if (!f.len) { f.len = f.p ? f.p.getTotalLength() : 0; if (!f.len) continue; }
+    for (const q of f.ps){
+      q.t = (q.t + f.speed * dt * f.dir + 1) % 1;
+      const pt = f.p.getPointAtLength(q.t * f.len);
+      q.c.setAttribute('cx', pt.x); q.c.setAttribute('cy', pt.y);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// one-shot dot travelling along a path, resolves when it arrives
+function pulse(svgSel, pathSel, color, dur = 1100, r = 6){
+  return new Promise(res => {
+    const svg = $(svgSel), p = $(pathSel);
+    if (!svg || !p) return res();
+    const len = p.getTotalLength();
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('r', r); c.setAttribute('fill', color);
+    c.setAttribute('filter', 'drop-shadow(0 0 5px ' + color + ')');
+    svg.appendChild(c);
+    const t0 = performance.now();
+    (function step(now){
+      const k = Math.min(1, (now - t0) / dur);
+      const pt = p.getPointAtLength(k * len);
+      c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y);
+      if (k < 1) requestAnimationFrame(step); else { c.remove(); res(); }
+    })(t0);
+  });
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function calcRate(){
+  const l = +$('#lightIn').value, c = +$('#co2In').value;
+  $('#lightVal').textContent = l + '%'; $('#co2Val').textContent = c + '%';
+  const norm = 1 - Math.exp(-100/30);
+  const fl = (1 - Math.exp(-l/30)) / norm, fc = (1 - Math.exp(-c/30)) / norm;
+  const rate = Math.round(100 * Math.min(fl, fc));
+  $('#rateBar').style.width = rate + '%';
+  $('#rateTxt').textContent = rate + ' / 100';
+  let lim;
+  if (fl > .9 && fc > .9) lim = 'Neither is limiting now: both are plentiful, so the plant runs near its maximum.';
+  else if (fl < fc) lim = 'Light is the limiting factor. More CO₂ will not help until there is more light.';
+  else lim = 'CO₂ is the limiting factor. More light will not help until there is more CO₂.';
+  $('#limTxt').textContent = lim;
+}
+$('#lightIn').addEventListener('input', calcRate);
+$('#co2In').addEventListener('input', calcRate);
+calcRate();
+
+/* ---------- PART 2: equation balancer ---------- */
+const coef = {a:1, b:1, c:1, d:1};
+const LBL = {a:'CO₂', b:'H₂O', c:'C₆H₁₂O₆', d:'O₂'};
+function buildMolCards(){
+  $('#molGrid').innerHTML = MOLS.map(m => `
+    <div class="molcard" data-card="${m.k}">
+      ${m.art}
+      <div class="nm">${m.name}</div>
+      <div class="lblS">${m.side === 'r' ? 'reactant' : 'product'} · <b>${m.f}</b></div>
+      <div class="ctrl">
+        <button data-m="${m.k}" data-d="-1" aria-label="Remove one ${m.f}">−</button>
+        <span class="n" id="n-${m.k}">1</span>
+        <button data-m="${m.k}" data-d="1" aria-label="Add one ${m.f}">+</button>
+      </div>
+    </div>`).join('');
+}
+function renderEq(pop){
+  const {a,b,c,d} = coef;
+  const term = (k, f) => `<span class="co" id="co-${k}">${coef[k]}</span>${f}`;
+  $('#eqLine').innerHTML = `<span class="light">☀ light energy</span>${term('a','CO₂')} + ${term('b','H₂O')} <span style="color:var(--sun)">→</span> ${term('c','C₆H₁₂O₆')} + ${term('d','O₂')}`;
+  MOLS.forEach(m => { const n = $('#n-' + m.k); if (n) n.textContent = coef[m.k]; });
+  if (pop) { const el = $('#eqLine'); el.querySelectorAll('.co').forEach(x => { x.classList.add('pop'); setTimeout(() => x.classList.remove('pop'), 220); }); }
+  const C_r = a, C_p = 6*c, H_r = 2*b, H_p = 12*c, O_r = 2*a + b, O_p = 6*c + 2*d;
+  const row = (el, r, p) => `<tr><td>${el}</td><td>${r}</td><td>${p}</td><td class="${r===p?'ok':'bad'}">${r===p?'✓ balanced':'✗ not yet'}</td></tr>`;
+  $('#tally').innerHTML = `<tr><th>Atom</th><th>Reactants</th><th>Products</th><th>Status</th></tr>` +
+    row('Carbon (C)', C_r, C_p) + row('Hydrogen (H)', H_r, H_p) + row('Oxygen (O)', O_r, O_p);
+  const ok = C_r===C_p && H_r===H_p && O_r===O_p;
+  $('#balMsg').innerHTML = ok
+    ? '<b style="color:var(--leaf)">Balanced! 6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂. Every atom is accounted for, and the oxygen in O₂ comes from water.</b>'
+    : 'Hint: carbon needs 6 CO₂ for 1 glucose, and hydrogen needs 6 H₂O. Then count oxygen.';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-m]');
+  if (!b) return;
+  const k = b.dataset.m; coef[k] = Math.max(1, Math.min(12, coef[k] + (+b.dataset.d)));
+  renderEq(true);
+});
+$('#autoBal').addEventListener('click', () => { Object.assign(coef, {a:6,b:6,c:1,d:6}); renderEq(true); });
+$('#resetBal').addEventListener('click', () => { Object.assign(coef, {a:1,b:1,c:1,d:1}); renderEq(true); });
+buildMolCards(); renderEq(false);
+
+/* ---------- PART 3: leaf ---------- */
+let stomaOpen = true;
+function leafArt(){
+  let s = '', seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let x = 30; x <= 750; x += 24){
+    s += `<rect x="${x}" y="80" width="20" height="88" rx="9" fill="#15803d" stroke="#14532d" stroke-width="1.5"/>`;
+    for (let k = 0; k < 3; k++) s += `<ellipse cx="${x+10}" cy="${100 + k*24}" rx="6" ry="3.5" fill="#86efac"/>`;
+  }
+  $('#palis').innerHTML = s;
+  let t = '';
+  for (let i = 0; i < 70; i++){
+    const x = 40 + rnd()*720, y = 176 + rnd()*72, rx = 12 + rnd()*12, ry = 9 + rnd()*7;
+    t += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#65a30d" fill-opacity=".55" stroke="#bef264" stroke-opacity=".5"/>`;
+  }
+  $('#spong').innerHTML = t;
+}
+leafArt();
+const LEAF = {
+  cuticle:['Waxy cuticle','A waterproof layer on the outside of the leaf. It reduces water loss and lets light pass through to the cells below.'],
+  epi:['Upper epidermis','A transparent “skin” of cells that protects the leaf. It has few or no stomata on the top surface of most plants.'],
+  palis:['Palisade mesophyll','Tall, tightly packed cells full of chloroplasts. Their shape captures a lot of light, so most photosynthesis happens here.'],
+  spong:['Spongy mesophyll','Loosely packed cells with air spaces. The air spaces let CO₂ diffuse to the cells and O₂ escape to the outside.'],
+  guard:['Guard cells & stoma','Two guard cells form a pore called a stoma. When they swell, the pore opens to let CO₂ in and water vapor out. When they go limp, it closes.'],
+  lowepi:['Lower epidermis','Most stomata are on the underside of the leaf, so gas exchange happens mostly here.'],
+  xylem:['Xylem','Tubes that carry water and minerals up from the roots. Water moves in one direction: up.'],
+  phloem:['Phloem','Living tubes that carry sugar (mostly sucrose) from the leaf to the rest of the plant, to roots, fruits, and growing tissue.']
+};
+const CHLORO = {
+  outer:['Outer membrane','Porous: lets small molecules and ions through into the space between the membranes.'],
+  inner:['Inner membrane','Controls what enters and leaves the stroma. Carbon dioxide, water, and sugars move across here.'],
+  stroma:['Stroma','The fluid-filled space around the grana. It holds RuBisCO, ribosomes, and chloroplast DNA. The Calvin cycle happens here.'],
+  grana:['Thylakoids & grana','Flattened membrane sacs stacked into grana. Chlorophyll in these membranes captures light energy for the light reactions.'],
+  starch:['Starch granule','Temporary storage of glucose made during the day. The plant uses it at night.'],
+  dna:['Chloroplast DNA & ribosomes','Chloroplasts have their own DNA and ribosomes, so they can make some of their own proteins.']
+};
+const LR = {
+  psii:['Photosystem II (PSII)','A protein complex with chlorophyll. It absorbs light and uses that energy to split water and push electrons along the chain.'],
+  water:['Water (H₂O)','Split on the lumen side: 2H₂O → 4H⁺ + 4e⁻ + O₂. This is the source of the oxygen we breathe.'],
+  pq:['Plastoquinone (PQ)','A mobile carrier that shuttles electrons from PSII to the cytochrome complex, inside the membrane.'],
+  b6f:['Cytochrome b₆f','Passes electrons along and uses their energy to pump H⁺ into the thylakoid lumen.'],
+  pc:['Plastocyanin (PC)','Carries electrons through the lumen from cyt b₆f to PSI.'],
+  psi:['Photosystem I (PSI)','Absorbs light again to raise electrons to a higher energy level.'],
+  fd:['Ferredoxin (Fd)','A soluble carrier on the stroma side that passes electrons to NADP⁺ reductase.'],
+  nadp:['NADP⁺ reductase → NADPH','Adds electrons and an H⁺ to NADP⁺ to make NADPH, which carries high-energy electrons into the Calvin cycle.'],
+  atp:['ATP synthase','H⁺ flows back through this enzyme into the stroma. The flow turns it and drives ADP + Pᵢ → ATP (chemiosmosis).']
+};
+const INFO = {p3: LEAF, p4: CHLORO, p5: LR};
+function pick(sec, k){
+  const data = INFO[sec] && INFO[sec][k];
+  if (!data) return;
+  const box = sec === 'p3' ? '#leafInfo' : sec === 'p4' ? '#chloroInfo' : '#lrInfo';
+  $(box).innerHTML = `<h3>${data[0]}</h3><p>${data[1]}</p>`;
+  const svgSel = sec === 'p3' ? '#leafSvg' : sec === 'p4' ? '#chloroSvg' : '#lrSvg';
+  $$('[data-k]', $(svgSel)).forEach(el => {
+    const on = el.dataset.k === k;
+    el.classList.toggle('on', on);
+    el.classList.toggle('dim', !on && false);
+  });
+  $$(`#${sec} .chips .chip, #${sec} .chip`).forEach(c => c.classList.toggle('sel', c.dataset.k === k));
+}
+function stomaUI(){
+  $('#stomaBtn').textContent = stomaOpen ? 'Close stomata' : 'Open stomata';
+  $('#stomaTxt').innerHTML = stomaOpen
+    ? '<b style="color:var(--leaf)">Open:</b> CO₂ enters through the pore and O₂ and water vapor leave. Photosynthesis can run at full speed.'
+    : '<b style="color:#fb7185">Closed:</b> CO₂ is blocked, so the Calvin cycle slows down even if there is plenty of light.';
+  $('#gL').setAttribute('cx', stomaOpen ? 287 : 293);
+  $('#gR').setAttribute('cx', stomaOpen ? 313 : 307);
+  $('#pore').setAttribute('width', stomaOpen ? 26 : 0);
+  $('#pore').setAttribute('x', stomaOpen ? 294 : 300);
+}
+$('#stomaBtn').addEventListener('click', () => { stomaOpen = !stomaOpen; stomaUI(); });
+stomaUI();
+
+/* clicking any labeled structure in the drawings or chip buttons */
+document.addEventListener('click', e => {
+  const chip = e.target.closest('.chip[data-k]');
+  if (chip){
+    const sec = chip.closest('.part').id;
+    if (sec === 'p3' || sec === 'p4') pick(sec, chip.dataset.k);
+    return;
+  }
+  const hit = e.target.closest('svg [data-k]');
+  if (hit){
+    const sec = hit.closest('.part') && hit.closest('.part').id;
+    if (sec && INFO[sec]) pick(sec, hit.dataset.k);
+  }
+});
+
+/* ---------- PART 4: chloroplast ---------- */
+function setZone(which){
+  $$('#chloroSvg [data-k]').forEach(el => el.classList.remove('on'));
+  if (which === 'lr') $$('#chloroSvg [data-k="grana"]').forEach(el => el.classList.add('on'));
+  if (which === 'calvin') $$('#chloroSvg [data-k="stroma"]').forEach(el => el.classList.add('on'));
+}
+$('#zoneLR').addEventListener('click', () => setZone('lr'));
+$('#zoneCalvin').addEventListener('click', () => setZone('calvin'));
+$('#zoneOff').addEventListener('click', () => setZone('off'));
+
+/* ---------- PART 5: light reactions stepper ---------- */
+const LR_STEPS = [
+  {t:'1 · Light is absorbed by PSII', d:'Photosystem II is packed with chlorophyll. It absorbs mostly red and blue light and reflects green, which is why leaves look green.', hi:['psii'], run: () => pulse('#lrSvg', '#pPhoton', '#fde047', 900, 7)},
+  {t:'2 · Water is split', d:'Energy from PSII splits water: 2 H₂O → 4 H⁺ + 4 e⁻ + O₂. The electrons replace the ones PSII lost, and the O₂ leaves the leaf through the stomata.', hi:['water'], run: () => pulse('#lrSvg', '#pSplit', '#7dd3fc', 900, 6)},
+  {t:'3 · Electrons flow; H⁺ is pumped in', d:'Electrons move to plastoquinone and then to cytochrome b₆f. The energy released pumps H⁺ into the thylakoid lumen, building up a gradient.', hi:['pq','b6f','pc'], run: () => Promise.all([pulse('#lrSvg', '#pE', '#fde047', 1700, 6), pulse('#lrSvg', '#pH1', '#60a5fa', 1000, 6)])},
+  {t:'4 · Photosystem I re-energizes', d:'Light strikes PSI and boosts the electrons to a higher energy level. They travel through ferredoxin (Fd).', hi:['psi','fd'], run: () => pulse('#lrSvg', '#pPhotonI', '#fde047', 900, 7).then(() => pulse('#lrSvg', '#pE2', '#fde047', 800, 6))},
+  {t:'5 · NADPH is made', d:'NADP⁺ reductase adds electrons and H⁺ to NADP⁺ to make NADPH, a carrier that will deliver electrons to the Calvin cycle.', hi:['nadp'], run: () => pulse('#lrSvg', '#pNADP', '#c084fc', 1100, 6)},
+  {t:'6 · ATP is made (chemiosmosis)', d:'H⁺ flows back into the stroma through ATP synthase. That flow turns the enzyme and drives ADP + Pᵢ → ATP. The stroma is now ready for the Calvin cycle.', hi:['atp'], run: () => pulse('#lrSvg', '#pH2', '#60a5fa', 1100, 6).then(() => pulse('#lrSvg', '#pATP', '#fde047', 700, 6))}
+];
+let lrIdx = -1, lrBusy = false, lrAuto = false;
+const stepsBox = $('#lrSteps');
+stepsBox.innerHTML = LR_STEPS.map((s, i) => `<button class="sdot" data-s="${i}" aria-label="Step ${i+1}">${i+1}</button>`).join('');
+function lrShow(i){
+  if (i < 0 || i >= LR_STEPS.length) return;
+  lrIdx = i;
+  const s = LR_STEPS[i];
+  $('#lrTitle').textContent = s.t;
+  $('#lrText').textContent = s.d;
+  $$('#lrSvg [data-k]').forEach(el => { const on = s.hi.includes(el.dataset.k); el.classList.toggle('on', on); el.classList.toggle('dim', !on); });
+  $$('.sdot', stepsBox).forEach((b, j) => { b.classList.toggle('cur', j === i); b.classList.toggle('past', j < i); });
+  if (!lrBusy){ lrBusy = true; Promise.resolve(s.run()).then(() => { lrBusy = false; }); }
+}
+stepsBox.addEventListener('click', e => { const b = e.target.closest('.sdot'); if (b){ lrAuto = false; lrShow(+b.dataset.s); } });
+$('#lrNext').addEventListener('click', () => { lrAuto = false; lrShow(Math.min(LR_STEPS.length-1, lrIdx+1)); });
+$('#lrPrev').addEventListener('click', () => { lrAuto = false; lrShow(Math.max(0, lrIdx-1)); });
+$('#lrPlay').addEventListener('click', async () => {
+  lrAuto = true;
+  for (let i = 0; i < LR_STEPS.length; i++){
+    if (!lrAuto) break;
+    while (lrBusy) await wait(120);
+    lrShow(i);
+    await wait(LR_STEPS[i].run.length === 0 ? 1200 : 1500);
+  }
+  while (lrBusy) await wait(120);
+  lrAuto = false;
+});
+
+/* ---------- PART 6: Calvin cycle ---------- */
+let co2 = 0, busyCalvin = false;
+function calvinTally(){
+  const atp = co2 * 3, nadph = co2 * 2, g3p = Math.floor(co2 / 3), glu = Math.floor(co2 / 6);
+  $('#turnNum').textContent = co2;
+  $('#calvinTally').innerHTML = `
+    <tr><th>Quantity</th><th>Used / made</th><th>Rule</th></tr>
+    <tr><td>CO₂ fixed</td><td><b>${co2}</b></td><td>1 per turn</td></tr>
+    <tr><td>ATP used</td><td><b>${atp}</b></td><td>3 per CO₂</td></tr>
+    <tr><td>NADPH used</td><td><b>${nadph}</b></td><td>2 per CO₂</td></tr>
+    <tr><td>G3P exported</td><td><b>${g3p}</b></td><td>1 per 3 CO₂</td></tr>
+    <tr><td>Glucose made</td><td><b>${glu}</b></td><td>2 G3P (6 CO₂)</td></tr>`;
+  $('#glucBar').style.width = (co2 >= 6 ? 100 : (co2 % 6) / 6 * 100) + '%';
+  $('#calvinMsg').innerHTML = co2 === 0
+    ? 'Press <b>Fix 1 CO₂</b> to start. Each press runs one turn of the cycle.'
+    : (co2 >= 6 ? '<b style="color:var(--leaf)">One glucose made! 🎉</b> That took 6 turns, 18 ATP, and 12 NADPH.' : (co2 % 3 === 0 ? '<b>One G3P just left the cycle.</b> Two G3P are needed to make glucose.' : 'The cycle is regenerating RuBP for the next CO₂.'));
+}
+async function fixOne(){
+  if (busyCalvin) return;
+  busyCalvin = true;
+  co2++;
+  calvinTally();
+  await pulse('#calvinSvg', '#pCalvin', '#fb923c', 1000, 8);
+  busyCalvin = false;
+}
+$('#fixBtn').addEventListener('click', fixOne);
+$('#fix3Btn').addEventListener('click', async () => { for (let i = 0; i < 3; i++){ while (busyCalvin) await wait(80); await fixOne(); } });
+$('#fixResetBtn').addEventListener('click', () => { co2 = 0; calvinTally(); });
+calvinTally();
+
+/* ---------- PART 7: biosynthesis ---------- */
+const PROD = {
+  glucose:{t:'Glucose (C₆H₁₂O₆)', c:'#fb923c', d:'The direct sugar product of the Calvin cycle. Cells break it down during respiration to release ATP. It is also a building block for everything below.'},
+  starch:{t:'Starch', c:'#fde68a', d:'Glucose units joined by α-1,4 glycosidic bonds into coiled chains. Plants store starch in chloroplasts (daytime) and in roots, tubers and seeds (long-term storage). Potatoes and corn are starch-rich.'},
+  sucrose:{t:'Sucrose', c:'#fdba74', d:'Glucose joined to fructose. It is the main transport sugar in phloem, moved from leaves to the roots, fruits, and growing tissue. It is what table sugar is made of.'},
+  cellulose:{t:'Cellulose', c:'#bbf7d0', d:'Straight chains of glucose joined by β-1,4 bonds. Many chains bond side by side into strong fibers that build the plant cell wall. It is the most abundant organic polymer on Earth.'}
+};
+const PKEYS = Object.keys(PROD);
+$('#prodGrid').innerHTML = PKEYS.map(k => `
+  <button class="molcard prodcard" data-prod="${k}" style="font:inherit;color:inherit">
+    <div style="width:44px;height:44px;border-radius:50%;margin:4px auto 8px;background:${PROD[k].c};box-shadow:0 0 14px ${PROD[k].c}"></div>
+    <div class="nm">${PROD[k].t}</div>
+    <div class="lblS">tap to explore</div>
+  </button>`).join('');
+function showProd(k){
+  $$('.prodcard').forEach(c => c.classList.toggle('sel', c.dataset.prod === k));
+  $('#prodInfo').innerHTML = `<h3>${PROD[k].t}</h3><p style="margin:0">${PROD[k].d}</p>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('.prodcard'); if (b) showProd(b.dataset.prod); });
+showProd('starch');
+
+function budget(){
+  const n = +$('#gluN').value;
+  $('#gluNVal').textContent = n;
+  $('#budget').innerHTML = `
+    <tr><th>Input / output</th><th>Total for ${n} glucose</th></tr>
+    <tr><td>CO₂ fixed</td><td><b>${6*n}</b></td></tr>
+    <tr><td>H₂O consumed (net)</td><td><b>${6*n}</b></td></tr>
+    <tr><td>ATP used by Calvin cycle</td><td><b>${18*n}</b></td></tr>
+    <tr><td>NADPH used by Calvin cycle</td><td><b>${12*n}</b></td></tr>
+    <tr><td>O₂ released</td><td><b>${6*n}</b></td></tr>`;
+}
+$('#gluN').addEventListener('input', budget);
+budget();
+
+/* ---------- quizzes (inline checks) ---------- */
+const QUIZ = [
+  {q:'Which gas do plants take in for photosynthesis?', o:['O₂','CO₂','N₂','H₂'], a:1, e:'Plants take in carbon dioxide through stomata and use its carbon to build sugar.'},
+  {q:'In 6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂, where does the O₂ come from?', o:['CO₂ only','Water (H₂O)','Glucose','Light'], a:1, e:'Water is split during the light reactions, releasing O₂. The oxygen in CO₂ ends up mostly in glucose and water.'},
+  {q:'Which structure opens and closes to control gas exchange and water loss?', o:['Xylem','Phloem','Stoma (guard cells)','Cuticle'], a:2, e:'Guard cells change shape to open or close the stoma. The cuticle only reduces water loss; it does not open or close.'},
+  {q:'Where do the light-dependent reactions happen?', o:['Stroma','Thylakoid membrane','Outer membrane','Starch granule'], a:1, e:'Chlorophyll in the thylakoid membranes captures light. The Calvin cycle uses the stroma.'},
+  {q:'What is the main purpose of the light reactions?', o:['Make glucose directly','Release CO₂','Make ATP and NADPH','Split CO₂ into carbon and oxygen'], a:2, e:'ATP and NADPH carry energy and electrons to the Calvin cycle, which then builds sugar.'},
+  {q:'How many CO₂ molecules must be fixed to make one glucose (C₆H₁₂O₆)?', o:['1','3','6','12'], a:2, e:'Each CO₂ is fixed in one turn of the cycle. Glucose has 6 carbons, so it needs 6 CO₂.'},
+  {q:'Starch and cellulose are both polymers built from which monomer?', o:['Amino acids','Glucose','Fatty acids','Nucleotides'], a:1, e:'Both are long chains of glucose. The difference is how the glucose units are linked (α vs β).'}
+];
+function renderQuiz(box, qi){
+  const q = QUIZ[qi];
+  box.innerHTML = `<div class="kq">Check your understanding</div><div class="q">${q.q}</div>
+    <div class="opts">${q.o.map((t, i) => `<button class="opt" data-i="${i}">${t}</button>`).join('')}</div>
+    <div class="fb" aria-live="polite"></div>`;
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.opt');
+    if (!b || box.dataset.done) return;
+    const i = +b.dataset.i;
+    const fb = box.querySelector('.fb');
+    if (i === q.a){
+      b.classList.add('right'); box.dataset.done = '1';
+      fb.innerHTML = '<span style="color:var(--leaf)">✓ Correct.</span> ' + q.e;
+      $$('.opt', box).forEach(x => x.disabled = true);
+    } else {
+      b.classList.add('wrong'); b.disabled = true;
+      fb.innerHTML = '<span style="color:#fb7185">Not quite.</span> Try another choice.';
+    }
+  });
+}
+$$('.quiz[data-q]').forEach(box => renderQuiz(box, +box.dataset.q));
+
+/* ---------- final assessment ---------- */
+const FINAL = [
+  {q:'Which molecule carries high-energy electrons from the light reactions into the Calvin cycle?', o:['NADPH','ATP','O₂','CO₂'], a:0, e:'NADPH is the electron carrier. ATP carries energy, but not electrons.'},
+  {q:'Which statement about chlorophyll is correct?', o:['It absorbs green light best','It reflects green light, so leaves look green','It is found only in the stroma','It splits CO₂'], a:1, e:'Chlorophyll absorbs red and blue light and reflects green.'},
+  {q:'Where does the Calvin cycle (including RuBisCO) take place?', o:['Thylakoid lumen','Stroma','Outer membrane','Guard cells'], a:1, e:'RuBisCO and the other Calvin enzymes are in the stroma.'},
+  {q:'On a hot, dry day a plant closes its stomata all afternoon. What happens to photosynthesis?', o:['It speeds up','It slows down because less CO₂ enters','It stops totally because light is not needed','No change'], a:1, e:'Closed stomata block CO₂, which limits the Calvin cycle even when light is plentiful.'},
+  {q:'The arrow in the photosynthesis equation has “light energy” above it. What does this tell you?', o:['The reaction releases energy','The reaction absorbs energy and stores it in glucose (endergonic)','Light is a product','Light is not involved'], a:1, e:'Light energy is absorbed and stored in the chemical bonds of glucose.'}
+];
+let finalIdx = 0, finalScore = 0;
+function renderFinal(){
+  const box = $('#finalArea');
+  if (finalIdx >= FINAL.length){
+    const pct = Math.round(finalScore / FINAL.length * 100);
+    if (prog.best === null || pct > prog.best){ prog.best = pct; saveProg(prog); }
+    box.innerHTML = `<div class="certs"><div class="kicker">Your result</div>
+      <div class="score">${finalScore} / ${FINAL.length}</div>
+      <p class="lead" style="margin:6px auto;max-width:48ch">${pct >= 80 ? 'Excellent: you can explain the inputs, outputs, and where each stage happens.' : 'Good start. Revisit the parts you missed, then try again.'}</p>
+      <p style="margin:6px 0"><span class="pill">Best score on this device: ${prog.best}%</span></p>
+      <div class="btns" style="justify-content:center"><button class="btn primary" id="retry">Try again</button></div></div>`;
+    $('#retry').addEventListener('click', () => { finalIdx = 0; finalScore = 0; renderFinal(); });
+    return;
+  }
+  const q = FINAL[finalIdx];
+  box.innerHTML = `<div class="kq">Question ${finalIdx+1} of ${FINAL.length}</div><div class="q">${q.q}</div>
+    <div class="opts">${q.o.map((t, i) => `<button class="opt" data-i="${i}">${t}</button>`).join('')}</div>
+    <div class="fb" id="finalFb" aria-live="polite"></div>
+    <div class="btns" id="finalNext" style="display:none"><button class="btn primary" id="nextQ">${finalIdx === FINAL.length-1 ? 'See results' : 'Next question →'}</button></div>`;
+  let answered = false;
+  box.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    if (answered) return; answered = true;
+    const i = +b.dataset.i;
+    box.querySelectorAll('.opt').forEach(x => x.disabled = true);
+    if (i === q.a){ finalScore++; b.classList.add('right'); $('#finalFb').innerHTML = '<span style="color:var(--leaf)">✓ Correct.</span> ' + q.e; }
+    else { b.classList.add('wrong'); box.querySelectorAll('.opt')[q.a].classList.add('right'); $('#finalFb').innerHTML = '<span style="color:#fb7185">Not quite.</span> ' + q.e; }
+    $('#finalNext').style.display = '';
+  }));
+  $('#nextQ').addEventListener('click', () => { finalIdx++; renderFinal(); });
+}
+renderFinal();
+
+/* ---------- start ---------- */
+const startPart = (location.hash || '').replace('#', '');
+go(PARTS.includes(startPart) ? startPart : 'p1');
+updateProgress();
+})();
+</script>
+</body>
+</html>

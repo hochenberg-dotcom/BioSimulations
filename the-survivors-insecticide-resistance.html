@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Survivors · Insecticide Resistance Lab</title>
+<meta name="description" content="An interactive Honors Biology simulation: why insecticides become less effective against mosquitoes over time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.5.5/3Dmol-min.js"></script>
+<style>
+:root{
+  --bg:#060a13;--bg2:#0a1121;--panel:#0e1628;--panel2:#131d33;--panel3:#1a2642;
+  --line:rgba(150,175,230,.14);--line2:rgba(150,175,230,.24);
+  --text:#e9effc;--muted:#9aa8c6;--dim:#6c7b9b;
+  --sus:#3fd3f0;--res:#ff5c7a;--het:#c18cff;
+  --ins-a:#ffb547;--ins-b:#7ee787;--accent:#7c9cff;--accent2:#a78bfa;
+  --good:#4ade80;--warn:#fbbf24;--bad:#f87171;
+  --r:20px;--r-sm:12px;
+  --shadow:0 20px 60px -20px rgba(0,0,0,.6),0 0 0 1px var(--line);
+  --display:"Space Grotesk",Inter,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 600px at 85% -10%,rgba(124,156,255,.13),transparent 60%),
+             radial-gradient(800px 600px at -10% 40%,rgba(63,211,240,.07),transparent 60%),
+             radial-gradient(700px 500px at 100% 90%,rgba(255,92,122,.07),transparent 60%)}
+main,header,footer,nav{position:relative;z-index:1}
+img{max-width:100%;display:block}
+a{color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.02em;line-height:1.1;margin:0}
+p{margin:0 0 1em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+@media(max-width:600px){.wrap{padding:0 16px}}
+
+/* ---------- NAV ---------- */
+nav.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);background:rgba(6,10,19,.72);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:18px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:17px;white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--res),var(--accent2));display:grid;place-items:center;box-shadow:0 0 20px rgba(255,92,122,.4)}
+.navlinks{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:500;padding:7px 12px;border-radius:999px;white-space:nowrap;transition:.2s}
+.navlinks a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.navlinks a.active{color:var(--text);background:rgba(124,156,255,.16)}
+.navlinks a b{font-family:var(--mono);color:var(--dim);font-weight:500;margin-right:6px;font-size:11px}
+.badge-btn{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap}
+.badge-btn:hover{border-color:var(--accent)}
+.badge-btn .count{font-family:var(--mono);color:var(--warn)}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--sus),var(--accent2),var(--res));width:0;transition:width .1s}
+@media(max-width:860px){.navlinks{display:none}.badge-btn{margin-left:auto}}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;min-height:min(94vh,860px);display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero-bg{position:absolute;inset:-4%;background-size:cover;background-position:center 40%;animation:kenburns 28s ease-in-out infinite alternate;filter:saturate(1.1) contrast(1.05)}
+@keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-2%,-1%)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,10,19,.97) 0%,rgba(6,10,19,.85) 38%,rgba(6,10,19,.35) 70%,rgba(6,10,19,.6) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 30%)}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center;width:100%;padding-top:60px;padding-bottom:80px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sus);margin-bottom:22px}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--res);box-shadow:0 0 0 0 rgba(255,92,122,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(255,92,122,0)}100%{box-shadow:0 0 0 0 rgba(255,92,122,0)}}
+.hero h1{font-size:clamp(48px,8vw,104px);font-weight:700;letter-spacing:-.045em;line-height:.92;margin-bottom:24px}
+.hero h1 .grad{background:linear-gradient(100deg,#fff 10%,var(--res) 55%,var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .q{font-size:clamp(19px,2.2vw,25px);color:#d6def2;max-width:580px;font-family:var(--display);font-weight:500;line-height:1.35;margin-bottom:30px}
+.hero .q em{font-style:normal;color:var(--warn)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 20px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);font-weight:600;font-size:14.5px;cursor:pointer;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s;text-decoration:none;color:var(--text);user-select:none}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary{background:linear-gradient(135deg,#ff5c7a,#c75cff);border-color:transparent;box-shadow:0 10px 30px -8px rgba(255,92,122,.6)}
+.btn.primary:hover{box-shadow:0 14px 36px -8px rgba(255,92,122,.8)}
+.btn.ghost{background:rgba(255,255,255,.04)}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn svg{width:16px;height:16px;flex:none}
+.field-card{background:rgba(14,22,40,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.field-card .fc-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.field-card h3{font-size:17px}
+.field-card .tag{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.field-card .sub{font-size:13px;color:var(--muted);margin-bottom:18px}
+.hbars{display:flex;align-items:flex-end;gap:10px;height:190px;padding-top:24px;border-bottom:1px solid var(--line2);position:relative}
+.hbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.hbar .fill{width:100%;border-radius:8px 8px 3px 3px;height:0;transition:height 1.2s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 30%,transparent))}
+.hbar .v{font-family:var(--mono);font-size:12px;font-weight:700;margin-bottom:6px;opacity:0;transition:opacity .4s .8s}
+.hbars.go .hbar .v{opacity:1}
+.hlabels{display:flex;gap:10px;margin-top:8px}
+.hlabels span{flex:1;text-align:center;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.thresh{position:absolute;left:0;right:0;border-top:1.5px dashed rgba(251,191,36,.55);pointer-events:none}
+.thresh span{position:absolute;right:0;top:-18px;font-size:10px;font-family:var(--mono);color:var(--warn)}
+.photo-credit{position:absolute;right:16px;bottom:12px;z-index:3;font-size:10.5px;color:rgba(255,255,255,.5)}
+.scroll-cue{position:absolute;left:50%;bottom:22px;z-index:3;transform:translateX(-50%);color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:32px}.hero::after{background:linear-gradient(0deg,rgba(6,10,19,.98) 30%,rgba(6,10,19,.7) 100%)}}
+
+/* ---------- CHAPTERS ---------- */
+section.chapter{padding:110px 0 40px;scroll-margin-top:60px}
+.ch-head{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start;margin-bottom:44px;max-width:900px}
+.ch-num{font-family:var(--display);font-size:15px;font-weight:700;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;border:1px solid var(--line2);background:linear-gradient(160deg,var(--panel2),var(--bg2));color:var(--sus);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.ch-head h2{font-size:clamp(32px,4.6vw,54px);font-weight:700;margin-bottom:14px}
+.lead{font-size:18px;color:#c4cee6;max-width:760px}
+@media(max-width:600px){.ch-head{grid-template-columns:1fr;gap:14px}section.chapter{padding-top:80px}}
+.card{background:linear-gradient(180deg,var(--panel),rgba(14,22,40,.85));border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+.card h3{font-size:20px;margin-bottom:8px}
+.card .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:8px;display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+.muted{color:var(--muted)}.small{font-size:13.5px}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line2);background:rgba(255,255,255,.04);white-space:nowrap}
+.chip.good{color:var(--good);border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.08)}
+.chip.warn{color:var(--warn);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
+.chip.bad{color:var(--bad);border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.1)}
+.dotc{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.photo{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.photo img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.photo:hover img{transform:scale(1.05)}
+.photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 14px;background:linear-gradient(0deg,rgba(6,10,19,.95),transparent);font-size:13px;color:#d3dcf0}
+.photo figcaption b{display:block;font-family:var(--display);font-size:16px;color:#fff;margin-bottom:2px}
+.photo .cr{position:absolute;top:10px;right:10px;font-size:10px;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:999px;color:rgba(255,255,255,.75)}
+figure{margin:0}
+.callout{border-left:3px solid var(--warn);background:linear-gradient(90deg,rgba(251,191,36,.09),transparent);padding:16px 20px;border-radius:0 14px 14px 0;font-size:15px}
+.callout b{color:var(--warn)}
+.callout.blue{border-color:var(--sus);background:linear-gradient(90deg,rgba(63,211,240,.08),transparent)}
+.callout.blue b{color:var(--sus)}
+
+/* ---------- ASSAY ---------- */
+.assay-wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:22px;align-items:stretch}
+@media(max-width:900px){.assay-wrap{grid-template-columns:1fr}}
+.photo-stack{display:grid;grid-template-rows:1.3fr 1fr;gap:16px;min-height:520px}
+canvas{display:block;max-width:100%}
+.assay-canvas{width:100%;height:330px;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#152241,#0a1020 70%);border:1px solid var(--line)}
+.assay-results{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.ares{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;min-height:92px}
+.ares .yr{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.ares .pct{font-family:var(--display);font-size:30px;font-weight:700;line-height:1.1;margin:2px 0 6px;transition:color .4s}
+.timer{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.poll{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+@media(max-width:600px){.poll{grid-template-columns:1fr}}
+.poll button{padding:14px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;text-align:left;font-size:14px;transition:.2s}
+.poll button:hover{border-color:var(--accent)}
+.poll button.sel{border-color:var(--accent);background:rgba(124,156,255,.14)}
+.poll-fb{margin-top:14px;display:none}
+.poll-fb.show{display:block;animation:fadeUp .5s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- MOLECULES ---------- */
+.mol-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}
+@media(max-width:900px){.mol-grid{grid-template-columns:1fr}}
+.viewer{position:relative;width:100%;height:400px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#1a2850,#0a1020 75%);border:1px solid var(--line)}
+.viewer .vlabel{position:absolute;left:14px;top:12px;z-index:2;font-family:var(--mono);font-size:11px;color:var(--muted);pointer-events:none}
+.viewer .vhint{position:absolute;right:14px;bottom:12px;z-index:2;font-size:11.5px;color:var(--dim);pointer-events:none}
+.viewer .fallback{position:absolute;inset:0;display:grid;place-items:center;padding:20px}
+.viewer .fallback img{max-height:100%;filter:invert(1) hue-rotate(180deg) brightness(.95)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tabs button{padding:7px 13px;border-radius:999px;border:1px solid var(--line2);background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);transition:.2s}
+.tabs button:hover{color:var(--text)}
+.tabs button.on{color:#0a1020;background:var(--c,var(--accent));border-color:transparent}
+.atoms{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px;font-size:12px;color:var(--muted)}
+.atoms span{display:inline-flex;align-items:center;gap:6px}
+.atoms i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;margin:16px 0}
+.facts dt{color:var(--dim);font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;padding-top:2px}
+.facts dd{margin:0}
+.struct2d{background:#f5f5f5;border-radius:12px;padding:10px;display:grid;place-items:center;height:170px}
+.struct2d img{max-height:150px;object-fit:contain}
+.nerve-canvas{width:100%;height:440px;border-radius:16px;background:#070d1a;border:1px solid var(--line)}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.seg button{padding:8px 14px;border:0;border-radius:9px;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);transition:.2s}
+.seg button.on{background:var(--panel3);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
+.ctrl-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.dna{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.codon{display:flex;gap:4px}
+.base{width:44px;height:54px;border-radius:10px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:24px;color:#0a1020;transition:transform .5s,background .3s;transform-style:preserve-3d}
+.base.A{background:#7ee787}.base.T{background:#ff7b8f}.base.G{background:#ffd166}.base.C{background:#6cb6ff}
+.base.flip{animation:flip .6s}
+@keyframes flip{50%{transform:rotateX(90deg) scale(1.1)}}
+.base.hot{box-shadow:0 0 0 3px #fff,0 0 22px rgba(255,255,255,.6)}
+.ellip{font-family:var(--mono);color:var(--dim);font-size:22px}
+.aa-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.aa{border-radius:14px;padding:12px;border:1px solid var(--line);background:var(--panel2);text-align:center;transition:.4s}
+.aa.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 10px 30px -10px var(--c)}
+.aa .img{background:#f5f5f5;border-radius:10px;height:120px;display:grid;place-items:center;margin-bottom:8px}
+.aa .img img{max-height:110px}
+.aa b{font-family:var(--display)}
+.mini-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.mini-cards{grid-template-columns:1fr}}
+.mini{padding:20px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.mini .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px}
+.mini h4{font-size:16px;margin-bottom:6px}
+.mini p{font-size:14px;color:var(--muted);margin:0}
+.flip-card{perspective:1200px;cursor:pointer;min-height:230px}
+.flip-inner{position:relative;width:100%;height:100%;min-height:230px;transition:transform .8s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r);padding:26px;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line2)}
+.flip-front{background:linear-gradient(135deg,rgba(255,92,122,.16),rgba(167,139,250,.12)),var(--panel)}
+.flip-back{background:linear-gradient(135deg,rgba(63,211,240,.14),rgba(74,222,128,.1)),var(--panel);transform:rotateY(180deg)}
+.flip-face h3{font-size:22px;margin-bottom:10px}
+.flip-face .tap{margin-top:auto;font-size:12px;color:var(--dim);font-family:var(--mono)}
+.protein-wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:center}
+@media(max-width:900px){.protein-wrap{grid-template-columns:1fr}}
+
+/* ---------- ARENA ---------- */
+.arena{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line2);border-radius:26px;padding:18px;box-shadow:0 40px 100px -40px rgba(124,156,255,.35)}
+.arena-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px;padding:4px 4px 0}
+.arena-main{display:grid;grid-template-columns:1fr 300px;gap:16px}
+@media(max-width:1000px){.arena-main{grid-template-columns:1fr}}
+.stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.arena-canvas{width:100%;height:520px;cursor:crosshair}
+@media(max-width:600px){.arena-canvas{height:400px}}
+.stage-overlay{position:absolute;left:16px;top:14px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:2}
+.pill{background:rgba(6,10,19,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line2);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;display:inline-flex;gap:8px;align-items:center}
+.pill .mono{font-family:var(--mono)}
+.phase-banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);font-family:var(--display);font-size:clamp(22px,3.6vw,40px);font-weight:700;letter-spacing:-.02em;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;text-align:center;text-shadow:0 4px 30px rgba(0,0,0,.8);z-index:2;width:90%}
+.phase-banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.phase-banner small{display:block;font-family:Inter;font-size:15px;font-weight:500;color:#cdd6ec;margin-top:6px;letter-spacing:0}
+.tip{position:absolute;z-index:5;pointer-events:none;background:rgba(10,16,32,.95);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-size:12.5px;min-width:190px;opacity:0;transition:opacity .15s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.tip.show{opacity:1}
+.tip .g{font-family:var(--mono);font-weight:700}
+.side{display:flex;flex-direction:column;gap:12px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat .lbl{font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}
+.stat .big{font-family:var(--display);font-size:38px;font-weight:700;line-height:1.05;letter-spacing:-.03em}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.geno-bar{display:flex;height:16px;border-radius:6px;overflow:hidden;margin:10px 0 8px;background:var(--bg2)}
+.geno-bar div{transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.geno-leg{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+.spray-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.spray-pick button{padding:9px 4px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);transition:.2s;line-height:1.25}
+.spray-pick button.on{color:#0a1020;background:var(--c);border-color:transparent}
+.ctrlbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,.select{background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 22px;margin-top:16px;padding:16px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+.sl label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:6px;gap:8px}
+.sl label b{font-family:var(--mono);color:var(--text)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;background:linear-gradient(90deg,var(--accent) var(--p,50%),var(--panel3) var(--p,50%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--accent);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--accent);cursor:pointer}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:900px){.charts{grid-template-columns:1fr}}
+.chart-card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.chart-card h4{font-size:14.5px;margin-bottom:2px}
+.chart-card .cs{font-size:12px;color:var(--muted);margin-bottom:6px}
+.chart{width:100%;height:220px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--muted);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.lower{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:1000px){.lower{grid-template-columns:1fr}}
+.punnett{display:grid;grid-template-columns:44px 1fr 1fr;grid-template-rows:36px 1fr 1fr;gap:5px;margin-top:10px}
+.punnett div{border-radius:9px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:14px;min-height:48px}
+.punnett .h{background:transparent;min-height:0;font-size:15px}
+.punnett .cell{background:var(--bg2);border:1px solid var(--line);transition:.3s;opacity:0;transform:scale(.8)}
+.punnett.show .cell{opacity:1;transform:none}
+.punnett .cell.pick{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.5),0 0 20px rgba(255,255,255,.25)}
+.al-S{color:var(--sus)}.al-R{color:var(--res)}
+.parents{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.parent{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);font-family:var(--mono);font-weight:700}
+.nb{width:100%;border-collapse:collapse;font-size:12.5px;font-family:var(--mono)}
+.nb th{text-align:left;color:var(--dim);font-weight:500;padding:5px 6px;border-bottom:1px solid var(--line2);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.nb td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.nb-wrap{max-height:230px;overflow:auto;margin-top:8px}
+.missions{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mission{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:13px;transition:.4s}
+.mission .ck{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line2);flex:none;display:grid;place-items:center;margin-top:1px;transition:.4s}
+.mission.done{border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.06)}
+.mission.done .ck{background:var(--good);border-color:var(--good);color:#06240f}
+.mission b{display:block;font-size:13.5px}
+.mission span{color:var(--muted);font-size:12.5px}
+details.adv summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:12px;list-style:none;display:inline-flex;align-items:center;gap:6px}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv[open] summary .car{transform:rotate(90deg)}
+.car{transition:.2s;display:inline-block}
+
+/* ---------- STRATEGY LAB ---------- */
+.pressure-explain{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;margin-bottom:22px}
+@media(max-width:900px){.pressure-explain{grid-template-columns:1fr}}
+.strat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:1100px){.strat-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.strat-grid{grid-template-columns:1fr}}
+.strat{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;transition:.3s;position:relative}
+.strat.predicted{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.strat.winner{border-color:var(--good);box-shadow:0 0 0 1px var(--good),0 20px 50px -20px rgba(74,222,128,.5)}
+.strat h4{font-size:16px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.strat .desc{font-size:12.5px;color:var(--muted);min-height:62px}
+.strat .mchart{width:100%;height:150px;margin:8px 0}
+.strat .score{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}
+.strat .score div{background:var(--bg2);border-radius:10px;padding:8px}
+.strat .score b{display:block;font-family:var(--display);font-size:18px}
+.strat .pbtn{margin-top:10px;width:100%}
+.press{height:6px;border-radius:999px;background:var(--bg2);overflow:hidden;margin-top:4px}
+.press div{height:100%;width:0;transition:width 1s}
+.crown{position:absolute;top:-12px;right:14px;background:var(--good);color:#06240f;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;opacity:0;transform:translateY(6px);transition:.4s}
+.strat.winner .crown{opacity:1;transform:none}
+.lab-result{margin-top:20px;display:none}
+.lab-result.show{display:block;animation:fadeUp .6s}
+
+/* ---------- QUIZ / CER ---------- */
+.quiz{display:flex;flex-direction:column;gap:16px}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.qcard .qn{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.1em;text-transform:uppercase}
+.qcard h4{font-size:17px;margin:6px 0 14px;font-family:Inter;font-weight:600;letter-spacing:0;line-height:1.4}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--bg2);cursor:pointer;font-size:14px;transition:.2s;display:flex;gap:10px;align-items:flex-start}
+.opt:hover{border-color:var(--accent)}
+.opt .l{font-family:var(--mono);font-weight:700;color:var(--dim)}
+.opt.right{border-color:var(--good);background:rgba(74,222,128,.1)}
+.opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.08)}
+.qfb{margin-top:12px;font-size:14px;padding:12px 14px;border-radius:12px;display:none}
+.qfb.show{display:block;animation:fadeUp .4s}
+.qfb.ok{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.3)}
+.qfb.no{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.3)}
+.cer textarea{width:100%;min-height:96px;resize:vertical;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;color:var(--text);font:inherit;font-size:14.5px;line-height:1.5}
+.cer textarea:focus{outline:none;border-color:var(--accent)}
+.cer label{display:flex;justify-content:space-between;align-items:center;font-family:var(--display);font-weight:600;font-size:16px;margin:16px 0 8px}
+.cer label span{font-family:Inter;font-size:12px;color:var(--dim);font-weight:400}
+.checklist{display:grid;gap:6px;margin-top:6px}
+.checklist div{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--muted);transition:.3s}
+.checklist div i{width:18px;height:18px;border-radius:6px;border:1.5px solid var(--line2);flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;transition:.3s}
+.checklist div.ok{color:var(--text)}
+.checklist div.ok i{background:var(--good);border-color:var(--good);color:#06240f}
+.transfer{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;overflow:hidden;border-radius:16px;border:1px solid var(--line)}
+.transfer th,.transfer td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.transfer thead th{background:var(--panel2);font-family:var(--display);font-size:15px}
+.transfer tbody th{color:var(--muted);font-weight:600;font-size:13px;width:22%;background:rgba(255,255,255,.015)}
+.transfer tr:last-child td,.transfer tr:last-child th{border-bottom:0}
+.transfer td.hl{background:rgba(255,92,122,.05)}
+.world{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:900px){.world{grid-template-columns:1fr}}
+.world .photo{height:250px}
+.world .wtext{padding:16px 4px 0;font-size:14px;color:var(--muted)}
+.world .wtext b{color:var(--text);font-family:var(--display);font-size:17px;display:block;margin-bottom:4px}
+
+/* ---------- MISC ---------- */
+.toasts{position:fixed;right:18px;bottom:18px;z-index:100;display:flex;flex-direction:column;gap:10px;max-width:min(380px,calc(100vw - 36px))}
+.toast{background:rgba(14,22,40,.96);border:1px solid var(--line2);border-left:3px solid var(--c,var(--accent));border-radius:14px;padding:12px 16px;font-size:13.5px;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:toastIn .45s cubic-bezier(.2,.8,.2,1);display:flex;gap:12px;align-items:flex-start}
+.toast>div>b:first-child{display:block;font-family:var(--display);font-size:14.5px;margin-bottom:2px}
+.toast.out{animation:toastOut .35s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(30px)}}
+.modal-bg{position:fixed;inset:0;background:rgba(3,6,12,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:90;display:none;place-items:center;padding:16px}
+.modal-bg.show{display:grid;animation:fadeUp .3s}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:22px;padding:26px;max-width:520px;width:100%;max-height:85vh;overflow:auto}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.bdg{text-align:center;padding:14px 8px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:12px;color:var(--dim);transition:.3s}
+.bdg .bi{width:46px;height:46px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:var(--panel3);filter:grayscale(1);opacity:.45}
+.bdg.got{color:var(--text);border-color:rgba(251,191,36,.35)}
+.bdg.got .bi{filter:none;opacity:1;background:radial-gradient(circle at 30% 30%,#ffe08a,#f59e0b);box-shadow:0 0 24px rgba(251,191,36,.5)}
+footer{border-top:1px solid var(--line);margin-top:100px;padding:40px 0 60px;font-size:12.5px;color:var(--dim)}
+footer a{color:var(--muted)}
+footer ul{padding-left:18px;margin:8px 0 0}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:120}
+@media(prefers-reduced-motion:reduce){.hero-bg{animation:none}.reveal{opacity:1;transform:none;transition:none}*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Chapters">
+  <div class="wrap">
+    <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M5 8l7 4 7-4M6 17l6-5 6 5"/></svg></span>The Survivors</div>
+    <div class="navlinks">
+      <a href="#ch1"><b>01</b>Phenomenon</a>
+      <a href="#ch2"><b>02</b>Molecules</a>
+      <a href="#ch3"><b>03</b>Evolution Arena</a>
+      <a href="#ch4"><b>04</b>Disruptor</a>
+      <a href="#ch5"><b>05</b>Explain It</a>
+    </div>
+    <button class="badge-btn" id="badgeBtn" aria-label="Show badges"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>Badges <span class="count" id="badgeCount">0/6</span></button>
+  </div>
+  <div class="progress" id="progress"></div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="hero-bg" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Anopheles_gambiae_mosquito_feeding_%28CDC_PHIL_1354%29.jpg/1280px-Anopheles_gambiae_mosquito_feeding_%28CDC_PHIL_1354%29.jpg')"></div>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow"><span class="dot"></span>Honors Biology · Evolution Lab</div>
+      <h1>The <span class="grad">Survivors</span></h1>
+      <p class="q">The same spray, at the same strength, kills fewer mosquitoes every year. <em>What changed: the insecticide, or the mosquitoes?</em></p>
+      <div class="cta-row">
+        <a class="btn primary" href="#ch1">Begin the investigation <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn ghost" href="#ch3">Jump to the simulation</a>
+      </div>
+    </div>
+    <div class="field-card reveal">
+      <div class="fc-head"><h3>Field report: one village, one spray</h3><span class="tag">Model data</span></div>
+      <div class="sub">% of mosquitoes killed by the same pyrethroid spray each season</div>
+      <div class="hbars" id="heroBars">
+        <div class="thresh" style="bottom:90%"><span>90% WHO resistance line</span></div>
+      </div>
+      <div class="hlabels" id="heroLabels"></div>
+    </div>
+  </div>
+  <div class="photo-credit">Anopheles gambiae feeding · CDC / James Gathany (public domain)</div>
+  <div class="scroll-cue">Scroll<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+</header>
+
+<main>
+<!-- ================= CH1 ================= -->
+<section class="chapter wrap" id="ch1">
+  <div class="ch-head reveal">
+    <div class="ch-num">01</div>
+    <div>
+      <div class="kicker">The Phenomenon</div>
+      <h2>A spray that stops working</h2>
+      <p class="lead">Public-health teams spray insecticide on walls, nets and neighborhoods to stop mosquitoes that carry malaria, dengue and Zika. At first the spray kills almost every mosquito. A few seasons later it kills far fewer. Run the same lab test that scientists use to find out what happened.</p>
+    </div>
+  </div>
+
+  <div class="assay-wrap">
+    <div class="photo-stack reveal">
+      <figure class="photo">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/IRS_operator_prepares_for_spraying_%2814511335581%29.jpg/1280px-IRS_operator_prepares_for_spraying_%2814511335581%29.jpg" alt="A spray operator in protective gear prepares to spray insecticide inside homes" loading="lazy">
+        <span class="cr">President's Malaria Initiative · PD</span>
+        <figcaption><b>Indoor residual spraying</b>Operators coat the inside walls of homes. Mosquitoes that rest on the wall after biting pick up a dose.</figcaption>
+      </figure>
+      <figure class="photo">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Mosquito_fogging.jpg/1280px-Mosquito_fogging.jpg" alt="A worker fogging a street with insecticide" loading="lazy">
+        <span class="cr">ProjectManhattan · CC BY-SA 3.0</span>
+        <figcaption><b>Space spraying ("fogging")</b>A fog of insecticide kills adult mosquitoes flying outdoors.</figcaption>
+      </figure>
+    </div>
+
+    <div class="card reveal">
+      <span class="k">Lab test · WHO tube bioassay</span>
+      <h3>Expose 25 mosquitoes for 60 minutes</h3>
+      <p class="muted small">Field teams collect wild mosquitoes from the same village in three different seasons. Each group goes into a tube lined with paper that has the <b style="color:var(--ins-a)">same dose of the same pyrethroid</b>. Scientists count how many are dead 24 hours later.</p>
+      <canvas class="assay-canvas" id="assayCanvas" aria-label="Animated bioassay tubes with mosquitoes"></canvas>
+      <div class="ctrl-row" style="justify-content:space-between">
+        <div style="display:flex;gap:8px">
+          <button class="btn primary sm" id="assayRun"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg>Start exposure</button>
+          <button class="btn sm" id="assayReset">Reset</button>
+        </div>
+        <span class="timer" id="assayTimer">0 / 60 min</span>
+      </div>
+      <div class="assay-results" id="assayResults"></div>
+      <div class="small muted" style="margin-top:10px">WHO criteria: <span class="chip good">≥98% susceptible</span> <span class="chip warn">90–97% possible resistance</span> <span class="chip bad">&lt;90% confirmed resistance</span></div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:22px" id="pollCard">
+    <span class="k">Make a claim first</span>
+    <h3>Same insecticide, same dose. Why did more mosquitoes survive in Season 8?</h3>
+    <div class="poll" id="poll">
+      <button data-v="0"><b>A.</b> Each mosquito got used to the insecticide and built up a tolerance.</button>
+      <button data-v="1"><b>B.</b> Mosquitoes that already carried resistance genes survived and had offspring.</button>
+      <button data-v="2"><b>C.</b> The insecticide caused new mutations that protected the mosquitoes.</button>
+    </div>
+    <div class="poll-fb callout blue" id="pollFb"></div>
+  </div>
+</section>
+
+<!-- ================= CH2 ================= -->
+<section class="chapter wrap" id="ch2">
+  <div class="ch-head reveal">
+    <div class="ch-num">02</div>
+    <div>
+      <div class="kicker">The Mechanism, molecule by molecule</div>
+      <h2>A molecule, a protein, and one changed letter of DNA</h2>
+      <p class="lead">To explain who survives, zoom in on the chemistry. Insecticides are molecules shaped to attack specific proteins in a mosquito's nervous system. Drag the 3D models to rotate them, scroll to zoom.</p>
+    </div>
+  </div>
+
+  <div class="mol-grid">
+    <div class="card reveal">
+      <div class="tabs" id="molTabs"></div>
+      <div class="viewer" id="molViewer"><span class="vlabel" id="molVLabel">Loading 3D structure…</span><span class="vhint">Drag to rotate · scroll to zoom</span></div>
+      <div class="atoms">
+        <span><i style="background:#909090"></i>Carbon</span><span><i style="background:#fff"></i>Hydrogen</span><span><i style="background:#ff0d0d"></i>Oxygen</span><span><i style="background:#3050f8"></i>Nitrogen</span><span><i style="background:#1ff01f"></i>Chlorine</span><span><i style="background:#a62929"></i>Bromine</span><span><i style="background:#ff8000"></i>Phosphorus</span><span><i style="background:#ffff30"></i>Sulfur</span><span><i style="background:#90e050"></i>Fluorine</span>
+      </div>
+    </div>
+    <div class="card reveal" id="molInfo">
+      <span class="k" id="molClass">Pyrethroid</span>
+      <h3 id="molName" style="font-size:28px">Permethrin</h3>
+      <dl class="facts">
+        <dt>Formula</dt><dd id="molFormula" style="font-family:var(--mono)"></dd>
+        <dt>Targets</dt><dd id="molTarget"></dd>
+        <dt>IRAC group</dt><dd id="molIrac"></dd>
+        <dt>Used in</dt><dd id="molUse"></dd>
+      </dl>
+      <p class="small muted" id="molNote"></p>
+      <div class="struct2d"><img id="mol2d" alt="2D structure of the selected insecticide" src=""></div>
+      <div class="small" style="color:var(--dim);margin-top:8px">Structures: PubChem (NIH), live from the database</div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:22px;grid-template-columns:1.35fr 1fr">
+    <div class="card reveal">
+      <span class="k">Animated model · nerve cell membrane</span>
+      <h3>How a pyrethroid paralyzes a mosquito</h3>
+      <canvas class="nerve-canvas" id="nerveCanvas" aria-label="Animated sodium channel in a nerve membrane"></canvas>
+      <div class="ctrl-row">
+        <div class="seg" id="nerveGeno">
+          <button class="on" data-g="wt">Normal channel (L1014)</button>
+          <button data-g="kdr">kdr mutant (L1014F)</button>
+        </div>
+        <button class="btn primary sm" id="nerveSpray"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z"/></svg>Apply pyrethroid</button>
+        <button class="btn sm" id="nerveReset">Reset</button>
+      </div>
+      <p class="small muted" style="margin-top:12px" id="nerveCaption">Sodium channels open for a split second to fire each nerve signal, then snap shut. Click <b>Apply pyrethroid</b> to see what the insecticide does.</p>
+    </div>
+    <div class="card reveal">
+      <span class="k">The mutation · para gene, codon 1014</span>
+      <h3>One letter of DNA changes one amino acid</h3>
+      <p class="small muted">The gene for the sodium channel is called <i>para</i>. In many resistant <i>Anopheles</i> mosquitoes, one DNA base at codon 1014 is different. Toggle the allele:</p>
+      <div class="seg" id="dnaToggle" style="margin-top:4px"><button class="on" data-a="S">Susceptible allele (S)</button><button data-a="R">Resistant allele (R)</button></div>
+      <div class="dna">
+        <span class="ellip">5′···</span>
+        <div class="codon" id="codon"><div class="base T">T</div><div class="base T">T</div><div class="base A" id="b3">A</div></div>
+        <span class="ellip">···3′</span>
+      </div>
+      <div style="text-align:center;font-size:14px" id="codonText">TTA codes for <b style="color:var(--sus)">Leucine (Leu, L)</b></div>
+      <div class="aa-row">
+        <div class="aa on" id="aaL" style="--c:var(--sus)"><div class="img"><img src="https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/6106/PNG?image_size=300x300" alt="Leucine structure" loading="lazy"></div><b>Leucine</b><div class="small muted">Slim side chain. Pyrethroid fits snugly.</div></div>
+        <div class="aa" id="aaF" style="--c:var(--res)"><div class="img"><img src="https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/6140/PNG?image_size=300x300" alt="Phenylalanine structure" loading="lazy"></div><b>Phenylalanine</b><div class="small muted">Bulky ring changes the binding pocket.</div></div>
+      </div>
+      <p class="small muted" style="margin-top:14px;margin-bottom:0">This allele is called <b>kdr</b> ("knockdown resistance"). A second version, L1014S (TTA→TCA, serine), is common in East Africa. Every mosquito carries <b>two copies</b> of the gene, one from each parent: SS, RS or RR.</p>
+    </div>
+  </div>
+
+  <div class="mini-cards" style="margin-top:22px">
+    <div class="mini reveal"><div class="ic" style="background:rgba(255,92,122,.15)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff5c7a" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></div><h4>Target-site resistance</h4><p>Change the protein the insecticide attacks (kdr in the sodium channel, <i>ace-1</i> G119S in acetylcholinesterase) so the molecule binds poorly.</p></div>
+    <div class="mini reveal"><div class="ic" style="background:rgba(255,181,71,.15)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffb547" stroke-width="2"><path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/></svg></div><h4>Metabolic resistance</h4><p>Make extra detox enzymes (cytochrome P450s, esterases) that break the insecticide down before it reaches the nerve.</p></div>
+    <div class="mini reveal"><div class="ic" style="background:rgba(63,211,240,.15)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3fd3f0" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><rect x="8" y="8" width="8" height="8" rx="2"/></svg></div><h4>Cuticular resistance</h4><p>Grow a thicker outer cuticle, so less insecticide soaks through the mosquito's "skin."</p></div>
+  </div>
+
+  <div class="grid2" style="margin-top:22px">
+    <div class="flip-card reveal" id="mythCard" tabindex="0" role="button" aria-label="Flip myth card">
+      <div class="flip-inner">
+        <div class="flip-face flip-front">
+          <span class="k" style="color:var(--res)">Common misconception</span>
+          <h3>"The insecticide caused the mosquitoes to mutate."</h3>
+          <p class="muted">Lots of people believe this. Is it true? Make your call, then flip the card.</p>
+          <span class="tap">TAP TO FLIP ↻</span>
+        </div>
+        <div class="flip-face flip-back">
+          <span class="k" style="color:var(--good)">What the evidence shows</span>
+          <h3>The variants were already there.</h3>
+          <p style="font-size:14.5px;margin:0">Mutations happen at random, at a low rate, whether or not anyone is spraying. Scientists have found kdr alleles in mosquito samples stored <i>before</i> heavy spraying began. The insecticide doesn't <b>create</b> resistance. It <b>selects</b> for it: it kills the susceptible mosquitoes and leaves the resistant ones to breed.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card reveal protein-wrap" style="display:block">
+      <span class="k">Real protein structure · PDB 5X0M</span>
+      <h3>The target: an insect sodium channel</h3>
+      <p class="small muted">This cryo-electron microscopy structure shows a real insect sodium channel (from the American cockroach, a close relative of the mosquito's). The kdr change sits in domain II, segment 6, which lines the pyrethroid binding pocket.</p>
+      <div class="viewer" id="protViewer" style="height:300px">
+        <div class="fallback" id="protFallback"><img src="https://cdn.rcsb.org/images/structures/5x0m_assembly-1.jpeg" alt="Cryo-EM structure of an insect voltage-gated sodium channel" style="filter:none;max-height:260px;border-radius:12px" loading="lazy"></div>
+        <span class="vlabel">NavPaS · Periplaneta americana</span>
+      </div>
+      <div class="ctrl-row"><button class="btn sm" id="protLoad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Load interactive 3D protein</button><span class="small muted">Source: RCSB Protein Data Bank (Shen et al., <i>Science</i> 2017)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CH3 ================= -->
+<section class="chapter wrap" id="ch3">
+  <div class="ch-head reveal">
+    <div class="ch-num">03</div>
+    <div>
+      <div class="kicker">The Evolution Arena · simulation</div>
+      <h2>Watch natural selection happen</h2>
+      <p class="lead">Every mosquito here carries two genes with two alleles each. Its abdomen shows its alleles: <b style="color:var(--sus)">cyan = susceptible (S)</b>, <b style="color:var(--res)">coral = resistant (R)</b>. A split color means one of each (RS). Spray, watch who survives, and follow their alleles into the next generation. <b>Click any mosquito to check its genotype.</b></p>
+    </div>
+  </div>
+
+  <div class="arena reveal" id="arena">
+    <div class="arena-top">
+      <div class="ctrlbar">
+        <button class="btn primary sm" id="aPlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg><span>Play</span></button>
+        <button class="btn sm" id="aStep"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5v14l9-7zM16 5h2v14h-2z"/></svg>1 generation</button>
+        <button class="btn sm" id="aFast" title="Run 10 generations instantly"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5v14l8-7zM12 5v14l8-7z"/></svg>+10 gens</button>
+        <button class="btn sm ghost" id="aReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 108-8 8 8 0 00-6 2.7M4 4v5h5"/></svg>Reset</button>
+        <div class="seg" id="aSpeed"><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></div>
+      </div>
+      <div class="ctrlbar">
+        <label class="small muted" for="aStrategy">Strategy</label>
+        <select id="aStrategy">
+          <option value="same">Same spray every season</option>
+          <option value="rotate">Rotate insecticide classes</option>
+          <option value="reduce">Spray only when needed + refuges</option>
+          <option value="combo">Rotate + spray only when needed</option>
+          <option value="manual">Manual: I choose each season</option>
+        </select>
+        <div class="seg" id="aColorBy" title="Choose which gene the colors show"><button data-c="A" class="on">Show kdr gene</button><button data-c="B">Show ace-1 gene</button></div>
+      </div>
+    </div>
+
+    <div class="arena-main">
+      <div class="stage">
+        <canvas class="arena-canvas" id="arenaCanvas" aria-label="Mosquito population simulation"></canvas>
+        <div class="stage-overlay">
+          <span class="pill">Generation <span class="mono" id="oGen">1</span></span>
+          <span class="pill" id="oPlan"></span>
+        </div>
+        <div class="phase-banner" id="phaseBanner"></div>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="side">
+        <div class="stat-row">
+          <div class="stat"><div class="lbl">Population</div><div class="big" id="sPop">200</div></div>
+          <div class="stat"><div class="lbl">Last spray killed</div><div class="big" id="sKill">—</div></div>
+        </div>
+        <div class="stat">
+          <div class="lbl" id="sGenoLbl">kdr genotypes (pyrethroid)</div>
+          <div class="geno-bar"><div id="gSS" style="background:var(--sus)"></div><div id="gRS" style="background:linear-gradient(180deg,var(--sus) 50%,var(--res) 50%)"></div><div id="gRR" style="background:var(--res)"></div></div>
+          <div class="geno-leg"><span>SS <b id="nSS">0</b></span><span>RS <b id="nRS">0</b></span><span>RR <b id="nRR">0</b></span></div>
+          <div style="margin-top:10px;font-size:13px">R-allele frequency: <b id="sFreq" style="font-family:var(--mono)">0%</b></div>
+        </div>
+        <div class="stat">
+          <div class="lbl" style="margin-bottom:8px">Next spray <span id="manualHint" style="text-transform:none;letter-spacing:0;color:var(--muted)"></span></div>
+          <div class="spray-pick" id="sprayPick">
+            <button data-i="A" style="--c:var(--ins-a)">Pyrethroid<br><span style="font-weight:500;font-size:11px">sodium channel</span></button>
+            <button data-i="B" style="--c:var(--ins-b)">Organo&shy;phosphate<br><span style="font-weight:500;font-size:11px">AChE enzyme</span></button>
+            <button data-i="N" style="--c:#cbd5e1">No spray<br><span style="font-weight:500;font-size:11px">skip season</span></button>
+          </div>
+        </div>
+        <div class="stat" style="font-size:12.5px;color:var(--muted);line-height:1.5">
+          <div class="lbl" style="margin-bottom:6px">How survival works</div>
+          <span style="color:var(--sus)">SS</span>: the spray usually kills it.<br>
+          <span style="color:var(--het)">RS</span>: partly protected.<br>
+          <span style="color:var(--res)">RR</span>: usually survives.<br>
+          Pyrethroids select on <b style="color:var(--ins-a)">kdr</b>. Organophosphates select on <b style="color:var(--ins-b)">ace-1</b>.
+        </div>
+      </div>
+    </div>
+
+    <details class="adv" open>
+      <summary><span class="car">▸</span> Experiment settings</summary>
+      <div class="sliders" id="aSliders"></div>
+    </details>
+
+    <div class="charts">
+      <div class="chart-card">
+        <h4>The phenomenon: % killed by each spray</h4>
+        <div class="cs">Bars = share of sprayed mosquitoes that died. Dashed lines = WHO thresholds.</div>
+        <canvas class="chart" id="cKill"></canvas>
+        <div class="legend"><span><i style="background:var(--ins-a)"></i>Pyrethroid spray</span><span><i style="background:var(--ins-b)"></i>Organophosphate spray</span></div>
+      </div>
+      <div class="chart-card">
+        <h4>The mechanism: resistance-allele frequency</h4>
+        <div class="cs">The proportion of all alleles in the population that are R.</div>
+        <canvas class="chart" id="cFreq"></canvas>
+        <div class="legend"><span><i style="background:var(--ins-a)"></i>kdr R allele (pyrethroid resistance)</span><span><i style="background:var(--ins-b)"></i>ace-1 R allele (OP resistance)</span><span><i style="background:rgba(255,255,255,.35)"></i>Population size</span></div>
+      </div>
+    </div>
+
+    <div class="lower">
+      <div class="chart-card">
+        <h4>Featured family: inheritance</h4>
+        <div class="cs">Two survivors mate. Each passes <b>one</b> allele to each offspring.</div>
+        <div class="parents" id="famParents"><span class="muted small">Run a generation to meet a family.</span></div>
+        <div class="punnett" id="punnett"></div>
+        <div class="small muted" id="famNote" style="margin-top:8px"></div>
+      </div>
+      <div class="chart-card">
+        <h4>Data notebook</h4>
+        <div class="cs">Recorded automatically. Use it as evidence in Chapter 5.</div>
+        <div class="nb-wrap"><table class="nb"><thead><tr><th>Gen</th><th>Spray</th><th>Killed</th><th>kdr R</th><th>ace-1 R</th></tr></thead><tbody id="nbBody"></tbody></table></div>
+      </div>
+      <div class="chart-card">
+        <h4>Missions</h4>
+        <div class="cs">Finish all of them to master the arena.</div>
+        <div class="missions" id="missions"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CH4 ================= -->
+<section class="chapter wrap" id="ch4">
+  <div class="ch-head reveal">
+    <div class="ch-num">04</div>
+    <div>
+      <div class="kicker">The Disruptor</div>
+      <h2>Can we slow evolution down?</h2>
+      <p class="lead">We can't stop mutation, but we <i>can</i> control the <b>selection pressure</b>. How would rotating control strategies, or cutting back on unnecessary spraying, change which mosquitoes survive?</p>
+    </div>
+  </div>
+
+  <div class="pressure-explain">
+    <div class="card reveal">
+      <span class="k">Key idea</span>
+      <h3>Selection pressure</h3>
+      <p class="muted" style="font-size:15px">Selection pressure is <b style="color:var(--text)">how strongly the environment favors one variant over another</b>. Every spray of a pyrethroid gives RR and RS mosquitoes a big survival advantage. More spraying means more pressure, and resistance spreads faster.</p>
+      <p class="muted" style="font-size:15px;margin:0">Resistance can also have a <b style="color:var(--text)">fitness cost</b>. Some resistance alleles make mosquitoes lay fewer eggs or live shorter lives. When nobody is spraying, those alleles become a <i>disadvantage</i>.</p>
+    </div>
+    <div class="card reveal">
+      <span class="k">Experiment settings</span>
+      <h3>Set up the world</h3>
+      <div class="sliders" id="labSliders" style="margin-top:8px;grid-template-columns:1fr"></div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-bottom:18px">
+    <span class="k">Step 1 · Predict</span>
+    <h3 style="margin-bottom:4px">Which strategy will keep insecticides working the longest?</h3>
+    <p class="small muted" style="margin:0">Click <b>"I predict this one"</b> on a strategy, then run all four for 40 generations at once.</p>
+  </div>
+  <div class="strat-grid" id="stratGrid"></div>
+  <div class="legend" style="justify-content:center;margin-top:12px"><span><i style="background:var(--ins-a)"></i>% of mosquitoes the pyrethroid kills (lab test)</span><span><i style="background:var(--ins-b)"></i>% the organophosphate kills</span><span><i style="background:rgba(251,191,36,.6)"></i>dashed: 90% failure line</span><span>Ticks along the bottom = seasons sprayed</span></div>
+  <div class="ctrl-row" style="justify-content:center;margin-top:20px">
+    <button class="btn primary" id="labRun" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg>Run 40 generations</button>
+    <span class="small muted" id="labHint">Make a prediction first</span>
+  </div>
+  <div class="lab-result card" id="labResult"></div>
+</section>
+
+<!-- ================= CH5 ================= -->
+<section class="chapter wrap" id="ch5">
+  <div class="ch-head reveal">
+    <div class="ch-num">05</div>
+    <div>
+      <div class="kicker">Explain It</div>
+      <h2>Make your case like a scientist</h2>
+      <p class="lead">Check your understanding, then write a claim–evidence–reasoning explanation of the phenomenon, using data from your own simulation.</p>
+    </div>
+  </div>
+
+  <div class="grid2" style="align-items:start">
+    <div>
+      <div class="quiz" id="quiz"></div>
+      <div class="card" style="margin-top:16px;text-align:center" id="quizScore"><span class="muted">Answer all 6 questions to see your score.</span></div>
+    </div>
+    <div class="card cer reveal" style="position:sticky;top:80px">
+      <span class="k">CER builder</span>
+      <h3>Why does spraying become less effective over time?</h3>
+      <label>Claim <span>One sentence answer</span></label>
+      <textarea id="cerC" placeholder="Insecticides become less effective because…"></textarea>
+      <label>Evidence <span><button class="btn sm ghost" id="cerData" style="padding:4px 10px">+ Insert my data</button></span></label>
+      <textarea id="cerE" placeholder="Use numbers from the bioassay, the arena, or the strategy lab…"></textarea>
+      <label>Reasoning <span>Connect evidence to the claim</span></label>
+      <textarea id="cerR" placeholder="This happens because some mosquitoes already had heritable variants… The disruptor: rotating or reducing spraying would…"></textarea>
+      <div style="margin-top:16px"><span class="k">Self-check: a strong explanation mentions…</span>
+        <div class="checklist" id="checklist"></div>
+      </div>
+      <div class="ctrl-row"><button class="btn primary sm" id="cerCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg>Copy my response</button><span class="small muted">Paste into Google Classroom</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:60px" class="reveal">
+    <span class="k" style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase">Transfer</span>
+    <h3 style="font-size:28px;margin:6px 0 16px">Same mechanism, new problem</h3>
+    <div style="overflow-x:auto">
+    <table class="transfer">
+      <thead><tr><th></th><th>Antibiotic resistance (bacteria)</th><th>Insecticide resistance (mosquitoes)</th></tr></thead>
+      <tbody>
+        <tr><th>Variation</th><td>Some bacteria carry alleles for drug-destroying enzymes or altered targets</td><td class="hl">Some mosquitoes carry kdr, ace-1 or P450-overexpression alleles</td></tr>
+        <tr><th>Selective agent</th><td>Antibiotic</td><td class="hl">Insecticide (pyrethroid, organophosphate…)</td></tr>
+        <tr><th>Differential survival</th><td>Susceptible cells die; resistant cells keep dividing</td><td class="hl">SS mosquitoes die; RS/RR survive and mate</td></tr>
+        <tr><th>Inheritance</th><td>Cell division (plus gene swapping by plasmids)</td><td class="hl">Sexual reproduction: one allele from each parent</td></tr>
+        <tr><th>Outcome</th><td>Infections stop responding to the drug</td><td class="hl">Sprays and nets kill fewer mosquitoes</td></tr>
+        <tr><th>Management</th><td>Don't over-prescribe, finish the course, combination therapy</td><td class="hl">Rotate modes of action, spray only when needed, keep refuges, combine methods</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div style="margin-top:60px">
+    <span class="k" style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase">Real world</span>
+    <h3 style="font-size:28px;margin:6px 0 16px">This is happening right now</h3>
+    <div class="world">
+      <div class="reveal">
+        <figure class="photo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Preparing_Indoor_Residual_Spraying_Against_Malarial_Mosquitoes_%289499464247%29.jpg/1280px-Preparing_Indoor_Residual_Spraying_Against_Malarial_Mosquitoes_%289499464247%29.jpg" alt="Workers preparing indoor residual spraying equipment in Ethiopia" loading="lazy"><span class="cr">USAID Ethiopia · CC BY 2.0</span></figure>
+        <div class="wtext"><b>History repeats</b>Global DDT spraying in the 1950s cut malaria sharply, but DDT-resistant <i>Anopheles</i> appeared within a few years (Greece, 1951). Because DDT and pyrethroids attack the same sodium channel, kdr protects against both.</div>
+      </div>
+      <div class="reveal">
+        <figure class="photo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Promoting_long-lasting_insecticide_treated_nets_%286096699204%29.jpg/1280px-Promoting_long-lasting_insecticide_treated_nets_%286096699204%29.jpg" alt="Health workers promoting insecticide-treated bed nets" loading="lazy"><span class="cr">USAID Africa Bureau · PD</span></figure>
+        <div class="wtext"><b>Smarter bed nets</b>Most nets use pyrethroids. Newer nets add PBO, which blocks the P450 detox enzymes, or a second insecticide with a different target, such as chlorfenapyr. In 2023 the WHO recommended these nets where mosquitoes are pyrethroid-resistant.</div>
+      </div>
+      <div class="reveal">
+        <figure class="photo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Anopheles_stephensi_Mosquito_Larvae_%2844743769190%29.jpg/1280px-Anopheles_stephensi_Mosquito_Larvae_%2844743769190%29.jpg" alt="Anopheles stephensi mosquito larvae in water" loading="lazy"><span class="cr">NIAID · CC BY 2.0</span></figure>
+        <div class="wtext"><b>Zero-pressure control</b>Draining standing water where larvae grow reduces mosquitoes without any insecticide, so it creates no selection for resistance. Combining methods like this is called <i>integrated vector management</i>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b style="color:var(--muted)">The Survivors</b>: an interactive Honors Biology investigation of insecticide resistance as natural selection. The simulations are simplified teaching models; the numbers show patterns, not field measurements.
+    <div style="margin-top:14px"><b style="color:var(--muted)">Image credits</b>
+    <ul>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Anopheles_gambiae_mosquito_feeding_(CDC_PHIL_1354).jpg" target="_blank" rel="noopener">Anopheles gambiae feeding</a>: CDC / James Gathany, public domain</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:IRS_operator_prepares_for_spraying_(14511335581).jpg" target="_blank" rel="noopener">IRS operator</a>: President's Malaria Initiative, public domain</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Mosquito_fogging.jpg" target="_blank" rel="noopener">Mosquito fogging</a>: ProjectManhattan, CC BY-SA 3.0</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Preparing_Indoor_Residual_Spraying_Against_Malarial_Mosquitoes_(9499464247).jpg" target="_blank" rel="noopener">Preparing IRS, Ethiopia</a>: USAID Ethiopia, CC BY 2.0</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Promoting_long-lasting_insecticide_treated_nets_(6096699204).jpg" target="_blank" rel="noopener">Insecticide-treated nets</a>: USAID Africa Bureau, public domain</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Anopheles_stephensi_Mosquito_Larvae_(44743769190).jpg" target="_blank" rel="noopener">Anopheles stephensi larvae</a>: NIAID, CC BY 2.0</li>
+      <li>Molecular structures: <a href="https://pubchem.ncbi.nlm.nih.gov" target="_blank" rel="noopener">PubChem</a> (NIH). Protein: <a href="https://www.rcsb.org/structure/5X0M" target="_blank" rel="noopener">RCSB PDB 5X0M</a>. 3D viewer: 3Dmol.js</li>
+    </ul></div>
+  </div>
+</footer>
+
+<div class="toasts" id="toasts"></div>
+<div class="modal-bg" id="modal"><div class="modal"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:24px">Your badges</h3><button class="btn sm ghost" id="modalClose">Close</button></div><div class="badges" id="badgeGrid"></div></div></div>
+<canvas class="confetti" id="confetti"></canvas>
+
+<script>
+(()=>{
+'use strict';
+/* =========================================================
+   UTILITIES
+   ========================================================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, rand=(a=0,b=1)=>a+Math.random()*(b-a);
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const C={sus:'#3fd3f0',res:'#ff5c7a',het:'#c18cff',A:'#ffb547',B:'#7ee787',muted:'#9aa8c6',dim:'#6c7b9b',line:'rgba(150,175,230,.14)',good:'#4ade80',warn:'#fbbf24',bad:'#f87171'};
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k,d){try{const v=localStorage.getItem('survivors_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('survivors_'+k,JSON.stringify(v))}catch(e){}}};
+function fit(canvas){const r=canvas.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);const w=Math.max(1,r.width),h=Math.max(1,r.height);if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}const ctx=canvas.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return{ctx,w,h}}
+function pct(v,dp=0){return (v*100).toFixed(dp)+'%'}
+function killColor(k){return k>=.98?C.good:k>=.9?C.warn:C.bad}
+function onVisible(el,cb,opts={threshold:.05}){const io=new IntersectionObserver(es=>es.forEach(e=>cb(e.isIntersecting)),opts);io.observe(el);return io}
+
+/* toasts */
+function toast(title,msg,color){const t=document.createElement('div');t.className='toast';t.style.setProperty('--c',color||C.sus);t.innerHTML=`<div><b>${title}</b>${msg||''}</div>`;$('#toasts').appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400)},5200)}
+
+/* confetti */
+function confetti(){if(reduceMotion)return;const cv=$('#confetti');const {ctx,w,h}=fit(cv);const ps=[];const cols=[C.sus,C.res,C.het,C.A,C.B,'#fff'];for(let i=0;i<140;i++)ps.push({x:w/2+rand(-80,80),y:h*.35,vx:rand(-7,7),vy:rand(-12,-4),r:rand(3,7),c:cols[i%cols.length],a:rand(0,6),va:rand(-.3,.3)});let f=0;(function loop(){ctx.clearRect(0,0,w,h);ps.forEach(p=>{p.vy+=.3;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);ctx.restore()});if(++f<150)requestAnimationFrame(loop);else ctx.clearRect(0,0,w,h)})()}
+
+/* badges */
+const BADGES=[
+ {id:'assay',name:'Field Scientist',desc:'Ran the WHO bioassay'},
+ {id:'inspect',name:'Inspector',desc:'Checked a mosquito\'s genotype'},
+ {id:'phenom',name:'Witness',desc:'Saw a spray fall below 90%'},
+ {id:'manager',name:'Resistance Manager',desc:'Kept sprays working for 30 gens'},
+ {id:'lab',name:'Strategist',desc:'Ran the strategy lab'},
+ {id:'quiz',name:'Evolution Expert',desc:'Scored 5+ on the quiz'}];
+let earned=new Set(store.get('badges',[]));
+function renderBadges(){$('#badgeCount').textContent=earned.size+'/'+BADGES.length;$('#badgeGrid').innerHTML=BADGES.map(b=>`<div class="bdg ${earned.has(b.id)?'got':''}"><div class="bi"><svg width="22" height="22" viewBox="0 0 24 24" fill="${earned.has(b.id)?'#7a3c00':'#6c7b9b'}"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg></div><b style="display:block;font-size:13px">${b.name}</b>${b.desc}</div>`).join('')}
+function award(id){if(earned.has(id))return;earned.add(id);store.set('badges',[...earned]);renderBadges();const b=BADGES.find(x=>x.id===id);toast('Badge earned: '+b.name,b.desc,C.warn);confetti()}
+$('#badgeBtn').onclick=()=>$('#modal').classList.add('show');
+$('#modalClose').onclick=()=>$('#modal').classList.remove('show');
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('show')};
+renderBadges();
+
+/* nav progress + active link + reveal */
+const links=$$('.navlinks a');
+function onScroll(){const h=document.documentElement;$('#progress').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';let cur=null;['ch1','ch2','ch3','ch4','ch5'].forEach(id=>{const el=document.getElementById(id);if(el.getBoundingClientRect().top<window.innerHeight*.4)cur=id});links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur))}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target)}}),{threshold:.08});
+$$('.reveal').forEach(el=>rio.observe(el));
+
+/* =========================================================
+   MOSQUITO SPRITE
+   ========================================================= */
+function drawMosq(ctx,x,y,ang,s,c1,c2,wing,alpha,dead){
+  ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.scale(s,s);ctx.globalAlpha=alpha;
+  // legs
+  ctx.strokeStyle=dead?'rgba(140,150,170,.6)':'rgba(215,226,250,.6)';ctx.lineWidth=.7;ctx.beginPath();
+  for(let i=-1;i<=1;i++){for(const sd of [-1,1]){const bx=i*1.6;if(dead){ctx.moveTo(bx,0);ctx.lineTo(bx+1.5,sd*4);ctx.lineTo(bx+3,sd*3)}else{ctx.moveTo(bx,0);ctx.lineTo(bx+i*2.5+.5,sd*7);ctx.lineTo(bx+i*5.5-1,sd*13)}}}
+  ctx.stroke();
+  // wings
+  if(!dead){const fl=Math.sin(wing);ctx.fillStyle='rgba(200,225,255,.26)';ctx.strokeStyle='rgba(220,235,255,.35)';ctx.lineWidth=.5;
+    for(const sd of [-1,1]){ctx.beginPath();ctx.ellipse(-5,sd*(3+fl*1.8),7.5,2+Math.abs(fl)*.8,sd*(.28+fl*.25),0,Math.PI*2);ctx.fill();ctx.stroke()}}
+  // abdomen
+  const g=ctx.createLinearGradient(0,-3,0,3);g.addColorStop(0,c1);g.addColorStop(.5,c1);g.addColorStop(.5,c2);g.addColorStop(1,c2);
+  ctx.fillStyle=dead?'#5b6478':g;ctx.beginPath();ctx.ellipse(-8,0,7.5,2.7,0,0,Math.PI*2);ctx.fill();
+  if(!dead){ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=.5;ctx.beginPath();for(let k=-12;k<=-4;k+=2.5){ctx.moveTo(k,-2.4);ctx.lineTo(k,2.4)}ctx.stroke()}
+  // thorax, head
+  ctx.fillStyle=dead?'#4a5265':'#3d4a68';ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=dead?'#4a5265':'#2b3550';ctx.beginPath();ctx.arc(3.8,0,1.8,0,Math.PI*2);ctx.fill();
+  // proboscis + antennae
+  ctx.strokeStyle=dead?'#5b6478':'#c9d4ee';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(5.4,0);ctx.lineTo(11,0);ctx.moveTo(5,-.6);ctx.lineTo(8.5,-2.6);ctx.moveTo(5,.6);ctx.lineTo(8.5,2.6);ctx.stroke();
+  ctx.restore();
+}
+const alleleColor=a=>a?C.res:C.sus;
+
+/* =========================================================
+   HERO BARS
+   ========================================================= */
+(function hero(){const data=[[1,.99],[2,.97],[3,.93],[4,.86],[5,.74],[6,.61],[7,.48],[8,.37]];
+  const bars=$('#heroBars'),labs=$('#heroLabels');
+  data.forEach(([s,k])=>{const d=document.createElement('div');d.className='hbar';d.innerHTML=`<span class="v" style="color:${killColor(k)}">${Math.round(k*100)}%</span><div class="fill" style="--c:${killColor(k)}"></div>`;bars.appendChild(d);d.dataset.k=k;labs.insertAdjacentHTML('beforeend',`<span>S${s}</span>`)});
+  const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>{bars.classList.add('go');$$('#heroBars .hbar').forEach((b,i)=>setTimeout(()=>b.querySelector('.fill').style.height=(b.dataset.k*100)+'%',i*110))},300);io.disconnect()}});io.observe(bars)})();
+
+/* =========================================================
+   CH1 · BIOASSAY
+   ========================================================= */
+(function assay(){
+  const cv=$('#assayCanvas');const tubes=[{label:'Season 1',dead:25},{label:'Season 4',dead:20},{label:'Season 8',dead:9}];
+  let mos=[],t=0,running=false,done=false,last=0,visible=false;
+  const res=$('#assayResults');
+  function init(){mos=[];t=0;done=false;tubes.forEach((tb,ti)=>{for(let i=0;i<25;i++){mos.push({ti,x:rand(.15,.85),y:rand(.12,.8),vx:rand(-.004,.004),vy:rand(-.004,.004),a:rand(0,6.28),w:rand(0,6),kt:i<tb.dead?(ti===0?rand(4,30):ti===1?rand(8,48):rand(15,58)):Infinity,down:false,fy:0})}});
+    res.innerHTML=tubes.map(tb=>`<div class="ares"><div class="yr">${tb.label}</div><div class="pct" style="color:var(--dim)">?</div><div class="cls small muted">waiting…</div></div>`).join('');$('#assayTimer').textContent='0 / 60 min'}
+  function draw(){const {ctx,w,h}=fit(cv);ctx.clearRect(0,0,w,h);const tw=Math.min(120,w/4.6),gap=(w-tw*3)/4,top=36,bh=h-80;
+    tubes.forEach((tb,ti)=>{const x=gap+ti*(tw+gap);
+      // paper lining
+      ctx.fillStyle='rgba(255,181,71,.10)';ctx.fillRect(x+4,top+16,tw-8,bh-20);
+      // glass
+      const g=ctx.createLinearGradient(x,0,x+tw,0);g.addColorStop(0,'rgba(255,255,255,.14)');g.addColorStop(.2,'rgba(255,255,255,.03)');g.addColorStop(.8,'rgba(255,255,255,.02)');g.addColorStop(1,'rgba(255,255,255,.12)');
+      ctx.fillStyle=g;ctx.strokeStyle='rgba(200,220,255,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x,top,tw,bh,[8,8,18,18]);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#ff5c5c';ctx.beginPath();ctx.roundRect(x-4,top-10,tw+8,14,5);ctx.fill();
+      ctx.fillStyle='#cbd5e1';ctx.font='600 12px Inter';ctx.textAlign='center';ctx.fillText(tb.label,x+tw/2,h-22);
+      const dn=mos.filter(m=>m.ti===ti&&m.down).length;ctx.fillStyle=C.muted;ctx.font='500 11px "JetBrains Mono"';ctx.fillText(`${dn}/25 knocked down`,x+tw/2,h-6)});
+    mos.forEach(m=>{const x=gap+m.ti*(tw+gap);const px=x+10+m.x*(tw-20);const floorY=top+bh-10;
+      if(m.down){const py=lerp(top+20+m.y*(bh-40),floorY-m.fy,Math.min(1,m.fall));drawMosq(ctx,px,py,m.a,.55,'#666','#666',0,.75,true)}
+      else{const py=top+20+m.y*(bh-40);drawMosq(ctx,px,py,m.a,.55,C.sus,C.sus,m.w,1,false)}});
+    if(running||done){ctx.fillStyle='rgba(255,181,71,.8)';ctx.font='600 11px "JetBrains Mono"';ctx.textAlign='left';ctx.fillText('PYRETHROID-TREATED PAPER',gap,18)}}
+  function step(ts){const dt=Math.min(250,ts-(last||ts));last=ts;
+    if(running){t+=dt/1000*10;if(t>=60){t=60;running=false;done=true;finish()}$('#assayTimer').textContent=Math.floor(t)+' / 60 min'}
+    mos.forEach(m=>{if(!m.down){m.x+=m.vx;m.y+=m.vy;if(m.x<0||m.x>1)m.vx*=-1;if(m.y<0||m.y>1)m.vy*=-1;m.x=clamp(m.x,0,1);m.y=clamp(m.y,0,1);m.vx+=rand(-.0006,.0006);m.vy+=rand(-.0006,.0006);m.vx=clamp(m.vx,-.006,.006);m.vy=clamp(m.vy,-.006,.006);m.a=Math.atan2(m.vy,m.vx);m.w+=.9;if(t>=m.kt){m.down=true;m.fall=0;m.fy=rand(0,8);m.a=rand(-.4,.4)+(Math.random()<.5?0:Math.PI)}}else m.fall=Math.min(1,m.fall+dt/600)});
+    if(visible)draw();requestAnimationFrame(step)}
+  function finish(){[...res.children].forEach((el,i)=>{const k=tubes[i].dead/25;setTimeout(()=>{el.querySelector('.pct').textContent=Math.round(k*100)+'%';el.querySelector('.pct').style.color=killColor(k);el.querySelector('.cls').innerHTML=k>=.98?'<span class="chip good">Susceptible</span>':k>=.9?'<span class="chip warn">Possible resistance</span>':'<span class="chip bad">Confirmed resistance</span>'},i*500)});award('assay');setTimeout(()=>toast('24 hours later…','Mortality dropped from 100% to 36% with the <b>same</b> insecticide. Now make a claim below.',C.A),1600)}
+  $('#assayRun').onclick=()=>{if(done)init();running=true};$('#assayReset').onclick=()=>{running=false;init()};
+  onVisible(cv,v=>visible=v);init();requestAnimationFrame(step);
+  // poll
+  const fb=['<b>Not quite.</b> An individual mosquito can\'t "build up" a genetic tolerance during its life, and even if it could, that change wouldn\'t pass to its eggs. Look for a change in the <i>population</i>, not in individuals.','<b>That\'s the evolutionary explanation.</b> Some mosquitoes already carried heritable resistance variants. The spray killed the others, so survivors passed their alleles on, and each generation had a larger share of resistant mosquitoes. Chapter 2 shows the molecules that make this work.','<b>Common misconception.</b> Mutations are random, and the insecticide doesn\'t cause the ones that help. Resistant variants exist <i>before</i> spraying. The insecticide selects them by removing the competition.'];
+  $$('#poll button').forEach(b=>b.onclick=()=>{$$('#poll button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');const f=$('#pollFb');f.innerHTML=fb[b.dataset.v];f.classList.remove('show');void f.offsetWidth;f.classList.add('show');f.style.borderColor=b.dataset.v==='1'?C.good:C.warn})
+})();
+
+/* =========================================================
+   CH2 · MOLECULE VIEWER
+   ========================================================= */
+const MOLS=[
+ {id:'perm',cid:40326,name:'Permethrin',cls:'Pyrethroid',c:C.A,formula:'C₂₁H₂₀Cl₂O₃',target:'Voltage-gated sodium channel (nerves)',irac:'3A: sodium channel modulator',use:'Bed nets, treated clothing, sprays',note:'A synthetic version of pyrethrins, natural insecticides from chrysanthemum flowers. It holds sodium channels open, so nerves fire nonstop and the mosquito is "knocked down."'},
+ {id:'delta',cid:40585,name:'Deltamethrin',cls:'Pyrethroid',c:C.A,formula:'C₂₂H₁₉Br₂NO₃',target:'Voltage-gated sodium channel (nerves)',irac:'3A: sodium channel modulator',use:'Indoor residual spraying, nets',note:'Same target as permethrin, so one kdr mutation protects against both. Insecticides that share a target are grouped into one IRAC mode-of-action group.'},
+ {id:'ddt',cid:3036,name:'DDT',cls:'Organochlorine',c:'#f59e0b',formula:'C₁₄H₉Cl₅',target:'Voltage-gated sodium channel (nerves)',irac:'3B: sodium channel modulator',use:'1950s malaria eradication; now restricted',note:'DDT hits the same sodium channel as the pyrethroids. Decades of DDT use selected for kdr alleles, which already protected mosquitoes when pyrethroids arrived (cross-resistance).'},
+ {id:'mal',cid:4004,name:'Malathion',cls:'Organophosphate',c:C.B,formula:'C₁₀H₁₉O₆PS₂',target:'Acetylcholinesterase (AChE) enzyme',irac:'1B: AChE inhibitor',use:'Outdoor fogging, IRS',note:'A different mode of action: it blocks the enzyme that clears acetylcholine from synapses. kdr gives no protection. Resistance requires a different mutation (ace-1 G119S).'},
+ {id:'chlor',cid:91778,name:'Chlorfenapyr',cls:'Pyrrole',c:'#a78bfa',formula:'C₁₅H₁₁BrClF₃N₂O',target:'Mitochondria (cell energy, ATP)',irac:'13: uncoupler of oxidative phosphorylation',use:'Dual-insecticide bed nets',note:'It starves cells of ATP instead of attacking nerves, so it kills pyrethroid-resistant mosquitoes. Paired with a pyrethroid on newer nets, it attacks two targets at once.'}];
+(function molecules(){
+  const tabs=$('#molTabs');let viewer=null,cur=null,cache={};
+  MOLS.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m.name;b.style.setProperty('--c',m.c);b.onclick=()=>select(m);tabs.appendChild(b);m.btn=b});
+  function fallback(m){$('#molViewer').querySelectorAll('.fallback').forEach(e=>e.remove());const f=document.createElement('div');f.className='fallback';f.innerHTML=`<img src="https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${m.cid}/PNG?record_type=3d&image_size=500x500" alt="3D model of ${m.name}" style="filter:none">`;$('#molViewer').appendChild(f);$('#molVLabel').textContent=m.name+' · PubChem 3D conformer'}
+  async function select(m){cur=m;MOLS.forEach(x=>x.btn.classList.toggle('on',x===m));
+    $('#molName').textContent=m.name;$('#molClass').textContent=m.cls;$('#molClass').style.color=m.c;$('#molFormula').textContent=m.formula;$('#molTarget').textContent=m.target;$('#molIrac').textContent=m.irac;$('#molUse').textContent=m.use;$('#molNote').textContent=m.note;
+    $('#mol2d').src=`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${m.cid}/PNG?image_size=400x300`;$('#mol2d').alt='2D structure of '+m.name;
+    $('#molVLabel').textContent='Loading '+m.name+'…';
+    try{
+      if(!window.$3Dmol)throw new Error('no 3dmol');
+      if(!cache[m.cid]){const r=await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${m.cid}/SDF?record_type=3d`);if(!r.ok)throw new Error('fetch');cache[m.cid]=await r.text()}
+      if(cur!==m)return;
+      $('#molViewer').querySelectorAll('.fallback').forEach(e=>e.remove());
+      if(!viewer){viewer=$3Dmol.createViewer($('#molViewer'),{backgroundColor:'#0b1326',antialias:true});viewer.setBackgroundColor(0x000000,0)}
+      viewer.clear();viewer.addModel(cache[m.cid],'sdf');viewer.setStyle({},{stick:{radius:.15,colorscheme:'Jmol'},sphere:{scale:.28,colorscheme:'Jmol'}});viewer.zoomTo();viewer.zoom(.95);viewer.render();if(!reduceMotion)viewer.spin('y',.5);
+      $('#molVLabel').textContent=m.name+' · 3D conformer from PubChem CID '+m.cid;
+    }catch(e){fallback(m)}}
+  let started=false;
+  const start=()=>{if(started)return;started=true;select(MOLS[0])};
+  onVisible($('#molViewer'),v=>{if(v){if(window.$3Dmol)start();else{let n=0;const iv=setInterval(()=>{if(window.$3Dmol||++n>30){clearInterval(iv);start()}},200)}}});
+  addEventListener('resize',()=>viewer&&viewer.resize());
+  // protein
+  $('#protLoad').onclick=async()=>{const b=$('#protLoad');b.disabled=true;b.lastChild.textContent='Downloading protein…';
+    try{if(!window.$3Dmol)throw 0;const r=await fetch('https://files.rcsb.org/download/5X0M.pdb');if(!r.ok)throw 0;const pdb=await r.text();
+      $('#protFallback').remove();const v=$3Dmol.createViewer($('#protViewer'),{backgroundColor:'#0b1326'});v.setBackgroundColor(0x000000,0);v.addModel(pdb,'pdb');
+      v.setStyle({},{cartoon:{color:'spectrum',thickness:.4}});v.setStyle({chain:'B'},{cartoon:{color:'#4b5875',opacity:.5}});v.zoomTo();v.render();if(!reduceMotion)v.spin('y',.4);
+      b.lastChild.textContent='Loaded: drag to rotate';
+    }catch(e){b.lastChild.textContent='Could not load (network blocked)';}}
+})();
+
+/* DNA toggle */
+(function dna(){$$('#dnaToggle button').forEach(b=>b.onclick=()=>{$$('#dnaToggle button').forEach(x=>x.classList.toggle('on',x===b));const R=b.dataset.a==='R';const b3=$('#b3');b3.classList.remove('flip');void b3.offsetWidth;b3.classList.add('flip','hot');setTimeout(()=>{b3.textContent=R?'T':'A';b3.className='base '+(R?'T':'A')+' hot'},300);
+  $('#codonText').innerHTML=R?'TT<b style="color:var(--res)">T</b> codes for <b style="color:var(--res)">Phenylalanine (Phe, F)</b>':'TTA codes for <b style="color:var(--sus)">Leucine (Leu, L)</b>';$('#aaL').classList.toggle('on',!R);$('#aaF').classList.toggle('on',R)})})();
+
+/* myth flip */
+$('#mythCard').onclick=$('#mythCard').onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault&&e.type==='keydown'&&e.preventDefault();$('#mythCard').classList.toggle('flipped')};
+
+/* =========================================================
+   CH2 · NERVE CHANNEL ANIMATION
+   ========================================================= */
+(function nerve(){
+  const cv=$('#nerveCanvas');let sAcc=0,geno='wt',applied=false,bound=false,boundT=0,gate=0,gateTarget=0,cycle=0,ions=[],mols=[],trace=[],spike=0,visible=false,last=0,lipids=null,bounceMsg=0;
+  function reset(){applied=false;bound=false;boundT=0;mols=[];ions=[];trace=[];spike=0;$('#nerveCaption').innerHTML='Sodium channels open for a split second to fire each nerve signal, then snap shut. Click <b>Apply pyrethroid</b> to see what the insecticide does.'}
+  $$('#nerveGeno button').forEach(b=>b.onclick=()=>{$$('#nerveGeno button').forEach(x=>x.classList.toggle('on',x===b));geno=b.dataset.g;reset()});
+  $('#nerveSpray').onclick=()=>{applied=true;for(let i=0;i<4;i++)mols.push({x:-30-i*70,y:0,vx:rand(.7,1),phase:rand(0,6),state:'drift',a:0})};
+  $('#nerveReset').onclick=reset;
+  function drawPyr(ctx,x,y,a,alpha){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=alpha;ctx.strokeStyle=C.A;ctx.fillStyle='rgba(255,181,71,.25)';ctx.lineWidth=1.6;
+    // stylized pyrethroid skeleton: two rings + cyclopropane + ester chain
+    const hex=(cx,cy,r)=>{ctx.beginPath();for(let i=0;i<6;i++){const t=i*Math.PI/3+Math.PI/6;ctx.lineTo(cx+r*Math.cos(t),cy+r*Math.sin(t))}ctx.closePath();ctx.fill();ctx.stroke()};
+    hex(-12,0,5.5);hex(2,-4,5.5);ctx.beginPath();ctx.moveTo(7,-2);ctx.lineTo(13,1);ctx.lineTo(18,-2);ctx.stroke();ctx.beginPath();ctx.moveTo(18,-2);ctx.lineTo(22,3);ctx.lineTo(24,-4);ctx.closePath();ctx.stroke();
+    ctx.fillStyle='#1ff01f';ctx.beginPath();ctx.arc(27,-6,1.8,0,7);ctx.arc(28,1,1.8,0,7);ctx.fill();ctx.restore()}
+  function frame(ts){const dt=Math.min(40,ts-(last||ts));last=ts;if(!visible){requestAnimationFrame(frame);return}
+    const {ctx,w,h}=fit(cv);ctx.clearRect(0,0,w,h);
+    const memY=h*.33,memH=46,cx=w/2,scopeY=h*.64;
+    // regions
+    let g=ctx.createLinearGradient(0,0,0,memY);g.addColorStop(0,'#0b1730');g.addColorStop(1,'#10203f');ctx.fillStyle=g;ctx.fillRect(0,0,w,memY);
+    ctx.fillStyle='#0d1428';ctx.fillRect(0,memY+memH,w,scopeY-memY-memH);
+    ctx.fillStyle=C.dim;ctx.font='600 10.5px "JetBrains Mono"';ctx.textAlign='left';ctx.fillText('OUTSIDE THE NERVE CELL',12,18);ctx.fillText('INSIDE (CYTOPLASM)',12,memY+memH+18);
+    ctx.textAlign='right';ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(w-78,14,4.2,0,7);ctx.fill();ctx.fillStyle=C.muted;ctx.fillText('Na⁺ ions',w-12,18);
+    ctx.fillStyle=C.A;ctx.fillText('⬡ pyrethroid',w-12,memY+memH+18);ctx.textAlign='left';
+    // lipid bilayer
+    ctx.save();for(let x=6;x<w;x+=11){if(Math.abs(x-cx)<42)continue;for(const [yy,dir] of [[memY+5,1],[memY+memH-5,-1]]){ctx.strokeStyle='rgba(180,190,220,.35)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-1.5,yy);ctx.lineTo(x-1.5,yy+dir*15);ctx.moveTo(x+1.5,yy);ctx.lineTo(x+1.5,yy+dir*15);ctx.stroke();ctx.fillStyle='#7b8fc7';ctx.beginPath();ctx.arc(x,yy,4.2,0,7);ctx.fill()}}ctx.restore();
+    // gating logic
+    cycle+=dt;
+    if(bound){gateTarget=1;boundT+=dt}
+    else{const per=1500;const ph=cycle%per;gateTarget=ph<260?1:0;if(ph<dt&&!spike)spike=1}
+    gate+=(gateTarget-gate)*Math.min(1,dt/70);
+    // ions outside
+    while(ions.filter(i=>!i.in).length<26)ions.push({x:rand(10,w-10),y:rand(28,memY-14),vx:rand(-.3,.3),vy:rand(-.3,.3),in:false,t:0});
+    ions.forEach(i=>{if(!i.in){i.x+=i.vx;i.y+=i.vy;if(i.y<26||i.y>memY-10)i.vy*=-1;if(i.x<8||i.x>w-8)i.vx*=-1;
+        if(gate>.6&&Math.abs(i.x-cx)<120&&Math.random()<(bound?.05:.03)){i.funnel=true}
+        if(i.funnel){i.vx+=(cx-i.x)*.004;i.vy+=.05;if(Math.abs(i.x-cx)<10&&i.y>memY-14){if(gate>.4){i.in=true;i.vy=1.6;i.vx=rand(-.6,.6)}else{i.funnel=false;i.vy=-.6}}}
+        i.vx=clamp(i.vx,-1.6,1.6);i.vy=clamp(i.vy,-1.6,2.2)}
+      else{i.x+=i.vx;i.y+=i.vy;i.vy*=.985;i.t+=dt}});
+    ions=ions.filter(i=>!i.in||i.t<2500);
+    ions.forEach(i=>{const a=i.in?Math.max(0,1-i.t/2500):1;ctx.globalAlpha=a;ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(i.x,i.y,4.2,0,7);ctx.fill();ctx.fillStyle='#4a3200';ctx.font='700 7px Inter';ctx.textAlign='center';ctx.fillText('+',i.x,i.y+2.5);ctx.globalAlpha=1});
+    // channel protein
+    const open=gate*12;
+    for(const sd of [-1,1]){const x0=cx+sd*(8+open);ctx.fillStyle=sd<0?'#4f6bd8':'#5b78e6';ctx.beginPath();ctx.roundRect(sd<0?x0-34:x0,memY-14,34,memH+28,12);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.roundRect(sd<0?x0-30:x0+4,memY-10,10,memH+20,5);ctx.fill()}
+    // binding pocket (left subunit)
+    const px=cx-8-open-34,py=memY+memH/2;
+    ctx.fillStyle='#0d1428';ctx.beginPath();ctx.arc(px,py,9,-Math.PI/2,Math.PI/2);ctx.fill();
+    if(geno==='kdr'){ctx.fillStyle=C.res;ctx.beginPath();ctx.arc(px+2,py,5.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='700 8px Inter';ctx.textAlign='center';ctx.fillText('F',px+2,py+3)}
+    else{ctx.fillStyle=C.sus;ctx.font='700 8px Inter';ctx.textAlign='center';ctx.fillText('L',px+4,py+3)}
+    // gate (inner)
+    ctx.strokeStyle=gate>.5?C.good:'#94a3b8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-8-open,memY+memH+12);ctx.lineTo(cx-8-open+(1-gate)*8,memY+memH+16);ctx.moveTo(cx+8+open,memY+memH+12);ctx.lineTo(cx+8+open-(1-gate)*8,memY+memH+16);ctx.stroke();
+    ctx.fillStyle='#cbd5e1';ctx.font='600 11px Inter';ctx.textAlign='center';ctx.fillText('Sodium channel',cx,memY-22);
+    ctx.fillStyle=gate>.5?C.good:C.dim;ctx.font='600 10px "JetBrains Mono"';ctx.fillText(bound?'STUCK OPEN':gate>.5?'OPEN':'CLOSED',cx,memY+memH+32);
+    // pyrethroid molecules
+    mols.forEach(m=>{m.phase+=dt/400;
+      if(m.state==='drift'){m.x+=m.vx*dt/16;m.y=py+Math.sin(m.phase)*6;m.a=Math.sin(m.phase*.7)*.2;
+        if(m.x>px-34){if(geno==='wt'&&!bound){m.state='bound';bound=true;boundT=0;m.tx=px-24;$('#nerveCaption').innerHTML='<b style="color:var(--ins-a)">Bound!</b> The pyrethroid wedges into the channel and props it open. Sodium floods in nonstop, the nerve fires uncontrollably, then fails. That\'s <b>paralysis ("knockdown")</b>, then death.'}
+          else if(geno==='wt'&&bound){m.state='wait';m.vx=0}
+          else{m.state='bounce';m.vx=-1.4;m.vy=-1.1;if(!bounceMsg){bounceMsg=1;$('#nerveCaption').innerHTML='<b style="color:var(--res)">Rejected.</b> In the kdr channel, phenylalanine\'s bulky ring changes the pocket. The pyrethroid can\'t bind tightly and drifts away. The channel keeps working, so <b>this mosquito survives</b> and can pass the allele to its offspring.'}}}}
+      else if(m.state==='bound'){m.x+=(m.tx-m.x)*.1;m.y+=(py-m.y)*.1;m.a*=.9}
+      else if(m.state==='bounce'){m.x+=m.vx*dt/16;m.y+=m.vy*dt/16;m.vy*=.99;m.a+=.04}
+      else if(m.state==='wait'){m.y=py+Math.sin(m.phase)*6-14}
+      const alpha=m.state==='bounce'?clamp(1-(px-m.x)/220,0,1):1;
+      if(m.state==='bound'){ctx.save();ctx.shadowColor=C.A;ctx.shadowBlur=18;drawPyr(ctx,m.x,m.y,m.a,1);ctx.restore()}else drawPyr(ctx,m.x,m.y,m.a,alpha)});
+    mols=mols.filter(m=>!(m.state==='bounce'&&m.x<-60));
+    if(geno==='kdr'&&applied&&mols.length===0)bounceMsg=0;
+    // oscilloscope
+    const sh=h-scopeY-14;ctx.fillStyle='#050913';ctx.beginPath();ctx.roundRect(10,scopeY,w-20,sh,10);ctx.fill();ctx.strokeStyle='rgba(74,222,128,.12)';ctx.lineWidth=1;
+    for(let gx=10;gx<w-10;gx+=24){ctx.beginPath();ctx.moveTo(gx,scopeY);ctx.lineTo(gx,scopeY+sh);ctx.stroke()}for(let gy=scopeY;gy<scopeY+sh;gy+=20){ctx.beginPath();ctx.moveTo(10,gy);ctx.lineTo(w-10,gy);ctx.stroke()}
+    // voltage
+    sAcc+=dt;const maxN=Math.floor((w-24)/2);
+    while(sAcc>=16){sAcc-=16;let v=0;
+      if(bound){if(boundT<2600){if(!spike&&Math.random()<.25)spike=1}else{v=.62+rand(-.02,.02)}}
+      if(spike){const s=spike;v=Math.max(v,s<4?s/4:s<8?1-(s-4)/4*1.15:-.15*(1-(s-8)/10));spike++;if(spike>18)spike=0}
+      trace.push(v)}
+    while(trace.length>maxN)trace.shift();
+    ctx.strokeStyle=C.good;ctx.lineWidth=2;ctx.shadowColor=C.good;ctx.shadowBlur=8;ctx.beginPath();
+    const base=scopeY+sh*.78,amp=sh*.6;trace.forEach((vv,i)=>{const x=12+i*2,y=base-vv*amp;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(74,222,128,.7)';ctx.font='600 10px "JetBrains Mono"';ctx.textAlign='left';ctx.fillText('NERVE SIGNAL (membrane voltage)',20,scopeY+16);
+    if(bound&&boundT>2600){ctx.fillStyle=C.bad;ctx.font='700 14px "Space Grotesk"';ctx.textAlign='right';ctx.fillText('PARALYZED: nerve can\'t reset',w-22,scopeY+20)}
+    else if(bound){ctx.fillStyle=C.warn;ctx.font='700 13px "Space Grotesk"';ctx.textAlign='right';ctx.fillText('Uncontrolled firing!',w-22,scopeY+20)}
+    else if(geno==='kdr'&&applied){ctx.fillStyle=C.good;ctx.font='700 13px "Space Grotesk"';ctx.textAlign='right';ctx.fillText('Normal signaling: survives',w-22,scopeY+20)}
+    requestAnimationFrame(frame)}
+  onVisible(cv,v=>visible=v);requestAnimationFrame(frame);
+})();
+
+/* =========================================================
+   POPULATION GENETICS MODEL (shared)
+   ========================================================= */
+const RHO=0.92; // protection of RR relative to SS
+function killProb(r,k,h){return r===0?k:r===2?k*(1-RHO):k*(1-RHO*h)}
+function fecund(r,cost){return 1-cost*r/2}
+
+/* =========================================================
+   CH3 · EVOLUTION ARENA
+   ========================================================= */
+const A={K:200,R0:4,pop:[],gen:1,phase:'idle',pt:0,playing:false,speed:1,hist:[],strategy:'same',manualNext:'A',colorBy:'A',sprayCount:0,
+  p:{kill:.98,cover:.8,p0A:.02,p0B:.02,cost:.1,h:.3,mig:2},plan:null,sprayer:null,mist:[],eggs:[],family:null,flags:{},visible:false};
+const AS=[{k:'kill',label:'Spray strength (kills % of SS)',min:.5,max:.99,step:.01,fmt:v=>pct(v)},
+ {k:'cover',label:'Coverage (% of mosquitoes reached)',min:.2,max:1,step:.01,fmt:v=>pct(v)},
+ {k:'p0A',label:'Starting kdr R frequency',min:0,max:.3,step:.01,fmt:v=>pct(v),reset:true},
+ {k:'p0B',label:'Starting ace-1 R frequency',min:0,max:.3,step:.01,fmt:v=>pct(v),reset:true},
+ {k:'cost',label:'Fitness cost of each R allele',min:0,max:.4,step:.01,fmt:v=>'−'+pct(v/2)+' eggs per R'},
+ {k:'h',label:'RS protection (dominance)',min:0,max:1,step:.05,fmt:v=>v<.25?'recessive':v>.75?'dominant':'partial'},
+ {k:'mig',label:'Migrants from untreated areas / gen',min:0,max:12,step:1,fmt:v=>v}];
+function makeSliders(host,defs,obj,onChange){host.innerHTML='';defs.forEach(d=>{const w=document.createElement('div');w.className='sl';w.innerHTML=`<label><span>${d.label}</span><b></b></label><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${obj[d.k]}" aria-label="${d.label}">`;const inp=w.querySelector('input'),b=w.querySelector('b');const upd=()=>{obj[d.k]=+inp.value;b.textContent=d.fmt(+inp.value);inp.style.setProperty('--p',((inp.value-d.min)/(d.max-d.min)*100)+'%')};inp.oninput=()=>{upd();onChange&&onChange(d)};upd();host.appendChild(w)})}
+
+function newInd(pA,pB){return{a:[+(Math.random()<pA),+(Math.random()<pA)],b:[+(Math.random()<pB),+(Math.random()<pB)]}}
+function place(m,W,H,fromPond){m.x=rand(30,W-30);m.y=fromPond?H-30:rand(95,H-110);m.ty=rand(95,H-110);m.vx=rand(-1,1);m.vy=fromPond?-rand(1,2):rand(-1,1);m.ang=Math.atan2(m.vy,m.vx);m.w=rand(0,6);m.alpha=fromPond?0:1;m.state='alive';m.die=false;m.dieAt=0;m.exposed=false;m.fall=0;m.id=Math.random()}
+function arenaSize(){const r=$('#arenaCanvas').getBoundingClientRect();return{W:r.width||800,H:r.height||520}}
+function resetArena(){const {W,H}=arenaSize();A.pop=[];for(let i=0;i<A.K;i++){const m=newInd(A.p.p0A,A.p.p0B);place(m,W,H,false);A.pop.push(m)}A.gen=1;A.hist=[];A.phase='idle';A.pt=0;A.sprayCount=0;A.mist=[];A.eggs=[];A.family=null;A.flags={};A.lastKill=null;A.plan=planFor(1);
+  $('#famParents').innerHTML='<span class="muted small">Run a generation to meet a family.</span>';$('#punnett').innerHTML='';$('#famNote').textContent='';setPlaying(false);updateUI();drawCharts()}
+function freqs(pop){let a=0,b=0;pop.forEach(m=>{a+=m.a[0]+m.a[1];b+=m.b[0]+m.b[1]});const n=pop.length*2||1;return{pA:a/n,pB:b/n}}
+function planFor(g){const s=A.strategy,p=A.p,n=A.pop.length,thr=.7*A.K;
+  if(s==='same')return{ins:'A',cover:p.cover,why:'Pyrethroid every season'};
+  if(s==='rotate'){const ins=Math.floor((g-1)/3)%2===0?'A':'B';return{ins,cover:p.cover,why:'Rotation: switches class every 3 gens'}}
+  if(s==='reduce'){if(g%2===0)return{ins:null,cover:0,why:'Quiet season: no spray needed'};return{ins:'A',cover:Math.min(p.cover,.55),why:'Outbreak: spray, leaving refuges'}}
+  if(s==='combo'){if(g%2===0)return{ins:null,cover:0,why:'Quiet season: no spray needed'};return{ins:A.sprayCount%2===0?'A':'B',cover:Math.min(p.cover,.55),why:'Outbreak: alternate class + refuges'}}
+  return{ins:A.manualNext==='N'?null:A.manualNext,cover:p.cover,why:'Your choice'}}
+function resolveSpray(plan){let exposed=0,killed=0;A.pop.forEach(m=>{m.die=false;m.exposed=false;if(!plan.ins)return;if(Math.random()<plan.cover){m.exposed=true;exposed++;const r=plan.ins==='A'?m.a[0]+m.a[1]:m.b[0]+m.b[1];if(Math.random()<killProb(r,A.p.kill,A.p.h)){m.die=true;killed++}}});return{exposed,killed}}
+function reproduce(){const surv=A.pop.filter(m=>!m.die);const p=A.p;const mut=.0005;
+  const w=surv.map(m=>fecund(m.a[0]+m.a[1],p.cost)*fecund(m.b[0]+m.b[1],p.cost));const tot=w.reduce((s,x)=>s+x,0);
+  const pick=()=>{let r=Math.random()*tot;for(let i=0;i<surv.length;i++){r-=w[i];if(r<=0)return surv[i]}return surv[surv.length-1]};
+  const kids=[];let fam=null;
+  if(surv.length>=2){const meanW=tot/surv.length;const N=Math.min(A.K,Math.round(surv.length*A.R0*meanW));
+    for(let i=0;i<N;i++){const m1=pick();let m2=pick(),t=0;while(m2===m1&&t++<6)m2=pick();
+      const ia=[Math.random()<.5?0:1,Math.random()<.5?0:1],ib=[Math.random()<.5?0:1,Math.random()<.5?0:1];
+      const c={a:[m1.a[ia[0]],m2.a[ia[1]]],b:[m1.b[ib[0]],m2.b[ib[1]]]};
+      for(const L of ['a','b'])for(const j of [0,1])if(!c[L][j]&&Math.random()<mut)c[L][j]=1;
+      if(!fam)fam={p1:m1,p2:m2,ia,ib,child:c};kids.push(c)}}
+  const mig=Math.min(p.mig,A.K-kids.length);for(let i=0;i<mig;i++){const m=newInd(p.p0A,p.p0B);m.migrant=true;kids.push(m)}
+  return{kids,fam,surv}}
+function record(plan,res,before){const f=before;const kp=plan.ins&&res.exposed?res.killed/res.exposed:null;A.hist.push({gen:A.gen,ins:plan.ins,cover:plan.cover,kill:kp,pA:f.pA,pB:f.pB,n:A.pop.length});if(plan.ins)A.sprayCount++;A.lastKill=kp;checkMissions()}
+function advanceGen(kids,animated){const {W,H}=arenaSize();A.pop=kids.map(k=>{place(k,W,H,animated);return k});A.gen++;A.plan=planFor(A.gen)}
+function instantGen(){const plan=A.plan||planFor(A.gen);const before=freqs(A.pop);const res=resolveSpray(plan);record(plan,res,before);const {kids,fam}=reproduce();if(fam)A.family=fam;advanceGen(kids,false);A.pop.forEach(m=>m.alpha=1)}
+
+/* phases */
+const PH={spray:2000,nospray:900,survivors:900,mate:1300,emerge:1000,fly:700};
+let curRes=null,curBefore=null,pendingKids=null;
+function banner(html,ms){const b=$('#phaseBanner');b.innerHTML=html;b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),ms/A.speed)}
+function startGen(){if(A.pop.length<2){toast('Population crashed','Every mosquito is gone. Raise migration or reset.',C.bad);setPlaying(false);return}
+  const {W}=arenaSize();A.plan=planFor(A.gen);curBefore=freqs(A.pop);curRes=resolveSpray(A.plan);
+  if(A.plan.ins){A.phase='spray';A.pt=0;A.sprayer={x:-60};A.pop.forEach(m=>{if(m.die)m.dieAt=((m.x+60)/(W+120))*PH.spray*.8+rand(80,380)});
+    banner(`<span style="color:${A.plan.ins==='A'?C.A:C.B}">${A.plan.ins==='A'?'Pyrethroid':'Organophosphate'} spray</span><small>${Math.round(A.plan.cover*100)}% of mosquitoes exposed</small>`,1300)}
+  else{A.phase='nospray';A.pt=0;banner('No spray this season<small>No selection by insecticide. Fitness costs still apply.</small>',1100)}}
+function nextPhase(){
+  if(A.phase==='spray'||A.phase==='nospray'){A.pop.forEach(m=>{if(m.die&&m.state==='alive'){m.state='dying'}});A.phase='survivors';A.pt=0;record(A.plan,curRes,curBefore);
+    const s=A.pop.filter(m=>!m.die).length;if(A.plan.ins)banner(`${s} survivors<small>Killed ${pct(A.lastKill)} of sprayed mosquitoes</small>`,900);updateUI();drawCharts()}
+  else if(A.phase==='survivors'){const r=reproduce();pendingKids=r.kids;if(r.fam){A.family=r.fam;showFamily()}A.phase='mate';A.pt=0;
+    const {H}=arenaSize();A.pop.forEach(m=>{if(!m.die){m.ty=H-rand(60,95)}});banner('Survivors reproduce<small>Their alleles, not their experiences, go to the next generation</small>',1200)}
+  else if(A.phase==='mate'){advanceGen(pendingKids,true);A.phase='emerge';A.pt=0;A.eggs=[];updateUI()}
+  else if(A.phase==='emerge'){A.pop.forEach(m=>m.alpha=1);if(A.playing){A.phase='fly';A.pt=0}else{A.phase='idle'}}
+  else if(A.phase==='fly'){startGen()}}
+function setPlaying(p){A.playing=p;const b=$('#aPlay');b.querySelector('span').textContent=p?'Pause':'Play';b.querySelector('svg').innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M7 5v14l11-7z"/>';if(p&&A.phase==='idle')startGen()}
+$('#aPlay').onclick=()=>setPlaying(!A.playing);
+$('#aStep').onclick=()=>{if(A.phase==='idle'){A.playing=false;startGen()}};
+$('#aFast').onclick=()=>{if(A.phase!=='idle'&&A.phase!=='fly')return;const was=A.playing;A.phase='idle';for(let i=0;i<10;i++){if(A.pop.length<2)break;instantGen()}if(A.family)showFamily();updateUI();drawCharts();if(was)setPlaying(true);else setPlaying(false)};
+$('#aReset').onclick=resetArena;
+$$('#aSpeed button').forEach(b=>b.onclick=()=>{$$('#aSpeed button').forEach(x=>x.classList.toggle('on',x===b));A.speed=+b.dataset.s});
+$$('#aColorBy button').forEach(b=>b.onclick=()=>{$$('#aColorBy button').forEach(x=>x.classList.toggle('on',x===b));A.colorBy=b.dataset.c;updateUI();if(A.family)showFamily()});
+$('#aStrategy').onchange=e=>{A.strategy=e.target.value;A.plan=planFor(A.gen);updateUI()};
+$$('#sprayPick button').forEach(b=>b.onclick=()=>{A.manualNext=b.dataset.i;if(A.strategy!=='manual'){A.strategy='manual';$('#aStrategy').value='manual';toast('Manual mode','You\'re the public-health officer now. Pick the spray for each season.',C.sus)}A.plan=planFor(A.gen);updateUI()});
+makeSliders($('#aSliders'),AS,A.p,d=>{if(d.reset){clearTimeout(A._rt);A._rt=setTimeout(resetArena,350)}A.plan=planFor(A.gen);updateUI()});
+
+function updateUI(){
+  $('#oGen').textContent=A.gen;const pl=A.plan||planFor(A.gen);
+  $('#oPlan').innerHTML=pl.ins?`<span class="dotc" style="background:${pl.ins==='A'?C.A:C.B}"></span>Next: ${pl.ins==='A'?'Pyrethroid':'Organophosphate'} · ${pl.why}`:`<span class="dotc" style="background:#cbd5e1"></span>Next: no spray · ${pl.why}`;
+  const alive=A.pop.filter(m=>m.state==='alive'&&!m.die);$('#sPop').textContent=alive.length;
+  const k=A.lastKill;$('#sKill').textContent=k==null?'—':pct(k);$('#sKill').style.color=k==null?'':killColor(k);
+  const L=A.colorBy==='A'?'a':'b';let ss=0,rs=0,rr=0;alive.forEach(m=>{const r=m[L][0]+m[L][1];r===0?ss++:r===1?rs++:rr++});const n=alive.length||1;
+  $('#gSS').style.width=ss/n*100+'%';$('#gRS').style.width=rs/n*100+'%';$('#gRR').style.width=rr/n*100+'%';$('#nSS').textContent=ss;$('#nRS').textContent=rs;$('#nRR').textContent=rr;
+  $('#sFreq').textContent=pct((rs+2*rr)/(2*n),1);$('#sGenoLbl').textContent=A.colorBy==='A'?'kdr genotypes (pyrethroid)':'ace-1 genotypes (organophosphate)';
+  $$('#sprayPick button').forEach(b=>b.classList.toggle('on',(pl.ins||'N')===b.dataset.i));
+  $('#manualHint').textContent=A.strategy==='manual'?'· you choose':'· set by strategy';
+  // notebook
+  $('#nbBody').innerHTML=A.hist.slice().reverse().map(r=>`<tr><td>${r.gen}</td><td style="color:${r.ins==='A'?C.A:r.ins==='B'?C.B:C.dim}">${r.ins==='A'?'Pyr':r.ins==='B'?'OP':'none'}</td><td style="color:${r.kill==null?C.dim:killColor(r.kill)}">${r.kill==null?'—':pct(r.kill)}</td><td>${pct(r.pA)}</td><td>${pct(r.pB)}</td></tr>`).join('')}
+
+function showFamily(){const f=A.family;if(!f)return;const L=A.colorBy==='A'?'a':'b',idx=A.colorBy==='A'?f.ia:f.ib;const al=x=>`<span class="al-${x?'R':'S'}">${x?'R':'S'}</span>`;
+  const g=m=>al(m[L][0])+al(m[L][1]);const sw=m=>`<svg width="30" height="16" viewBox="-14 -6 28 12"><ellipse cx="-4" cy="0" rx="9" ry="3.4" fill="${alleleColor(m[L][0])}"/><ellipse cx="-4" cy="1.6" rx="9" ry="1.7" fill="${alleleColor(m[L][1])}"/><circle cx="6" cy="0" r="3" fill="#3d4a68"/></svg>`;
+  $('#famParents').innerHTML=`<div class="parent">${sw(f.p1)}${g(f.p1)}</div><span class="muted">×</span><div class="parent">${sw(f.p2)}${g(f.p2)}</div>`;
+  const pu=$('#punnett');pu.classList.remove('show');let html='<div class="h"></div>';
+  for(const j of [0,1])html+=`<div class="h">${al(f.p2[L][j])}</div>`;
+  for(const i of [0,1]){html+=`<div class="h">${al(f.p1[L][i])}</div>`;for(const j of [0,1]){const a1=f.p1[L][i],a2=f.p2[L][j];const pick=idx[0]===i&&idx[1]===j;html+=`<div class="cell ${pick?'pick':''}" style="transition-delay:${(i*2+j)*90}ms">${al(Math.min(a1,a2))}${al(Math.max(a1,a2))}</div>`}}
+  pu.innerHTML=html;requestAnimationFrame(()=>requestAnimationFrame(()=>pu.classList.add('show')));
+  const c=f.child[L];const r=c[0]+c[1];$('#famNote').innerHTML=`Highlighted: the allele combination this offspring actually inherited (${r===0?'SS':r===1?'RS':'RR'}). Each box has a 25% chance.`}
+
+/* missions */
+const MISSIONS=[
+ {id:'m1',t:'Run the first spray',d:'Press "1 generation" and watch who survives.',test:()=>A.hist.some(h=>h.ins)},
+ {id:'m2',t:'Inspect a survivor',d:'Click a mosquito to read its genotype.',test:()=>A.flags.inspected},
+ {id:'m3',t:'Witness the phenomenon',d:'Keep the "Same spray" strategy until a spray kills fewer than 90%.',test:()=>A.hist.some(h=>h.kill!=null&&h.kill<.9&&h.ins==='A')},
+ {id:'m4',t:'Allele takeover',d:'Watch the kdr R allele pass 50% frequency.',test:()=>A.hist.some(h=>h.pA>.5)},
+ {id:'m5',t:'Resistance manager',d:'Reach generation 30 with the last 3 sprays all killing ≥90%.',test:()=>{if(A.gen<30)return false;const s=A.hist.filter(h=>h.ins).slice(-3);return s.length===3&&s.every(h=>h.kill>=.9)}}];
+let mDone=new Set(store.get('missions',[]));
+function renderMissions(){$('#missions').innerHTML=MISSIONS.map(m=>`<div class="mission ${mDone.has(m.id)?'done':''}"><div class="ck">${mDone.has(m.id)?'✓':''}</div><div><b>${m.t}</b><span>${m.d}</span></div></div>`).join('')}
+function checkMissions(){MISSIONS.forEach(m=>{if(!mDone.has(m.id)&&m.test()){mDone.add(m.id);store.set('missions',[...mDone]);renderMissions();
+  if(m.id==='m3'){award('phenom');toast('Phenomenon observed!','Same insecticide, same dose, but it killed under 90%. By WHO criteria that\'s <b>confirmed resistance</b>. Look at the allele-frequency chart: what rose?',C.bad)}
+  else if(m.id==='m5'){award('manager')}
+  else if(m.id==='m4')toast('Resistant alleles are the majority','Over half of all kdr alleles in the population are now R. No mosquito changed during its life. The population did.',C.res);
+  else toast('Mission complete',m.t,C.good)}})}
+renderMissions();
+
+/* arena rendering */
+const stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random()*.6,r:Math.random()*1.3+.2,t:Math.random()*6}));
+function arenaFrame(ts){const dt=Math.min(40,ts-(A.last||ts));A.last=ts;requestAnimationFrame(arenaFrame);if(!A.visible)return;
+  const cv=$('#arenaCanvas');const {ctx,w:W,h:H}=fit(cv);const sdt=dt*A.speed;
+  // background
+  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#081022');g.addColorStop(.7,'#0e1a33');g.addColorStop(1,'#0b1a2a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{s.t+=dt/900;ctx.fillStyle=`rgba(220,230,255,${.25+.35*Math.sin(s.t)**2})`;ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,7);ctx.fill()});
+  ctx.fillStyle='rgba(255,240,200,.85)';ctx.beginPath();ctx.arc(W-70,58,18,0,7);ctx.fill();ctx.fillStyle='#081022';ctx.beginPath();ctx.arc(W-62,52,16,0,7);ctx.fill();
+  // pond
+  const py=H-46;g=ctx.createLinearGradient(0,py,0,H);g.addColorStop(0,'#123456');g.addColorStop(1,'#071526');ctx.fillStyle=g;ctx.fillRect(0,py,W,H-py);
+  ctx.strokeStyle='rgba(120,180,255,.18)';ctx.lineWidth=1;for(let i=0;i<6;i++){const rx=(i*173+ts/40)%W;ctx.beginPath();ctx.ellipse(rx,py+14+(i%3)*9,30+(i%2)*14,3,0,0,7);ctx.stroke()}
+  ctx.fillStyle='#09142a';for(let x=0;x<W;x+=7){const hh=8+Math.sin(x*.13)*6+Math.sin(x*.05)*5;ctx.beginPath();ctx.moveTo(x,py+2);ctx.lineTo(x+3.5,py-hh);ctx.lineTo(x+7,py+2);ctx.fill()}
+  ctx.fillStyle='rgba(150,175,230,.35)';ctx.font='600 10px "JetBrains Mono"';ctx.textAlign='left';ctx.fillText('BREEDING POND',12,H-12);
+  // phase progress
+  if(A.phase!=='idle'){A.pt+=sdt;const dur=PH[A.phase];if(A.pt>=dur)nextPhase()}
+  // sprayer + mist
+  if(A.phase==='spray'&&A.sprayer){const t=A.pt/PH.spray;A.sprayer.x=lerp(-60,W+60,t);const col=A.plan.ins==='A'?C.A:C.B;const sx=A.sprayer.x,sy=66;
+    for(let i=0;i<4;i++)A.mist.push({x:sx+rand(-14,14),y:sy+10,vx:rand(-.4,.4),vy:rand(1.2,3),life:0,col,r:rand(2,5)});
+    ctx.save();ctx.translate(sx,sy);ctx.fillStyle='#cbd5e1';ctx.beginPath();ctx.roundRect(-16,-5,32,10,4);ctx.fill();ctx.fillStyle=col;ctx.fillRect(-6,4,12,4);
+    ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1.5;for(const sx2 of [-20,20]){ctx.beginPath();ctx.moveTo(sx2*.6,-2);ctx.lineTo(sx2,-6);ctx.stroke();const rw=10*Math.abs(Math.sin(ts/30));ctx.beginPath();ctx.moveTo(sx2-rw,-7);ctx.lineTo(sx2+rw,-7);ctx.stroke()}ctx.restore()}
+  A.mist.forEach(p=>{p.x+=p.vx*sdt/16;p.y+=p.vy*sdt/16;p.life+=sdt;p.r+=.02*sdt/16});A.mist=A.mist.filter(p=>p.life<2200&&p.y<H);
+  A.mist.forEach(p=>{ctx.globalAlpha=Math.max(0,.28*(1-p.life/2200));ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()});ctx.globalAlpha=1;
+  // eggs
+  if(A.phase==='mate'){A.pop.forEach(m=>{if(!m.die&&m.state==='alive'&&Math.random()<.04*A.speed)A.eggs.push({x:m.x,y:m.y,vy:1})})}
+  A.eggs.forEach(e=>{e.vy+=.05;e.y=Math.min(py+10,e.y+e.vy*sdt/16)});ctx.fillStyle='#f1e6c8';A.eggs.forEach(e=>{ctx.beginPath();ctx.ellipse(e.x,e.y,1.4,2.4,0,0,7);ctx.fill()});
+  // mosquitoes
+  const L=A.colorBy==='A'?'a':'b';const hover=A.hoverId;
+  A.pop.forEach(m=>{
+    if(m.state==='alive'){
+      if(A.phase==='spray'&&m.die&&A.pt>=m.dieAt){m.state='dying';m.fall=0}
+      const tgt=A.phase==='mate'&&!m.die;
+      if(A.phase==='emerge'){m.alpha=Math.min(1,m.alpha+sdt/600)}
+      if(tgt){m.vy+=(m.ty-m.y)*.0009*sdt;m.vx*=.98}else{
+        m.vx+=rand(-.12,.12);m.vy+=rand(-.12,.12);if(m.y>H-110)m.vy-=.08;if(m.y<95)m.vy+=.08;}
+      if(m.x<20){m.vx+=.15}if(m.x>W-20){m.vx-=.15}
+      const sp=Math.hypot(m.vx,m.vy),mx=1.3;if(sp>mx){m.vx*=mx/sp;m.vy*=mx/sp}
+      m.x+=m.vx*sdt/16;m.y+=m.vy*sdt/16;m.ang=lerpAngle(m.ang,Math.atan2(m.vy,m.vx),.12);m.w+=.9*sdt/16;
+    }else if(m.state==='dying'){m.fall+=sdt/16;m.y=Math.min(py-4,m.y+m.fall*.35);m.ang+=.08;m.alpha=Math.max(0,m.alpha-sdt/2200);if(m.alpha<=0)m.state='gone'}
+    if(m.state==='gone')return;
+    const dead=m.state==='dying';
+    // halo for survivors
+    if(A.phase==='survivors'&&!m.die&&m.exposed){ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(m.x,m.y,11+2*Math.sin(ts/150),0,7);ctx.stroke()}
+    if(m.id===hover){ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(m.x,m.y,13,0,7);ctx.stroke()}
+    drawMosq(ctx,m.x,m.y,m.ang,clamp(W/720,.68,1.25),alleleColor(m[L][0]),alleleColor(m[L][1]),m.w,m.alpha,dead);
+    if(dead&&m.fall<30){ctx.globalAlpha=Math.max(0,1-m.fall/30);ctx.strokeStyle=C.bad;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(m.x-5,m.y-14);ctx.lineTo(m.x+5,m.y-4);ctx.moveTo(m.x+5,m.y-14);ctx.lineTo(m.x-5,m.y-4);ctx.stroke();ctx.globalAlpha=1}
+  });
+  if(A.phase==='emerge'||A.phase==='idle'||A.phase==='fly')A.pop=A.pop.filter(m=>m.state!=='gone');
+  if(A.phase==='survivors'&&A.pt<sdt*2)updateUI();
+}
+function lerpAngle(a,b,t){let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*t}
+// inspect
+(function inspect(){const cv=$('#arenaCanvas'),tip=$('#tip');
+  function find(e){const r=cv.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=18;A.pop.forEach(m=>{if(m.state!=='alive')return;const d=Math.hypot(m.x-x,m.y-y);if(d<bd){bd=d;best=m}});return{best,x,y}}
+  const gs=v=>`<span class="al-${v[0]?'R':'S'}">${v[0]?'R':'S'}</span><span class="al-${v[1]?'R':'S'}">${v[1]?'R':'S'}</span>`;
+  const desc=(v,ins)=>{const r=v[0]+v[1];return r===0?`dies easily to ${ins}`:r===1?`partly protected vs ${ins}`:`strongly protected vs ${ins}`};
+  function show(m,x,y){tip.innerHTML=`<div style="font-family:var(--display);font-weight:700;margin-bottom:6px">Mosquito genotype${m.migrant?' <span class="chip" style="font-size:10px">migrant</span>':''}</div><div>kdr: <span class="g">${gs(m.a)}</span> <span class="muted">· ${desc(m.a,'pyrethroid')}</span></div><div>ace-1: <span class="g">${gs(m.b)}</span> <span class="muted">· ${desc(m.b,'organophosphate')}</span></div>`;
+    const W=cv.clientWidth;tip.style.left=Math.min(x+16,W-230)+'px';tip.style.top=Math.max(8,y-80)+'px';tip.classList.add('show')}
+  cv.addEventListener('mousemove',e=>{const {best,x,y}=find(e);A.hoverId=best?best.id:null;if(best)show(best,x,y);else tip.classList.remove('show')});
+  cv.addEventListener('mouseleave',()=>{tip.classList.remove('show');A.hoverId=null});
+  cv.addEventListener('click',e=>{const {best,x,y}=find(e);if(best){show(best,x,y);A.flags.inspected=true;checkMissions();award('inspect');setTimeout(()=>tip.classList.remove('show'),2600)}})})();
+
+/* charts */
+function axes(ctx,w,h,pad,yTicks,xMax,xLabel){ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.fillStyle=C.dim;ctx.font='500 10px "JetBrains Mono"';ctx.textAlign='right';
+  yTicks.forEach(v=>{const y=pad.t+(1-v)*(h-pad.t-pad.b);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText(Math.round(v*100)+'%',pad.l-6,y+3)});
+  ctx.textAlign='center';const step=Math.max(1,Math.ceil(xMax/8/5)*5);for(let g=0;g<=xMax;g+=step){if(g===0)continue;const x=pad.l+(g-.5)/xMax*(w-pad.l-pad.r);ctx.fillText(g,x,h-pad.b+14)}
+  ctx.fillText(xLabel,(w+pad.l)/2,h-2)}
+function drawCharts(){
+  const H=A.hist,xMax=Math.max(20,H.length);
+  {const cv=$('#cKill');const {ctx,w,h}=fit(cv);ctx.clearRect(0,0,w,h);const pad={l:40,r:10,t:10,b:30};axes(ctx,w,h,pad,[0,.25,.5,.75,1],xMax,'generation');
+    const bw=(w-pad.l-pad.r)/xMax;const Y=v=>pad.t+(1-v)*(h-pad.t-pad.b);
+    H.forEach((r,i)=>{if(r.kill==null){ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(pad.l+i*bw+bw*.2,Y(0)-2,bw*.6,2);return}ctx.fillStyle=r.ins==='A'?C.A:C.B;ctx.globalAlpha=.9;const y=Y(r.kill);ctx.beginPath();ctx.roundRect(pad.l+i*bw+bw*.15,y,bw*.7,Y(0)-y,[3,3,0,0]);ctx.fill();ctx.globalAlpha=1});
+    for(const [v,c] of [[.98,C.good],[.9,C.warn]]){ctx.setLineDash([5,4]);ctx.strokeStyle=c;ctx.globalAlpha=.7;ctx.beginPath();ctx.moveTo(pad.l,Y(v));ctx.lineTo(w-pad.r,Y(v));ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}
+    if(!H.length){ctx.fillStyle=C.dim;ctx.font='500 13px Inter';ctx.textAlign='center';ctx.fillText('Run the simulation to collect data',w/2,h/2)}}
+  {const cv=$('#cFreq');const {ctx,w,h}=fit(cv);ctx.clearRect(0,0,w,h);const pad={l:40,r:10,t:10,b:30};axes(ctx,w,h,pad,[0,.25,.5,.75,1],xMax,'generation');
+    const X=i=>pad.l+(i+.5)/xMax*(w-pad.l-pad.r),Y=v=>pad.t+(1-v)*(h-pad.t-pad.b);const bw=(w-pad.l-pad.r)/xMax;
+    H.forEach((r,i)=>{if(r.ins){ctx.fillStyle=r.ins==='A'?'rgba(255,181,71,.07)':'rgba(126,231,135,.07)';ctx.fillRect(pad.l+i*bw,pad.t,bw,h-pad.t-pad.b)}});
+    const line=(f,c,wd,dash)=>{if(!H.length)return;ctx.strokeStyle=c;ctx.lineWidth=wd;ctx.setLineDash(dash||[]);ctx.beginPath();H.forEach((r,i)=>{i?ctx.lineTo(X(i),Y(f(r))):ctx.moveTo(X(i),Y(f(r)))});ctx.stroke();ctx.setLineDash([])};
+    line(r=>r.n/A.K,'rgba(255,255,255,.3)',1.5,[3,3]);line(r=>r.pA,C.A,2.6);line(r=>r.pB,C.B,2.6);
+    if(H.length){const r=H[H.length-1];for(const [v,c] of [[r.pA,C.A],[r.pB,C.B]]){ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(H.length-1),Y(v),4,0,7);ctx.fill()}}}}
+onVisible($('#arena'),v=>{A.visible=v;if(v)drawCharts()});
+addEventListener('resize',()=>{drawCharts()});
+resetArena();requestAnimationFrame(arenaFrame);
+
+/* =========================================================
+   CH4 · STRATEGY LAB (deterministic model)
+   ========================================================= */
+const LP={kill:.97,cover:.75,cost:.12,refuge:.4,p0:.005,h:.25};
+const LS=[{k:'kill',label:'Spray strength (kills % of SS)',min:.6,max:.99,step:.01,fmt:v=>pct(v)},
+ {k:'cost',label:'Fitness cost of resistance (per RR)',min:0,max:.4,step:.01,fmt:v=>v===0?'none':'−'+pct(v)+' eggs'},
+ {k:'refuge',label:'Untreated refuge when spraying "only when needed"',min:0,max:.8,step:.05,fmt:v=>pct(v)+' untreated'},
+ {k:'p0',label:'Starting R-allele frequency',min:.001,max:.1,step:.001,fmt:v=>pct(v,1)}];
+const STRATS=[
+ {id:'same',name:'Same spray, every season',c:'#ff5c7a',desc:'Pyrethroid every generation, 75% coverage. The "just keep spraying" approach.'},
+ {id:'rotate',name:'Rotate classes',c:'#ffb547',desc:'Switch between pyrethroid and organophosphate every 3 generations. Two different targets.'},
+ {id:'reduce',name:'Spray only when needed',c:'#3fd3f0',desc:'Pyrethroid only in outbreak seasons (every other season here), leaving untreated refuges.'},
+ {id:'combo',name:'Rotate + only when needed',c:'#4ade80',desc:'Outbreak seasons only, alternating classes each time, with untreated refuges.'}];
+function runModel(sid,G=40){const P=LP;let pA=P.p0,pB=P.p0,count=0;const out=[];
+  const step=(p,cover,isTarget)=>{const q=1-p;const g=[q*q,2*p*q,p*p];const w=[0,1,2].map(r=>(isTarget?1-cover*killProb(r,P.kill,P.h):1)*(1-P.cost*r/2));const wb=g[0]*w[0]+g[1]*w[1]+g[2]*w[2];const np=(g[2]*w[2]+.5*g[1]*w[1])/wb;return np+1e-5*(1-np)};
+  const bio=p=>{const q=1-p;return q*q*killProb(0,P.kill,P.h)+2*p*q*killProb(1,P.kill,P.h)+p*p*killProb(2,P.kill,P.h)};
+  for(let g=1;g<=G;g++){let ins=null,cover=P.cover;
+    if(sid==='same')ins='A';else if(sid==='rotate')ins=Math.floor((g-1)/3)%2===0?'A':'B';
+    else if(g%2===1){ins=sid==='reduce'||count%2===0?'A':'B';cover=P.cover*(1-P.refuge)}
+    out.push({g,ins,bA:bio(pA),bB:bio(pB),cover});
+    if(ins)count++;
+    pA=step(pA,cover,ins==='A');pB=step(pB,cover,ins==='B')}
+  return out}
+(function lab(){
+  let pred=null,ran=false;const grid=$('#stratGrid');
+  grid.innerHTML=STRATS.map(s=>`<div class="strat" id="st-${s.id}"><span class="crown">LONGEST LASTING</span><h4><span class="dotc" style="background:${s.c}"></span>${s.name}</h4><div class="desc">${s.desc}</div><canvas class="mchart"></canvas>
+   <div class="small muted" style="display:flex;justify-content:space-between"><span>Pyrethroid pressure</span></div><div class="press"><div style="background:${C.A}"></div></div>
+   <div class="small muted" style="margin-top:6px">OP pressure</div><div class="press"><div style="background:${C.B}"></div></div>
+   <div class="score" style="margin-top:10px"><div>Spray fails at<b class="sf">?</b></div><div>Sprays used<b class="su">?</b></div></div>
+   <button class="btn sm pbtn" data-s="${s.id}">I predict this one</button></div>`).join('');
+  $$('#stratGrid .pbtn').forEach(b=>b.onclick=()=>{pred=b.dataset.s;$$('.strat').forEach(x=>x.classList.toggle('predicted',x.id==='st-'+pred));$$('#stratGrid .pbtn').forEach(x=>x.textContent=x===b?'✓ My prediction':'I predict this one');$('#labRun').disabled=false;$('#labHint').textContent='Ready. Run it!'});
+  makeSliders($('#labSliders'),LS,LP,()=>{if(ran)run(false)});
+  function drawMini(cv,data,upto){const {ctx,w,h}=fit(cv);ctx.clearRect(0,0,w,h);const pad={l:28,r:4,t:6,b:16};const G=data.length;const X=i=>pad.l+(i+.5)/G*(w-pad.l-pad.r),Y=v=>pad.t+(1-v)*(h-pad.t-pad.b);
+    ctx.font='500 9px "JetBrains Mono"';ctx.fillStyle=C.dim;ctx.textAlign='right';[0,.5,.9,1].forEach(v=>{ctx.strokeStyle=v===.9?'rgba(251,191,36,.45)':C.line;ctx.setLineDash(v===.9?[4,3]:[]);ctx.beginPath();ctx.moveTo(pad.l,Y(v));ctx.lineTo(w-pad.r,Y(v));ctx.stroke();ctx.setLineDash([]);if(v!==1)ctx.fillText(Math.round(v*100),pad.l-4,Y(v)+3)});
+    ctx.textAlign='center';ctx.fillText('generations →',(w+pad.l)/2,h-3);
+    const n=Math.floor(upto);const bw=(w-pad.l-pad.r)/G;
+    for(let i=0;i<n&&i<G;i++){const d=data[i];if(d.ins){ctx.fillStyle=d.ins==='A'?C.A:C.B;ctx.fillRect(pad.l+i*bw+bw*.15,h-pad.b-4,bw*.7,4)}}
+    for(const [k,c] of [['bA',C.A],['bB',C.B]]){ctx.strokeStyle=c;ctx.lineWidth=2.2;ctx.beginPath();for(let i=0;i<n&&i<G;i++){i?ctx.lineTo(X(i),Y(data[i][k])):ctx.moveTo(X(i),Y(data[i][k]))}ctx.stroke()}}
+  function run(animate=true){ran=true;const res={};STRATS.forEach(s=>{const d=runModel(s.id);const fail=d.find(r=>r.ins&&(r.ins==='A'?r.bA:r.bB)<.9);const used=d.filter(r=>r.ins).length;
+      const pa=d.reduce((t,r)=>t+(r.ins==='A'?r.cover*LP.kill:0),0)/d.length,pb=d.reduce((t,r)=>t+(r.ins==='B'?r.cover*LP.kill:0),0)/d.length;const last=d[d.length-1],usedA=d.some(r=>r.ins==='A'),usedB=d.some(r=>r.ins==='B');const finalK=Math.min(usedA?last.bA:1,usedB?last.bB:1);
+      res[s.id]={d,fail:fail?fail.g:Infinity,used,pa,pb,finalK}});
+    const top=Math.max(...STRATS.map(s=>res[s.id].fail));const best=STRATS.map(s=>s.id).filter(id=>res[id].fail===top);
+    let t0=null;const dur=animate&&!reduceMotion?2200:1;
+    (function f(ts){if(t0==null)t0=ts;const k=Math.min(1,(ts-t0)/dur);STRATS.forEach(s=>{const el=$('#st-'+s.id);drawMini(el.querySelector('canvas'),res[s.id].d,k*40+.001)});
+      if(k<1)requestAnimationFrame(f);else{STRATS.forEach(s=>{const el=$('#st-'+s.id),r=res[s.id];el.querySelector('.sf').textContent=r.fail===Infinity?'40+ ✓':'gen '+r.fail;el.querySelector('.sf').style.color=r.fail===Infinity?C.good:r.fail<12?C.bad:C.warn;el.querySelector('.su').textContent=r.used+'/40';const pr=el.querySelectorAll('.press div');const mx=LP.cover*LP.kill;pr[0].style.width=Math.min(100,r.pa/mx*100)+'%';pr[1].style.width=Math.min(100,r.pb/mx*100)+'%';el.classList.toggle('winner',best.includes(s.id))});
+        explain(res,best);award('lab')}})(performance.now());
+    $('#labRun').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12a8 8 0 108-8 8 8 0 00-6 2.7M4 4v5h5"/></svg>Run again';}
+  function explain(res,best){const S=res.same,R=res.rotate,D=res.reduce,B=res.combo;const fmt=r=>r.fail===Infinity?'lasted all 40 generations':'failed at generation '+r.fail;
+    const right=best.includes(pred);const pct0=v=>Math.round(v*100)+'%';const el=$('#labResult');
+    el.innerHTML=`<span class="k">Step 2 · Explain the results</span><h3>${right?'<span style="color:var(--good)">Your prediction was right.</span>':'<span style="color:var(--warn)">Surprise!</span> The results differ from your prediction.'} Here's why.</h3>
+    <div class="grid2" style="margin-top:14px;gap:16px">
+      <div class="callout" style="border-color:${STRATS[0].c}"><b style="color:${STRATS[0].c}">Same spray:</b> ${fmt(S)}. Spraying every season puts maximum selection pressure on kdr. Survivors are almost all resistant, so R alleles take over within a few generations.</div>
+      <div class="callout" style="border-color:${STRATS[1].c}"><b style="color:${STRATS[1].c}">Rotation:</b> ${fmt(R)}. While the organophosphate is in use, kdr gives no survival advantage. With a fitness cost, R alleles <i>decline</i> during the off-years. Selection on each gene is cut roughly in half.</div>
+      <div class="callout" style="border-color:${STRATS[2].c}"><b style="color:${STRATS[2].c}">Only when needed:</b> ${fmt(D)}, using only ${D.used} sprays (the pyrethroid still kills ${pct0(D.finalK)} at generation 40). Fewer sprays plus untreated refuges keep susceptible mosquitoes, and their S alleles, common. The trade-off: in quiet seasons more mosquitoes survive, so programs pair this with bed nets and draining breeding sites.</div>
+      <div class="callout" style="border-color:${STRATS[3].c}"><b style="color:${STRATS[3].c}">Combined:</b> ${fmt(B)} (both insecticides still kill ≥${pct0(B.finalK)} at generation 40). Lower pressure <i>and</i> two targets means each resistance allele is rarely favored. This is the idea behind real <b>insecticide resistance management</b> plans.</div>
+    </div>
+    <div class="callout blue" style="margin-top:16px"><b>Try these disruptors</b> (the charts update live): <br>① Drag <b>Fitness cost</b> to <i>none</i>. Without a cost, R alleles don't decline when the spray stops, so rotation only <i>delays</i> resistance and can't reverse it. <br>② Drag <b>Untreated refuge</b> to <i>0%</i>. What happens to "Spray only when needed" once there are no susceptible mosquitoes to dilute the R alleles? <br>③ Raise <b>Starting R-allele frequency</b>. Why does resistance appear sooner in places where the insecticide was used before?</div>`;
+    el.classList.add('show')}
+  $('#labRun').onclick=()=>run(true);
+  // draw empty charts
+  const drawEmpty=()=>STRATS.forEach(s=>{const cv=$('#st-'+s.id+' canvas');const {ctx,w,h}=fit(cv);ctx.clearRect(0,0,w,h);ctx.strokeStyle=C.line;ctx.setLineDash([4,4]);ctx.strokeRect(1,1,w-2,h-2);ctx.setLineDash([]);ctx.fillStyle=C.dim;ctx.font='500 12px Inter';ctx.textAlign='center';ctx.fillText('waiting for your prediction…',w/2,h/2)});
+  onVisible(grid,v=>{if(v&&!ran)drawEmpty()});addEventListener('resize',()=>{if(ran)run(false);else drawEmpty()});
+})();
+
+/* =========================================================
+   CH5 · QUIZ
+   ========================================================= */
+const QUIZ=[
+ {q:'In Season 1, a few mosquitoes survived the spray. What is the best explanation?',o:['The spray caused protective mutations in them','They already carried heritable variants (like kdr) that reduce the insecticide\'s effect','They got used to the insecticide over their lifetime','Survival was purely random luck'],a:1,
+  f:['Mutations are random with respect to need. The spray doesn\'t create them, it selects them.','Correct. The variation already existed in the population. The spray revealed and favored it.','Tolerance gained during a lifetime isn\'t encoded in DNA, so offspring can\'t inherit it.','Exposure has some randomness, but genotype strongly shifts the odds, and luck isn\'t heritable.']},
+ {q:'Over 8 seasons, what actually changed?',o:['Individual mosquitoes became more resistant as they aged','The insecticide molecules got weaker','The frequency of resistance alleles in the population increased','Mosquitoes learned to avoid the spray'],a:2,
+  f:['Individuals don\'t evolve. Populations do, across generations.','It\'s the same molecule at the same dose. The bioassay controls for that.','Correct. Evolution is a change in allele frequencies in a population over generations.','Behavioral avoidance can evolve too, but the bioassay forces contact, and mortality still dropped.']},
+ {q:'The kdr mutation (L1014F) swaps one amino acid in the sodium channel. How does that protect the mosquito?',o:['It makes the mosquito produce an antidote','It changes the binding pocket so the pyrethroid binds poorly and the channel still closes normally','It stops the mosquito\'s nerves from working at all','It makes the insecticide evaporate faster'],a:1,
+  f:['That\'s closer to metabolic resistance (detox enzymes), but kdr works differently.','Correct. Protein shape determines function. A small change in shape reduces binding.','Mosquitoes need working nerves. kdr channels still function.','The mutation is in the mosquito\'s DNA and protein. It doesn\'t affect the chemical.']},
+ {q:'Why can rotating from a pyrethroid to an organophosphate slow pyrethroid resistance?',o:['Organophosphates repair the sodium channel','kdr gives no advantage against a different target, so selection for kdr stops, and with a fitness cost kdr can decline','Mosquitoes forget their resistance','Rotation creates new susceptible mutations'],a:1,
+  f:['Organophosphates target acetylcholinesterase, not the sodium channel.','Correct. Change the selective agent and you change which alleles are favored.','Resistance is genetic. Nothing is remembered or forgotten.','Mutations aren\'t created on demand. Rotation changes selection, not mutation.']},
+ {q:'A town sprays only during outbreaks and leaves some areas untreated. What is the main evolutionary effect?',o:['Higher selection pressure','Lower selection pressure, plus susceptible mosquitoes from refuges keep S alleles common','No effect on evolution','It guarantees the population goes extinct'],a:1,
+  f:['Less frequent and less complete spraying means less pressure, not more.','Correct. Refuges supply S alleles, and resistant mosquitoes often mate with susceptible ones.','Fewer sprays directly reduce how often R alleles are favored.','Reduced use trades some control for longer-lasting effectiveness.']},
+ {q:'If a resistance allele had NO fitness cost, what would happen to its frequency during years when that insecticide isn\'t used?',o:['It would drop quickly to zero','It would stay about the same, because nothing selects against it','It would rise even faster','It would turn into a susceptible allele'],a:1,
+  f:['Without a cost, there\'s no disadvantage to remove it.','Correct. That\'s why fitness costs matter so much for rotation strategies, and why preventing resistance beats trying to reverse it.','Without the insecticide, R carriers have no advantage either.','Alleles don\'t change on their own (besides rare new mutations).']}];
+(function quiz(){const host=$('#quiz');const ans={};
+  host.innerHTML=QUIZ.map((q,i)=>`<div class="qcard reveal in" data-i="${i}"><div class="qn">Question ${i+1} of ${QUIZ.length}</div><h4>${q.q}</h4><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="l">${'ABCD'[j]}</span><span>${o}</span></button>`).join('')}</div><div class="qfb"></div></div>`).join('');
+  $$('.qcard').forEach(card=>{const i=+card.dataset.i,q=QUIZ[i];card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ans[i]!=null)return;const j=+b.dataset.j;ans[i]=j;
+    card.querySelectorAll('.opt').forEach((x,k)=>{if(k===q.a)x.classList.add('right');else if(k===j)x.classList.add('wrong')});
+    const fb=card.querySelector('.qfb');fb.className='qfb show '+(j===q.a?'ok':'no');fb.innerHTML=(j===q.a?'<b style="color:var(--good)">✓ </b>':'<b style="color:var(--bad)">✗ </b>')+q.f[j]+(j!==q.a?'<br><span class="muted">Correct answer: '+'ABCD'[q.a]+'. '+q.f[q.a]+'</span>':'');
+    if(Object.keys(ans).length===QUIZ.length){const sc=QUIZ.filter((q,k)=>ans[k]===q.a).length;$('#quizScore').innerHTML=`<div style="font-family:var(--display);font-size:44px;font-weight:700;color:${sc>=5?C.good:sc>=3?C.warn:C.bad}">${sc}/${QUIZ.length}</div><div class="muted">${sc>=5?'Excellent. You can explain evolution by natural selection in a brand-new context.':'Review the feedback above, then revisit Chapters 2–4.'}</div><button class="btn sm" style="margin-top:12px" id="quizRetry">Retry quiz</button>`;if(sc>=5)award('quiz');$('#quizRetry').onclick=()=>{quiz();$('#quizScore').innerHTML='<span class="muted">Answer all 6 questions to see your score.</span>'}}})})})();
+
+/* =========================================================
+   CH5 · CER BUILDER
+   ========================================================= */
+(function cer(){const CK=[
+  {t:'Variation already exists (some mosquitoes have resistance alleles)',r:/(variation|variant|vary|differ|some mosquitoes (had|have|carr)|already)/i},
+  {t:'Resistance is heritable (alleles/genes passed to offspring)',r:/(herit|inherit|allele|gene|offspring|pass(ed)? (on|down))/i},
+  {t:'Differential survival: the insecticide kills susceptible ones',r:/(surviv|selection|select|kill(s|ed)? (the )?(susceptible|SS))/i},
+  {t:'Change in allele frequency in the population over generations',r:/(frequen|proportion|percent of|population).*(increas|rose|grew|higher|change)|(increas|rose).*(frequen|proportion)/i},
+  {t:'Uses numerical evidence (%, generations)',r:/\d+\s*(%|percent|generation|gen)/i},
+  {t:'The disruptor: rotation or reduced use changes selection pressure',r:/(rotat|reduc|refuge|less spray|fewer spray|pressure)/i}];
+  const host=$('#checklist');host.innerHTML=CK.map(c=>`<div><i>✓</i>${c.t}</div>`).join('');
+  const ids=['#cerC','#cerE','#cerR'];const saved=store.get('cer',{});ids.forEach(id=>{const el=$(id);el.value=saved[id]||'';el.oninput=upd});
+  function upd(){const txt=ids.map(id=>$(id).value).join(' ');const o={};ids.forEach(id=>o[id]=$(id).value);store.set('cer',o);[...host.children].forEach((d,i)=>d.classList.toggle('ok',CK[i].r.test(txt)))}upd();
+  $('#cerData').onclick=()=>{const H=A.hist;let s='';const sp=H.filter(h=>h.kill!=null&&h.ins==='A');
+    s+='In the WHO bioassay, the same pyrethroid killed 100% of mosquitoes in Season 1 but only 36% in Season 8. ';
+    if(sp.length>=2){const a=sp[0],b=sp[sp.length-1];s+=`In my simulation, the pyrethroid spray killed ${pct(a.kill)} in generation ${a.gen} but only ${pct(b.kill)} in generation ${b.gen}. The kdr R-allele frequency changed from ${pct(H[0].pA)} to ${pct(H[H.length-1].pA)}.`}
+    else s+='(Run the Evolution Arena for several generations to add your own simulation data.)';
+    const e=$('#cerE');e.value=(e.value?e.value+' ':'')+s;upd()};
+  $('#cerCopy').onclick=async()=>{const t=`CLAIM: ${$('#cerC').value}\n\nEVIDENCE: ${$('#cerE').value}\n\nREASONING: ${$('#cerR').value}`;
+    try{await navigator.clipboard.writeText(t);toast('Copied!','Paste it into your assignment.',C.good)}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied!','Paste it into your assignment.',C.good)}catch(_){toast('Copy blocked','Select your text and press Ctrl/Cmd + C.',C.warn)}ta.remove()}}})();
+
+})();
+</script>
+</body>
+</html>

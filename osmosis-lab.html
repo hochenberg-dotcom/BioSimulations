@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Osmosis Lab · Water on the Move</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600;1,9..144,700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#031521;--bg2:#06253a;--panel:rgba(255,255,255,.05);--panel2:rgba(255,255,255,.09);
+  --line:rgba(160,220,255,.12);--line2:rgba(160,220,255,.24);
+  --text:#eaf7ff;--muted:#a9cadb;--dim:#6f96aa;
+  --teal:#2dd4bf;--sky:#38bdf8;--amber:#fbbf24;--coral:#fb7185;--violet:#a78bfa;--green:#4ade80;
+  --r:20px;
+  --fh:'Fraunces',Georgia,'Times New Roman',serif;
+  --fb:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --fm:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--fb);font-size:16px;line-height:1.6;min-height:100vh;overflow-x:hidden;
+  background-image:
+    radial-gradient(900px 620px at 6% -6%,rgba(45,212,191,.16),transparent 60%),
+    radial-gradient(820px 620px at 104% 8%,rgba(56,189,248,.16),transparent 60%),
+    radial-gradient(900px 700px at 50% 118%,rgba(251,113,133,.10),transparent 60%);
+  background-attachment:fixed;
+}
+.rays{position:fixed;left:-30%;right:-30%;top:-40%;height:120%;pointer-events:none;z-index:0;opacity:.55;
+  background:repeating-conic-gradient(from 0deg at 50% 0%,rgba(125,211,252,.07) 0deg 5deg,transparent 5deg 15deg);
+  -webkit-mask-image:linear-gradient(180deg,#000 10%,transparent 70%);mask-image:linear-gradient(180deg,#000 10%,transparent 70%);
+  animation:sway 26s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.bub{position:fixed;bottom:-40px;border-radius:50%;pointer-events:none;z-index:0;
+  border:1.5px solid rgba(186,230,253,.35);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.35),rgba(56,189,248,.05) 60%);
+  animation:rise linear infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.7}100%{transform:translateY(-110vh);opacity:0}}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 20px 70px}
+h1,h2,h3,h4{font-family:var(--fh);margin:0;line-height:1.15;letter-spacing:-.01em}
+p{margin:0 0 .8em}
+b,strong{color:#fff}
+.shim{font-style:italic;background:linear-gradient(92deg,var(--teal),var(--sky) 35%,var(--amber) 65%,var(--teal));background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 7s linear infinite}
+@keyframes shim{to{background-position:220% center}}
+.kicker{font:700 11px/1.2 var(--fm);letter-spacing:.18em;text-transform:uppercase;color:var(--teal);display:inline-flex;align-items:center;gap:8px}
+.kicker.amber{color:var(--amber)}.kicker.coral{color:var(--coral)}.kicker.violet{color:var(--violet)}
+h2.big{font-size:clamp(28px,4vw,44px);margin:10px 0 12px}
+h3{font-size:22px;margin:6px 0 10px}
+h4{font-size:17px;margin-bottom:6px}
+.lead{font-size:17px;color:#d3eaf5;max-width:760px}
+.muted{color:var(--muted)}.small{font-size:13.5px}
+.mono{font-family:var(--fm)}
+.hidden{display:none!important}
+
+/* header */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:52px;height:52px;flex:none;filter:drop-shadow(0 0 14px rgba(45,212,191,.5))}
+.brand h1{font-size:25px}
+.brand small{display:block;color:var(--muted);font-size:13px;font-weight:500}
+.hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.xp{min-width:220px}
+.xp-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px;gap:10px}
+.xp-top b{font-family:var(--fm);color:var(--teal)}
+.xpbar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid var(--line)}
+.xpfill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--sky),var(--amber));box-shadow:0 0 14px var(--sky);transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.badgebtn{background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:9px 14px;font:700 14px var(--fb);cursor:pointer;transition:.2s}
+.badgebtn:hover{border-color:var(--amber);transform:translateY(-1px)}
+
+.dq{margin:4px 0 16px;padding:16px 20px;border-radius:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+  background:linear-gradient(120deg,rgba(45,212,191,.12),rgba(56,189,248,.10) 55%,rgba(251,191,36,.08));border:1px solid rgba(45,212,191,.35)}
+.dq p{margin:0;font:italic 600 clamp(17px,2vw,21px)/1.35 var(--fh);flex:1;min-width:260px}
+
+/* tabs */
+nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 22px;position:sticky;top:0;z-index:40;padding:10px 0;background:linear-gradient(180deg,rgba(3,21,33,.97),rgba(3,21,33,.88) 80%,transparent);backdrop-filter:blur(8px)}
+.tab{display:flex;gap:12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:12px 14px;cursor:pointer;font-family:var(--fb);transition:.25s;position:relative;overflow:hidden}
+.tab:hover{background:var(--panel2);transform:translateY(-2px)}
+.tab .num{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;font:700 15px var(--fm);background:rgba(255,255,255,.06);color:var(--muted);transition:.25s}
+.tab .tt{font:700 16px var(--fh);display:block}
+.tab .ts{font-size:12px;color:var(--muted);display:block;line-height:1.3}
+.tab.active{border-color:rgba(45,212,191,.6);background:linear-gradient(135deg,rgba(45,212,191,.16),rgba(56,189,248,.12));box-shadow:0 8px 30px -10px rgba(45,212,191,.5)}
+.tab.active .num{background:linear-gradient(135deg,var(--teal),var(--sky));color:#03202c}
+.tab::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,var(--teal),var(--amber));transition:.35s}
+.tab.active::after{width:100%}
+@media(max-width:860px){nav.tabs{grid-template-columns:repeat(2,1fr);position:static}.tab .ts{display:none}}
+
+section.panel{display:none}
+section.panel.active{display:block;animation:fadeUp .5s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+
+/* generic */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:var(--r);padding:24px;position:relative;margin-bottom:20px;backdrop-filter:blur(6px)}
+.card.tight{padding:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:960px){.grid2,.grid3{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:none;cursor:pointer;font:700 15px var(--fb);padding:12px 18px;border-radius:12px;color:#03202c;background:linear-gradient(135deg,var(--teal),var(--sky));box-shadow:0 8px 24px -10px rgba(45,212,191,.8);transition:.18s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.amber{background:linear-gradient(135deg,var(--amber),#fb923c);box-shadow:0 8px 24px -10px rgba(251,191,36,.9)}
+.btn.coral{background:linear-gradient(135deg,var(--coral),#f472b6);color:#fff;box-shadow:0 8px 24px -10px rgba(251,113,133,.9)}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line2);box-shadow:none}
+.btn.ghost:hover{border-color:var(--teal)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:13px;color:#d6eef8;cursor:pointer;user-select:none;transition:.2s}
+.chip:hover{border-color:var(--line2)}
+.chip.on{background:rgba(45,212,191,.2);border-color:var(--teal);color:#fff}
+.callout{border-radius:14px;padding:14px 16px;background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.28);font-size:14.5px;margin:12px 0}
+.callout.case{background:rgba(251,113,133,.08);border-color:rgba(251,113,133,.38)}
+.callout.case::before{content:"🔎 CASE CONNECTION";display:block;font:700 11px var(--fm);letter-spacing:.14em;color:var(--coral);margin-bottom:4px}
+.callout.warn{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.4)}
+.callout.ok{background:rgba(74,222,128,.10);border-color:rgba(74,222,128,.45)}
+.callout.bad{background:rgba(251,113,133,.10);border-color:rgba(251,113,133,.5)}
+.next-wrap{display:flex;justify-content:flex-end;margin-top:10px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:rgba(255,255,255,.1);outline:none;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--teal);box-shadow:0 0 14px rgba(45,212,191,.7);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--teal);cursor:pointer}
+input[type=range].amber::-webkit-slider-thumb{border-color:var(--amber);box-shadow:0 0 14px rgba(251,191,36,.7)}
+label.ctl{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px;font-weight:600}
+label.ctl b{font-family:var(--fm);color:var(--text);float:right}
+textarea,input[type=text],select{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line2);border-radius:12px;color:var(--text);font:15px var(--fb);padding:11px 13px;outline:none;transition:.2s;resize:vertical}
+textarea:focus,input[type=text]:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.15)}
+.toggle{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:#d6eef8;user-select:none;margin:8px 0}
+.toggle input{display:none}
+.toggle .sw{width:40px;height:22px;border-radius:99px;background:rgba(255,255,255,.14);position:relative;transition:.2s;flex:none}
+.toggle .sw::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.toggle input:checked+.sw{background:var(--violet)}
+.toggle input:checked+.sw::after{left:21px}
+.seg{display:inline-flex;flex-wrap:wrap;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{background:none;border:none;color:var(--muted);font:600 13px var(--fb);padding:7px 11px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--panel2);color:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.stat{padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);min-width:120px}
+.stat b{display:block;font:700 22px var(--fh);color:var(--teal)}
+.stat span{font-size:12px;color:var(--muted)}
+.tag{font:700 11px var(--fm);letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:8px;border:1px solid var(--line2);color:var(--muted)}
+
+/* ===== CONCEPT ===== */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:24px;align-items:center}
+@media(max-width:960px){.hero{grid-template-columns:1fr}}
+canvas{display:block;width:100%;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.mixread{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.mixread .chip b{font-family:var(--fm);color:#fff}
+.netline{font:700 15px var(--fh);padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);margin-top:8px;min-height:44px}
+.preds{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.flip{perspective:1000px;height:230px;cursor:pointer}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.flip .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .front{background:linear-gradient(145deg,rgba(56,189,248,.16),rgba(0,0,0,.2))}
+.flip .back{background:linear-gradient(145deg,rgba(45,212,191,.14),rgba(0,0,0,.28));transform:rotateY(180deg);font-size:14px}
+.flip .tag2{font:700 11px var(--fm);letter-spacing:.14em;margin-bottom:8px}
+.flip .front .tag2{color:var(--sky)}.flip .back .tag2{color:var(--teal)}
+.flip .front p{font:700 22px var(--fh);margin:0}
+.flip .hint{position:absolute;bottom:12px;right:14px;font-size:11px;color:var(--muted)}
+.myth{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line);margin-bottom:10px}
+.myth p{margin:0;flex:1;min-width:240px;font-size:15.5px}
+
+/* ===== PHENOMENON ===== */
+.casefile{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center;background:
+  radial-gradient(600px 300px at 90% 40%,rgba(251,191,36,.12),transparent 70%),
+  linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+@media(max-width:900px){.casefile{grid-template-columns:1fr}}
+.stamp{display:inline-block;border:2px solid var(--coral);color:var(--coral);font:700 13px var(--fm);letter-spacing:.2em;padding:5px 12px;border-radius:6px;transform:rotate(-3deg);margin-bottom:8px;background:rgba(251,113,133,.08)}
+.stalks svg{width:100%;height:auto;display:block;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(56,189,248,.05));border:1px solid var(--line)}
+.readout{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+.readout div{flex:1;text-align:center;padding:8px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.readout b{display:block;font:700 20px var(--fm);color:#fff}
+.opts{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.opt{flex:1;min-width:150px;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font:600 15px var(--fb);cursor:pointer;transition:.2s;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--amber);transform:translateY(-2px)}
+.opt.sel{border-color:var(--amber);background:rgba(251,191,36,.12)}
+.opt.right{border-color:var(--green);background:rgba(74,222,128,.14)}
+.opt.wrong{border-color:var(--coral);background:rgba(251,113,133,.12);animation:shake .4s}
+.opt:disabled{cursor:default;opacity:.85}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.bars{margin:14px 0}
+.barrow{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.bartrack{position:relative;height:26px;border-radius:9px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.bartrack::before{content:"";position:absolute;left:30%;top:-4px;bottom:-4px;width:2px;background:rgba(255,255,255,.5)}
+.bar{position:absolute;top:3px;bottom:3px;border-radius:6px;width:0;transition:width 1s cubic-bezier(.2,.9,.3,1),left 1s;background:linear-gradient(90deg,var(--sky),var(--teal))}
+.bar.neg{background:linear-gradient(90deg,var(--coral),var(--amber))}
+.barv{font:700 14px var(--fm);text-align:right}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.hyp-box{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.hyp-box{grid-template-columns:1fr}}
+.thenvsnow{padding:14px;border-radius:14px;background:rgba(0,0,0,.22);border:1px dashed var(--line2);font-size:14.5px}
+.thenvsnow .kicker{margin-bottom:6px}
+
+/* ===== BASIC EXAMPLE ===== */
+.potato-table{width:100%;border-collapse:collapse;font-size:14.5px;margin:8px 0}
+.potato-table th,.potato-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+.potato-table th{font:600 11px var(--fm);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.potato-table tr.pick{cursor:pointer;transition:.2s}
+.potato-table tr.pick:hover td{background:rgba(255,255,255,.05)}
+.potato-table tr.pick.on td{background:rgba(45,212,191,.12)}
+.worked{border-radius:16px;padding:16px 18px;background:rgba(0,0,0,.25);border:1px solid var(--line);margin-top:12px;min-height:120px}
+.worked ol{margin:6px 0 0 18px;padding:0}
+.worked li{margin:5px 0;color:#d6eef8}
+.simgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+@media(max-width:980px){.simgrid{grid-template-columns:1fr}}
+.simviews{display:grid;gap:12px}
+.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+@media(max-width:620px){.readouts{grid-template-columns:repeat(2,1fr)}}
+.ro{padding:9px 8px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line);text-align:center}
+.ro span{font-size:11px;color:var(--muted);display:block}
+.ro b{font:700 16px var(--fm);color:#fff;display:block;word-break:break-word}
+.narr{border-radius:14px;padding:13px 15px;background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.3);font-size:14.5px;min-height:110px}
+.narr .kicker{margin-bottom:4px}
+.mis{display:grid;gap:8px;margin-top:8px}
+.mi{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-size:14px}
+.mi .ck{width:24px;height:24px;flex:none;border-radius:8px;display:grid;place-items:center;border:1px solid var(--line2);font:700 13px var(--fm);color:var(--muted)}
+.mi.done{border-color:rgba(74,222,128,.5);background:rgba(74,222,128,.08)}
+.mi.done .ck{background:var(--green);color:#03202c;border-color:var(--green)}
+.mi small{display:block;color:var(--muted);font-size:12.5px}
+.mi b{color:#fff}
+
+/* ===== APPLY ===== */
+.labcards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:960px){.labcards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.labcards{grid-template-columns:1fr}}
+.lc{padding:14px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line2);color:var(--text);cursor:pointer;text-align:left;font-family:var(--fb);transition:.2s}
+.lc:hover{transform:translateY(-3px);border-color:var(--teal)}
+.lc.on{border-color:var(--amber);background:rgba(251,191,36,.1);box-shadow:0 0 0 3px rgba(251,191,36,.14)}
+.lc .ic{font-size:26px}
+.lc b{display:block;font:700 16px var(--fh);color:#fff;margin:4px 0 2px}
+.lc span{font-size:12.5px;color:var(--muted)}
+.mini{width:100%;height:auto}
+.metrics{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.metrics td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.metrics td:first-child{color:var(--muted)}
+.metrics td:last-child{font-family:var(--fm);text-align:right;color:#fff}
+.mys{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:960px){.mys{grid-template-columns:1fr}}
+.mys .card{margin:0;display:flex;flex-direction:column}
+.dtab{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.dtab td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.dtab td:last-child{font-family:var(--fm);text-align:right;color:#fff}
+.qbox{min-height:260px}
+.qdots{display:flex;gap:6px;margin:6px 0 12px}
+.qdots i{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.12);transition:.3s}
+.qdots i.on{background:var(--teal)}.qdots i.ok{background:var(--green)}.qdots i.no{background:var(--coral)}
+.qtext{font:700 19px/1.35 var(--fh);margin:6px 0 12px}
+.qopts{display:grid;gap:8px}
+.qopt{padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font:600 15px var(--fb);text-align:left;cursor:pointer;transition:.2s}
+.qopt:hover:not(:disabled){border-color:var(--teal)}
+.qopt.right{border-color:var(--green);background:rgba(74,222,128,.14)}
+.qopt.wrong{border-color:var(--coral);background:rgba(251,113,133,.12);animation:shake .4s}
+.qopt:disabled{cursor:default}
+.rub{display:grid;gap:7px;margin:12px 0}
+.rub div{display:flex;gap:9px;align-items:flex-start;font-size:14px;padding:8px 11px;border-radius:11px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.rub div.ok{border-color:rgba(74,222,128,.45)}
+.rub div.no{border-color:rgba(251,113,133,.4)}
+.score{font:700 30px var(--fm);color:#fff}
+.closed{display:none;margin:12px 0;text-align:center}
+.closed.show{display:block;animation:fadeUp .6s ease}
+.closed .stamp{font-size:20px;transform:rotate(-4deg);border-color:var(--green);color:var(--green);background:rgba(74,222,128,.1)}
+
+/* toast / modal / confetti */
+#toasts{position:fixed;right:18px;bottom:18px;z-index:200;display:flex;flex-direction:column;gap:10px;align-items:flex-end;pointer-events:none}
+.toast{background:rgba(6,37,58,.96);border:1px solid rgba(45,212,191,.5);color:#eaf7ff;padding:11px 16px;border-radius:14px;font:600 14.5px var(--fb);box-shadow:0 14px 40px -12px rgba(45,212,191,.6);animation:tin .4s ease;max-width:330px}
+.toast.out{opacity:0;transform:translateY(8px);transition:.5s}
+@keyframes tin{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+#cf{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:150}
+.modal{position:fixed;inset:0;background:rgba(1,10,18,.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:180;padding:18px}
+.modal.show{display:flex}
+.modal .box{max-width:720px;width:100%;max-height:86vh;overflow:auto;background:linear-gradient(180deg,#082a40,#041a2a);border:1px solid var(--line2);border-radius:22px;padding:24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.7)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:12px}
+.bdg{padding:14px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line);opacity:.5;transition:.3s}
+.bdg.on{opacity:1;border-color:rgba(251,191,36,.55);box-shadow:0 0 24px -8px rgba(251,191,36,.5)}
+.bdg .bi{font-size:30px;margin-bottom:6px}
+.bdg b{display:block;font:700 15px var(--fh);color:#fff}
+.bdg span{font-size:12.5px;color:var(--muted)}
+footer.foot{margin-top:30px;padding:18px;border-radius:18px;border:1px solid var(--line);background:rgba(0,0,0,.2);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+footer.foot a{color:var(--teal)}
+@media(max-width:560px){.wrap{padding:0 16px 60px}.xp{min-width:0;width:100%}.hud{width:100%;justify-content:space-between}.barrow{grid-template-columns:105px 1fr 58px}}
+</style>
+</head>
+<body>
+<div class="rays" aria-hidden="true"></div>
+<div id="bubbles" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 52 52" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+        <rect x="1" y="1" width="50" height="50" rx="15" fill="#06253a" stroke="url(#lg)" stroke-width="2"/>
+        <rect x="24" y="6" width="4" height="40" rx="2" fill="#2dd4bf" opacity=".5"/>
+        <circle cx="16" cy="26" r="9" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+        <circle cx="36" cy="26" r="4" fill="#fbbf24"/><circle cx="41" cy="20" r="2.6" fill="#fbbf24" opacity=".8"/><circle cx="41" cy="32" r="2.6" fill="#fbbf24" opacity=".8"/>
+        <path d="M12 22 q4 -2 8 0" stroke="#bae6fd" stroke-width="1.4" fill="none" opacity=".7"/>
+      </svg>
+      <div>
+        <h1>Osmosis <span class="shim">Lab</span></h1>
+        <small>Honors Biology · Phenomenon-based · Water on the move</small>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="xp">
+        <div class="xp-top"><span id="lvlName">Lv 1 · Solute Newbie</span><b id="xpTxt">0 XP</b></div>
+        <div class="xpbar"><div class="xpfill" id="xpFill"></div></div>
+      </div>
+      <button class="badgebtn" id="badgeBtn" type="button">🏅 <span id="badgeCount">0</span>/13 badges</button>
+    </div>
+  </header>
+
+  <div class="dq">
+    <span class="kicker amber">Driving question</span>
+    <p>Why does a limp celery stalk turn crisp in tap water, but go limp in salt water, even though it is the same plant?</p>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Lab sections">
+    <button class="tab active" role="tab" data-tab="concept" aria-selected="true"><span class="num">1</span><span><span class="tt">Concept</span><span class="ts">What is osmosis?</span></span></button>
+    <button class="tab" role="tab" data-tab="phen" aria-selected="false"><span class="num">2</span><span><span class="tt">Phenomenon</span><span class="ts">The Limp Celery Mystery</span></span></button>
+    <button class="tab" role="tab" data-tab="basic" aria-selected="false"><span class="num">3</span><span><span class="tt">Basic Example</span><span class="ts">Potato cores &amp; a live cell</span></span></button>
+    <button class="tab" role="tab" data-tab="apply" aria-selected="false"><span class="num">4</span><span><span class="tt">Apply</span><span class="ts">Lab bench &amp; Case Closed</span></span></button>
+  </nav>
+
+  <!-- ================= 1. CONCEPT ================= -->
+  <section class="panel active" id="p-concept" role="tabpanel">
+    <div class="card hero rv">
+      <div>
+        <span class="kicker">Step 1 · Concept</span>
+        <h2 class="big">Osmosis is water moving toward the <span class="shim">saltier side</span>.</h2>
+        <p class="lead">Water molecules are always moving. Put a <b>semipermeable membrane</b> between two liquids and only the water can slip through. The net result: water flows from where there is <b>more free water</b> (fewer dissolved particles) to where there is <b>less free water</b> (more dissolved particles). The dissolved particles stay put.</p>
+        <div class="stats">
+          <div class="stat"><b>H₂O</b><span>crosses the membrane</span></div>
+          <div class="stat"><b>Sugar</b><span>cannot cross</span></div>
+          <div class="stat"><b>Net flow</b><span>high water → low water</span></div>
+        </div>
+      </div>
+      <div class="card tight" style="margin:0">
+        <span class="kicker amber">Try it</span>
+        <h4 style="margin-top:6px">Add sugar to the right side</h4>
+        <canvas id="cvMix" height="260" aria-label="Particle model of osmosis"></canvas>
+        <label class="ctl">Sugar molecules on the right <b id="mxSV">8</b></label>
+        <input type="range" id="mxS" class="amber" min="0" max="14" step="1" value="8">
+        <div class="mixread">
+          <span class="chip">Water, pure side: <b id="mxL">0</b></span>
+          <span class="chip">Water, sugar side: <b id="mxR">0</b></span>
+        </div>
+        <div class="netline" id="mxNet">Watch the water…</div>
+        <div style="margin-top:12px">
+          <p class="small"><b>Predict:</b> which way will the <i>net</i> water flow go?</p>
+          <div class="preds">
+            <button class="btn ghost sm" data-p="right" type="button">Pure → sugar side →</button>
+            <button class="btn ghost sm" data-p="left" type="button">← Sugar → pure side</button>
+            <button class="btn ghost sm" data-p="none" type="button">No net flow</button>
+          </div>
+          <p id="mxFb" class="small muted" style="margin-top:8px"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card rv">
+      <span class="kicker">Vocabulary you will use this unit</span>
+      <h3>Three words that describe a solution</h3>
+      <div class="grid3" style="margin-top:12px">
+        <div class="rule-box" style="padding:14px;border-radius:14px;background:rgba(0,0,0,.2);border:1px solid var(--line)"><b class="mono" style="color:var(--sky)">SOLUTE</b><p class="small" style="margin:6px 0 0">Dissolved particles, like sugar or salt. They lower the water's "free" concentration.</p></div>
+        <div class="rule-box" style="padding:14px;border-radius:14px;background:rgba(0,0,0,.2);border:1px solid var(--line)"><b class="mono" style="color:var(--teal)">SEMIPERMEABLE</b><p class="small" style="margin:6px 0 0">A membrane that lets small molecules like water pass, but blocks larger or charged solutes.</p></div>
+        <div class="rule-box" style="padding:14px;border-radius:14px;background:rgba(0,0,0,.2);border:1px solid var(--line)"><b class="mono" style="color:var(--amber)">TONICITY</b><p class="small" style="margin:6px 0 0">How concentrated a solution is compared with the inside of a cell. It predicts which way water moves.</p></div>
+      </div>
+    </div>
+
+    <div class="card rv">
+      <span class="kicker amber">Tonicity cards</span>
+      <h3>Flip each card. Which way does water go?</h3>
+      <div class="flips" style="margin-top:12px">
+        <div class="flip" data-flip="0"><div class="flip-in">
+          <div class="fc front"><div class="tag2">HYPOTONIC</div><p>Less solute outside than inside</p><span class="hint">tap to flip ↻</span></div>
+          <div class="fc back"><b style="color:var(--teal)">Water rushes IN.</b><p class="small" style="margin:6px 0 0">Animal cells swell and can burst. Plant cells swell until the cell wall pushes back, becoming <b>turgid</b> (firm).</p></div>
+        </div></div>
+        <div class="flip" data-flip="1"><div class="flip-in">
+          <div class="fc front"><div class="tag2">ISOTONIC</div><p>Same solute outside and inside</p><span class="hint">tap to flip ↻</span></div>
+          <div class="fc back"><b style="color:var(--teal)">Balance.</b><p class="small" style="margin:6px 0 0">Water moves in and out at equal rates. No net change in cell size.</p></div>
+        </div></div>
+        <div class="flip" data-flip="2"><div class="flip-in">
+          <div class="fc front"><div class="tag2">HYPERTONIC</div><p>More solute outside than inside</p><span class="hint">tap to flip ↻</span></div>
+          <div class="fc back"><b style="color:var(--coral)">Water rushes OUT.</b><p class="small" style="margin:6px 0 0">Cells shrink. In plants the membrane pulls away from the wall (<b>plasmolysis</b>) and the stalk goes limp.</p></div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="card rv">
+      <span class="kicker">Myth or fact?</span>
+      <h3>Clear up the misconceptions first</h3>
+      <div id="mythList" style="margin-top:12px"></div>
+      <p class="small muted" id="mythFb"></p>
+    </div>
+
+    <div class="callout case rv">Salt on a slug, a pickle in brine, and the IV bag in a hospital all follow this one rule. You will meet each of them in the next tabs.</div>
+    <div class="next-wrap"><button class="btn" data-go="phen" type="button">Next: the phenomenon →</button></div>
+  </section>
+
+  <!-- ================= 2. PHENOMENON ================= -->
+  <section class="panel" id="p-phen" role="tabpanel">
+    <div class="card casefile rv">
+      <div>
+        <span class="stamp">CASE 01 · OPEN</span>
+        <h2 class="big">The Limp Celery <span class="shim">Mystery</span></h2>
+        <p class="lead">At 9:00 a.m. two celery stalks were cut from the same bunch. Stalk A went into a glass of tap water. Stalk B went into a bowl of salt water (10%). At 3:00 p.m. Stalk A is crisp and snaps. Stalk B bends like a wet noodle. Same plant, same cells, same starting water. <b>What changed?</b></p>
+        <label class="ctl">Time since 9:00 a.m. <b id="tH">0.0 h</b></label>
+        <input type="range" id="tSlide" min="0" max="6" step="0.1" value="0">
+        <p class="small muted">Drag the clock and watch both stalks. Stalks are crisp when their cells are full of water.</p>
+      </div>
+      <div class="stalks">
+        <svg viewBox="0 0 300 300" role="img" aria-label="Two celery stalks, one in tap water and one in salt water">
+          <path d="M0 262 Q150 292 300 262 L300 300 L0 300Z" fill="rgba(56,189,248,.10)"/>
+          <text x="60" y="292" fill="#bae6fd" font-family="JetBrains Mono" font-size="11" text-anchor="middle">TAP WATER</text>
+          <text x="230" y="292" fill="#fcd34d" font-family="JetBrains Mono" font-size="11" text-anchor="middle">SALT WATER</text>
+          <path id="stA" d="" stroke="#86efac" stroke-width="30" fill="none" stroke-linecap="round"/>
+          <path id="stB" d="" stroke="#86efac" stroke-width="30" fill="none" stroke-linecap="round"/>
+          <path d="M70 200 Q75 230 70 262" stroke="rgba(255,255,255,.15)" stroke-width="3" fill="none"/>
+          <path d="M230 200 Q235 230 230 262" stroke="rgba(255,255,255,.15)" stroke-width="3" fill="none"/>
+        </svg>
+        <div class="readout">
+          <div>Stalk A (tap)<b id="firmA">100%</b>crisp</div>
+          <div>Stalk B (salt)<b id="firmB">100%</b>crisp</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card rv">
+      <span class="kicker amber">Predict first</span>
+      <h3>Gummy bear overnight test</h3>
+      <p>Four identical gummy bears soaked overnight (about 12 hours), each in a different liquid. <b>Which bear gained the most mass?</b> Lock in your guess before the results appear.</p>
+      <div class="opts" id="bearOpts">
+        <button class="opt" data-b="tap" type="button">Tap water</button>
+        <button class="opt" data-b="salt" type="button">Salt water (10%)</button>
+        <button class="opt" data-b="syrup" type="button">Sugar syrup (50%)</button>
+        <button class="opt" data-b="distilled" type="button">Distilled water</button>
+      </div>
+      <div class="bars hidden" id="bearBars">
+        <div class="barrow"><span>Distilled water</span><div class="bartrack"><div class="bar" data-v="60"></div></div><span class="barv">+60%</span></div>
+        <div class="barrow"><span>Tap water</span><div class="bartrack"><div class="bar" data-v="38"></div></div><span class="barv">+38%</span></div>
+        <div class="barrow"><span>Salt water (10%)</span><div class="bartrack"><div class="bar neg" data-v="-22"></div></div><span class="barv">−22%</span></div>
+        <div class="barrow"><span>Sugar syrup (50%)</span><div class="bartrack"><div class="bar neg" data-v="-18"></div></div><span class="barv">−18%</span></div>
+        <p class="small muted" style="margin-top:8px">Class data, illustrative values. Mass change = (final − start) ÷ start × 100.</p>
+      </div>
+      <p id="bearFb" class="small" style="margin-top:6px"></p>
+    </div>
+
+    <div class="card rv">
+      <span class="kicker">Notice &amp; wonder</span>
+      <h3>What did you notice? Pick at least three.</h3>
+      <div class="chips" id="noticeChips">
+        <span class="chip" data-n="1">Tap-water stalk stayed crisp</span>
+        <span class="chip" data-n="2">Salt-water stalk went limp</span>
+        <span class="chip" data-n="3">Both stalks started identical</span>
+        <span class="chip" data-n="4">Salt water surrounds the salt-water stalk</span>
+        <span class="chip" data-n="5">Gummy bears changed size, not just weight</span>
+        <span class="chip" data-n="6">The stalks did not gain or lose any salt</span>
+      </div>
+      <p class="small muted" id="noticeFb">Selected: 0 of 3 needed</p>
+    </div>
+
+    <div class="card rv">
+      <span class="kicker coral">First hypothesis</span>
+      <h3>Write your first guess. You will test it later.</h3>
+      <p class="small muted">Use the frame: <i>If the stalk is placed in ___, then ___ will happen, because ___.</i></p>
+      <textarea id="hypIn" rows="4" placeholder="If the celery is in salt water, then it will ___ because ___."></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn amber" id="hypBtn" type="button">Lock in my hypothesis</button>
+        <span class="small muted" id="hypMsg"></span>
+      </div>
+    </div>
+
+    <div class="callout case rv">Pickles are cucumbers soaked in brine. The brine is hypertonic to the cucumber, so water leaves and the cucumber goes firm-to-leathery, while the pickling solution gets more water-logged.</div>
+    <div class="callout case rv">A hospital IV bag must match your blood cells. A bag that is too salty pulls water out of cells; plain water bursts red blood cells.</div>
+    <div class="next-wrap"><button class="btn" data-go="basic" type="button">Next: a basic example →</button></div>
+  </section>
+
+  <!-- ================= 3. BASIC EXAMPLE ================= -->
+  <section class="panel" id="p-basic" role="tabpanel">
+    <div class="card rv">
+      <span class="kicker">Worked example · Potato core lab</span>
+      <h2 class="big" style="font-size:clamp(26px,3.4vw,38px)">Five potato cores, five sugar solutions</h2>
+      <p class="lead">Each core started at 5.00 g. Click a row to see the four-step reasoning. The potato cells are about <b>0.30 M</b> inside. Where does the mass change cross zero?</p>
+      <div class="grid2" style="margin-top:12px;align-items:start">
+        <div>
+          <table class="potato-table" id="potTable">
+            <thead><tr><th>Sucrose (M)</th><th>Final mass</th><th>% change</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="worked" id="worked"><span class="muted">Click any row to see the worked example.</span></div>
+        </div>
+        <div>
+          <div class="bars" id="potBars" style="margin-top:4px"></div>
+          <p class="small muted">Bars show % change in mass after 60 minutes. Simulated with the same water-flow model used in the live cell below.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card rv">
+      <span class="kicker coral">Live Cell Simulator</span>
+      <h2 class="big" style="font-size:clamp(26px,3.4vw,38px)">Watch water decide the cell's size</h2>
+      <p class="lead">Change the outside solution and watch the cell respond in real time. The left window is a zoomed-in particle view. The right window is an oscilloscope that traces the cell's size over 60 seconds. Complete the missions to earn badges.</p>
+      <div class="simgrid" style="margin-top:14px">
+        <div class="simviews">
+          <canvas id="cvCell" height="300" aria-label="Zoomed particle view of a cell"></canvas>
+          <canvas id="cvScope" height="230" aria-label="Oscilloscope trace of cell size"></canvas>
+          <div class="readouts">
+            <div class="ro"><span>Size</span><b id="rSize">100%</b></div>
+            <div class="ro"><span>Inside</span><b id="rIn">0.30 M</b></div>
+            <div class="ro"><span>Outside</span><b id="rOut">0.60 M</b></div>
+            <div class="ro"><span>Time</span><b id="rT">0 s</b></div>
+          </div>
+          <div class="narr"><span class="kicker">Live narration</span><div id="narr"></div></div>
+        </div>
+        <div>
+          <div class="row" style="justify-content:space-between">
+            <span class="tag">Cell type</span>
+            <div class="seg" id="segType">
+              <button type="button" class="on" data-v="plant">🌿 Plant (wall)</button>
+              <button type="button" data-v="animal">🔴 Animal (no wall)</button>
+            </div>
+          </div>
+          <label class="ctl">Outside solute <b id="cOutV">0.60 M</b></label>
+          <input type="range" id="cOut" min="0" max="1" step="0.01" value="0.6">
+          <div class="chips" id="presets" style="margin-top:4px">
+            <span class="chip" data-v="0">Pure water</span>
+            <span class="chip" data-v="0.1">0.10 M</span>
+            <span class="chip" data-v="0.3">Isotonic 0.30</span>
+            <span class="chip" data-v="0.6">0.60 M</span>
+            <span class="chip" data-v="1">1.00 M</span>
+          </div>
+          <label class="ctl">Inside solute (cell) <b id="cInV">0.30 M</b></label>
+          <input type="range" id="cIn" class="amber" min="0.1" max="0.6" step="0.01" value="0.3">
+          <label class="toggle"><input type="checkbox" id="penT"><span class="sw"></span>Use urea (it can cross the membrane)</label>
+          <div class="row" style="margin-top:6px">
+            <span class="small muted">Speed</span>
+            <div class="seg" id="segSpeed">
+              <button type="button" data-v="0.5">0.5×</button>
+              <button type="button" class="on" data-v="1">1×</button>
+              <button type="button" data-v="4">4×</button>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" id="playBtn" type="button">⏸ Pause</button>
+            <button class="btn ghost" id="resetBtn" type="button">↺ Reset</button>
+            <span class="small muted">Shortcut: <span class="mono">Space</span> play/pause · <span class="mono">R</span> reset</span>
+          </div>
+          <div class="card tight" style="margin:14px 0 0">
+            <span class="kicker amber">Missions</span>
+            <div class="mis" id="mis"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout case rv">A plant that wilts in dry soil is not thirsty for water. Its roots are surrounded by solution that is more concentrated than its cells, so water leaves the roots. Gardeners call this a salt or fertilizer burn.</div>
+    <div class="next-wrap"><button class="btn" data-go="apply" type="button">Next: apply it →</button></div>
+  </section>
+
+  <!-- ================= 4. APPLY ================= -->
+  <section class="panel" id="p-apply" role="tabpanel">
+    <div class="card rv">
+      <span class="kicker amber">Lab bench · Predict → Run → Explain</span>
+      <h2 class="big" style="font-size:clamp(26px,3.4vw,38px)">Choose a case, lock in a prediction, then run it</h2>
+      <p class="lead">Each case runs the same model. You must commit to a prediction before the run starts.</p>
+      <div class="labcards" id="labCards" style="margin-top:12px"></div>
+      <div id="labBody" class="hidden" style="margin-top:16px">
+        <div class="callout" id="labStory" style="margin-top:0"></div>
+        <p class="small muted" style="margin:10px 0 6px">What will happen to the cell after 60 seconds?</p>
+        <div class="opts" id="labPreds"></div>
+        <div class="row"><button class="btn amber" id="labRun" type="button" disabled>▶ Run the experiment</button><span class="small muted" id="labHint">Pick a prediction to unlock the run.</span></div>
+        <div class="grid2" style="margin-top:14px;align-items:start">
+          <div>
+            <canvas id="cvLab" height="200" aria-label="Cell size over time for this case"></canvas>
+            <p class="small muted" style="margin:6px 0 0">Dashed line = normal cell at 100%. Solid line = this case.</p>
+          </div>
+          <div>
+            <table class="metrics" id="labMetrics"><tr><td>Result</td><td>waiting…</td></tr></table>
+          </div>
+        </div>
+        <div class="callout warn hidden" id="labExplain" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+    <div class="card rv">
+      <span class="kicker coral">Diagnose from data</span>
+      <h2 class="big" style="font-size:clamp(26px,3.4vw,38px)">Three mysteries. Read the data, name the solution.</h2>
+      <div class="mys" id="mysCards" style="margin-top:12px"></div>
+      <p class="small muted" id="mysFb" style="margin-top:10px"></p>
+    </div>
+
+    <div class="card rv">
+      <span class="kicker">AP-style check</span>
+      <h2 class="big" style="font-size:clamp(26px,3.4vw,38px)">Osmosis quiz</h2>
+      <div class="grid2" style="align-items:start">
+        <div class="qbox">
+          <div class="qdots" id="qDots"></div>
+          <div class="small muted" id="qCount"></div>
+          <div class="qtext" id="qText"></div>
+          <div class="qopts" id="qOpts"></div>
+          <div class="callout hidden" id="qExp" style="margin-top:12px"></div>
+          <div class="row" style="margin-top:12px"><button class="btn ghost sm hidden" id="qNext" type="button">Next question →</button></div>
+        </div>
+        <div class="card tight" style="margin:0">
+          <span class="kicker">Score</span>
+          <div class="score" id="qScore">0 / 4</div>
+          <p class="small muted">Your first answer on each question counts toward the Quiz Ace badge. You can retry wrong answers for learning.</p>
+          <div class="row"><button class="btn ghost sm" id="qRestart" type="button">Restart quiz</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card rv">
+      <span class="kicker amber">Claim · Evidence · Reasoning</span>
+      <h2 class="big" style="font-size:clamp(26px,3.4vw,38px)">Solve the Limp Celery Mystery</h2>
+      <p class="lead">Why did the tap-water stalk stay crisp while the salt-water stalk went limp? Build your explanation. The rubric checks each part live.</p>
+      <div class="grid2" style="margin-top:12px;align-items:start">
+        <div>
+          <label class="ctl" style="float:none">Claim (what happens, and which way does water move?)</label>
+          <textarea id="cerC" rows="2" placeholder="Water leaves the salt-water stalk because…"></textarea>
+          <label class="ctl" style="float:none">Evidence (quote the data, with units)</label>
+          <textarea id="cerE" rows="2" placeholder="Stalk B lost about X% of its mass…"></textarea>
+          <label class="ctl" style="float:none">Reasoning (why, using osmosis and the membrane)</label>
+          <textarea id="cerR" rows="3" placeholder="The membrane lets water pass, but…"></textarea>
+          <div class="row" style="margin-top:12px">
+            <button class="btn amber" id="cerLock" type="button">Lock in my CER</button>
+            <button class="btn ghost sm" id="cerCopy" type="button">📋 Copy my answer</button>
+          </div>
+        </div>
+        <div>
+          <div class="row" style="justify-content:space-between"><span class="kicker">Rubric</span><span class="score" id="cerScore">0/4</span></div>
+          <div class="rub" id="cerRub"></div>
+          <div class="thenvsnow">
+            <span class="kicker coral">Then vs. now</span>
+            <div id="thenNow"></div>
+          </div>
+          <div class="closed" id="closed"><span class="stamp">CASE CLOSED ✓</span><p class="small">Your claim, evidence, and reasoning match the data and the model.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout case rv">Doctors check IV fluid so it matches blood. Sports drinks and oral rehydration salts are designed around the same idea: the right amount of solute keeps cells balanced.</div>
+    <div class="next-wrap"><button class="btn ghost" data-go="concept" type="button">↺ Back to the concept</button></div>
+  </section>
+
+  <footer class="foot">
+    <div>Built for Honors Biology. The live cell uses a simplified osmosis model (water flux proportional to the solute-concentration difference, with cell-wall or membrane limits). The potato and gummy-bear numbers are illustrative class data.</div>
+    <button class="btn ghost sm" id="resetAll" type="button">Reset all progress</button>
+  </footer>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<canvas id="cf" aria-hidden="true"></canvas>
+<div class="modal" id="badgeModal" role="dialog" aria-modal="true" aria-label="Badges">
+  <div class="box">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Your badge case</h3><button class="btn ghost sm" id="badgeClose" type="button">Close ✕</button></div>
+    <p class="small muted">Earn badges by completing missions, predictions, and the case. Your progress is saved in this browser.</p>
+    <div class="bgrid" id="bGrid"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+const KW = 0.35;   // water-flow rate constant (1/s per unit of driving force)
+const PEN = 0.25;  // permeability of urea (1/s)
+const DT = 0.05;   // integration step (s)
+
+/* ---------- save / progress ---------- */
+const KEY = 'osmolab_v1';
+let S = { xp: 0, done: {}, badges: {}, hyp: '', cer: '' };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+const BADGES = {
+  hyp:     { i: '📝', n: 'Hypothesis Hero',    d: 'Locked in a first hypothesis' },
+  notice:  { i: '👀', n: 'Sharp Observer',     d: 'Noticed patterns in the case' },
+  myth:    { i: '🛡️', n: 'Myth Buster',        d: 'Sorted every myth vs. fact correctly' },
+  flip:    { i: '🔄', n: 'Tonicity Pro',       d: 'Flipped all three tonicity cards' },
+  predict: { i: '🔮', n: 'Flow Forecaster',    d: 'Predicted the net water flow' },
+  swell:   { i: '🎈', n: 'Turgor Builder',     d: 'Swelled a cell to 112% of its size' },
+  shrink:  { i: '🫧', n: 'Plasmolysis Pilot',  d: 'Shrank a cell below 80%' },
+  balance: { i: '⚖️', n: 'Isotonic Balance',   d: 'Reached equilibrium with no net flow' },
+  burst:   { i: '💥', n: 'Pressure Point',     d: 'Burst an animal cell' },
+  urea:    { i: '🧪', n: 'Urea Twist',         d: 'Found the penetrating-solute twist' },
+  lab:     { i: '🔬', n: 'Lab Scientist',      d: 'Predicted all four lab cases' },
+  mystery: { i: '🕵️', n: 'Case Cracker',       d: 'Diagnosed all three mysteries' },
+  ace:     { i: '🏆', n: 'Quiz Ace',           d: 'Aced the quiz on the first try' },
+  cer:     { i: '📣', n: 'CER Champion',       d: 'Wrote a 4/4 claim-evidence-reasoning' },
+  master:  { i: '👑', n: 'Osmosis Master',     d: 'Earned 12 of the other badges' }
+};
+const LEVELS = [[0, 'Solute Newbie'], [100, 'Membrane Mapper'], [250, 'Gradient Guide'], [450, 'Pressure Pro'], [700, 'Osmosis Master']];
+
+function renderHUD() {
+  let li = 0;
+  LEVELS.forEach((l, i) => { if (S.xp >= l[0]) li = i; });
+  const cur = LEVELS[li][0];
+  const pct = LEVELS[li + 1] ? (S.xp - cur) / (LEVELS[li + 1][0] - cur) * 100 : 100;
+  $('#lvlName').textContent = 'Lv ' + (li + 1) + ' · ' + LEVELS[li][1];
+  $('#xpTxt').textContent = S.xp + ' XP';
+  $('#xpFill').style.width = Math.min(100, pct) + '%';
+  $('#badgeCount').textContent = Object.keys(S.badges).filter(b => b !== 'master').length;
+}
+
+function toast(html) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = html;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.classList.add('out'), 3200);
+  setTimeout(() => t.remove(), 3750);
+}
+
+function award(key, xp, badge) {
+  if (S.done[key]) return false;
+  S.done[key] = 1;
+  S.xp += xp;
+  if (xp) toast('⭐ +' + xp + ' XP');
+  if (badge && !S.badges[badge]) {
+    S.badges[badge] = 1;
+    setTimeout(() => toast('🏅 Badge unlocked: <b>' + BADGES[badge].n + '</b>'), 350);
+    confetti();
+  }
+  const n = Object.keys(S.badges).filter(b => b !== 'master').length;
+  if (n >= 12 && !S.badges.master) {
+    S.badges.master = 1;
+    setTimeout(() => { toast('👑 Badge unlocked: <b>Osmosis Master</b>'); confetti(); }, 900);
+  }
+  save(); renderHUD(); renderBadges();
+  return true;
+}
+function hasBadge(b) { return !!S.badges[b]; }
+
+function renderBadges() {
+  $('#bGrid').innerHTML = Object.entries(BADGES).map(([k, b]) => {
+    const on = !!S.badges[k];
+    return `<div class="bdg ${on ? 'on' : ''}"><div class="bi">${on ? b.i : '🔒'}</div><b>${b.n}</b><span>${on ? b.d : 'Locked: ' + b.d}</span></div>`;
+  }).join('');
+}
+
+/* ---------- confetti ---------- */
+const cf = $('#cf'), cfx = cf.getContext('2d');
+let parts = [], cfRAF = 0;
+function fitCf() { cf.width = innerWidth * DPR; cf.height = innerHeight * DPR; cfx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+function confetti() {
+  fitCf();
+  const cols = ['#2dd4bf', '#38bdf8', '#fbbf24', '#fb7185', '#a78bfa', '#4ade80'];
+  for (let i = 0; i < 150; i++) parts.push({ x: innerWidth / 2 + (Math.random() - .5) * 240, y: innerHeight * .3, vx: (Math.random() - .5) * 12, vy: -Math.random() * 11 - 4, g: .26, r: Math.random() * 6 + 4, c: cols[i % cols.length], life: 1, rot: Math.random() * 6 });
+  if (!cfRAF) cfLoop();
+}
+function cfLoop() {
+  cfx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter(p => p.life > 0 && p.y < innerHeight + 30);
+  parts.forEach(p => {
+    p.vy += p.g; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.life -= .007; p.rot += .12;
+    cfx.save(); cfx.globalAlpha = Math.max(0, p.life); cfx.fillStyle = p.c;
+    cfx.translate(p.x, p.y); cfx.rotate(p.rot); cfx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * .6); cfx.restore();
+  });
+  cfRAF = parts.length ? requestAnimationFrame(cfLoop) : 0;
+  if (!parts.length) cfx.clearRect(0, 0, innerWidth, innerHeight);
+}
+
+/* ---------- canvas helper ---------- */
+function sizeCv(cv, h) {
+  const W = cv.clientWidth || 300;
+  cv.width = W * DPR; cv.height = h * DPR;
+  cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  return { ctx, W, H: h };
+}
+
+/* ---------- tabs ---------- */
+function go(id, scroll) {
+  $$('.tab').forEach(b => { const on = b.dataset.tab === id; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
+  $$('section.panel').forEach(s => s.classList.toggle('active', s.id === 'p-' + id));
+  $$('.rv').forEach(el => { if (el.closest('.panel.active')) revealObs && revealObs.observe(el); });
+  if (scroll) window.scrollTo({ top: $('nav.tabs').offsetTop - 6, behavior: 'smooth' });
+  resizeAll();
+}
+$$('.tab').forEach(b => b.addEventListener('click', () => go(b.dataset.tab, true)));
+$$('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go, true)));
+function activeTab() { const p = $('section.panel.active'); return p ? p.id.replace('p-', '') : 'concept'; }
+
+document.addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.key >= '1' && e.key <= '4') { go(['concept', 'phen', 'basic', 'apply'][+e.key - 1], true); return; }
+  if (activeTab() !== 'basic') return;
+  if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); togglePlay(); }
+  if (e.key === 'r' || e.key === 'R') resetRun();
+});
+
+/* ---------- reveal on scroll ---------- */
+let revealObs = null;
+if ('IntersectionObserver' in window) {
+  revealObs = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); revealObs.unobserve(en.target); } }), { threshold: .08 });
+}
+$$('.rv').forEach(el => { if (!revealObs) el.classList.add('in'); });
+$$('.panel.active .rv').forEach(el => revealObs && revealObs.observe(el));
+
+/* ---------- bubbles ---------- */
+(function () {
+  const host = $('#bubbles');
+  for (let i = 0; i < 16; i++) {
+    const b = document.createElement('div');
+    b.className = 'bub';
+    const s = 8 + Math.random() * 26;
+    b.style.cssText = `left:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-duration:${14 + Math.random() * 16}s;animation-delay:${-Math.random() * 20}s`;
+    host.appendChild(b);
+  }
+})();
+
+/* ============ shared osmosis model ============ */
+function drvOf(r) { return (r.p.C0 + r.s.Sm) / r.s.x - r.p.Cout; }
+function newRun(p) { return { p, t: 0, acc: 0, s: { x: 1, Sm: 0 }, tr: [[0, 1]], lastRec: 0, dx: 0, lysed: false, done: false, minX: 1, maxX: 1, dip: false, rec: false }; }
+function advance(r, sec) {
+  r.acc += sec;
+  while (r.acc >= DT && !r.done) {
+    r.acc -= DT;
+    const p = r.p, x = r.s.x, Sm = r.s.Sm;
+    const drv = (p.C0 + Sm) / x - p.Cout;
+    let dx = KW * drv;
+    if (x >= p.cap - 1e-9 && dx > 0) dx = 0;   // wall or membrane limit
+    if (x <= p.xmin + 1e-9 && dx < 0) dx = 0;  // plasmolysis floor
+    const dS = p.pen ? PEN * (p.Cout - Sm / x) : 0;
+    const nx = Math.min(p.cap, Math.max(p.xmin, x + dx * DT));
+    r.s = { x: nx, Sm: Sm + dS * DT };
+    r.dx = dx; r.t += DT;
+    r.minX = Math.min(r.minX, nx); r.maxX = Math.max(r.maxX, nx);
+    if (p.pen && nx < 0.95) r.dip = true;
+    if (r.dip && nx > 1.05) r.rec = true;
+    if (r.t - r.lastRec >= 0.25) { r.tr.push([r.t, nx]); r.lastRec = r.t; }
+    if (p.lyse && nx >= p.cap - 1e-6) { r.lysed = true; r.done = true; }
+    if (r.t >= 60 - 1e-9) r.done = true;
+  }
+  if (r.done && r.tr[r.tr.length - 1][0] < r.t - 1e-6) r.tr.push([r.t, r.s.x]);
+}
+function simFull(p) { const r = newRun(p); advance(r, 61); return r; }
+function stateOf(r) {
+  const p = r.p, x = r.s.x, d = drvOf(r);
+  if (r.lysed) return ['Burst (lysed)', '#fb7185'];
+  if (x >= p.cap - .01) return p.lyse ? ['Swollen to the limit', '#fb7185'] : ['Turgid (wall pushes back)', '#2dd4bf'];
+  if (x <= p.xmin + .01) return p.lyse ? ['Shriveled (crenated)', '#fbbf24'] : ['Plasmolyzed (membrane pulls from wall)', '#fbbf24'];
+  if (Math.abs(d) < .01) return ['Equilibrium (no net flow)', '#a78bfa'];
+  return d > 0 ? ['Gaining water', '#38bdf8'] : ['Losing water', '#fbbf24'];
+}
+
+/* ============ 1. CONCEPT: particle model ============ */
+const MX = { ctx: null, W: 0, H: 260, w: [], sug: [], sugarN: 8, flow: 0, pred: null, predAt: 0, revealed: false };
+function mxSizeCv() { const r = sizeCv($('#cvMix'), 260); MX.ctx = r.ctx; MX.W = r.W; }
+function mxInit() {
+  for (let i = 0; i < 64; i++) {
+    const x = Math.random(), side = x < .5 ? 0 : 1;
+    MX.w.push({ x, y: Math.random(), vx: (Math.random() - .5) * .012, vy: (Math.random() - .5) * .012, side });
+  }
+  for (let i = 0; i < 14; i++) MX.sug.push({ u: .6 + Math.random() * .34, v: .08 + Math.random() * .84 });
+}
+function mxStep() {
+  const wfL = 1, wfR = 1 - .035 * MX.sugarN;
+  let L = 0, R = 0;
+  for (const p of MX.w) {
+    p.x += p.vx; p.y += p.vy;
+    if (p.y < .04) { p.y = .04; p.vy = Math.abs(p.vy); }
+    if (p.y > .96) { p.y = .96; p.vy = -Math.abs(p.vy); }
+    if (p.x < .02) { p.x = .02; p.vx = Math.abs(p.vx); }
+    if (p.x > .98) { p.x = .98; p.vx = -Math.abs(p.vx); }
+    const side = p.x < .5 ? 0 : 1;
+    if (side !== p.side) {
+      const wfFrom = p.side === 0 ? wfL : wfR, wfTo = p.side === 0 ? wfR : wfL;
+      const pass = .5 * wfFrom / (wfFrom + wfTo);
+      if (Math.random() < pass) {
+        MX.flow += p.side === 0 ? 1 : -1;
+        p.side = side;
+      } else {
+        p.x = p.side === 0 ? .49 : .51; p.vx = -p.vx;
+      }
+    }
+    if (p.side === 0) L++; else R++;
+  }
+  MX.flow *= .97;
+  MX.cL = L; MX.cR = R;
+}
+function mxDraw() {
+  const { ctx, W, H } = MX; if (!ctx) return;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(56,189,248,.07)'; ctx.fillRect(0, 0, W / 2, H);
+  ctx.fillStyle = `rgba(251,191,36,${.04 + .06 * MX.sugarN / 14})`; ctx.fillRect(W / 2, 0, W / 2, H);
+  ctx.font = '600 12px JetBrains Mono, monospace';
+  ctx.fillStyle = '#9fd8ee'; ctx.textAlign = 'left'; ctx.fillText('PURE WATER', 12, 20);
+  ctx.fillStyle = '#fcd34d'; ctx.textAlign = 'right'; ctx.fillText('SUGAR WATER', W - 12, 20);
+  ctx.textAlign = 'left';
+  ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 4; ctx.setLineDash([14, 8]);
+  ctx.beginPath(); ctx.moveTo(W / 2, 30); ctx.lineTo(W / 2, H - 8); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#2dd4bf'; ctx.font = '600 11px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+  ctx.fillText('membrane: water ✓  sugar ✗', W / 2, H - 12); ctx.textAlign = 'left';
+  for (let i = 0; i < MX.sugarN; i++) {
+    const q = MX.sug[i];
+    ctx.beginPath(); ctx.fillStyle = '#fbbf24'; ctx.arc(q.u * W, q.v * H, 6.5, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  for (const p of MX.w) {
+    ctx.beginPath(); ctx.fillStyle = p.side ? '#7dd3fc' : '#38bdf8';
+    ctx.arc(p.x * W, p.y * H, 4, 0, 7); ctx.fill();
+  }
+}
+function mxReadouts() {
+  $('#mxL').textContent = MX.cL ?? 0; $('#mxR').textContent = MX.cR ?? 0;
+  const f = MX.flow;
+  const txt = f > 2.5 ? '→ Net water flow: pure side → sugar side (toward the saltier side)'
+    : f < -2.5 ? '← Net water flow: sugar side → pure side'
+    : '≈ No net flow right now';
+  if ($('#mxNet').textContent !== txt) $('#mxNet').textContent = txt;
+}
+$('#mxS').addEventListener('input', e => { MX.sugarN = +e.target.value; $('#mxSV').textContent = MX.sugarN; MX.revealed = false; MX.pred = null; });
+$$('.preds [data-p]').forEach(b => b.addEventListener('click', () => {
+  MX.pred = b.dataset.p; MX.predAt = performance.now(); MX.revealed = false;
+  $('#mxFb').textContent = 'Locked in. Watching the water for 3 seconds…';
+}));
+function mxCheckPrediction(now) {
+  if (!MX.pred || MX.revealed || now - MX.predAt < 3000) return;
+  MX.revealed = true;
+  const truth = MX.sugarN > 0 ? 'right' : 'none';
+  const picked = MX.pred; MX.pred = null;
+  if (picked === truth) {
+    $('#mxFb').innerHTML = '✅ <b>Correct.</b> Water crosses from the pure side toward the sugar side, where there is less free water. Watch the counts: the flow slows as the sugar side fills, and stops once the two sides balance (equilibrium).';
+    award('predict-flow', 25, 'predict');
+  } else {
+    $('#mxFb').innerHTML = '❌ Not quite. Watch the net arrow. Water always moves toward the side with <b>more solute</b> (less free water). Try again after changing the sugar slider.';
+    MX.revealed = false;
+  }
+}
+// tonicity flip cards
+$$('.flip').forEach(f => f.addEventListener('click', () => {
+  f.classList.toggle('on');
+  S.flipped = S.flipped || {};
+  S.flipped[f.dataset.flip] = 1;
+  if (Object.keys(S.flipped).length >= 3) award('flip', 20, 'flip');
+  save();
+}));
+// myth or fact
+const MYTHS = [
+  { s: 'Osmosis is the movement of water across a semipermeable membrane.', a: 'fact', why: 'Yes. That is the definition. Only the water moves; the membrane is the gatekeeper.' },
+  { s: 'Solute molecules move across the membrane to balance the concentration.', a: 'myth', why: 'Myth. Non-penetrating solutes stay put. Water is the only thing that moves in osmosis.' },
+  { s: 'Water moves toward the side with LESS dissolved solute.', a: 'myth', why: 'Myth. Water moves toward the side with MORE solute, because that side has less free water.' },
+  { s: 'A plant cell in pure water takes in water, but its cell wall keeps it from bursting.', a: 'fact', why: 'Fact. The wall pushes back as the cell fills, so the cell becomes turgid (firm) instead.' }
+];
+const mythAns = MYTHS.map(() => null);
+function renderMyths() {
+  $('#mythList').innerHTML = MYTHS.map((m, i) => `
+    <div class="myth"><p>${m.s}</p>
+      <div class="row">
+        <button class="btn ghost sm" data-m="${i}" data-a="fact" type="button" ${mythAns[i] ? 'disabled' : ''}>Fact</button>
+        <button class="btn ghost sm" data-m="${i}" data-a="myth" type="button" ${mythAns[i] ? 'disabled' : ''}>Myth</button>
+        <span class="tag" style="${mythAns[i] ? (mythAns[i].ok ? 'color:var(--green);border-color:var(--green)' : 'color:var(--coral);border-color:var(--coral)') : ''}">${mythAns[i] ? (mythAns[i].ok ? '✓ correct' : '✗ see why') : '…'}</span>
+      </div>
+      ${mythAns[i] ? `<p class="small muted" style="width:100%;margin:4px 0 0">${m.why}</p>` : ''}
+    </div>`).join('');
+  $$('#mythList [data-m]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.m; const ok = b.dataset.a === MYTHS[i].a;
+    mythAns[i] = { ok };
+    renderMyths();
+    if (mythAns.every(a => a)) {
+      if (mythAns.every(a => a.ok)) { $('#mythFb').innerHTML = '🛡️ Perfect. You can separate water movement from solute movement.'; award('myth', 30, 'myth'); }
+      else {
+        $('#mythFb').innerHTML = 'Some are wrong. Read the explanations, then <button class="btn ghost sm" id="mythRetry" type="button">Try the list again</button>';
+        $('#mythRetry').addEventListener('click', () => { mythAns.fill(null); renderMyths(); $('#mythFb').textContent = ''; });
+      }
+    }
+  }));
+}
+renderMyths();
+
+/* ============ 2. PHENOMENON ============ */
+function firmA(h) { return Math.min(1, 0.9 + 0.1 * h / 3); }
+function firmB(h) { return 0.15 + 0.85 * Math.exp(-h / 1.5); }
+function stalkD(f) { const sag = (1 - f) * 110; return { sag }; }
+function drawStalks() {
+  const h = +$('#tSlide').value;
+  const fa = firmA(h), fb = firmB(h);
+  const pathFor = (x0, f) => { const sag = (1 - f) * 100; return `M${x0} 262 Q${x0 + sag * .3} 170 ${x0 + sag} ${60 + (1 - f) * 40}`; };
+  $('#stA').setAttribute('d', pathFor(60, fa));
+  $('#stB').setAttribute('d', pathFor(230, fb));
+  $('#stA').setAttribute('stroke', fa > .7 ? '#86efac' : '#a3a36b');
+  $('#stB').setAttribute('stroke', fb > .7 ? '#86efac' : '#a3a36b');
+  $('#firmA').textContent = Math.round(fa * 100) + '%';
+  $('#firmB').textContent = Math.round(fb * 100) + '%';
+  $('#tH').textContent = h.toFixed(1) + ' h';
+}
+$('#tSlide').addEventListener('input', drawStalks);
+drawStalks();
+
+// gummy bear prediction
+const BEAR_TRUE = 'distilled';
+$$('#bearOpts .opt').forEach(b => b.addEventListener('click', () => {
+  if (S.bearLocked) return;
+  S.bearLocked = 1; save();
+  $$('#bearOpts .opt').forEach(o => { o.disabled = true; o.classList.remove('sel'); });
+  const right = b.dataset.b === BEAR_TRUE;
+  b.classList.add(right ? 'right' : 'wrong');
+  $$('#bearOpts .opt').forEach(o => { if (o.dataset.b === BEAR_TRUE) o.classList.add('right'); });
+  $('#bearBars').classList.remove('hidden');
+  $$('#bearBars .bar').forEach(bar => {
+    const v = +bar.dataset.v;
+    bar.style.left = (v >= 0 ? 30 : 30 + v) + '%';
+    bar.style.width = Math.abs(v) + '%';
+  });
+  $('#bearFb').innerHTML = right
+    ? '✅ <b>Yes!</b> Distilled water has zero solute, so water rushes into the gummy bear. The gel swells the most.'
+    : '❌ Not this one. The bear that swelled most sat in distilled water, which has no solute at all. Solute outside pulls water out, so the salt and sugar bears shrank.';
+  award('bear', 20);
+}));
+
+// notice chips
+const noticed = new Set();
+$$('#noticeChips .chip').forEach(c => c.addEventListener('click', () => {
+  c.classList.toggle('on');
+  const n = c.dataset.n;
+  if (c.classList.contains('on')) noticed.add(n); else noticed.delete(n);
+  const need = Math.max(0, 3 - noticed.size);
+  $('#noticeFb').textContent = need ? `Selected: ${noticed.size} · ${need} more to unlock` : `✅ ${noticed.size} observations logged. Nice noticing.`;
+  if (noticed.size >= 3) award('notice', 20, 'notice');
+}));
+
+// hypothesis
+$('#hypIn').value = S.hyp || '';
+$('#hypBtn').addEventListener('click', () => {
+  const t = $('#hypIn').value.trim();
+  if (t.length < 20) { $('#hypMsg').textContent = 'Write a full sentence first (at least 20 characters).'; return; }
+  S.hyp = t; save();
+  $('#hypMsg').textContent = '🔒 Saved. You will compare it with what you learned in step 4.';
+  award('hyp', 25, 'hyp');
+});
+
+/* ============ 3. BASIC EXAMPLE ============ */
+const POTATO = { C0: .3, pen: false, cap: 1.2, xmin: .6, lyse: false };
+const POTS = [0, .2, .4, .6, .8].map(c => {
+  const r = simFull({ ...POTATO, Cout: c });
+  return { c, x: r.s.x, pct: (r.s.x - 1) * 100 };
+});
+function potatoTable() {
+  const tb = $('#potTable tbody');
+  tb.innerHTML = POTS.map((q, i) => `<tr class="pick" data-i="${i}"><td>${q.c.toFixed(1)} M</td><td>${(5 * q.x).toFixed(2)} g</td><td class="mono" style="color:${q.pct > .5 ? 'var(--teal)' : q.pct < -.5 ? 'var(--coral)' : 'var(--violet)'}">${q.pct > 0 ? '+' : ''}${q.pct.toFixed(0)}%</td></tr>`).join('');
+  $$('#potTable tr.pick').forEach(tr => tr.addEventListener('click', () => {
+    $$('#potTable tr.pick').forEach(t => t.classList.remove('on'));
+    tr.classList.add('on');
+    showWorked(POTS[+tr.dataset.i]);
+  }));
+  const bars = $('#potBars');
+  bars.innerHTML = POTS.map(q => {
+    const v = Math.round(q.pct);
+    return `<div class="barrow"><span>${q.c.toFixed(1)} M sucrose</span><div class="bartrack"><div class="bar ${v < 0 ? 'neg' : ''}" data-v="${v}"></div></div><span class="barv">${v > 0 ? '+' : ''}${v}%</span></div>`;
+  }).join('');
+  requestAnimationFrame(() => $$('#potBars .bar').forEach(bar => {
+    const v = +bar.dataset.v;
+    bar.style.left = (v >= 0 ? 30 : 30 + v) + '%';
+    bar.style.width = Math.abs(v) + '%';
+  }));
+}
+function showWorked(q) {
+  const cell = '0.30 M';
+  const env = q.c < .3 ? 'hypotonic (less solute outside)' : q.c > .3 ? 'hypertonic (more solute outside)' : 'isotonic (equal solute)';
+  const dir = q.c < .3 ? 'water moves <b>into</b> the potato cells' : q.c > .3 ? 'water moves <b>out of</b> the potato cells, toward the sucrose' : 'water moves in and out equally: no net change';
+  const res = q.pct > .5 ? `gains about ${q.pct.toFixed(0)}% mass (the cell wall stops it from bursting)` : q.pct < -.5 ? `loses about ${Math.abs(q.pct).toFixed(0)}% mass (cells pull away from the wall)` : 'stays at about 5.00 g';
+  $('#worked').innerHTML = `<b class="mono" style="color:var(--teal)">${q.c.toFixed(1)} M sucrose</b>
+    <ol>
+      <li><b>Identify the solute:</b> sucrose. It is too big to cross the membrane, so it is the only thing that sets the water direction.</li>
+      <li><b>Compare:</b> potato cells are about ${cell} inside. This solution is ${env}.</li>
+      <li><b>Predict direction:</b> ${dir}.</li>
+      <li><b>Measure:</b> the core ${res}, ending at ${(5 * q.x).toFixed(2)} g.</li>
+    </ol>
+    <p class="small muted" style="margin:8px 0 0">${Math.abs(q.c - .3) < .01 ? 'This is the isotonic point: the crossover where the mass does not change.' : ''}</p>`;
+  if (q.c === .8 || q.c === .6) award('potato-hyper', 15);
+}
+potatoTable();
+$('#worked').innerHTML = `<span class="muted">Click any row to see the worked example.</span>`;
+
+/* ---- live cell simulator ---- */
+const SIM = { cfg: { type: 'plant', Cout: .6, C0: .3, pen: false, speed: 1 }, run: null, playing: true, endedRun: false, lastNarr: '' };
+const CELL_OUT_PTS = [], CELL_IN_PTS = [];
+for (let i = 0; i < 220; i++) CELL_OUT_PTS.push({ u: Math.random(), v: Math.random() });
+for (let i = 0; i < 160; i++) { let a, b; do { a = Math.random() * 2 - 1; b = Math.random() * 2 - 1; } while (a * a + b * b > 1); CELL_IN_PTS.push({ a, b }); }
+const LANES = 28; const laneP = Array.from({ length: LANES }, () => Math.random());
+const BG_W = Array.from({ length: 26 }, () => ({ u: Math.random(), v: Math.random(), s: .2 + Math.random() * .4 }));
+
+function params() {
+  const t = SIM.cfg.type;
+  return { C0: SIM.cfg.C0, Cout: SIM.cfg.Cout, pen: SIM.cfg.pen, cap: t === 'animal' ? 1.8 : 1.25, xmin: .6, lyse: t === 'animal' };
+}
+function resetRun() {
+  SIM.run = newRun(params());
+  SIM.playing = true; SIM.endedRun = false;
+  $('#playBtn').textContent = '⏸ Pause';
+  SIM.lastNarr = '';
+}
+function togglePlay() {
+  if (SIM.endedRun) { resetRun(); return; }
+  SIM.playing = !SIM.playing;
+  $('#playBtn').textContent = SIM.playing ? '⏸ Pause' : '▶ Play';
+}
+$('#playBtn').addEventListener('click', togglePlay);
+$('#resetBtn').addEventListener('click', resetRun);
+
+$$('#segType button').forEach(b => b.addEventListener('click', () => {
+  $$('#segType button').forEach(o => o.classList.toggle('on', o === b));
+  SIM.cfg.type = b.dataset.v; resetRun();
+}));
+$$('#segSpeed button').forEach(b => b.addEventListener('click', () => {
+  $$('#segSpeed button').forEach(o => o.classList.toggle('on', o === b));
+  SIM.cfg.speed = +b.dataset.v;
+}));
+function setOut(v) {
+  SIM.cfg.Cout = +v;
+  $('#cOut').value = v;
+  $('#cOutV').textContent = (+v).toFixed(2) + ' M';
+  resetRun();
+}
+$('#cOut').addEventListener('input', e => { SIM.cfg.Cout = +e.target.value; $('#cOutV').textContent = (+e.target.value).toFixed(2) + ' M'; resetRun(); });
+$$('#presets .chip').forEach(c => c.addEventListener('click', () => setOut(c.dataset.v)));
+$('#cIn').addEventListener('input', e => { SIM.cfg.C0 = +e.target.value; $('#cInV').textContent = (+e.target.value).toFixed(2) + ' M'; resetRun(); });
+$('#penT').addEventListener('change', e => { SIM.cfg.pen = e.target.checked; resetRun(); });
+
+const MIS = [
+  { id: 'swell', name: 'Swell the cell', desc: 'Push the cell past 112% of its starting size.', ok: r => r.maxX >= 1.12, xp: 30 },
+  { id: 'shrink', name: 'Shrink it', desc: 'Drop below 80% of its starting size.', ok: r => r.minX <= .8, xp: 30 },
+  { id: 'balance', name: 'Find balance', desc: 'Reach equilibrium with no net water flow.', ok: r => r.t > 3 && Math.abs(drvOf(r)) < .01 && r.s.x > r.p.xmin + .02 && r.s.x < r.p.cap - .02, xp: 40 },
+  { id: 'burst', name: 'Burst an animal cell', desc: 'Choose Animal, then add a lot of pure water.', ok: r => r.lysed, xp: 40 },
+  { id: 'urea', name: 'Catch the urea twist', desc: 'Turn on urea. Watch the cell dip, then recover.', ok: r => r.dip && r.rec, xp: 50 }
+];
+function renderMissions() {
+  $('#mis').innerHTML = MIS.map(m => `<div class="mi ${S.done['mis-' + m.id] ? 'done' : ''}"><div class="ck">${S.done['mis-' + m.id] ? '✓' : '·'}</div><div><b>${m.name}</b> <span class="muted">+${m.xp} XP</span><small>${m.desc}</small></div></div>`).join('');
+}
+renderMissions();
+
+function narrate(r) {
+  const p = r.p, d = drvOf(r);
+  const rel = p.Cout > p.C0 + .01 ? 'more concentrated (hypertonic)' : p.Cout < p.C0 - .01 ? 'more dilute (hypotonic)' : 'the same concentration (isotonic)';
+  let s = `Inside: <b>${p.C0.toFixed(2)} M</b> of trapped solute. Outside: <b>${p.Cout.toFixed(2)} M</b>, ${rel} than the cell.`;
+  if (r.lysed) s += ' The membrane ruptured. Too much water entered an animal cell with no wall, so it burst.';
+  else if (p.lyse && r.s.x >= p.cap - .01) s += ' The cell is nearly at its limit.';
+  else if (!p.pen && r.s.x >= p.cap - .01) s += ' The cell wall stops further swelling. The cell is <b>turgid</b>: firm, like a crisp celery stalk.';
+  else if (!p.pen && r.s.x <= p.xmin + .01) s += ' The membrane has pulled away from the wall (<b>plasmolysis</b>). Limp, like the salt-water stalk.';
+  else if (Math.abs(d) < .01) s += ' Water moves in and out at equal rates, so the size holds steady: <b>equilibrium</b>.';
+  else if (d > 0) s += ' Water moves toward the side with more solute, so it flows <b>into</b> the cell.';
+  else s += ' Water moves toward the side with more solute, so it flows <b>out of</b> the cell.';
+  if (p.pen) s += ' <b>Urea crosses the membrane</b>, so it stops pulling water out once it equalizes. Only non-penetrating solutes keep driving osmosis.';
+  return s;
+}
+
+function drawCell(r) {
+  const cv = $('#cvCell');
+  const { ctx, W, H } = sizeCv(cv, 300);
+  ctx.clearRect(0, 0, W, H);
+  const p = r.p, x = r.s.x, Sm = r.s.Sm;
+  const cx = W / 2, cy = H / 2;
+  const R = Math.min(W, H) * .22 * Math.cbrt(x);
+  // outside solute
+  const nOut = Math.round(p.Cout * 40);
+  let k = 0;
+  for (const q of CELL_OUT_PTS) {
+    if (k >= nOut) break;
+    const px = q.u * W, py = q.v * H;
+    if (Math.hypot(px - cx, py - cy) < R + 12) continue;
+    ctx.beginPath(); ctx.fillStyle = p.pen ? '#c4b5fd' : '#fbbf24'; ctx.arc(px, py, 3.6, 0, 7); ctx.fill(); k++;
+  }
+  // background water
+  for (const b of BG_W) {
+    const px = b.u * W, py = b.v * H;
+    if (Math.hypot(px - cx, py - cy) < R + 14) continue;
+    ctx.beginPath(); ctx.fillStyle = 'rgba(125,211,252,.35)'; ctx.arc(px, py, 2.4, 0, 7); ctx.fill();
+  }
+  // cell interior
+  const g = ctx.createRadialGradient(cx, cy, R * .2, cx, cy, R);
+  g.addColorStop(0, 'rgba(45,212,191,.18)'); g.addColorStop(1, 'rgba(45,212,191,.06)');
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fillStyle = g; ctx.fill();
+  // inside solute (conserved count, spreads as cell swells)
+  const nIn = Math.round(p.C0 * 40);
+  for (let i = 0; i < nIn && i < CELL_IN_PTS.length; i++) {
+    const q = CELL_IN_PTS[i];
+    ctx.beginPath(); ctx.fillStyle = '#fbbf24'; ctx.arc(cx + q.a * R * .9, cy + q.b * R * .9, 3.6, 0, 7); ctx.fill();
+  }
+  const nPenIn = Math.round(Sm * 40);
+  for (let i = 0; i < nPenIn && i < CELL_IN_PTS.length; i++) {
+    const q = CELL_IN_PTS[CELL_IN_PTS.length - 1 - i];
+    ctx.beginPath(); ctx.fillStyle = '#c4b5fd'; ctx.arc(cx + q.a * R * .9, cy + q.b * R * .9, 3.6, 0, 7); ctx.fill();
+  }
+  // membrane / wall
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7);
+  ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 3; ctx.stroke();
+  if (!p.lyse) {
+    ctx.beginPath(); ctx.arc(cx, cy, R + 9, 0, 7);
+    ctx.strokeStyle = 'rgba(134,239,172,.45)'; ctx.lineWidth = 6; ctx.stroke();
+  }
+  // water flow lanes
+  const dx = r.dx || 0, spd = Math.min(.035, Math.abs(dx) * .03);
+  const Ro = Math.min(W, H) * .46;
+  if (!r.done && spd > 0.0005) {
+    for (let i = 0; i < LANES; i++) {
+      laneP[i] = (laneP[i] + spd * SIM.cfg.speed * 1.2) % 1;
+      const ang = i / LANES * Math.PI * 2;
+      const rad = dx > 0 ? Ro + (R - Ro) * laneP[i] : R + (Ro - R) * laneP[i];
+      ctx.beginPath(); ctx.fillStyle = `rgba(125,211,252,${Math.min(1, .35 + Math.abs(dx) * 2)})`;
+      ctx.arc(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad, 4, 0, 7); ctx.fill();
+    }
+  }
+  // labels
+  ctx.font = '600 11px JetBrains Mono, monospace'; ctx.fillStyle = '#9fd8ee'; ctx.textAlign = 'center';
+  ctx.fillText('CELL', cx, cy + 4);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#e9d5ff'; ctx.fillText(p.pen ? 'outside: urea' : 'outside: sucrose', 12, 20);
+  if (dx !== 0 && !r.done) {
+    ctx.fillStyle = dx > 0 ? '#7dd3fc' : '#fbbf24';
+    ctx.fillText(dx > 0 ? '→ water IN' : '← water OUT', 12, 38);
+  }
+}
+
+function drawScope(r) {
+  const { ctx, W, H } = sizeCv($('#cvScope'), 230);
+  ctx.clearRect(0, 0, W, H);
+  const pl = 42, pr = 14, pt = 14, pb = 26;
+  const gw = W - pl - pr, gh = H - pt - pb;
+  const yOf = v => pt + gh * (1 - (v - .4) / 1.7);
+  const xOf = t => pl + gw * (t / 60);
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(pl, pt, gw, gh);
+  ctx.strokeStyle = 'rgba(160,220,255,.12)'; ctx.lineWidth = 1;
+  for (let t = 0; t <= 60; t += 10) { ctx.beginPath(); ctx.moveTo(xOf(t), pt); ctx.lineTo(xOf(t), pt + gh); ctx.stroke(); }
+  for (const v of [.5, 1, 1.5, 2]) { ctx.beginPath(); ctx.moveTo(pl, yOf(v)); ctx.lineTo(pl + gw, yOf(v)); ctx.stroke(); }
+  const ref = (v, col, label) => {
+    ctx.setLineDash([6, 5]); ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(pl, yOf(v)); ctx.lineTo(pl + gw, yOf(v)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = col; ctx.font = '600 10px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+    ctx.fillText(label, pl + gw - 4, yOf(v) - 4); ctx.textAlign = 'left';
+  };
+  ref(1, 'rgba(255,255,255,.5)', 'start 100%');
+  if (r.p.lyse) ref(1.8, '#fb7185', 'lysis point');
+  else ref(1.25, '#4ade80', 'cell wall');
+  ref(.6, '#fbbf24', 'plasmolysis floor');
+  // axes labels
+  ctx.fillStyle = '#9fb9c9'; ctx.font = '600 10px JetBrains Mono, monospace';
+  [0, 20, 40, 60].forEach(t => ctx.fillText(t + 's', xOf(t) - 8, H - 8));
+  [.5, 1, 1.5, 2].forEach(v => ctx.fillText(Math.round(v * 100) + '%', 4, yOf(v) + 3));
+  // trace
+  const tr = r.tr;
+  ctx.beginPath();
+  tr.forEach(([t, v], i) => { const X = xOf(t), Y = yOf(v); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6; ctx.shadowColor = 'rgba(56,189,248,.8)'; ctx.shadowBlur = 10; ctx.stroke(); ctx.shadowBlur = 0;
+  const last = tr[tr.length - 1];
+  ctx.beginPath(); ctx.arc(xOf(last[0]), yOf(last[1]), 5.5, 0, 7);
+  ctx.fillStyle = '#fff'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14; ctx.fill(); ctx.shadowBlur = 0;
+}
+
+function readouts(r) {
+  const x = r.s.x, p = r.p;
+  $('#rSize').textContent = Math.round(x * 100) + '%';
+  $('#rIn').textContent = p.C0.toFixed(2) + ' M';
+  $('#rOut').textContent = p.Cout.toFixed(2) + ' M';
+  $('#rT').textContent = Math.min(60, r.t).toFixed(0) + ' s';
+  const st = stateOf(r);
+  const cur = $('#sState');
+  if (cur && cur.textContent !== st[0]) cur.textContent = st[0];
+  const narr = narrate(r);
+  if (narr !== SIM.lastNarr) { $('#narr').innerHTML = narr; SIM.lastNarr = narr; }
+}
+
+function missionCheck(r) {
+  MIS.forEach(m => { if (!S.done['mis-' + m.id] && m.ok(r)) { award('mis-' + m.id, m.xp, m.id); renderMissions(); } });
+}
+
+/* ============ 4. APPLY ============ */
+const LAB = [
+  { id: 'fert', ic: '🌱', name: 'Fertilizer burn', sub: 'Plant root in strong fertilizer', story: 'Salty fertilizer pools around a plant root. Root cells hold about <b>0.30 M</b> of solute inside. Outside the solution is about <b>0.90 M</b>. The soil is wet.',
+    p: { C0: .3, Cout: .9, pen: false, cap: 1.25, xmin: .6, lyse: false, type: 'plant' }, answer: 'shrink',
+    expl: 'Fertilizer salts are far more concentrated outside than the root cells inside. Water leaves the roots and the cells plasmolyze, so the plant wilts even though it stands in wet soil. Water always moves toward more solute, and here that is outside.' },
+  { id: 'iv', ic: '💉', name: 'IV drip (0.9% saline)', sub: 'Red blood cell in an IV bag', story: 'A red blood cell (animal, no wall) sits in <b>0.9% NaCl</b>. Each NaCl splits into Na⁺ and Cl⁻, so the bag holds about <b>0.31 osmol/L</b>, close to the cell\'s 0.30 M.',
+    p: { C0: .3, Cout: .31, pen: false, cap: 1.8, xmin: .6, lyse: true, type: 'animal' }, answer: 'same',
+    expl: 'Saline is isotonic because NaCl counts as <b>two</b> particles per unit. The solute concentration is almost the same inside and out, so the cell barely changes. Plain water would burst these cells; a strong salt solution would shrink them.' },
+  { id: 'sea', ic: '🌊', name: 'Drinking seawater', sub: 'Human cell in seawater', story: 'A human cell with <b>0.30 M</b> inside is bathed in seawater at about <b>1.0 osmol/L</b>, more than three times as concentrated.',
+    p: { C0: .3, Cout: 1.0, pen: false, cap: 1.8, xmin: .6, lyse: true, type: 'animal' }, answer: 'shrink',
+    expl: 'Seawater is hypertonic to your cells. Water leaves them, and the cells shrivel (crenate). Your kidneys then need to excrete extra water to flush the salt, which is why drinking seawater leaves you more dehydrated.' },
+  { id: 'urea', ic: '🧪', name: 'Urea shock', sub: 'Urea can cross the membrane', story: 'Urea at <b>0.60 M</b> surrounds an animal cell with <b>0.30 M</b> of impermeable solute inside. Urea is small and <b>can cross</b> the membrane.',
+    p: { C0: .3, Cout: .6, pen: true, cap: 1.8, xmin: .6, lyse: true, type: 'animal' }, answer: 'dip',
+    expl: 'At first the outside is more concentrated, so water leaves (the dip). Urea then equalizes across the membrane. Only the impermeable solute inside still matters, so water flows in and the cell swells, eventually bursting. Osmosis depends only on solutes that cannot cross.' }
+];
+const PRED_OPTS = [['swell', 'Swells (gains water)'], ['shrink', 'Shrinks (loses water)'], ['same', 'Stays about the same'], ['dip', 'Shrinks first, then swells or bursts']];
+let labSel = null, labPred = null, labAnim = null;
+function renderLabCards() {
+  $('#labCards').innerHTML = LAB.map((c, i) => `<button class="lc ${labSel === i ? 'on' : ''}" data-l="${i}" type="button"><div class="ic">${c.ic}</div><b>${c.name}</b><span>${c.sub}</span></button>`).join('');
+  $$('#labCards .lc').forEach(b => b.addEventListener('click', () => selectLab(+b.dataset.l)));
+}
+function selectLab(i) {
+  labSel = i; labPred = null; labAnim = null;
+  renderLabCards();
+  const c = LAB[i];
+  $('#labBody').classList.remove('hidden');
+  $('#labStory').innerHTML = c.story;
+  $('#labPreds').innerHTML = PRED_OPTS.map(([k, t]) => `<button class="opt" data-k="${k}" type="button">${t}</button>`).join('');
+  $$('#labPreds .opt').forEach(b => b.addEventListener('click', () => {
+    labPred = b.dataset.k;
+    $$('#labPreds .opt').forEach(o => o.classList.toggle('sel', o === b));
+    $('#labRun').disabled = false;
+    $('#labHint').textContent = 'Prediction locked. Run to test it.';
+  }));
+  $('#labRun').disabled = true;
+  $('#labHint').textContent = 'Pick a prediction to unlock the run.';
+  $('#labExplain').classList.add('hidden');
+  $('#labMetrics').innerHTML = '<tr><td>Result</td><td>waiting…</td></tr>';
+  drawLab(0, null);
+}
+$('#labRun').addEventListener('click', () => {
+  if (labSel === null || !labPred) return;
+  const c = LAB[labSel];
+  labAnim = { run: simFull(c.p), t0: performance.now(), dur: 2600 };
+  $('#labRun').disabled = true;
+  $('#labHint').textContent = 'Running… watch the trace.';
+  $('#labExplain').classList.add('hidden');
+});
+function drawLab(frac, run) {
+  const { ctx, W, H } = sizeCv($('#cvLab'), 200);
+  ctx.clearRect(0, 0, W, H);
+  const pl = 44, pr = 14, pt = 14, pb = 26, gw = W - pl - pr, gh = H - pt - pb;
+  const yOf = v => pt + gh * (1 - (v - .4) / 1.7), xOf = t => pl + gw * t / 60;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(pl, pt, gw, gh);
+  ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(pl, yOf(1)); ctx.lineTo(pl + gw, yOf(1)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#9fb9c9'; ctx.font = '600 10px JetBrains Mono, monospace';
+  [0, 20, 40, 60].forEach(t => ctx.fillText(t + 's', xOf(t) - 8, H - 8));
+  [.5, 1, 1.5, 2].forEach(v => ctx.fillText(Math.round(v * 100) + '%', 4, yOf(v) + 3));
+  if (!run) return;
+  const tEnd = frac * 60;
+  ctx.beginPath();
+  let first = true;
+  run.tr.forEach(([t, v]) => { if (t > tEnd + 1e-6) return; const X = xOf(t), Y = yOf(v); if (first) { ctx.moveTo(X, Y); first = false; } else ctx.lineTo(X, Y); });
+  ctx.strokeStyle = LAB[labSel].p.lyse && LAB[labSel].p.Cout > .5 ? '#fb7185' : '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
+}
+function finishLab(run) {
+  const c = LAB[labSel];
+  const st = stateOf(run);
+  const matched = labPred === c.answer;
+  $('#labMetrics').innerHTML = `
+    <tr><td>Start size</td><td>100%</td></tr>
+    <tr><td>Lowest size</td><td>${Math.round(run.minX * 100)}%</td></tr>
+    <tr><td>Highest size</td><td>${Math.round(run.maxX * 100)}%</td></tr>
+    <tr><td>Final size (60 s)</td><td>${run.lysed ? 'burst' : Math.round(run.s.x * 100) + '%'}</td></tr>
+    <tr><td>Final state</td><td>${st[0]}</td></tr>
+    <tr><td>Your prediction</td><td>${matched ? '✅ matched' : '❌ did not match'}</td></tr>`;
+  const ex = $('#labExplain');
+  ex.classList.remove('hidden');
+  ex.className = 'callout ' + (matched ? 'ok' : 'bad');
+  ex.innerHTML = (matched ? '✅ <b>Prediction matched.</b> ' : '❌ <b>Not this time.</b> ') + c.expl;
+  award('labrun-' + c.id, 15);
+  if (matched) award('labok-' + c.id, 25);
+  const allOk = LAB.every(l => S.done['labok-' + l.id]);
+  if (allOk) award('lab-all', 0, 'lab');
+  renderBadges();
+  $('#labRun').disabled = false;
+  $('#labHint').textContent = 'Try another case, or run again to see the same result.';
+}
+
+// diagnose cards
+const MYS = [
+  { t: 'Red blood cell in a bowl of tap water', d: [['Cell volume at start', '100%'], ['After 5 min', '140%'], ['Membrane', 'ruptured']], opts: ['Hypotonic', 'Isotonic', 'Hypertonic'], a: 0,
+    why: 'Hypotonic means the outside has less solute than the cell. Water rushed in, and with no cell wall the red blood cell burst.' },
+  { t: 'Cucumber slices left in strong brine', d: [['Mass at start', '100%'], ['After 30 min', '72%'], ['Texture', 'limp']], opts: ['Hypotonic', 'Isotonic', 'Hypertonic'], a: 2,
+    why: 'Hypertonic: the brine has more solute than the cucumber cells. Water left the cells, so the cucumber lost mass and went limp. That is how pickling and salting draw water out.' },
+  { t: 'Potato core in a 0.30 M sucrose bath', d: [['Mass at start', '5.00 g'], ['After 60 min', '5.02 g'], ['Shape', 'unchanged']], opts: ['Hypotonic', 'Isotonic', 'Hypertonic'], a: 1,
+    why: 'Isotonic: the solution matches the potato cells, so there is no net water movement. The mass barely changes (about +0.4%).' }
+];
+const mysAns = [null, null, null];
+function renderMys() {
+  $('#mysCards').innerHTML = MYS.map((m, i) => `
+    <div class="card tight">
+      <span class="tag">Mystery ${i + 1}</span>
+      <h4 style="margin-top:8px">${m.t}</h4>
+      <table class="dtab">${m.d.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+      <p class="small muted" style="margin:6px 0 8px">The solution outside the cell is…</p>
+      <div class="opts" style="margin:0">${m.opts.map((o, j) => {
+        const st = mysAns[i];
+        let cls = '';
+        if (st) { if (j === m.a) cls = 'right'; else if (j === st.pick) cls = 'wrong'; }
+        return `<button class="opt ${cls}" data-m="${i}" data-j="${j}" type="button" ${st ? 'disabled' : ''} style="flex:1 1 100px;min-width:0">${o}</button>`;
+      }).join('')}</div>
+      ${mysAns[i] ? `<p class="small" style="margin-top:6px">${mysAns[i].ok ? '✅' : '❌'} ${m.why}</p>` : ''}
+    </div>`).join('');
+  $$('#mysCards [data-m]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.m, j = +b.dataset.j;
+    if (mysAns[i]) return;
+    mysAns[i] = { pick: j, ok: j === MYS[i].a };
+    renderMys();
+    if (mysAns[i].ok) award('mys-' + i, 15);
+    if (mysAns.every(a => a && a.ok)) { award('mys-all', 0, 'mystery'); $('#mysFb').innerHTML = '🕵️ Case cracked. Three for three.'; }
+    renderBadges();
+  }));
+}
+renderMys();
+
+// quiz
+const QUIZ = [
+  { q: 'A plant cell with 0.30 M solute inside is placed in distilled water. What happens, and why does it not burst?', o: ['It shrinks, because water leaves toward the lower-solute side.', 'It swells until it bursts, because the cell wall is weak.', 'Water enters because the inside has more solute, and the cell wall pushes back so it becomes turgid.', 'Nothing happens, because water only moves when solutes move.'], a: 2,
+    x: 'Water always moves toward more solute. The rigid cell wall resists expansion, so the cell becomes firm (turgid) without bursting.' },
+  { q: 'Sucrose (which cannot cross the membrane) surrounds a cell that has 0.30 M inside. The outside is 0.60 M. Which prediction is best?', o: ['The cell gains water and swells.', 'The cell loses water and shrinks (plasmolysis or crenation).', 'Nothing happens because sugar is too big to matter.', 'Sugar enters, the cell becomes more concentrated, and it swells.'], a: 1,
+    x: 'The outside has more non-penetrating solute, so water leaves. The sugar stays outside; only the water moves.' },
+  { q: 'Urea (which can cross the membrane) at 0.60 M surrounds an animal cell with 0.30 M of impermeable solute inside. Over several minutes, the cell most likely…', o: ['Shrinks, then swells and may burst.', 'Swells steadily and never changes.', 'Shrinks and stays small forever.', 'Does not change, because urea is always neutral.'], a: 0,
+    x: 'Urea enters and equalizes, but impermeable solute remains inside, so water eventually flows in. The early shrink is the dip you saw in the simulator.' },
+  { q: 'Which statement about osmosis is FALSE?', o: ['Water moves down its water-potential gradient.', 'Only water moves; the solute stays on its side of the membrane.', 'Osmosis requires a semipermeable membrane.', 'Solute molecules diffuse through the membrane to equalize concentration.'], a: 3,
+    x: 'Solutes that cannot cross stay where they are. In osmosis, water is the molecule that moves.' }
+];
+let qI = 0, qRes = [], qFirst = 0;
+function renderQuiz() {
+  const q = QUIZ[qI];
+  $('#qDots').innerHTML = QUIZ.map((_, i) => `<i class="${qRes[i] === undefined ? (i === qI ? 'on' : '') : qRes[i] ? 'ok' : 'no'}"></i>`).join('');
+  $('#qCount').textContent = `Question ${qI + 1} of ${QUIZ.length}`;
+  $('#qText').textContent = q.q;
+  const answered = qRes[qI] !== undefined;
+  $('#qOpts').innerHTML = q.o.map((o, j) => `<button class="qopt" data-j="${j}" type="button">${String.fromCharCode(65 + j)}. ${o}</button>`).join('');
+  $$('#qOpts .qopt').forEach(b => b.addEventListener('click', () => answerQ(+b.dataset.j)));
+  $('#qExp').classList.add('hidden');
+  $('#qNext').classList.add('hidden');
+  if (answered) { $('#qExp').classList.remove('hidden'); }
+  $('#qScore').textContent = `${qRes.filter(Boolean).length} / ${QUIZ.length}`;
+}
+function answerQ(j) {
+  const q = QUIZ[qI];
+  if (qRes[qI] === true) return;
+  const ok = j === q.a;
+  $$('#qOpts .qopt').forEach((b, i) => {
+    if (i === q.a) b.classList.add('right');
+    if (i === j && !ok) b.classList.add('wrong');
+  });
+  if (qRes[qI] === undefined) { qFirst += ok ? 1 : 0; qRes[qI] = ok; }
+  else qRes[qI] = qRes[qI] || ok;
+  const ex = $('#qExp');
+  ex.classList.remove('hidden');
+  ex.className = 'callout ' + (ok ? 'ok' : 'bad');
+  ex.innerHTML = (ok ? '✅ <b>Correct.</b> ' : '❌ <b>Not quite.</b> Try again, or read the explanation. ') + q.x;
+  $('#qScore').textContent = `${qRes.filter(Boolean).length} / ${QUIZ.length}`;
+  $('#qDots').innerHTML = QUIZ.map((_, i) => `<i class="${qRes[i] === undefined ? (i === qI ? 'on' : '') : qRes[i] ? 'ok' : 'no'}"></i>`).join('');
+  if (ok) {
+    $('#qNext').classList.remove('hidden');
+    $('#qNext').textContent = qI < QUIZ.length - 1 ? 'Next question →' : 'See my score';
+    if (qI === QUIZ.length - 1) finishQuiz();
+  }
+}
+function finishQuiz() {
+  const all = qRes.filter(Boolean).length === QUIZ.length;
+  award('quiz', 40);
+  if (all && qFirst === QUIZ.length) award('quiz-ace', 0, 'ace');
+  if (all) $('#qExp').innerHTML += '<br><b>Quiz complete.</b>';
+}
+$('#qNext').addEventListener('click', () => {
+  if (qI >= QUIZ.length - 1) { $('#qNext').classList.add('hidden'); $('#qText').textContent = 'Quiz complete!'; $('#qOpts').innerHTML = `<p>You scored <b>${qRes.filter(Boolean).length} of ${QUIZ.length}</b>. ${qFirst === QUIZ.length ? 'Every first try was right. 🏆' : 'Review the explanations, then restart to improve.'}</p>`; $('#qExp').classList.add('hidden'); return; }
+  qI++; renderQuiz();
+});
+$('#qRestart').addEventListener('click', () => { qI = 0; qRes = []; qFirst = 0; renderQuiz(); });
+renderQuiz();
+
+// CER
+const CHECKS = (c, e, r) => {
+  const C = c.toLowerCase(), all = (c + ' ' + e + ' ' + r).toLowerCase(), R = r.toLowerCase();
+  return [
+    { ok: /water/.test(C) && /(out|into|leave|enter|gain|lose|loses|swell|shrink|limp|crisp|firm)/.test(C), t: 'Claim: says which way water moves and what happens to the stalk' },
+    { ok: /\d/.test(e) && /(%|percent|\bg\b|grams?|mass|\bm\b|\bM\b)/i.test(e), t: 'Evidence: quotes a number from the data, with units' },
+    { ok: /membrane/.test(R) && /(solute|sugar|salt|particles|concentration)/.test(R) && /(osmosis|water potential|toward|more|less|net|down)/.test(R), t: 'Reasoning: links the membrane, solute concentration, and osmosis' },
+    { ok: !/(salt|solute|sugar)s?\s+(move|moves|enter|enters|diffuse|diffuses|travel|travels|flow|flows|go|goes)\s+(into|across|through|out of)/.test(all), t: 'Misconception check: the solute does not move through the membrane to cause the flow' }
+  ];
+};
+function renderCER() {
+  const c = $('#cerC').value, e = $('#cerE').value, r = $('#cerR').value;
+  const ch = CHECKS(c, e, r);
+  const score = ch.filter(x => x.ok).length;
+  $('#cerScore').textContent = score + '/4';
+  $('#cerRub').innerHTML = ch.map(x => `<div class="${x.ok ? 'ok' : (c + e + r).trim() ? 'no' : ''}">${x.ok ? '✅' : '⬜'} <span>${x.t}</span></div>`).join('');
+  $('#closed').classList.toggle('show', score === 4);
+  return score;
+}
+['#cerC', '#cerE', '#cerR'].forEach(id => $(id).addEventListener('input', renderCER));
+$('#cerLock').addEventListener('click', () => {
+  const score = renderCER();
+  const c = $('#cerC').value, e = $('#cerE').value, r = $('#cerR').value;
+  if (!(c + e + r).trim()) { toast('Write your CER first.'); return; }
+  S.cer = c + '\n\nEvidence: ' + e + '\n\nReasoning: ' + r; save();
+  award('cer-' + score, score >= 3 ? 30 : 10, score === 4 ? 'cer' : null);
+  if (score === 4) confetti();
+});
+$('#cerCopy').addEventListener('click', () => {
+  const t = `CLAIM: ${$('#cerC').value}\nEVIDENCE: ${$('#cerE').value}\nREASONING: ${$('#cerR').value}`;
+  const done = () => toast('📋 Copied. Paste it into your lab report.');
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); done(); } catch (err) { toast('Select the text and copy it manually.'); }
+    ta.remove();
+  };
+  try { navigator.clipboard.writeText(t).then(done, fallback); } catch (err) { fallback(); }
+});
+function renderThen() {
+  $('#thenNow').innerHTML = S.hyp
+    ? `<p class="small muted" style="margin:0 0 6px">First hypothesis (step 2):</p><p style="margin:0 0 10px;font-style:italic">“${S.hyp.replace(/[<>&]/g, '')}”</p><p class="small muted" style="margin:0">Now that you have the model, does your first guess still hold? Revise it in your CER.</p>`
+    : '<p class="small muted" style="margin:0">Write a hypothesis in step 2 to compare it with your final explanation here.</p>';
+}
+renderThen();
+
+/* ============ render + loop ============ */
+function resizeAll() { mxSizeCv(); }
+let lastT = performance.now(), sceneReady = false;
+function frame(now) {
+  const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
+  mxStep(); mxDraw();
+  mxReadouts(); mxCheckPrediction(now);
+  if (!SIM.run) resetRun();
+  if (SIM.playing && !SIM.run.done) advance(SIM.run, dt * SIM.cfg.speed);
+  if (SIM.run.done && !SIM.endedRun) { SIM.endedRun = true; SIM.playing = false; $('#playBtn').textContent = '↺ Run again (or press R)'; }
+  if (activeTab() === 'basic') {
+    drawCell(SIM.run); drawScope(SIM.run); readouts(SIM.run); missionCheck(SIM.run);
+    const st = stateOf(SIM.run)[0];
+    const el = $('#sState'); if (el && el.textContent !== st) el.textContent = st;
+  }
+  if (labAnim) {
+    const f = Math.min(1, (now - labAnim.t0) / labAnim.dur);
+    drawLab(f, labAnim.run);
+    if (f >= 1) { const rr = labAnim.run; labAnim = null; finishLab(rr); }
+  }
+  requestAnimationFrame(frame);
+}
+function init() {
+  mxSizeCv(); mxInit();
+  renderHUD(); renderBadges();
+  resetRun();
+  renderLabCards();
+  go('concept', false);
+  requestAnimationFrame(frame);
+}
+// status chip inside the simulator
+(function addStateChip() {
+  const host = $('#narr');
+  const chip = document.createElement('div');
+  chip.style.cssText = 'margin-bottom:8px';
+  chip.innerHTML = '<span class="tag" style="color:var(--sky);border-color:rgba(56,189,248,.5)">State: <b id="sState" style="color:#fff">—</b></span>';
+  host.parentNode.insertBefore(chip, host);
+})();
+$('#badgeBtn').addEventListener('click', () => { renderBadges(); $('#badgeModal').classList.add('show'); });
+$('#badgeClose').addEventListener('click', () => $('#badgeModal').classList.remove('show'));
+$('#badgeModal').addEventListener('click', e => { if (e.target.id === 'badgeModal') $('#badgeModal').classList.remove('show'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#badgeModal').classList.remove('show'); });
+$('#resetAll').addEventListener('click', () => {
+  if (!confirm('Reset all XP, badges, and saved answers in this browser?')) return;
+  S = { xp: 0, done: {}, badges: {}, hyp: '', cer: '' }; save();
+  location.reload();
+});
+window.addEventListener('resize', () => { mxSizeCv(); fitCf(); });
+init();
+})();
+</script>
+</body>
+</html>

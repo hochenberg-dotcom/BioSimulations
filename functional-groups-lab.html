@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Functional Group Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030b17;--ink:#eaf6ff;--muted:#94b3cc;--dim:#5b7a96;--panel:rgba(10,28,50,.62);--line:rgba(125,211,252,.14);--line2:rgba(125,211,252,.32);--accent:#3fd5ff;--accent2:#61f3c8;--good:#4ade80;--bad:#fb7185;--r:22px;--shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.05)}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.ocean{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(1100px 620px at 12% -8%,rgba(22,112,190,.38),transparent 62%),
+  radial-gradient(900px 600px at 96% 4%,rgba(70,80,210,.26),transparent 60%),
+  radial-gradient(1000px 700px at 50% 112%,rgba(0,150,165,.22),transparent 60%)}
+.wrap{position:relative;z-index:1;max-width:1340px;margin:0 auto;padding:20px 20px 48px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:54px;height:54px;flex:none;filter:drop-shadow(0 6px 18px rgba(63,213,255,.35))}
+.brand h1{font:700 clamp(22px,3.1vw,34px)/1.04 "Space Grotesk",sans-serif;margin:0;letter-spacing:-.02em}
+.brand h1 span{background:linear-gradient(90deg,#8eeaff,#61f3c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.prog{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);padding:7px 16px 7px 7px;border-radius:999px;backdrop-filter:blur(12px)}
+.prog svg{width:44px;height:44px;transform:rotate(-90deg)}
+.prog circle{fill:none;stroke-width:5}
+.prog .bgc{stroke:rgba(255,255,255,.08)}
+.prog .fgc{stroke:url(#pg);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.prog b{display:block;font:700 15px "Space Grotesk"}
+.prog small{color:var(--muted);font-size:12px}
+nav.tabs{display:flex;gap:8px;overflow-x:auto;padding:16px 2px 8px;margin:0 -2px;scrollbar-width:none;position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 60%,transparent)}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 15px;border-radius:14px;border:1px solid var(--line);background:rgba(10,28,50,.72);color:var(--muted);font:600 14px Inter;cursor:pointer;transition:all .25s}
+.tab:hover{color:var(--ink);border-color:var(--line2);transform:translateY(-1px)}
+.tab .em{font-size:16px}
+.tab .dot{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;opacity:.55;transition:.3s}
+.tab.done .dot{background:var(--accent2);border-color:var(--accent2);opacity:1;box-shadow:0 0 10px var(--accent2)}
+.tab.active{color:#03121f;background:linear-gradient(135deg,#8eeaff,#61f3c8);border-color:transparent;box-shadow:0 10px 30px -10px rgba(63,213,255,.7)}
+.tab.active .dot{border-color:#03121f}
+.tab.active.done .dot{background:#03121f;box-shadow:none}
+.panel{display:none}
+.panel.active{display:block;animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.hero{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:end;margin:16px 0 18px}
+.eyebrow{font:600 12px/1 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.hero h2{font:700 clamp(30px,4.4vw,50px)/1 "Space Grotesk",sans-serif;margin:10px 0 12px;letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9dcf3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big{max-width:800px;color:#c3d9ec;font-size:16.5px;margin:0}
+.big b{color:#fff;font-weight:600}
+.fact{min-width:210px;max-width:260px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,rgba(63,213,255,.14),rgba(97,243,200,.08));border:1px solid rgba(97,243,200,.25)}
+.fact b{display:block;font:700 30px/1.1 "Space Grotesk";background:linear-gradient(90deg,#8eeaff,#61f3c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fact span{display:block;margin-top:6px;color:var(--muted);font-size:13px;line-height:1.4}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:14px;position:relative;min-width:0}
+.card-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 4px 12px;min-height:34px}
+.tag{font:600 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;padding:6px 9px;border-radius:8px;white-space:nowrap}
+.tag.real{background:rgba(97,243,200,.12);color:var(--accent2);border:1px solid rgba(97,243,200,.28)}
+.tag.micro{background:rgba(63,213,255,.12);color:var(--accent);border:1px solid rgba(63,213,255,.28)}
+.card-title{font:600 15.5px "Space Grotesk";flex:1;min-width:120px}
+.cv{position:relative;border-radius:16px;overflow:hidden;background:#020a14;border:1px solid rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+.cv canvas{display:block;width:100%}
+.cv.mini{margin-top:0}
+.controls{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-top:12px}
+.controls:empty{display:none}
+.seg{display:inline-flex;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:9px;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer;transition:.2s;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:rgba(63,213,255,.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(63,213,255,.45)}
+.chip{border:1px solid var(--line);background:rgba(0,0,0,.25);padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:7px}
+.chip.on{color:#fff;border-color:rgba(97,243,200,.5);background:rgba(97,243,200,.1)}
+.chip.on::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2)}
+.btn{border:0;padding:9px 15px;border-radius:12px;font-weight:700;font-size:13.5px;cursor:pointer;background:linear-gradient(135deg,#8eeaff,#61f3c8);color:#03121f;box-shadow:0 8px 22px -10px rgba(63,213,255,.8);transition:transform .15s;user-select:none}
+.btn:hover{transform:translateY(-1px)}
+.btn.warm{background:linear-gradient(135deg,#ffd27a,#ff7a59);box-shadow:0 8px 22px -10px rgba(255,122,89,.9)}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line2);box-shadow:none}
+.sl{display:flex;align-items:center;gap:10px;flex:1 1 230px;min-width:200px}
+.sl label{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+.sl output{font:600 13px "JetBrains Mono";color:#fff;min-width:58px;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:9px;background:linear-gradient(90deg,#3fd5ff,#61f3c8);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0b2742;box-shadow:0 0 0 2px rgba(255,255,255,.4),0 4px 12px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0b2742}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:12px}
+.ro{background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;padding:8px 11px;min-width:0}
+.ro b{display:block;font:600 16px/1.3 "JetBrains Mono",monospace;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ro span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.info .ir{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 6px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.info .ir b{color:#fff;text-align:right;font-weight:600}
+.desc{font-size:14px;color:#c6daeb;margin:12px 6px 0}
+.lst{margin:0;padding-left:18px;font-size:14px;color:#c6daeb}
+.lst li{margin-bottom:8px}
+.learn{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:20px;margin-top:20px}
+.learn h3{font:700 17px "Space Grotesk";margin:2px 4px 12px;display:flex;align-items:center;gap:9px}
+.learn h3 .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:rgba(63,213,255,.12);border:1px solid rgba(63,213,255,.25)}
+.why{padding:6px 4px 2px;color:#c6daeb;font-size:14.5px}
+.why p{margin:0 0 12px}
+.why b{color:#fff}
+.why .ap{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.3);font-size:13.5px}
+.why .ap strong{color:#c4b5fd;font:700 11px "JetBrains Mono";letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:4px}
+.ex{display:flex;gap:12px;padding:10px;border-radius:14px;transition:.2s;border:1px solid transparent}
+.ex:hover{background:rgba(255,255,255,.03);border-color:var(--line)}
+.ex .ei{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:linear-gradient(135deg,rgba(63,213,255,.16),rgba(97,243,200,.08));border:1px solid var(--line)}
+.ex b{display:block;font-size:14px}
+.ex span{display:block;font-size:13px;color:var(--muted);line-height:1.45}
+.col{display:flex;flex-direction:column;gap:20px}
+.mission{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px;cursor:pointer;font-size:13.5px;color:#c6daeb;transition:.2s;user-select:none}
+.mission:hover{background:rgba(255,255,255,.03)}
+.mission .box{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--dim);display:grid;place-items:center;margin-top:1px;transition:.2s;font-size:12px;color:transparent}
+.mission.ok{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(97,243,200,.5)}
+.mission.ok .box{background:var(--accent2);border-color:var(--accent2);color:#03121f}
+.qc .q{font-weight:600;font-size:14.5px;margin:0 4px 10px}
+.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:#d4e6f4;font-size:13.5px;cursor:pointer;transition:.2s;line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--line2);background:rgba(63,213,255,.07)}
+.opt.right{border-color:var(--good);background:rgba(74,222,128,.13);color:#fff}
+.opt.wrong{border-color:var(--bad);background:rgba(251,113,133,.12)}
+.opt:disabled{cursor:default}
+.fb{font-size:13px;margin:10px 4px 0;padding:10px 12px;border-radius:12px;display:none;line-height:1.5}
+.fb.show{display:block}
+.fb.good{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.35);color:#d1fae5}
+.fb.bad{background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.35);color:#ffe4e6}
+.quiz{max-width:860px;margin:10px auto 0}
+.qhead{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.qbar{flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;min-width:160px}
+.qbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fd5ff,#61f3c8);transition:width .5s}
+.pill{font:600 12.5px "JetBrains Mono";padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.qcard{padding:26px}
+.qcard .qn{font:600 12px "JetBrains Mono";color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
+.qcard h3{font:600 clamp(18px,2.2vw,22px)/1.35 "Space Grotesk";margin:10px 0 16px}
+.qcard .opt{padding:13px 16px;font-size:14.5px}
+.qcard .opt .k{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.07);margin-right:10px;font:700 12px "JetBrains Mono"}
+.qnav{display:flex;justify-content:flex-end;margin-top:16px}
+.result{text-align:center;padding:40px 20px}
+.result .score{font:700 72px/1 "Space Grotesk";background:linear-gradient(90deg,#8eeaff,#61f3c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.result p{color:var(--muted);max-width:520px;margin:12px auto 22px}
+footer{margin-top:34px;text-align:center;color:var(--dim);font-size:12px}
+@media (max-width:1060px){.learn{grid-template-columns:1fr 1fr}.learn>.why-card{grid-column:1/-1}}
+@media (max-width:900px){.stage{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.fact{max-width:none}}
+@media (max-width:640px){.wrap{padding:14px 12px 40px}.learn{grid-template-columns:1fr}.card{padding:11px}.prog{display:none}.big{font-size:15px}}
+/* ---- compact layout: less scrolling per tab ---- */
+.wrap{padding:12px 16px 32px}
+.logo{width:44px;height:44px}
+.brand h1{font-size:clamp(20px,2.6vw,28px)}
+.brand p{font-size:12px;margin-top:2px}
+.prog{padding:5px 14px 5px 5px}
+.prog svg{width:36px;height:36px}
+nav.tabs{padding:8px 2px 6px;gap:6px}
+.tab{padding:7px 12px;font:600 13px Inter;border-radius:11px}
+.hero{margin:6px 0 10px;gap:14px}
+.eyebrow{font-size:11px}
+.hero h2{font-size:clamp(24px,3vw,34px);margin:6px 0}
+.big{font-size:14px;line-height:1.5;max-width:860px}
+.fact{padding:10px 14px;min-width:160px;max-width:220px;border-radius:14px}
+.fact b{font-size:22px}
+.fact span{font-size:12px;margin-top:3px}
+.stage{gap:12px}
+.card{padding:10px;border-radius:18px}
+.card-top{margin:0 2px 8px;min-height:24px}
+.card-title{font-size:14px}
+.tag{font-size:9.5px;padding:5px 8px}
+.cv{max-width:440px;margin:0 auto}
+.controls{margin-top:8px;gap:6px 8px}
+.btn{padding:7px 12px;font-size:12.5px}
+.chip{padding:5px 10px;font-size:12px}
+.seg button{padding:5px 9px;font-size:12px}
+.sl{min-width:160px}
+.sl label{font-size:12px}
+.readouts{margin-top:8px;gap:6px;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+.ro{padding:5px 9px;border-radius:10px}
+.ro b{font-size:14px}
+.ro span{font-size:9.5px}
+.desc{font-size:12.5px;margin:8px 4px 0}
+.lst{font-size:12.5px}
+.lst li{margin-bottom:5px}
+.info .ir{padding:5px 4px;font-size:12px}
+.learn{gap:12px;margin-top:12px}
+.learn h3{font-size:14px;margin:0 2px 6px;gap:7px}
+.learn h3 .ic{width:24px;height:24px;font-size:12px;border-radius:7px}
+.why{font-size:12.5px;line-height:1.5;padding:2px}
+.why p{margin:0 0 6px}
+.why .ap{margin-top:8px;padding:8px 10px;font-size:12px}
+.why .ap strong{font-size:10px;margin-bottom:2px}
+.ex{gap:8px;padding:5px;border-radius:10px}
+.ex .ei{width:32px;height:32px;font-size:16px;border-radius:9px}
+.ex b{font-size:12.5px}
+.ex span{font-size:11.5px;line-height:1.35}
+.col{gap:12px}
+.mission{padding:4px 6px;font-size:12px;gap:7px;border-radius:9px}
+.mission .box{width:16px;height:16px;font-size:10px;border-radius:5px}
+.qc .q{font-size:13px;margin:0 2px 6px}
+.opt{margin:4px 0;padding:6px 10px;font-size:12px;border-radius:9px}
+.fb{font-size:12px;padding:7px 9px;margin-top:6px}
+.qcard{padding:18px}
+.qcard h3{font-size:18px;margin:6px 0 10px}
+.qcard .opt{padding:9px 12px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="ocean"></div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M30 6 L50 17 L50 41 L30 52 L10 41 L10 17 Z" fill="none" stroke="#8eeaff" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="30" cy="6" r="6" fill="#ef3b55"/>
+        <circle cx="50" cy="41" r="6" fill="#4d8bff"/>
+        <circle cx="10" cy="41" r="6" fill="#ffd34d"/>
+      </svg>
+      <div>
+        <h1>The Functional <span>Group</span> Lab</h1>
+        <p>Chemistry of biomolecules: the reactive groups behind carbs, lipids, proteins, and DNA · AP Biology</p>
+      </div>
+    </div>
+    <div class="prog" title="Answer each tab’s Quick Check correctly to fill the ring">
+      <svg viewBox="0 0 44 44"><defs><linearGradient id="pg"><stop offset="0" stop-color="#3fd5ff"/><stop offset="1" stop-color="#61f3c8"/></linearGradient></defs><circle class="bgc" cx="22" cy="22" r="18"/><circle class="fgc" id="ring" cx="22" cy="22" r="18" stroke-dasharray="113.1" stroke-dashoffset="113.1"/></svg>
+      <div><b id="progTxt">0 / 5 mastered</b><small>Ace each Quick Check</small></div>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="panels"></main>
+  <footer>Molecules are drawn as ball-and-stick structures. C–H hydrogens are often left out, as in textbook condensed formulas. Reactions are simplified to show which atoms change.</footer>
+</div>
+<script>
+'use strict';
+/* =====================================================================
+   CORE UTILITIES
+   ===================================================================== */
+const TAU=Math.PI*2;
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function mix(a,b,t){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);
+  const r=Math.round(lerp(pa>>16,pb>>16,t)),g=Math.round(lerp(pa>>8&255,pb>>8&255,t)),bl=Math.round(lerp(pa&255,pb&255,t));
+  return '#'+((1<<24)|(r<<16)|(g<<8)|bl).toString(16).slice(1)}
+function ro(P,k,v){const e=P.querySelector(`[data-ro="${k}"]`);if(e&&e.textContent!==v)e.textContent=v}
+function bindSeg(el,cb){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',el).forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v)})}
+
+class View{
+  constructor(canvas,W,H){this.c=canvas;this.ctx=canvas.getContext('2d');this.W=W;this.H=H;this.scale=1;this.dpr=1;
+    new ResizeObserver(()=>this.resize()).observe(canvas.parentElement);this.resize()}
+  resize(){const w=this.c.parentElement.clientWidth;if(!w)return;const dpr=Math.min(window.devicePixelRatio||1,2),h=w*this.H/this.W;
+    this.c.style.height=h+'px';const cw=Math.round(w*dpr),ch=Math.round(h*dpr);if(cw!==this.c.width||ch!==this.c.height){this.c.width=cw;this.c.height=ch}
+    this.dpr=dpr;this.scale=w/this.W}
+  begin(){const k=this.dpr*this.scale,c=this.ctx;c.setTransform(k,0,0,k,0,0);c.globalAlpha=1;c.clearRect(0,0,this.W,this.H)}
+}
+
+/* =====================================================================
+   DRAWING PRIMITIVES (ball-and-stick)
+   ===================================================================== */
+const EL={C:'#8c9db2',H:'#f4f7fb',O:'#ef3b55',N:'#4d8bff',S:'#ffd34d',P:'#ffa23a'};
+const RAD={C:7,H:8,O:13,N:13,S:15,P:15};
+function atomBall(ctx,x,y,r,el){const base=EL[el]||'#999';
+  const g=ctx.createRadialGradient(x-r*.38,y-r*.42,r*.06,x,y,r);
+  g.addColorStop(0,mix(base,'#ffffff',.65));g.addColorStop(.5,base);g.addColorStop(1,mix(base,'#000000',.55));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+  if(el!=='C'&&r>=7){ctx.fillStyle=(el==='S'||el==='H')?'#06172a':'#ffffff';ctx.font=`700 ${Math.max(8,Math.round(r*1.05))}px Inter,sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(el,x,y+.5)}}
+function bondLine(ctx,p,q,ord,k){const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+  const offs=ord===2?[-3.4*k,3.4*k]:[0];ctx.lineCap='round';
+  for(const o of offs){const ax=p[0]+nx*o,ay=p[1]+ny*o,bx=q[0]+nx*o,by=q[1]+ny*o;
+    ctx.strokeStyle='#3a4b60';ctx.lineWidth=7*k;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
+    ctx.strokeStyle='#c4d2e2';ctx.lineWidth=3*k;ctx.stroke()}}
+function chargeDot(ctx,x,y,sym){ctx.save();ctx.beginPath();ctx.arc(x,y,6.5,0,TAU);ctx.fillStyle='#0b1f36';ctx.fill();
+  ctx.lineWidth=1.4;ctx.strokeStyle=sym==='+'?'#8eeaff':'#ff8da1';ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='700 10px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sym,x,y+.5);ctx.restore()}
+/* mol = {atoms:[{el,x,y}], bonds:[[i,j,order]], stubs:[[x,y]], c:{index:'+'|'−'}}
+   o   = {x,y,s,a,alpha,gone:[indices],goneF:0..1} */
+function drawMol(ctx,mol,o={}){
+  const ca=Math.cos(o.a||0),sa=Math.sin(o.a||0),k=o.s??1,ox=o.x??0,oy=o.y??0,base=o.alpha??1;
+  const F=(x,y)=>[ox+(x*ca-y*sa)*k,oy+(x*sa+y*ca)*k];
+  const gone=o.gone||[],gf=o.goneF??0;
+  const aOf=i=>gone.includes(i)?Math.max(0,1-gf):1;
+  ctx.save();
+  if(mol.stubs){for(const st of mol.stubs){const p0=F(0,0),p1=F(st[0],st[1]);
+    ctx.globalAlpha=base;ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(170,205,235,.55)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);ctx.stroke();ctx.setLineDash([]);
+    const lp=F(st[0]+(st[0]<0?-14:14),st[1]-12);ctx.fillStyle='rgba(190,220,240,.85)';ctx.font='600 11px Inter,sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('R',lp[0],lp[1])}}
+  const P=mol.atoms.map(a=>F(a.x,a.y));
+  for(const [i,j,ord] of mol.bonds){const al=Math.min(aOf(i),aOf(j))*base;if(al<=.02)continue;ctx.globalAlpha=al;bondLine(ctx,P[i],P[j],ord,k)}
+  mol.atoms.forEach((a,i)=>{const al=aOf(i)*base;if(al<=.02)return;ctx.globalAlpha=al;
+    const r=RAD[a.el]*Math.max(.6,k);atomBall(ctx,P[i][0],P[i][1],r,a.el);
+    const c=(mol.c||{})[i];if(c)chargeDot(ctx,P[i][0]+r+4,P[i][1]-r,c)});
+  ctx.restore()}
+function drawBody(ctx,x,y,r,col,label,fs=9){const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);
+  g.addColorStop(0,mix(col,'#ffffff',.35));g.addColorStop(1,mix(col,'#000000',.45));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.strokeStyle='rgba(220,240,255,.45)';ctx.lineWidth=1.2;ctx.stroke();
+  if(label){ctx.fillStyle='#eaf6ff';ctx.font=`600 ${fs}px Inter,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y+.5)}}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function tag(ctx,txt,x,y,o={}){ctx.save();ctx.font=`${o.w||600} ${o.s||10}px Inter,sans-serif`;
+  const w=ctx.measureText(txt).width+16,h=(o.s||10)+8;const X=o.align==='center'?x-w/2:o.align==='right'?x-w:x;
+  rr(ctx,X,y-h/2,w,h,h/2);ctx.fillStyle=o.bg||'rgba(3,12,24,.8)';ctx.fill();
+  ctx.strokeStyle=o.bd||'rgba(125,211,252,.35)';ctx.lineWidth=.8;ctx.stroke();
+  ctx.fillStyle=o.c||'#eaf6ff';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(txt,X+8,y+.5);ctx.restore()}
+function bgLab(ctx,W,H){const g=ctx.createRadialGradient(W*.5,H*.4,20,W*.5,H*.5,W*.75);g.addColorStop(0,'#0c2844');g.addColorStop(1,'#030b17');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+const WATER={atoms:[{el:'O',x:0,y:0},{el:'H',x:-16,y:14},{el:'H',x:16,y:14}],bonds:[[0,1,1],[0,2,1]]};
+
+/* =====================================================================
+   FUNCTIONAL GROUP TEMPLATES (anchor carbon at 0,0; R = rest of molecule)
+   ===================================================================== */
+const GROUPS={
+ hydroxyl:{atoms:[{el:'C',x:0,y:0},{el:'O',x:55,y:0},{el:'H',x:88,y:-26}],bonds:[[0,1,1],[1,2,1]],stubs:[[-70,0]]},
+ carbonyl:{atoms:[{el:'C',x:0,y:0},{el:'O',x:0,y:-62}],bonds:[[0,1,2]],stubs:[[-70,0],[50,48]]},
+ carboxyl:{atoms:[{el:'C',x:0,y:0},{el:'O',x:0,y:-62},{el:'O',x:58,y:24},{el:'H',x:96,y:24}],bonds:[[0,1,2],[0,2,1],[2,3,1]],stubs:[[-70,0]]},
+ amino:{atoms:[{el:'N',x:0,y:0},{el:'H',x:44,y:-40},{el:'H',x:44,y:40}],bonds:[[0,1,1],[0,2,1]],stubs:[[-70,0]]},
+ phosphate:{atoms:[{el:'P',x:0,y:0},{el:'O',x:-58,y:0},{el:'O',x:0,y:-62},{el:'O',x:58,y:30},{el:'O',x:0,y:62}],bonds:[[0,1,1],[0,2,2],[0,3,1],[0,4,1]],stubs:[[-100,0]],c:{3:'−',4:'−'}},
+ sulfhydryl:{atoms:[{el:'C',x:0,y:0},{el:'S',x:55,y:0},{el:'H',x:88,y:-24}],bonds:[[0,1,1],[1,2,1]],stubs:[[-70,0]]},
+ methyl:{atoms:[{el:'C',x:0,y:0},{el:'H',x:38,y:-34},{el:'H',x:38,y:34},{el:'H',x:52,y:0}],bonds:[[0,1,1],[0,2,1],[0,3,1]],stubs:[[-70,0]]}
+};
+const GINFO={
+ hydroxyl:{name:'Hydroxyl',f:'–OH',pol:'Polar',chg:'Neutral',hb:'Donor + acceptor',where:'Sugars, alcohols, glycerol',
+   desc:'Oxygen pulls electrons away from hydrogen, so the O–H is polar and can hydrogen-bond. This is why sugars dissolve in water.'},
+ carbonyl:{name:'Carbonyl',f:'C=O',pol:'Polar',chg:'Neutral',hb:'Acceptor',where:'Aldehydes, ketones, peptide backbone',
+   desc:'The double-bonded oxygen is strongly electronegative and attracts hydrogens from neighboring molecules. At the end of a chain it is an aldehyde; inside a chain it is a ketone.'},
+ carboxyl:{name:'Carboxyl',f:'–COOH',pol:'Polar',chg:'Acid: loses H⁺ → –COO⁻',hb:'Donor + acceptor',where:'Amino acids, fatty acids',
+   desc:'Acts as an acid. The –OH hydrogen can leave as H⁺, so at cell pH the group is usually deprotonated and negative.'},
+ amino:{name:'Amino',f:'–NH₂',pol:'Polar',chg:'Base: gains H⁺ → –NH₃⁺',hb:'Donor',where:'Amino acids, nucleotide bases',
+   desc:'Acts as a base. It can accept an H⁺, so at cell pH it is usually protonated and positive.'},
+ phosphate:{name:'Phosphate',f:'–OPO₃²⁻',pol:'Very polar',chg:'Negative (about −1 to −2)',hb:'Strong acceptor',where:'DNA/RNA backbone, ATP, phospholipid heads',
+   desc:'Its negative charges bind water tightly and interact strongly with other charged groups. Phosphate transfers link energy release to cell work.'},
+ sulfhydryl:{name:'Sulfhydryl',f:'–SH',pol:'Slightly polar',chg:'Neutral (weakly acidic)',hb:'Weak',where:'Cysteine in proteins',
+   desc:'Two –SH groups can be oxidized to form a disulfide bridge (–S–S–). That covalent link locks a protein into shape.'},
+ methyl:{name:'Methyl',f:'–CH₃',pol:'Nonpolar',chg:'Neutral',hb:'None',where:'Fat tails, steroids, hydrophobic side chains',
+   desc:'C–H bonds share electrons almost equally, so the group avoids water and clusters with other nonpolar parts.'}
+};
+
+/* =====================================================================
+   TAB 1 · SEVEN GROUPS
+   ===================================================================== */
+const explorer={
+ init(P){this.P=P;this.v=new View($('canvas.main',P),440,300);this.g='hydroxyl';
+   $$('[data-g]',P).forEach(b=>b.addEventListener('click',()=>{this.g=b.dataset.g;$$('[data-g]',P).forEach(x=>x.classList.toggle('on',x===b));this.info()}));
+   this.info()},
+ info(){const i=GINFO[this.g],P=this.P;ro(P,'f',i.f);ro(P,'pol',i.pol);ro(P,'chg',i.chg);ro(P,'hb',i.hb);ro(P,'where',i.where);ro(P,'desc',i.desc);
+   $('[data-title="main"]',P).textContent=i.name+' group'},
+ frame(dt,t){const v=this.v;if(!v.c.width)return;v.begin();const ctx=v.ctx;bgLab(ctx,440,300);
+   drawMol(ctx,GROUPS[this.g],{x:230,y:156,s:1.5,a:Math.sin(t*.7)*.2});
+   tag(ctx,GINFO[this.g].f,12,18,{s:11});
+   tag(ctx,'R = rest of the molecule',428,284,{align:'right',s:9,c:'#9fc3dd'})}
+};
+
+/* =====================================================================
+   TAB 2 · ACIDS, BASES & CHARGE (glycine)
+   ===================================================================== */
+const GLY_PKA1=2.34,GLY_PKA2=9.6;
+const netQ=pH=>1/(1+Math.pow(10,pH-GLY_PKA2))-1/(1+Math.pow(10,GLY_PKA1-pH));
+function glycineMol(pH){const amine=pH<GLY_PKA2,acid=pH<GLY_PKA1;
+  const atoms=[{el:'N',x:-110,y:0},{el:'C',x:-30,y:0},{el:'C',x:50,y:0},{el:'O',x:50,y:-62},{el:'O',x:120,y:0}];
+  const bonds=[[0,1,1],[1,2,1],[2,3,2],[2,4,1]];const c={};
+  const addH=(x,y,par)=>{atoms.push({el:'H',x,y});bonds.push([par,atoms.length-1,1])};
+  addH(-150,-40,0);addH(-150,40,0);
+  if(amine){addH(-110,-72,0);c[0]='+'}
+  if(acid){addH(160,-30,4)}else{c[4]='−'}
+  return{atoms,bonds,c}}
+function drawTitr(ctx,pH){
+  ctx.fillStyle='#04101f';ctx.fillRect(0,0,440,300);
+  const X=p=>40+p/14*380,Y=q=>150-q*105;
+  ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;
+  for(const q of[-1,0,1]){ctx.beginPath();ctx.moveTo(40,Y(q));ctx.lineTo(420,Y(q));ctx.stroke()}
+  ctx.font='600 10px Inter,sans-serif';ctx.fillStyle='#8fb0cc';ctx.textAlign='right';ctx.textBaseline='middle';
+  ctx.fillText('+1',34,Y(1));ctx.fillText('0',34,Y(0));ctx.fillText('−1',34,Y(-1));
+  ctx.textAlign='center';for(let p=0;p<=14;p+=2)ctx.fillText(String(p),X(p),292);
+  ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(255,255,255,.25)';
+  for(const p of[GLY_PKA1,5.97,GLY_PKA2]){ctx.beginPath();ctx.moveTo(X(p),30);ctx.lineTo(X(p),270);ctx.stroke()}
+  ctx.setLineDash([]);
+  ctx.fillStyle='#bfd6ff';ctx.font='600 9px Inter,sans-serif';
+  ctx.fillText('pKa₁ 2.3',X(GLY_PKA1),20);ctx.fillText('pI 5.97',X(5.97),20);ctx.fillText('pKa₂ 9.6',X(GLY_PKA2),20);
+  ctx.strokeStyle='#ffb648';ctx.lineWidth=3;ctx.beginPath();
+  for(let p=0;p<=14.001;p+=.1){const q=netQ(p);if(p<.05)ctx.moveTo(X(p),Y(q));else ctx.lineTo(X(p),Y(q))}ctx.stroke();
+  const q=netQ(pH),mx=X(pH),my=Y(q);
+  ctx.strokeStyle='rgba(63,213,255,.6)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(mx,30);ctx.lineTo(mx,270);ctx.stroke();ctx.setLineDash([]);
+  const gr=ctx.createRadialGradient(mx,my,0,mx,my,14);gr.addColorStop(0,'rgba(255,211,77,.9)');gr.addColorStop(1,'rgba(255,211,77,0)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(mx,my,14,0,TAU);ctx.fill();
+  ctx.fillStyle='#ffd34d';ctx.beginPath();ctx.arc(mx,my,4.5,0,TAU);ctx.fill();
+  tag(ctx,`pH ${pH.toFixed(1)} · net ${q>=0?'+':''}${q.toFixed(2)}`,mx<220?mx+12:mx-12,my<150?my+26:my-22,{align:mx<220?'left':'right',s:9.5,c:'#ffe7a0',bd:'rgba(255,211,77,.5)'});
+  tag(ctx,'Net charge of glycine vs pH',12,18,{s:9.5})}
+const acid={
+ init(P){this.P=P;this.v=new View($('canvas.main',P),440,300);this.c=new View($('canvas.chart',P),440,300);this.pH=7;
+   const r=$('[data-r=ph]',P);r.addEventListener('input',()=>{this.pH=+r.value;$('[data-o=ph]',P).textContent=this.pH.toFixed(1)});
+   $$('[data-p]',P).forEach(b=>b.addEventListener('click',()=>{r.value=b.dataset.p;r.dispatchEvent(new Event('input'))}));
+   r.dispatchEvent(new Event('input'))},
+ frame(dt){const pH=this.pH,q=netQ(pH),P=this.P;
+   const amine=pH<GLY_PKA2,acidic=pH<GLY_PKA1;
+   if(this.v.c.width){this.v.begin();const ctx=this.v.ctx;bgLab(ctx,440,300);
+     drawMol(ctx,glycineMol(pH),{x:215,y:150,s:1.05});
+     tag(ctx,'Amino: '+(amine?'NH₃⁺ (protonated)':'NH₂ (neutral)'),12,262,{s:10});
+     tag(ctx,'Carboxyl: '+(acidic?'COOH (protonated)':'COO⁻ (deprotonated)'),12,284,{s:10})}
+   if(this.c.c.width){this.c.begin();drawTitr(this.c.ctx,pH)}
+   ro(P,'ph',pH.toFixed(1));ro(P,'net',(q>=0?'+':'')+q.toFixed(2));
+   ro(P,'form',pH<GLY_PKA1?'+1 (cation)':pH<GLY_PKA2?'0 (zwitterion)':'−1 (anion)')}
+};
+
+/* =====================================================================
+   TAB 3 · DEHYDRATION SYNTHESIS & HYDROLYSIS
+   ===================================================================== */
+const MODES={
+ peptide:{A:'carboxyl',B:'amino',linkA:0,linkB:0,lostA:[2,3],lostB:[1],bodyA:'Amino acid',bodyB:'Amino acid',bond:'Peptide bond (C–N)'},
+ sugar:{A:'hydroxyl',B:'hydroxyl',linkA:0,linkB:1,lostA:[1,2],lostB:[2],bodyA:'Sugar',bodyB:'Sugar',bond:'Glycosidic bond (C–O–C)'},
+ ester:{A:'carboxyl',B:'hydroxyl',linkA:0,linkB:1,lostA:[2,3],lostB:[2],bodyA:'Fatty acid',bodyB:'Glycerol',bond:'Ester bond (C–O–C=O)'}
+};
+const poly={
+ init(P){this.P=P;this.v=new View($('canvas.main',P),440,300);this.mode='peptide';this.p=0;this.target=0;
+   bindSeg($('[data-seg=mode]',P),v=>{this.mode=v});
+   $('[data-b=link]',P).addEventListener('click',()=>this.target=1);
+   $('[data-b=break]',P).addEventListener('click',()=>this.target=0)},
+ frame(dt){const P=this.P;if(!this.v.c.width)return;
+   this.p+=(this.target-this.p)*Math.min(1,dt*1.8);if(Math.abs(this.target-this.p)<.001)this.p=this.target;
+   const p=this.p,M=MODES[this.mode],tA=GROUPS[M.A],tB=GROUPS[M.B],s=.62;
+   const v=this.v;v.begin();const ctx=v.ctx;bgLab(ctx,440,300);
+   const LA=lerp(110,205,p),LB=lerp(300,241,p);
+   const oAx=LA-tA.atoms[M.linkA].x*s,oAy=150-tA.atoms[M.linkA].y*s;
+   const oBx=LB+tB.atoms[M.linkB].x*s,oBy=150+tB.atoms[M.linkB].y*s;
+   // new bond (fades in as the reaction proceeds)
+   if(p>.01){ctx.globalAlpha=p;bondLine(ctx,[LA,150],[LB,150],1,1);ctx.globalAlpha=1}
+   drawBody(ctx,oAx-62,150,30,'#2d6aa0',M.bodyA,8.5);
+   drawBody(ctx,oBx+62,150,30,'#6a4aa0',M.bodyB,8.5);
+   drawMol(ctx,tA,{x:oAx,y:oAy,s,gone:M.lostA,goneF:p});
+   drawMol(ctx,tB,{x:oBx,y:oBy,s,a:Math.PI,gone:M.lostB,goneF:p});
+   if(p>.02){ctx.globalAlpha=p;tag(ctx,M.bond,(LA+LB)/2,118,{align:'center',s:9,c:'#bff4ff'});ctx.globalAlpha=1}
+   const wa=clamp((p-.5)/.5,0,1),wy=lerp(170,60,wa);
+   if(wa>.02){drawMol(ctx,WATER,{x:(LA+LB)/2,y:wy,s:1.1,alpha:wa});ctx.globalAlpha=wa;tag(ctx,'H₂O released',(LA+LB)/2,wy-30,{align:'center',s:9.5,c:'#bff4ff'});ctx.globalAlpha=1}
+   tag(ctx,p>.98?'Linked (dehydration synthesis)':p<.02?'Separate monomers':'Reacting…',12,18,{s:9.5});
+   ro(P,'bond',p>.5?M.bond.split(' (')[0]:'none');
+   ro(P,'water',p>.5?'1 H₂O':'0');
+   ro(P,'state',p>.98?'Linked':p<.02?'Separate':'Reacting')}
+};
+
+/* =====================================================================
+   TAB 4 · PHOSPHATE & ENERGY (ATP)
+   ===================================================================== */
+const PH={atoms:[{el:'P',x:0,y:0},{el:'O',x:0,y:-34},{el:'O',x:0,y:34}],bonds:[[0,1,2],[0,2,2]]};
+const atp={
+ init(P){this.P=P;this.v=new View($('canvas.main',P),440,300);this.h=0;this.target=0;
+   $('[data-b=hyd]',P).addEventListener('click',()=>this.target=1);
+   $('[data-b=reph]',P).addEventListener('click',()=>this.target=0)},
+ frame(dt){const P=this.P;if(!this.v.c.width)return;
+   this.h+=(this.target-this.h)*Math.min(1,dt*1.4);if(Math.abs(this.target-this.h)<.001)this.h=this.target;
+   const h=this.h,v=this.v;v.begin();const ctx=v.ctx;bgLab(ctx,440,300);
+   drawBody(ctx,48,150,26,'#2d7a6c','adenine',8.5);
+   drawBody(ctx,112,150,24,'#4e6f8c','ribose',8.5);
+   bondLine(ctx,[74,150],[88,150],1,1);
+   bondLine(ctx,[136,150],[166,150],1,1);
+   const phos=(x,y,a)=>drawMol(ctx,PH,{x,y,s:.8,alpha:a});
+   phos(178,150,1);phos(246,150,1);
+   // high-energy bridge P1~P2
+   ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#ffb648';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(192,150);ctx.lineTo(232,150);ctx.stroke();ctx.restore();
+   if(h<.5)tag(ctx,'~ high-energy',212,118,{align:'center',s:9,c:'#ffe1b0',bd:'rgba(255,182,72,.6)'});
+   // terminal phosphate leaves as Pi
+   const x3=lerp(314,392,h),y3=lerp(150,236,h);
+   ctx.save();ctx.globalAlpha=1-h;ctx.setLineDash([5,4]);ctx.strokeStyle='#ffb648';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(258,150);ctx.lineTo(x3-6,y3);ctx.stroke();ctx.restore();
+   phos(x3,y3,1);
+   if(h>.3)tag(ctx,'Pi',x3,y3+42,{align:'center',s:9.5,c:'#ffe1b0'});
+   // water supplies the new –OH
+   const wa=Math.sin(Math.PI*h);
+   if(wa>.02){drawMol(ctx,WATER,{x:300,y:lerp(40,110,h),s:1,alpha:wa});ctx.globalAlpha=wa;tag(ctx,'+ H₂O',332,lerp(40,110,h)-4,{s:9.5});ctx.globalAlpha=1}
+   tag(ctx,h<.5?'ATP: adenine–ribose–P~P~P':'ADP (2 phosphates) + Pi',12,18,{s:10});
+   ro(P,'dg',h>.02?'−30.5 kJ/mol':'—');
+   ro(P,'prod',h<.5?'ATP':'ADP + Pi');
+   ro(P,'e',(h*30.5).toFixed(1)+' kJ/mol')}
+};
+
+/* =====================================================================
+   TAB 5 · SULFHYDRYL & DISULFIDE BRIDGES
+   ===================================================================== */
+const CHAIN_N=28,CX=i=>30+i*(380/(CHAIN_N-1));
+function chainPos(i,e){const x0=CX(i),y0=175;if(i<8||i>19)return[x0,y0];
+  const x8=CX(8),x19=CX(19),c=(x8+x19)/2,R=(x19-x8)/2,th=Math.PI*(i-8)/11;
+  return[lerp(x0,c-R*Math.cos(th),e),lerp(y0,y0-R*Math.sin(th)*.95,e)]}
+const sulf={
+ init(P){this.P=P;this.v=new View($('canvas.main',P),440,300);this.p=0;this.target=0;
+   $('[data-b=ox]',P).addEventListener('click',()=>this.target=1);
+   $('[data-b=red]',P).addEventListener('click',()=>this.target=0)},
+ frame(dt){const P=this.P;if(!this.v.c.width)return;
+   this.p+=(this.target-this.p)*Math.min(1,dt*2);if(Math.abs(this.target-this.p)<.001)this.p=this.target;
+   const e=ease(this.p),v=this.v;v.begin();const ctx=v.ctx;bgLab(ctx,440,300);
+   const pos=[];for(let i=0;i<CHAIN_N;i++)pos.push(chainPos(i,e));
+   ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+   pos.forEach((q,i)=>{if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});
+   ctx.strokeStyle='#42556b';ctx.lineWidth=9;ctx.stroke();ctx.strokeStyle='#9fbad4';ctx.lineWidth=3.5;ctx.stroke();
+   if(e>.02){const a=pos[8],b=pos[19];ctx.save();ctx.globalAlpha=Math.min(1,e*1.4);ctx.strokeStyle='#ffd34d';ctx.lineWidth=5;ctx.lineCap='round';
+     ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.restore()}
+   pos.forEach((q,i)=>{if(i===8||i===19){bondLine(ctx,q,[q[0]-8,q[1]-16],1,1);atomBall(ctx,q[0],q[1],9,'S');atomBall(ctx,q[0]-8,q[1]-16,5.5,'H')}
+     else atomBall(ctx,q[0],q[1],4.6,'C')});
+   if(e>.4){ctx.globalAlpha=clamp((e-.4)/.6,0,1);tag(ctx,'S–S disulfide bridge (covalent)',220,222,{align:'center',s:9.5,c:'#ffe6a6',bd:'rgba(255,211,77,.5)'});ctx.globalAlpha=1}
+   tag(ctx,'Cysteine 1 · Cysteine 2 (–SH)',12,18,{s:9.5});
+   ro(P,'br',e>.5?'1 (S–S)':'0');
+   ro(P,'shape',e>.5?'Looped & locked':'Extended');
+   ro(P,'cys','2 –SH')}
+};
+
+/* =====================================================================
+   CONTENT
+   ===================================================================== */
+const GLABEL=k=>GINFO[k].name;
+const chipsHTML=Object.keys(GROUPS).map((k,i)=>`<button class="chip${i?'':' on'}" data-g="${k}">${GLABEL(k)}</button>`).join('');
+
+const DATA=[
+{id:'groups',mod:explorer,icon:'⚗️',short:'Seven Groups',eyebrow:'Concept 01 · The toolkit',title:'Seven Functional Groups',
+ big:'Biomolecules are carbon skeletons decorated with a small set of reactive groups. These <b>functional groups</b> decide whether a molecule dissolves in water, carries a charge, or can join other molecules. Learn these seven and you can predict much of the chemistry of carbohydrates, lipids, proteins, and nucleic acids.',
+ fact:['7','functional groups cover most of the chemistry of biomolecules'],
+ tagA:'Molecular zoom',titleA:'Functional group',
+ controls:chipsHTML,
+ ro:[['f','Formula'],['pol','Polarity'],['chg','Charge in cells']],
+ tagB:'Properties',titleB:'What it does',
+ comp:`<div class="info"><div class="ir"><span>Hydrogen bonding</span><b data-ro="hb">–</b></div><div class="ir"><span>Found in</span><b data-ro="where">–</b></div></div><p class="desc" data-ro="desc">–</p>`,
+ why:`<p>A <b>functional group</b> is a specific cluster of atoms that behaves the same way in different molecules. The carbon skeleton mostly holds the group in place.</p>
+ <p>The key property is <b>polarity</b>. Oxygen and nitrogen pull electrons harder than carbon or hydrogen, so groups with O–H or N–H bonds are polar and can hydrogen-bond. Methyl groups (C–H only) are nonpolar and avoid water.</p>
+ <p>Some groups also carry a <b>charge</b> in cells. Carboxyl groups give up H⁺ and become negative; amino groups take up H⁺ and become positive; phosphate groups are negatively charged.</p>
+ <div class="ap"><strong>AP Bio link</strong>Structure → function: the same atoms in a different arrangement, such as an aldehyde versus a ketone (glucose versus fructose), give molecules different reactivity and shape.</div>`,
+ ex:[['🍬','Glucose vs fructose','Both are C₆H₁₂O₆. Glucose has an aldehyde at the end of its chain; fructose has a ketone inside the chain.'],
+   ['🧈','Fats','Fatty acid tails are mostly C–H groups, so fats are nonpolar and separate from water.'],
+   ['🧬','DNA backbone','Phosphate groups link the sugars. Their negative charges make the backbone strongly polar and soluble.'],
+   ['🥩','Protein side chains','Leucine and valine have hydrocarbon side chains that hide inside proteins, while serine and cysteine carry polar or sulfur groups.']],
+ missions:['Click each chip. Which two groups are polar but neutral in cells?','Find the group that can be both a hydrogen-bond donor and acceptor (carboxyl).','Which group is most negatively charged in cells?','Look at methyl. Why can’t it hydrogen-bond with water?'],
+ qc:{q:'Which functional group is most responsible for making a molecule behave as an acid?',o:['Hydroxyl (–OH)','Carboxyl (–COOH)','Methyl (–CH₃)','Amino (–NH₂)'],a:1,
+   ex:'The carboxyl group can release the hydrogen from its –OH as H⁺, leaving a negatively charged –COO⁻. Amino groups do the opposite and act as bases.'}},
+
+{id:'acidbase',mod:acid,icon:'🧪',short:'Acids & Bases',eyebrow:'Concept 02 · Charge depends on pH',title:'Acids, Bases & Charge',
+ big:'Carboxyl and amino groups are <b>ionizable</b>: they gain or lose H⁺ depending on the pH around them. Glycine changes its charge as pH changes, and at neutral pH it carries both a + and a − charge.',
+ fact:['5.97','isoelectric point (pI) of glycine: the pH where its net charge is zero'],
+ tagA:'Molecular zoom',titleA:'Glycine at your pH',
+ controls:`<div class="sl"><label>pH</label><input type="range" min="0" max="14" step="0.1" value="7" data-r="ph"><output data-o="ph">7.0</output></div>
+   <button class="btn ghost" data-p="2">Stomach · 2</button><button class="btn ghost" data-p="7.4">Blood · 7.4</button><button class="btn ghost" data-p="11">Alkaline · 11</button>`,
+ ro:[['ph','pH'],['net','Net charge'],['form','Dominant form']],
+ tagB:'Titration curve',titleB:'Charge vs pH',
+ comp:`<div class="cv"><canvas class="chart"></canvas></div><p class="desc">The curve is the net charge of glycine. The yellow dot is your pH. Where the curve crosses zero, the molecule is a zwitterion with equal + and − charges.</p>`,
+ why:`<p>A group is ionizable when its pKa is near the pH around it. For glycine, the carboxyl has pKa ≈ 2.3 and the amino group has pKa ≈ 9.6. Below its pKa a group is mostly protonated; above it, mostly deprotonated.</p>
+ <p>In cells (pH ≈ 7.4) the carboxyl is deprotonated (–COO⁻) and the amino group is protonated (–NH₃⁺). The molecule is a <b>zwitterion</b> with a net charge near zero.</p>
+ <p>Protein charge controls folding and interactions. Changing pH can change a protein’s shape and therefore its activity.</p>
+ <div class="ap"><strong>AP Bio link</strong>Enzyme activity depends on pH because the ionization state of active-site groups changes. Pepsin works best near pH 2 in the stomach; trypsin works best near pH 8 in the small intestine.</div>`,
+ ex:[['🫃','Stomach acid','At pH 2 the carboxyl is protonated and the molecule carries a + charge. Pepsin is adapted to this acidic environment.'],
+   ['🩸','Blood buffering','Bicarbonate and protein groups help hold blood near pH 7.4. Small pH changes can be dangerous.'],
+   ['🍋','Lemon juice','Citric acid has three carboxyl groups, and each one can give up a proton as pH rises.'],
+   ['🧪','Lab titration','Chemists titrate amino acids to measure pKa and pI values. That is exactly the curve shown here.']],
+ missions:['Set pH to 2. Which groups are protonated, and what is the net charge?','Find the pH where net charge is zero. Compare it with 5.97.','Set pH to 11. Which group has lost its proton?','Use the presets to compare the stomach and the bloodstream.'],
+ qc:{q:'At pH 7.4, the amino group of glycine is most likely…',o:['Protonated (–NH₃⁺)','Deprotonated (–NH₂)','Converted to –OH','Removed from the molecule'],a:0,
+   ex:'The amino group has pKa ≈ 9.6, which is above pH 7.4, so it stays mostly protonated and positive. Its carboxyl (pKa ≈ 2.3) is deprotonated.'}},
+
+{id:'polymers',mod:poly,icon:'🔗',short:'Building Polymers',eyebrow:'Concept 03 · Monomers into polymers',title:'Dehydration Synthesis & Hydrolysis',
+ big:'Biomolecules are polymers built from monomers. Each link forms when one monomer gives up an –OH and the other gives up an –H; those atoms combine into water. This is <b>dehydration synthesis</b>. The reverse, <b>hydrolysis</b>, adds water to break the bond.',
+ fact:['H₂O','released for every bond formed; hydrolysis consumes one water'],
+ tagA:'Reaction',titleA:'Join or split two monomers',
+ controls:`<div class="seg" data-seg="mode"><button class="on" data-v="peptide">Amino acids</button><button data-v="sugar">Sugars</button><button data-v="ester">Fatty acid + glycerol</button></div>
+   <button class="btn" data-b="link">🔗 Link (dehydration)</button><button class="btn ghost" data-b="break">✂️ Break (hydrolysis)</button>`,
+ ro:[['bond','Bond formed'],['water','Water'],['state','State']],
+ tagB:'Bond types',titleB:'Which groups join?',
+ comp:`<ul class="lst">
+   <li><b>Peptide bond:</b> carboxyl + amino → protein chains (amino acids).</li>
+   <li><b>Glycosidic bond:</b> hydroxyl + hydroxyl → starch, glycogen, cellulose (sugars).</li>
+   <li><b>Ester bond:</b> carboxyl + hydroxyl → fats and phospholipids (fatty acids + glycerol).</li>
+   </ul><p class="desc">Each reaction removes one –OH from one monomer and one –H from the other, so one water molecule is released per bond.</p>`,
+ why:`<p><b>Dehydration synthesis</b> joins two monomers and releases water. Peptide bonds link amino acids into proteins, glycosidic bonds link sugars into starch and cellulose, and ester bonds link fatty acids to glycerol in fats.</p>
+ <p>Each reaction needs the right pair of groups. Choose the mode above to see which atoms leave as water.</p>
+ <p><b>Hydrolysis</b> is the reverse: digestion uses water and enzymes to split proteins, starch, and fats back into monomers.</p>
+ <div class="ap"><strong>AP Bio link</strong>Cells build polymers by dehydration synthesis (anabolism) and break them down by hydrolysis (catabolism). Enzymes control both so that reactions run fast enough at body temperature.</div>`,
+ ex:[['🥛','Digestion','Enzymes and water hydrolyze proteins, starch, and fats into monomers small enough to absorb.'],
+   ['🥔','Starch and cellulose','Both are glucose polymers. Humans hydrolyze starch but cannot digest cellulose’s glycosidic bonds.'],
+   ['🧈','Triglycerides','Three fatty acids attach to one glycerol through three ester bonds, releasing three waters.'],
+   ['🧬','Proteins','A chain of 100 amino acids forms 99 peptide bonds and releases 99 waters.']],
+ missions:['Choose “Amino acids” and press Link. Which atoms leave as water?','Press Break. What must be added to split the bond?','Switch to “Sugars.” Which two groups bond?','Which mode forms a bond between a carboxyl and a hydroxyl?'],
+ qc:{q:'Which pair of groups forms a peptide bond during dehydration synthesis?',o:['Hydroxyl + hydroxyl','Carboxyl + amino','Phosphate + methyl','Sulfhydryl + carbonyl'],a:1,
+   ex:'The carboxyl of one amino acid and the amino group of the next lose –OH and –H respectively. They form a C–N bond and release H₂O.'}},
+
+{id:'atp',mod:atp,icon:'⚡',short:'Phosphate & ATP',eyebrow:'Concept 04 · Phosphate groups',title:'Phosphate & Energy (ATP)',
+ big:'Phosphate groups are highly charged and very polar. In ATP, three phosphates are stacked together, and their negative charges crowd and repel each other. When the outer phosphate is removed by hydrolysis, the products are more stable, and that free energy can drive other reactions.',
+ fact:['−30.5 kJ/mol','standard free energy released when ATP is hydrolyzed to ADP + Pi'],
+ tagA:'Molecular zoom',titleA:'ATP → ADP + Pi',
+ controls:`<button class="btn warm" data-b="hyd">⚡ Hydrolyze ATP</button><button class="btn ghost" data-b="reph">↺ Re-phosphorylate (needs energy)</button>`,
+ ro:[['dg','ΔG° (standard)'],['prod','Products'],['e','Energy released']],
+ tagB:'Why energy is released',titleB:'Products are more stable',
+ comp:`<ul class="lst">
+   <li>Breaking any bond costs energy. The net release comes from ADP + Pi being <i>lower</i> in free energy than ATP.</li>
+   <li>Charge repulsion between the three crowded negative phosphates is relieved when one leaves.</li>
+   <li>Pi is stabilized by resonance among its oxygens and is more strongly hydrated by water.</li>
+   <li>Cells couple this release to work, such as moving ions or contracting muscle, by phosphorylating a target.</li></ul>`,
+ why:`<p><b>Adenosine triphosphate (ATP)</b> has a ribose, an adenine base, and three phosphate groups. The phosphates are packed together, pushing each other away electrostatically.</p>
+ <p>Hydrolysis of the terminal phosphate gives ADP and inorganic phosphate (Pi). The energy released comes from the products being more stable, not from a magic “high-energy bond.”</p>
+ <p>Cells couple this release to unfavorable reactions by <b>phosphorylating</b> a target molecule, which changes its shape and activity.</p>
+ <div class="ap"><strong>AP Bio link</strong>Phosphorylation is a common regulatory switch. Kinases add phosphates to proteins and phosphatases remove them, turning cell signals on and off.</div>`,
+ ex:[['💪','Muscle contraction','Myosin heads hydrolyze ATP to power each contraction stroke.'],
+   ['⚡','Sodium–potassium pump','ATP phosphorylates the pump, changing its shape so it can move ions across the membrane.'],
+   ['🌿','Photosynthesis','Light reactions make ATP from ADP and Pi, storing energy captured from sunlight.'],
+   ['🧠','Cell signaling','Protein kinases add phosphates to proteins to switch them on or off.']],
+ missions:['Press “Hydrolyze.” Which phosphate leaves?','Watch the ΔG readout. Why is it negative?','Press “Re-phosphorylate.” Where does the energy come from in a cell?','Count the phosphates on ADP (answer: two).'],
+ qc:{q:'Why does hydrolysis of ATP release energy?',o:['Breaking any phosphate bond releases energy','The products are more stable: charge repulsion is reduced and Pi is stabilized','Water is converted into energy','Adenine is burned as fuel'],a:1,
+   ex:'Breaking bonds requires an input of energy. The net release comes from ADP + Pi having lower free energy than ATP, mainly because crowded negative charges are relieved and Pi is stabilized and hydrated.'}},
+
+{id:'sulfur',mod:sulf,icon:'🧷',short:'Disulfide Bridges',eyebrow:'Concept 05 · Sulfur bridges',title:'Sulfhydryls & Disulfide Bridges',
+ big:'The sulfhydryl (–SH) group is found on the amino acid cysteine. When two sulfhydryls are oxidized, they link through a strong covalent <b>disulfide bridge</b> (–S–S–). These bridges lock parts of a protein into a fixed shape, and they can be broken and rebuilt.',
+ fact:['2 H','lost from two –SH groups when a disulfide bridge forms'],
+ tagA:'Molecular zoom',titleA:'A chain with two cysteines',
+ controls:`<button class="btn" data-b="ox">🧷 Oxidize (form bridge)</button><button class="btn ghost" data-b="red">↺ Reduce (break bridge)</button>`,
+ ro:[['br','Disulfide bridges'],['shape','Shape'],['cys','Cysteines']],
+ tagB:'Bond comparison',titleB:'Bridges vs hydrogen bonds',
+ comp:`<ul class="lst">
+   <li><b>Disulfide (S–S):</b> covalent, strong, and hard to break without a reducing agent.</li>
+   <li><b>Hydrogen bonds:</b> weak (about 20 kJ/mol each), constantly breaking and re-forming, as in the water lab.</li>
+   <li>Disulfides are most common in proteins that work outside the cell, where conditions are oxidizing.</li></ul>`,
+ why:`<p>Each –SH loses its hydrogen, and the two sulfurs form a covalent S–S bond. This is <b>oxidation</b>; reducing agents add hydrogens back and break the bridge.</p>
+ <p>Because disulfide bridges are covalent, they hold protein shape much more firmly than hydrogen bonds. Insulin, for example, has three of them.</p>
+ <div class="ap"><strong>AP Bio link</strong>Disulfide bridges stabilize tertiary structure, and link subunits in quaternary structure. Hair perms use this chemistry: a reducing agent breaks the bridges, the hair is reshaped, and an oxidizer re-forms them in the new shape.</div>`,
+ ex:[['💇','Hair perms','Keratin has many disulfide bridges. Reducing them, reshaping hair, and then oxidizing creates a new curl.'],
+   ['💉','Insulin','Insulin has three disulfide bridges that hold its two chains together in the active shape.'],
+   ['🪶','Feathers and hair','Keratin-rich feathers and hair are stabilized by many disulfide bridges, which makes them tough.'],
+   ['🍳','Heat and proteins','Heat disrupts hydrogen bonds easily, but disulfide bridges are much more resistant and usually need a reducing agent to break.']],
+ missions:['Press “Oxidize.” Watch the chain fold into a loop closed by the yellow bridge.','Press “Reduce.” What happens to the S–S line and the loop?','How many cysteines are in this chain? Count them.','Compare the bridge strength with the hydrogen bonds in the water lab.'],
+ qc:{q:'A disulfide bridge forms between two cysteines. What is the chemical change?',o:['Two –SH groups are oxidized to form –S–S–','Two –SH groups are reduced to form –S–S–','Two hydrogen bonds form between the sulfurs','A phosphate joins the two cysteines'],a:0,
+   ex:'Oxidation: each sulfur loses its hydrogen, and the two sulfurs join by a covalent S–S bond. Reduction reverses this by adding hydrogens back.'}}
+];
+
+const QUIZ=[
+ ['Which functional group makes a molecule behave as an acid?',['Hydroxyl (–OH)','Carboxyl (–COOH)','Methyl (–CH₃)','Carbonyl (C=O)'],1,'The carboxyl group can release its –OH hydrogen as H⁺, leaving –COO⁻. Hydroxyl groups are generally neutral.'],
+ ['Glucose and fructose share the formula C₆H₁₂O₆. What distinguishes fructose?',['It has an aldehyde at the end of the chain','It has a ketone inside the chain','It has an amino group','It has a phosphate group'],1,'Fructose has a ketone (C=O inside the carbon chain). Glucose has an aldehyde at the end of its open chain.'],
+ ['At pH 7.4, glycine’s amino group is most likely…',['Deprotonated (–NH₂)','Protonated (–NH₃⁺)','Removed as water','Converted into a methyl'],1,'Its pKa is about 9.6, which is above pH 7.4, so the amino group is mostly protonated and positive.'],
+ ['Which pair of groups forms a peptide bond during dehydration synthesis?',['Hydroxyl + hydroxyl','Carboxyl + amino','Phosphate + methyl','Sulfhydryl + carbonyl'],1,'The carboxyl of one amino acid and the amino group of the next form a C–N bond and release H₂O.'],
+ ['Why does hydrolysis of ATP release energy?',['Breaking any phosphate bond releases energy','The products are more stable: charge repulsion is relieved and Pi is stabilized','Water converts into energy','Adenine is burned'],1,'Breaking bonds costs energy. The net release comes from ADP + Pi having lower free energy than ATP.'],
+ ['A disulfide bridge forms between two cysteines. The chemical change is…',['Oxidation of two –SH groups into –S–S–','Reduction of two –SH groups into –S–S–','Two phosphates joining the sulfurs','Hydrogen bonding between sulfurs only'],0,'Each sulfur loses its hydrogen, and the two sulfurs join by a covalent bond.'],
+ ['Phospholipid heads are hydrophilic mainly because…',['They contain methyl groups','Their phosphate groups are charged and very polar','They are made of fatty acids','They contain sulfhydryl groups'],1,'Charged, polar phosphate heads interact strongly with water, while the fatty-acid tails (mostly C–H) avoid it.'],
+ ['A triglyceride forms when glycerol and three fatty acids join. Which bond forms?',['Peptide bonds','Glycosidic bonds','Ester bonds','Disulfide bonds'],2,'Each fatty acid carboxyl joins a glycerol hydroxyl in an ester bond, releasing water.'],
+ ['A reaction that adds water to break a polymer into monomers is…',['Dehydration synthesis','Hydrolysis','Oxidation','Reduction'],1,'Hydrolysis uses water to split bonds; dehydration synthesis removes water to join monomers.'],
+ ['Which group is nonpolar and tends to cluster away from water?',['Hydroxyl (–OH)','Methyl (–CH₃)','Amino (–NH₂)','Phosphate (–OPO₃²⁻)'],1,'C–H bonds share electrons nearly equally, so methyl groups are nonpolar and hydrophobic.'],
+ ['Hydroxyl groups on sugars make them…',['Nonpolar and insoluble','Polar, able to hydrogen-bond, and soluble in water','Charged at pH 7 only','Able to form disulfide bridges'],1,'O–H bonds are polar, so hydroxyls hydrogen-bond with water and make sugars soluble.'],
+ ['Insulin’s shape is held together partly by…',['Ester bonds','Disulfide bridges','Glycosidic bonds','Peptide bonds only'],1,'Insulin contains three disulfide bridges. Peptide bonds form the backbone but do not create these cross-links.']
+];
+
+/* =====================================================================
+   APP SHELL
+   ===================================================================== */
+const state={qc:new Set(),active:0};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function panelHTML(d){d.qc.ord=shuf([0,1,2,3]);return `<section class="panel" data-id="${d.id}">
+<div class="hero"><div><div class="eyebrow">${d.eyebrow}</div><h2>${d.title}</h2><p class="big">${d.big}</p></div><div class="fact"><b>${d.fact[0]}</b><span>${d.fact[1]}</span></div></div>
+<div class="stage">
+ <div class="card"><div class="card-top"><span class="tag real">${d.tagA}</span><span class="card-title" data-title="main">${d.titleA}</span></div>
+  <div class="cv"><canvas class="main"></canvas></div>
+  <div class="controls">${d.controls}</div>
+  <div class="readouts">${d.ro.map(r=>`<div class="ro"><b data-ro="${r[0]}">–</b><span>${r[1]}</span></div>`).join('')}</div></div>
+ <div class="card"><div class="card-top"><span class="tag micro">${d.tagB}</span><span class="card-title">${d.titleB}</span></div>${d.comp}</div>
+</div>
+<div class="learn">
+ <div class="card why-card"><h3><span class="ic">🔬</span>Why it happens</h3><div class="why">${d.why}</div></div>
+ <div class="card"><h3><span class="ic">🌎</span>Real-life examples</h3>${d.ex.map(e=>`<div class="ex"><div class="ei">${e[0]}</div><div><b>${e[1]}</b><span>${e[2]}</span></div></div>`).join('')}</div>
+ <div class="col">
+  <div class="card"><h3><span class="ic">🎯</span>Try this</h3>${d.missions.map(x=>`<div class="mission"><span class="box">✓</span><span>${x}</span></div>`).join('')}</div>
+  <div class="card qc"><h3><span class="ic">✅</span>Quick check</h3><p class="q">${d.qc.q}</p>${d.qc.ord.map(i=>`<button class="opt" data-i="${i}">${d.qc.o[i]}</button>`).join('')}<div class="fb"></div></div>
+ </div>
+</div></section>`}
+
+function quizHTML(){return `<section class="panel" data-id="quiz"><div class="hero"><div><div class="eyebrow">Final challenge · AP-style</div><h2>Biomolecule Chemistry Challenge</h2>
+<p class="big">Twelve questions linking functional groups to the structure and function of biomolecules. Explanations appear after each answer.</p></div><div class="fact"><b id="qBest">–</b><span>your best score this session</span></div></div>
+<div class="quiz"><div class="qhead"><span class="pill" id="qPos">Question 1 / 12</span><div class="qbar"><i id="qBar"></i></div><span class="pill" id="qScore">Score 0</span><span class="pill" id="qStreak">🔥 0</span></div><div class="card qcard" id="qBox"></div></div></section>`}
+
+function buildUI(){const nav=$('#tabs'),main=$('#panels');
+  DATA.forEach((d,i)=>{nav.insertAdjacentHTML('beforeend',`<button class="tab" data-i="${i}"><span class="em">${d.icon}</span>${d.short}<span class="dot"></span></button>`);main.insertAdjacentHTML('beforeend',panelHTML(d))});
+  nav.insertAdjacentHTML('beforeend',`<button class="tab" data-i="${DATA.length}"><span class="em">🏆</span>Challenge</button>`);main.insertAdjacentHTML('beforeend',quizHTML());
+  nav.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(+b.dataset.i,true)});
+  $$('.panel').forEach((P,i)=>{if(i>=DATA.length)return;const d=DATA[i];
+    $$('.mission',P).forEach(m=>m.addEventListener('click',()=>m.classList.toggle('ok')));
+    const fb=$('.fb',P);$$('.opt',P).forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.i;
+      if(k===d.qc.a){$$('.opt',P).forEach(x=>x.disabled=true);b.classList.add('right');fb.className='fb show good';fb.innerHTML='<b>Correct!</b> '+d.qc.ex;
+        if(!state.qc.has(i)){state.qc.add(i);progress()}}
+      else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');fb.className='fb show bad';fb.innerHTML='<b>Not quite.</b> Look at the molecular view again and try another answer.'}}))});
+  initQuiz()}
+function progress(){const n=state.qc.size;$('#ring').style.strokeDashoffset=113.1*(1-n/DATA.length);$('#progTxt').textContent=`${n} / ${DATA.length} mastered`;
+  $$('.tab').forEach((t,i)=>t.classList.toggle('done',state.qc.has(i)))}
+function show(i,scroll){state.active=i;$$('.tab').forEach((t,k)=>t.classList.toggle('active',k===i));$$('.panel').forEach((p,k)=>p.classList.toggle('active',k===i));
+  const t=$$('.tab')[i];t.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+  const d=DATA[i];if(d&&!d.mod.ready){d.mod.init($$('.panel')[i]);d.mod.ready=true}
+  if(scroll){const top=$('#tabs').getBoundingClientRect().top+window.scrollY-4;if(window.scrollY>top)window.scrollTo({top,behavior:'smooth'})}}
+
+/* quiz */
+const qz={i:0,score:0,streak:0,best:null,order:[]};
+function initQuiz(){qz.order=QUIZ.map((_,i)=>i).sort(()=>Math.random()-.5);qz.i=0;qz.score=0;qz.streak=0;renderQ()}
+function renderQ(){const box=$('#qBox');$('#qBar').style.width=(qz.i/QUIZ.length*100)+'%';$('#qScore').textContent='Score '+qz.score;$('#qStreak').textContent='🔥 '+qz.streak;
+  if(qz.i>=QUIZ.length){const pct=Math.round(qz.score/QUIZ.length*100);qz.best=Math.max(qz.best??0,qz.score);$('#qBest').textContent=`${qz.best}/${QUIZ.length}`;
+    box.innerHTML=`<div class="result"><div class="score">${qz.score}/${QUIZ.length}</div><h3>${pct>=90?'🧬 Biomolecule expert!':pct>=70?'⚗️ Strong work!':'🔬 Keep exploring!'}</h3><p>${pct>=90?'You can connect functional groups to the structure and function of every major biomolecule.':'Revisit the tabs where you missed questions. The molecular views show why each group behaves the way it does.'}</p><button class="btn" id="qAgain">↺ Try again (new order)</button></div>`;
+    $('#qAgain').onclick=initQuiz;$('#qPos').textContent='Complete';return}
+  const [q,o0,a0,ex]=QUIZ[qz.order[qz.i]],ord=shuf([0,1,2,3]),o=ord.map(k=>o0[k]),a=ord.indexOf(a0);$('#qPos').textContent=`Question ${qz.i+1} / ${QUIZ.length}`;
+  box.innerHTML=`<div class="qn">Question ${qz.i+1}</div><h3>${q}</h3>${o.map((x,k)=>`<button class="opt" data-k="${k}"><span class="k">${'ABCD'[k]}</span>${x}</button>`).join('')}<div class="fb"></div><div class="qnav"><button class="btn" id="qNext" style="display:none">Next →</button></div>`;
+  $$('.opt',box).forEach(b=>b.onclick=()=>{const k=+b.dataset.k;$$('.opt',box).forEach(x=>x.disabled=true);const fb=$('.fb',box);
+    if(k===a){b.classList.add('right');qz.score++;qz.streak++;fb.className='fb show good';fb.innerHTML='<b>Correct!</b> '+ex}
+    else{b.classList.add('wrong');$$('.opt',box)[a].classList.add('right');qz.streak=0;fb.className='fb show bad';fb.innerHTML='<b>Not quite.</b> '+ex}
+    $('#qScore').textContent='Score '+qz.score;$('#qStreak').textContent='🔥 '+qz.streak;const n=$('#qNext');n.style.display='';n.textContent=qz.i===QUIZ.length-1?'See results →':'Next →';n.onclick=()=>{qz.i++;renderQ()}})}
+
+/* main loop */
+let last=performance.now(),T=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+  const d=DATA[state.active];if(d&&d.mod.ready&&!document.hidden)d.mod.frame(dt,T);requestAnimationFrame(loop)}
+buildUI();show(0);requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy Cycles Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07110d; --bg2:#0b1812; --panel:#10201a; --panel2:#152a22; --panel3:#1b3429;
+  --line:rgba(190,255,215,.09); --line2:rgba(190,255,215,.16);
+  --ink:#eaf5ee; --ink2:#c4d8cc; --muted:#8fa99b;
+  --leaf:#5fe39a; --leaf2:#2fbf71;
+  --sun:#ffd166; --water:#4fb6ff; --co2:#c3ccd6; --o2:#ff7d7d; --glu:#ff9f45;
+  --atp:#ffc53d; --adp:#b693ff; --nadp:#6ef0ff; --bad:#ff6b6b; --good:#5fe39a;
+  --r:18px; --r2:12px;
+  --shadow:0 18px 50px -20px rgba(0,0,0,.65), 0 2px 0 rgba(255,255,255,.02) inset;
+  --display:'Fraunces', Georgia, serif; --body:'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; --mono:'JetBrains Mono', ui-monospace, monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 500px at 85% -10%,rgba(255,209,102,.08),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(79,182,255,.07),transparent 60%),radial-gradient(800px 600px at 50% 120%,rgba(95,227,154,.06),transparent 60%)}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 20px}
+@media(max-width:600px){.wrap{padding:0 16px}}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+
+/* header */
+header.top{position:relative;z-index:2;padding-top:26px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:50px;height:50px;flex:none;filter:drop-shadow(0 6px 18px rgba(255,209,102,.35))}
+.brand h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4vw,40px);letter-spacing:-.02em;margin:0;line-height:1.05}
+.brand h1 em{font-style:italic;color:var(--sun);font-weight:700}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+.progress-wrap{margin-left:auto;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:999px}
+.progress-wrap small{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.badges{display:flex;gap:6px}
+.badge{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--panel3);color:var(--muted);border:1px solid var(--line2);transition:.4s}
+.badge.on{background:linear-gradient(135deg,var(--sun),#ff9f45);color:#2a1800;border-color:transparent;box-shadow:0 0 0 4px rgba(255,209,102,.15);transform:scale(1.06)}
+
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:20;margin-top:14px;background:rgba(7,17,13,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.tabrow{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 0}
+.tabrow::-webkit-scrollbar{display:none}
+.tab{flex:none;display:flex;align-items:center;gap:10px;background:none;border:0;padding:10px 16px;border-radius:12px;color:var(--muted);font-weight:600;font-size:14.5px;transition:.25s;white-space:nowrap}
+.tab .n{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);font-size:12px;background:var(--panel2);border:1px solid var(--line2);transition:.25s}
+.tab:hover{color:var(--ink);background:rgba(255,255,255,.03)}
+.tab[aria-selected="true"]{color:var(--ink);background:var(--panel2)}
+.tab[aria-selected="true"] .n{background:var(--sun);color:#2a1800;border-color:transparent}
+.tab .done{width:7px;height:7px;border-radius:50%;background:var(--leaf);opacity:0;transition:.3s}
+.tab.complete .done{opacity:1}
+
+/* layout */
+main{position:relative;z-index:1;padding:28px 0 60px}
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sun);font-weight:700}
+.kicker::before{content:"";width:22px;height:2px;background:currentColor;border-radius:2px}
+h2.title{font-family:var(--display);font-size:clamp(30px,4.6vw,52px);line-height:1.04;letter-spacing:-.025em;margin:10px 0 12px;font-weight:800}
+h2.title em{color:var(--sun);font-style:italic;font-weight:700}
+h3{font-family:var(--display);font-size:clamp(21px,2.4vw,27px);letter-spacing:-.015em;margin:0 0 8px;line-height:1.15;font-weight:700}
+h4{margin:0 0 10px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.lede{font-size:clamp(16px,1.6vw,18.5px);color:var(--ink2);max-width:800px;margin:0 0 18px}
+.target{display:inline-flex;gap:10px;align-items:flex-start;background:linear-gradient(135deg,rgba(255,209,102,.12),rgba(255,209,102,.03));border:1px solid rgba(255,209,102,.28);border-radius:14px;padding:12px 16px;font-size:14.5px;color:var(--ink2);max-width:860px}
+.target b{color:var(--sun)}
+.section{margin-top:26px}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);position:relative;min-width:0}
+.rowb{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink2);background:var(--panel2);border:1px solid var(--line2);border-radius:999px;padding:5px 11px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+@media(max-width:900px){.simgrid,.grid2{grid-template-columns:1fr}}
+
+/* buttons & chips */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:var(--panel2);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14.5px;transition:.2s;color:var(--ink)}
+.btn:hover:not(:disabled){background:var(--panel3);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--sun),#ff9f45);color:#2a1800;border-color:transparent;box-shadow:0 10px 26px -10px rgba(255,209,102,.55)}
+.btn.good{background:linear-gradient(135deg,var(--leaf),var(--leaf2));color:#03210f;border-color:transparent}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.btn.sm{padding:7px 12px;font-size:13px}
+.chip{border:1px solid var(--line2);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink2);transition:.2s}
+.chip:hover{border-color:var(--sun);color:var(--ink)}
+.chip.on{background:var(--sun);color:#2a1800;border-color:transparent}
+.chipset{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* scenes */
+.scene{background:#08140f;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.scene svg{display:block;width:100%;height:auto}
+.lbl{font-family:var(--mono);font-size:14px;fill:var(--ink2)}
+.lbl.big{font-family:var(--display);font-size:20px;font-weight:700;fill:var(--ink)}
+.lbl.sm{font-size:12px}
+.hot{cursor:pointer;transition:filter .2s}
+.hot:hover{filter:brightness(1.12)}
+.hot.sel{filter:drop-shadow(0 0 12px rgba(255,209,102,.9))}
+.flowline{fill:none;stroke:rgba(255,255,255,.12);stroke-width:2.5;stroke-dasharray:4 7}
+#plantScene path[data-flow]{fill:none;stroke:rgba(255,255,255,.16);stroke-width:2.5;stroke-dasharray:5 7}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:13px;color:var(--ink2)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* steps */
+.steplist{display:grid;gap:8px}
+.stepbtn{display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:11px 13px;color:var(--ink2);font-weight:600;transition:.2s}
+.stepbtn:hover{border-color:var(--sun);color:var(--ink)}
+.stepbtn .n{width:26px;height:26px;flex:none;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);font-size:12px;background:var(--panel2);border:1px solid var(--line2)}
+.stepbtn.on{background:var(--panel2);border-color:var(--sun);color:var(--ink)}
+.stepbtn.on .n{background:var(--sun);color:#2a1800;border-color:transparent}
+.stepbtn.seen .n{border-color:var(--leaf)}
+.eq{font-family:var(--mono);font-size:14px;line-height:2.1;margin:10px 0 10px;color:var(--ink2)}
+.eqc{display:inline-block;padding:1px 10px;border-radius:999px;border:1px solid var(--c);color:var(--c);background:rgba(255,255,255,.03);font-weight:700;white-space:nowrap}
+.body{color:var(--ink2);margin:0}
+
+/* molecule viewer */
+.molhost{position:relative;margin-top:14px;background:radial-gradient(circle at 50% 40%,#16312a,#08140f 72%);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;cursor:grab;touch-action:none;user-select:none}
+.molhost.grab{cursor:grabbing}
+.molhost.hide{display:none}
+.molhost svg{display:block;width:100%;height:auto;aspect-ratio:300/260}
+.molname{position:absolute;left:12px;bottom:10px;font-family:var(--mono);font-size:12px;color:var(--ink2);background:rgba(0,0,0,.4);padding:4px 9px;border-radius:8px}
+.molhint{position:absolute;right:10px;top:8px;font-size:11.5px;color:var(--muted);background:rgba(0,0,0,.3);padding:2px 8px;border-radius:8px}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+
+/* stats & meters */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:8px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.stat .v{font-family:var(--mono);font-size:21px;font-weight:700}
+.stat .v.bump{animation:bump .45s}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.15);color:var(--sun)}100%{transform:scale(1)}}
+.meter{height:14px;background:var(--bg);border:1px solid var(--line2);border-radius:999px;overflow:hidden;margin-top:8px}
+.meter>i{display:block;height:100%;background:linear-gradient(90deg,#ff9f45,var(--atp));border-radius:999px;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.bar{height:18px;border-radius:9px;transition:width .6s cubic-bezier(.2,.7,.2,1);margin:6px 0}
+.battery{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:12px 0 4px}
+.battery i{height:38px;border-radius:7px;border:1px solid var(--line2);background:var(--bg);transition:.35s}
+.battery i.on{background:linear-gradient(180deg,#ffe08a,var(--atp));border-color:transparent;box-shadow:0 0 14px rgba(255,197,61,.35)}
+.callout{border-left:3px solid var(--sun);background:rgba(255,209,102,.07);padding:12px 16px;border-radius:0 12px 12px 0;color:var(--ink2);font-size:15px;margin-top:14px}
+.callout.good{border-color:var(--good);background:rgba(95,227,154,.08)}
+.callout.bad{border-color:var(--bad);background:rgba(255,107,107,.07)}
+.msg{min-height:24px;font-size:14.5px;color:var(--ink2);margin-top:10px}
+.msg.good{color:var(--good)}
+.msg.bad{color:var(--bad)}
+.log{font-family:var(--mono);font-size:12.5px;color:var(--muted);max-height:150px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:12px}
+.log div{padding:2px 0}
+
+/* action buttons */
+.actions{display:grid;gap:8px}
+.act{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-weight:600;color:var(--ink);transition:.2s}
+.act:hover:not(:disabled){border-color:var(--sun);background:var(--panel2)}
+.act:disabled{opacity:.45;cursor:not-allowed}
+.act small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;line-height:1.4}
+.cost{font-family:var(--mono);font-size:13px;padding:3px 8px;border-radius:8px;white-space:nowrap;flex:none}
+.cost.gain{color:var(--leaf);background:rgba(95,227,154,.12)}
+.cost.spend{color:var(--glu);background:rgba(255,159,69,.12)}
+.group h4{margin-top:16px}
+.group:first-child h4{margin-top:0}
+
+/* cycle boxes */
+.cyc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.cyc .box{flex:1 1 150px;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--ink2)}
+.cyc .box b{display:block;font-family:var(--display);font-size:16px;color:var(--ink)}
+.cyc .arr{color:var(--muted);font-size:20px}
+
+/* coupling */
+.rxn{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.rxn .formula{font-family:var(--mono);font-size:14px;color:var(--ink)}
+.dg{font-family:var(--mono);font-weight:700}
+.dg.neg{color:var(--leaf)}
+.dg.pos{color:var(--warn)}
+
+/* quiz */
+.optgrid{display:grid;gap:10px;margin-top:14px}
+.opt{text-align:left;background:var(--bg);border:1px solid var(--line2);padding:12px 14px;border-radius:12px;transition:.2s;font-size:15px;color:var(--ink);display:flex;gap:12px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--sun)}
+.opt .l{width:28px;height:28px;flex:none;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);font-size:12px;background:var(--panel2);border:1px solid var(--line2)}
+.opt.right{border-color:var(--good);background:rgba(95,227,154,.1)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.08)}
+.opt:disabled{cursor:default}
+.fb{margin-top:12px;font-size:14.5px;border-radius:12px;padding:12px 14px;display:none}
+.fb.show{display:block;animation:fadeUp .4s}
+.fb.good{background:rgba(95,227,154,.08);border:1px solid rgba(95,227,154,.3)}
+.fb.bad{background:rgba(255,107,107,.07);border:1px solid rgba(255,107,107,.3)}
+.qprog{height:8px;background:var(--bg);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.qprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--leaf));transition:width .5s}
+.qbig{font-family:var(--display);font-size:clamp(20px,2.4vw,26px);line-height:1.25;margin:14px 0 4px}
+.score{font-family:var(--display);font-size:72px;font-weight:800;color:var(--sun);line-height:1}
+.qcheck{display:grid;gap:10px}
+.qrow{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.qrow p{margin:0 0 8px;color:var(--ink)}
+.qrow .row .btn{flex:1 1 140px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:98;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:var(--panel3);border:1px solid var(--sun);color:var(--ink);padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);z-index:99;font-weight:600;transition:transform .45s cubic-bezier(.2,.8,.2,1);max-width:90vw}
+.toast.show{transform:translate(-50%,0)}
+
+footer{position:relative;z-index:1;color:var(--muted);font-size:13px;text-align:center;padding:0 20px 40px}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<header class="top wrap">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe59a"/><stop offset="1" stop-color="#ff9f45"/></linearGradient></defs>
+      <path d="M14 34 A18 18 0 0 1 48 24" stroke="#5fe39a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M50 30 A18 18 0 0 1 16 40" stroke="#4fb6ff" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M34 14 L26 33 H33 L29 50 L40 29 H33 Z" fill="url(#lg)"/>
+    </svg>
+    <div>
+      <h1>Energy <em>Cycles</em> Lab</h1>
+      <p>Follow the energy from sunlight to every heartbeat.</p>
+    </div>
+    <div class="progress-wrap" title="Finish each tab to earn its badge">
+      <small>Badges</small>
+      <div class="badges" id="badges"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap">
+    <div class="tabrow" role="tablist" id="tabrow">
+      <button class="tab" role="tab" data-tab="plant" aria-selected="true"><span class="n">1</span>Tree &amp; Giraffe<span class="done"></span></button>
+      <button class="tab" role="tab" data-tab="cell" aria-selected="false"><span class="n">2</span>Inside a Cell<span class="done"></span></button>
+      <button class="tab" role="tab" data-tab="free" aria-selected="false"><span class="n">3</span>Free Energy<span class="done"></span></button>
+      <button class="tab" role="tab" data-tab="atp" aria-selected="false"><span class="n">4</span>ATP &harr; ADP<span class="done"></span></button>
+      <button class="tab" role="tab" data-tab="nadp" aria-selected="false"><span class="n">5</span>NADP⁺ &harr; NADPH<span class="done"></span></button>
+      <button class="tab" role="tab" data-tab="quiz" aria-selected="false"><span class="n">6</span>Check Yourself<span class="done"></span></button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" id="main">
+
+<!-- ======================================================= TAB 1 -->
+<section class="panel active" id="plant" role="tabpanel">
+  <span class="kicker">Tab 1 · Tree &amp; Giraffe</span>
+  <h2 class="title">Every bite a giraffe takes is <em>borrowed sunlight</em>.</h2>
+  <p class="lede">Photosynthesis and cellular respiration are two halves of one loop. Matter (carbon, hydrogen, oxygen) cycles between the tree and the giraffe. Energy takes a one-way trip and leaves the system as heat.</p>
+  <div class="target"><span>🎯</span><span><b>Goal:</b> Trace the matter and energy around the loop. Visit all six steps to earn this badge.</span></div>
+
+  <div class="card section">
+    <div class="rowb">
+      <div>
+        <h3>The tree–giraffe loop</h3>
+        <p class="muted small" style="margin:0">Click the sun, the tree, or the giraffe to jump to a step. Dots show matter and energy moving.</p>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="playBtn">▶ Play the loop</button>
+        <span class="pill" id="stepPill">Step 1 of 6</span>
+      </div>
+    </div>
+    <div class="scene"><svg id="plantScene" viewBox="0 0 960 400" role="img" aria-label="Diagram of a tree and a giraffe exchanging matter and energy"></svg></div>
+    <div class="legend">
+      <span><i style="background:var(--sun)"></i>Light energy</span>
+      <span><i style="background:var(--co2)"></i>CO₂</span>
+      <span><i style="background:var(--water)"></i>H₂O</span>
+      <span><i style="background:var(--glu)"></i>Glucose</span>
+      <span><i style="background:var(--o2)"></i>O₂</span>
+      <span><i style="background:var(--atp)"></i>Chemical energy (ATP)</span>
+    </div>
+  </div>
+
+  <div class="section simgrid">
+    <div class="card">
+      <h4>Six steps around the loop</h4>
+      <div class="steplist" id="plantSteps"></div>
+    </div>
+    <div class="card">
+      <div id="plantDetail"></div>
+      <div class="molhost" id="plantMol"><span class="molhint">drag to rotate</span></div>
+      <div class="chipset" id="plantChips"></div>
+      <p class="note" id="plantNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= TAB 2 -->
+<section class="panel" id="cell" role="tabpanel">
+  <span class="kicker">Tab 2 · Inside a Cell</span>
+  <h2 class="title">Breaking down and building up happen <em>at the same time</em>.</h2>
+  <p class="lede">Catabolism breaks big molecules into small ones and releases energy. Anabolism uses that energy to build big molecules from small ones. ATP is the currency that connects the two.</p>
+  <div class="target"><span>🎯</span><span><b>Goal:</b> Build <b>3 proteins</b> and <b>2 glycogen</b> without running out of ATP. Anabolism costs energy, so you must catabolize first.</span></div>
+
+  <div class="card section">
+    <div class="rowb">
+      <div>
+        <h3>A living cell's energy economy</h3>
+        <p class="muted small" style="margin:0">Yellow glows mark energy moving. Use the controls to run the cell.</p>
+      </div>
+      <span class="pill" id="cellGoal">Goal: 0 / 5</span>
+    </div>
+    <div class="scene"><svg id="cellScene" viewBox="0 0 960 360" role="img" aria-label="Cell diagram showing catabolism, the monomer pool, anabolism, and ATP"></svg></div>
+  </div>
+
+  <div class="section cellgrid" style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start">
+    <div class="card">
+      <h3>Run the cell</h3>
+      <div class="stats">
+        <div class="stat"><div class="k">Glucose pool</div><div class="v" id="sGlu">0</div></div>
+        <div class="stat"><div class="k">Amino acids</div><div class="v" id="sAA">0</div></div>
+        <div class="stat"><div class="k">Proteins</div><div class="v" id="sProt">0</div></div>
+        <div class="stat"><div class="k">Glycogen</div><div class="v" id="sGlyc">0</div></div>
+      </div>
+      <div class="stat" style="margin-top:12px">
+        <div class="k">ATP energy (max 20)</div>
+        <div class="v" id="sATP">0</div>
+        <div class="meter"><i id="atpBar" style="width:0%"></i></div>
+      </div>
+      <div class="actions group" style="margin-top:16px">
+        <h4>Intake</h4>
+        <button class="act" id="bEatGlu">🍬 Eat glucose <span class="cost gain">+1 glucose</span></button>
+        <button class="act" id="bEatAA">🥩 Eat protein <span class="cost gain">+2 amino acids</span></button>
+        <h4>Catabolism (break down → release energy)</h4>
+        <button class="act" id="bBurnGlu">🔥 Burn glucose <span class="cost gain">+4 ATP</span></button>
+        <button class="act" id="bBurnAA">🔥 Break down amino acid <span class="cost gain">+2 ATP</span></button>
+        <h4>Anabolism (build up → spend energy)</h4>
+        <button class="act" id="bProt">🧬 Build a protein <span class="cost spend">−3 ATP · −2 AA</span></button>
+        <button class="act" id="bGlyc">🍯 Build glycogen <span class="cost spend">−2 ATP · −2 glucose</span></button>
+      </div>
+      <p class="msg" id="cellMsg"></p>
+    </div>
+    <div class="card">
+      <h3>Molecules in the cell</h3>
+      <div class="molhost" id="cellMol"><span class="molhint">drag to rotate</span></div>
+      <div class="chipset" id="cellChips"></div>
+      <div class="callout"><b>Why it matters:</b> Catabolism gives ATP. Anabolism spends ATP. If the cell only builds, it runs out of energy. If it only breaks down, it cannot grow or repair.</div>
+      <h4 style="margin-top:16px">Event log</h4>
+      <div class="log" id="cellLog"><div>Cell ready. ATP stored: 6.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= TAB 3 -->
+<section class="panel" id="free" role="tabpanel">
+  <span class="kicker">Tab 3 · Exergonic &amp; Endergonic</span>
+  <h2 class="title">Some reactions <em>release</em> energy. Others must be <em>paid for</em>.</h2>
+  <p class="lede">The sign of ΔG (change in free energy) predicts direction. Negative ΔG means exergonic and spontaneous. Positive ΔG means endergonic and needs an energy input, which cells usually get by coupling the reaction to ATP.</p>
+  <div class="target"><span>🎯</span><span><b>Goal:</b> Predict whether a reaction is exergonic or endergonic, then couple an endergonic reaction to ATP hydrolysis to make it happen. Get all four quick checks right to earn this badge.</span></div>
+
+  <div class="card section">
+    <div class="rowb">
+      <div>
+        <h3>Energy diagram</h3>
+        <p class="muted small" style="margin:0">Pick a reaction type, then change the sliders. Watch the ball roll over the energy barrier.</p>
+      </div>
+      <div class="row">
+        <button class="chip on" data-type="exo" id="typeExo">Exergonic (releases energy)</button>
+        <button class="chip" data-type="endo" id="typeEndo">Endergonic (needs energy)</button>
+      </div>
+    </div>
+    <div class="scene"><svg id="freeScene" viewBox="0 0 640 330" role="img" aria-label="Energy diagram of reactants and products on a free-energy curve">
+      <line x1="60" y1="20" x2="60" y2="300" stroke="rgba(190,255,215,.3)" stroke-width="2"/>
+      <line x1="60" y1="300" x2="610" y2="300" stroke="rgba(190,255,215,.3)" stroke-width="2"/>
+      <text class="lbl sm" x="22" y="170" transform="rotate(-90 22 170)">Free energy (G)</text>
+      <text class="lbl sm" x="335" y="324" text-anchor="middle">Reaction progress →</text>
+      <path id="eCurve" d="" fill="none" stroke="#5fe39a" stroke-width="5" stroke-linecap="round"/>
+      <circle id="ball" r="11" fill="#fff" stroke="#ffd166" stroke-width="3"/>
+      <text class="lbl" id="lblR" x="66" y="0">Reactants</text>
+      <text class="lbl" id="lblP" x="500" y="0">Products</text>
+      <text class="lbl" id="lblE" x="300" y="0" fill="#ffd166">Activation energy</text>
+    </svg></div>
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><div class="k">ΔG</div><div class="v" id="fDG">−40</div></div>
+      <div class="stat"><div class="k">Activation energy Eₐ</div><div class="v" id="fEa">0</div></div>
+      <div class="stat"><div class="k">Spontaneous?</div><div class="v" id="fSpon">Yes</div></div>
+    </div>
+    <p class="note" id="fNote">The peak of the curve is the transition state. Eₐ is the climb from reactants to that peak.</p>
+    <div class="grid2" style="margin-top:16px">
+      <div>
+        <label class="small muted" for="magS">Size of free-energy change |ΔG| (kJ/mol): <b id="magV" style="color:var(--ink)">40</b></label>
+        <input id="magS" type="range" min="10" max="60" step="5" value="40" style="width:100%;accent-color:var(--sun)">
+      </div>
+      <div>
+        <label class="small muted" for="eaS">Activation energy Eₐ (kJ/mol): <b id="eaV" style="color:var(--ink)">40</b></label>
+        <input id="eaS" type="range" min="10" max="70" step="5" value="40" style="width:100%;accent-color:var(--sun)">
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="catBtn">⚗️ Add enzyme (catalyst): <span id="catState">off</span></button>
+      <span class="small muted">An enzyme lowers Eₐ. It does not change ΔG.</span>
+    </div>
+  </div>
+
+  <div class="section grid2">
+    <div class="card">
+      <h3>Couple to make it happen</h3>
+      <p class="muted small" style="margin-top:0">Glutamate + NH₃ → glutamine is endergonic on its own. Coupling it to ATP hydrolysis gives a negative net ΔG.</p>
+      <div class="rxn">
+        <div class="formula">Glutamate + NH₃ → Glutamine</div>
+        <div class="row small" style="margin-top:6px"><span>ΔG =</span><span class="dg pos">+14.2 kJ/mol</span></div>
+        <div class="bar" id="barA" style="background:var(--warn);width:40%"></div>
+      </div>
+      <div class="rxn">
+        <div class="formula">ATP → ADP + Pi</div>
+        <div class="row small" style="margin-top:6px"><span>ΔG =</span><span class="dg neg">−30.5 kJ/mol</span></div>
+        <div class="bar" id="barB" style="background:var(--leaf);width:60%"></div>
+      </div>
+      <div class="rxn" id="netBox">
+        <div class="formula" id="netLabel">Net (uncoupled): +14.2 kJ/mol</div>
+        <div class="bar" id="barNet" style="background:var(--warn);width:40%"></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="chip" id="coupleBtn">Coupling: off</button>
+        <button class="btn primary" id="runCouple">▶ Run reaction</button>
+      </div>
+      <p class="msg" id="coupleMsg"></p>
+      <div class="stats" style="margin-top:10px"><div class="stat"><div class="k">Glutamine made</div><div class="v" id="glnCount">0</div></div></div>
+    </div>
+
+    <div class="card">
+      <h3>Quick check: sign it</h3>
+      <p class="muted small" style="margin-top:0">Is each reaction exergonic or endergonic?</p>
+      <div class="qcheck" id="qcheck"></div>
+      <p class="msg" id="qcMsg"></p>
+      <div class="cyc" style="margin-top:14px">
+        <div class="box"><b>Exergonic</b>Glucose breakdown<br>ΔG ≈ −2,870 kJ/mol</div>
+        <div class="arr">→</div>
+        <div class="box"><b>ATP stored</b>Energy captured in bonds</div>
+        <div class="arr">→</div>
+        <div class="box"><b>Endergonic</b>Glucose built in photosynthesis<br>ΔG ≈ +2,870 kJ/mol</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= TAB 4 -->
+<section class="panel" id="atp" role="tabpanel">
+  <span class="kicker">Tab 4 · ATP &amp; ADP</span>
+  <h2 class="title">ATP is a <em>rechargeable battery</em> that every cell uses.</h2>
+  <p class="lede">Breaking the last phosphate bond of ATP releases energy that powers work. Respiration, photosynthesis, or fermentation then add the phosphate back, recharging ADP into ATP. The total pool stays constant. Only the charge changes.</p>
+  <div class="target"><span>🎯</span><span><b>Goal:</b> Complete <b>6 jobs</b> without running out of ATP. You must recharge before you spend too much.</span></div>
+
+  <div class="card section">
+    <div class="rowb">
+      <div>
+        <h3>The ATP ⇄ ADP cycle</h3>
+        <p class="muted small" style="margin:0">Amber arrow: hydrolysis releases energy. Lilac arrow: phosphorylation stores it.</p>
+      </div>
+      <span class="pill" id="atpGoal">Jobs done: 0 / 6</span>
+    </div>
+    <div class="scene"><svg id="atpScene" viewBox="0 0 960 330" role="img" aria-label="Cycle of ATP hydrolysis and ADP phosphorylation"></svg></div>
+  </div>
+
+  <div class="section simgrid">
+    <div class="card">
+      <h3>Cell energy battery</h3>
+      <div class="battery" id="battery"></div>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat"><div class="k">ATP</div><div class="v" id="aATP">5</div></div>
+        <div class="stat"><div class="k">ADP + Pi</div><div class="v" id="aADP">5</div></div>
+        <div class="stat"><div class="k">Total pool</div><div class="v">10</div></div>
+      </div>
+      <div class="actions group" style="margin-top:16px">
+        <h4>Spend ATP on work (hydrolysis)</h4>
+        <button class="act" data-work="muscle">🏃 Contract a muscle <span class="cost spend">−1 ATP</span></button>
+        <button class="act" data-work="pump">🧂 Pump ions across a membrane <span class="cost spend">−1 ATP</span></button>
+        <button class="act" data-work="nerve">⚡ Fire a nerve impulse <span class="cost spend">−1 ATP</span></button>
+        <button class="act" data-work="build">🧬 Build a protein <span class="cost spend">−2 ATP</span></button>
+        <h4>Recharge ATP (phosphorylation)</h4>
+        <button class="act" data-recharge="resp">🔥 Cellular respiration <span class="cost gain">+3 ATP</span></button>
+        <button class="act" data-recharge="photo">☀️ Light reactions <span class="cost gain">+2 ATP</span></button>
+        <button class="act" data-recharge="ferm">🫧 Fermentation <span class="cost gain">+1 ATP</span></button>
+      </div>
+      <p class="msg" id="atpMsg"></p>
+      <button class="btn ghost sm" id="atpReset" style="margin-top:6px">Reset battery</button>
+    </div>
+    <div class="card">
+      <div class="molhost" id="atpMol"><span class="molhint">drag to rotate</span></div>
+      <div class="chipset" id="atpChips"></div>
+      <div class="callout"><b>Did you know?</b> Your body recycles roughly its own body weight in ATP every day. A given ATP molecule is used and recharged thousands of times before it is discarded.</div>
+      <h4 style="margin-top:16px">Event log</h4>
+      <div class="log" id="atpLog"><div>Battery at 5 ATP.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= TAB 5 -->
+<section class="panel" id="nadp" role="tabpanel">
+  <span class="kicker">Tab 5 · NADP⁺ ⇄ NADPH</span>
+  <h2 class="title">Light pushes electrons up a ladder, and <em>NADP⁺ catches them</em>.</h2>
+  <p class="lede">In the thylakoid membrane, light energy excites electrons in photosystems. The electrons move down an electron transport chain to NADP⁺ reductase. There they reduce NADP⁺ to NADPH, which carries high-energy electrons (and a hydrogen) to the Calvin cycle.</p>
+  <div class="target"><span>🎯</span><span><b>Goal:</b> Shine light to make NADPH, then use it to fix <b>2 CO₂</b> in the Calvin cycle. Each NADPH needs 2 electrons plus 1 H⁺.</span></div>
+
+  <div class="card section">
+    <div class="rowb">
+      <div>
+        <h3>Light reactions in the thylakoid</h3>
+        <p class="muted small" style="margin:0">Each photon knocks one electron up the chain. Two electrons plus one H⁺ reduce one NADP⁺.</p>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="photonBtn">☀️ Shine light</button>
+        <button class="chip" id="autoBtn">Auto-shine: off</button>
+      </div>
+    </div>
+    <div class="scene"><svg id="nadpScene" viewBox="0 0 960 330" role="img" aria-label="Thylakoid membrane with photosystems, electron path, and NADP reductase"></svg></div>
+  </div>
+
+  <div class="section simgrid">
+    <div class="card">
+      <h3>Pools and counts</h3>
+      <div class="stats">
+        <div class="stat"><div class="k">Photons absorbed</div><div class="v" id="nPh">0</div></div>
+        <div class="stat"><div class="k">NADP⁺ available</div><div class="v" id="nP">6</div></div>
+        <div class="stat"><div class="k">NADPH made</div><div class="v" id="nH">0</div></div>
+        <div class="stat"><div class="k">CO₂ fixed</div><div class="v" id="nF">0 / 2</div></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn good" id="calvinBtn">🌀 Calvin cycle: fix 1 CO₂ (uses 2 NADPH)</button>
+      </div>
+      <p class="note">The Calvin cycle also uses ATP. This model tracks only the NADPH step.</p>
+      <p class="msg" id="nMsg"></p>
+      <div class="log" id="nLog"><div>Light is off. Shine light to start.</div></div>
+    </div>
+    <div class="card">
+      <div class="molhost" id="nadpMol"><span class="molhint">drag to rotate</span></div>
+      <div class="chipset" id="nadpChips"></div>
+      <p class="note" id="nadpNote"></p>
+      <div class="callout"><b>Notice the difference:</b> NADPH (gold hydrogens) carries two extra electrons and one proton compared with NADP⁺. That is why it is a reducing agent: it gives electrons away to drive reactions like CO₂ fixation.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= TAB 6 -->
+<section class="panel" id="quiz" role="tabpanel">
+  <span class="kicker">Tab 6 · Check Yourself</span>
+  <h2 class="title">Ten questions. <em>Can you explain the energy?</em></h2>
+  <p class="lede">Answer each question, read the feedback, and move on. Score 7 or more to earn the final badge.</p>
+  <div class="target"><span>🎯</span><span><b>Goal:</b> Connect the ideas from all five tabs: matter cycles, energy flows, ΔG predicts direction, ATP and NADPH carry energy and electrons.</span></div>
+
+  <div class="card section" style="max-width:820px">
+    <div class="rowb" style="margin-bottom:10px">
+      <span class="pill" id="qCount">Question 1 of 10</span>
+      <span class="pill" id="qScore">Score 0</span>
+    </div>
+    <div class="qprog"><i id="qBar"></i></div>
+    <div id="quizBox"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>Energy Cycles Lab · Matter cycles, energy flows one way.</footer>
+
+<script>
+/* ============================================================ helpers */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const NS='http://www.w3.org/2000/svg';
+const ns=t=>document.createElementNS(NS,t);
+const REDUCE=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2800);}
+function bump(el){if(!el)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
+function say(id,html,cls){const el=$('#'+id);el.className='msg '+(cls||'');el.innerHTML=html;}
+function logLine(id,html){const box=$('#'+id);const d=document.createElement('div');d.innerHTML=html;box.prepend(d);while(box.children.length>40)box.lastChild.remove();}
+function eqc(txt,col){return `<span class="eqc" style="--c:${col}">${txt}</span>`;}
+function eqs(txt){return `<span class="eqc" style="--c:var(--sun)">${txt}</span>`;}
+
+/* ============================================================ tabs & badges */
+const TABS=['plant','cell','free','atp','nadp','quiz'];
+const BADGES=['Light Harvester','Cell Engineer','Free-Energy Pro','Battery Keeper','Electron Shuttle','Energy Master'];
+const earned=new Set();
+function renderBadges(){
+  $('#badges').innerHTML=TABS.map((t,i)=>`<span class="badge ${earned.has(t)?'on':''}" title="${BADGES[i]}">${i+1}</span>`).join('');
+  TABS.forEach(t=>{const b=$(`.tab[data-tab="${t}"]`);if(b)b.classList.toggle('complete',earned.has(t));});
+}
+function earn(t){
+  if(earned.has(t))return;
+  earned.add(t);renderBadges();
+  toast(`🏅 Badge unlocked: ${BADGES[TABS.indexOf(t)]}`);
+}
+function showTab(id,scroll){
+  if(!TABS.includes(id))return;
+  $$('.tab').forEach(b=>{const on=b.dataset.tab===id;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
+  try{history.replaceState(null,'','#'+id);}catch(e){}
+  if(scroll){window.scrollTo({top:$('#main').getBoundingClientRect().top+scrollY-130,behavior:REDUCE?'auto':'smooth'});}
+}
+$$('.tab').forEach((b,i,all)=>{
+  b.addEventListener('click',()=>showTab(b.dataset.tab,true));
+  b.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      const n=(i+(e.key==='ArrowRight'?1:all.length-1))%all.length;
+      all[n].focus();showTab(all[n].dataset.tab,false);
+    }
+  });
+});
+
+/* ============================================================ molecules (simplified space-filling models) */
+const EL={C:'#9099a6',H:'#f4f7fa',O:'#ff5b5b',N:'#4f8dff',P:'#ff9c3a',X:'#ffd84d',E:'#6ef0ff'};
+const RAD={C:1.7,H:1.2,O:1.52,N:1.55,P:1.8,X:1.2,E:0.7};
+function mixHex(a,b,t){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);let out='#';for(const s of [16,8,0]){const x=(pa>>s)&255,y=(pb>>s)&255;out+=Math.round(x+(y-x)*t).toString(16).padStart(2,'0');}return out;}
+function makeDefs(){
+  $('#defs').innerHTML=Object.entries(EL).map(([k,c])=>
+    `<radialGradient id="g-${k}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${mixHex(c,'#ffffff',.6)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${mixHex(c,'#000000',.5)}"/></radialGradient>`).join('');
+}
+function phos(x,y,z){
+  return [{e:'P',x,y,z},{e:'O',x:x+.35,y:y+1.3,z:z+.9},{e:'O',x:x+.35,y:y-1.3,z:z+.9},{e:'O',x:x+1.3,y:y,z:z-.8},{e:'O',x:x-1.25,y:y,z:z-.2}];
+}
+function nucleo(nP,extraH){
+  const A=[];
+  for(let k=0;k<6;k++){const a=k*Math.PI/3;A.push({e:k%2?'C':'N',x:-6.6+1.3*Math.cos(a),y:1.3*Math.sin(a),z:0});}
+  A.push({e:'N',x:-4.8,y:1.7,z:.4},{e:'C',x:-4.6,y:-.2,z:.5},{e:'N',x:-4.2,y:-1.2,z:-.5});
+  for(let k=0;k<5;k++){const a=k*2*Math.PI/5+.3;A.push({e:k===0?'O':'C',x:-2.4+1.05*Math.cos(a),y:1.05*Math.sin(a),z:(k%2?.35:-.35)});}
+  for(let k=1;k<4;k++){const a=k*2*Math.PI/5+.3;A.push({e:'H',x:-2.4+2.0*Math.cos(a),y:2.0*Math.sin(a),z:.8});}
+  for(let i=0;i<nP;i++)A.push(...phos(-0.3+i*2.5,0,0));
+  return A;
+}
+function M_CO2(){return [{e:'C',x:0,y:0,z:0},{e:'O',x:1.16,y:0,z:0},{e:'O',x:-1.16,y:0,z:0}];}
+function M_H2O(){return [{e:'O',x:0,y:0,z:0},{e:'H',x:.759,y:-.591,z:0},{e:'H',x:-.759,y:-.591,z:0}];}
+function M_O2(){return [{e:'O',x:.6,y:0,z:0},{e:'O',x:-.6,y:0,z:0}];}
+function M_GLU(){
+  const A=[];
+  for(let k=0;k<6;k++){const a=k*Math.PI/3,s=k%2?.45:-.45;A.push({e:k===0?'O':'C',x:1.45*Math.cos(a),y:1.45*Math.sin(a),z:s});}
+  for(let k=1;k<6;k++){
+    const a=k*Math.PI/3,s=k%2?.45:-.45,ux=Math.cos(a),uy=Math.sin(a);
+    const R=r=>({x:r*ux,y:r*uy});
+    A.push({e:'H',...R(1.6),z:-s*2.4});
+    if(k<5){A.push({e:'O',...R(2.7),z:s*1.2},{e:'H',...R(3.4),z:s*2.1});}
+    else{
+      A.push({e:'C',...R(2.6),z:s*1.0},{e:'H',...R(3.2),z:s*2.4},{e:'H',...R(3.0),z:-s*1.2});
+      A.push({e:'O',...R(3.6),z:s*2.0},{e:'H',...R(4.1),z:s*2.6});
+    }
+  }
+  return A;
+}
+function M_AA(){
+  return [{e:'N',x:-1.6,y:.6,z:0},{e:'H',x:-2.3,y:1.3,z:.4},{e:'H',x:-2.2,y:-.2,z:-.4},
+    {e:'C',x:-.1,y:0,z:0},{e:'H',x:-.2,y:-1,z:.9},
+    {e:'C',x:1.4,y:.2,z:0},{e:'O',x:2.1,y:1.3,z:0},{e:'O',x:2.1,y:-.9,z:.2},{e:'H',x:2.9,y:-.8,z:.4},
+    {e:'C',x:-.6,y:-1.5,z:-.6},{e:'H',x:-1.5,y:-1.9,z:-.8},{e:'H',x:-.2,y:-2.4,z:-.9},{e:'H',x:-.4,y:-1.5,z:.6}];
+}
+function M_NADP(){
+  const A=nucleo(2);
+  for(let k=0;k<6;k++){const a=k*Math.PI/3;A.push({e:k===0?'N':'C',x:6.5+1.3*Math.cos(a),y:1.3*Math.sin(a),z:0});}
+  A.push({e:'O',x:8.3,y:1.5,z:.3},{e:'N',x:8.4,y:-1.3,z:-.2});
+  return A;
+}
+function M_NADPH(){
+  const A=M_NADP();
+  A.push({e:'X',x:4.2,y:0,z:1.1},{e:'X',x:4.0,y:.5,z:-.9});
+  return A;
+}
+const MOLS={
+  CO2:{name:'CO₂',full:'Carbon dioxide',col:'#c3ccd6',mk:M_CO2},
+  H2O:{name:'H₂O',full:'Water',col:'#4fb6ff',mk:M_H2O},
+  O2:{name:'O₂',full:'Oxygen',col:'#ff7d7d',mk:M_O2},
+  GLU:{name:'C₆H₁₂O₆',full:'Glucose',col:'#ff9f45',mk:M_GLU},
+  AA:{name:'Amino acid',full:'Amino acid',col:'#ff8fc7',mk:M_AA},
+  ATP:{name:'ATP',full:'ATP (3 phosphates)',col:'#ffc53d',mk:()=>nucleo(3)},
+  ADP:{name:'ADP',full:'ADP (2 phosphates)',col:'#b693ff',mk:()=>nucleo(2)},
+  PI:{name:'Pi',full:'Inorganic phosphate (Pi)',col:'#ff9c3a',mk:()=>phos(0,0,0)},
+  NADP:{name:'NADP⁺',full:'NADP⁺ (oxidized)',col:'#6ef0ff',mk:M_NADP},
+  NADPH:{name:'NADPH',full:'NADPH (gold H = added electrons + H⁺)',col:'#6ef0ff',mk:M_NADPH},
+};
+
+/* ============================================================ 3-D space-filling viewer (drag to rotate) */
+const VIEWERS=[];
+class Viewer{
+  constructor(host,atoms,label){
+    this.host=host;this.ry=.6;this.rx=-.35;this.dragging=false;this.spin=!REDUCE;
+    host.innerHTML=`<svg viewBox="0 0 300 260" role="img" aria-label="${label}: drag to rotate the space-filling model"></svg><span class="molhint">drag to rotate</span><div class="molname">${label}</div>`;
+    this.svg=host.querySelector('svg');this.nameEl=host.querySelector('.molname');
+    this.setAtoms(atoms,label);this.bind();VIEWERS.push(this);
+  }
+  setAtoms(atoms,label){
+    let cx=0,cy=0,cz=0;atoms.forEach(a=>{cx+=a.x;cy+=a.y;cz+=a.z;});cx/=atoms.length;cy/=atoms.length;cz/=atoms.length;
+    this.atoms=atoms.map(a=>({e:a.e,x:a.x-cx,y:a.y-cy,z:a.z-cz,r:RAD[a.e]}));
+    this.ext=Math.max(...this.atoms.map(a=>Math.hypot(a.x,a.y,a.z)+a.r));
+    if(label)this.nameEl.textContent=label;
+  }
+  bind(){
+    const s=this.svg;
+    s.addEventListener('pointerdown',e=>{this.dragging=true;this.lx=e.clientX;this.ly=e.clientY;s.setPointerCapture(e.pointerId);this.host.classList.add('grab');});
+    s.addEventListener('pointermove',e=>{
+      if(!this.dragging)return;
+      this.ry+=(e.clientX-this.lx)*.01;this.rx=clamp(this.rx+(e.clientY-this.ly)*.01,-1.5,1.5);
+      this.lx=e.clientX;this.ly=e.clientY;
+    });
+    const end=()=>{this.dragging=false;this.host.classList.remove('grab');};
+    s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end);
+  }
+  draw(){
+    const W=300,H=260,sc=Math.min(W,H)/2*.92/this.ext;
+    const cY=Math.cos(this.ry),sY=Math.sin(this.ry),cX=Math.cos(this.rx),sX=Math.sin(this.rx);
+    const pts=this.atoms.map(a=>{
+      const x1=a.x*cY+a.z*sY, z1=-a.x*sY+a.z*cY;
+      const y2=a.y*cX-z1*sX, z2=a.y*sX+z1*cX;
+      return {e:a.e,sx:W/2+x1*sc,sy:H/2+y2*sc,r:a.r*sc,z:z2};
+    }).sort((p,q)=>p.z-q.z);
+    this.svg.innerHTML=pts.map(p=>`<circle cx="${p.sx.toFixed(1)}" cy="${p.sy.toFixed(1)}" r="${p.r.toFixed(1)}" fill="url(#g-${p.e})"/>`).join('');
+  }
+}
+function molChips(hostId,keys,viewer,defaultKey){
+  const box=$('#'+hostId);
+  box.innerHTML=keys.map(k=>`<button class="chip" data-mol="${k}">${MOLS[k].name}</button>`).join('');
+  $$('.chip',box).forEach(b=>b.addEventListener('click',()=>selectMol(box,viewer,b.dataset.mol)));
+  if(defaultKey)selectMol(box,viewer,defaultKey);
+}
+function selectMol(box,viewer,key){
+  $$('.chip',box).forEach(c=>c.classList.toggle('on',c.dataset.mol===key));
+  viewer.setAtoms(MOLS[key].mk(),MOLS[key].full);
+}
+
+/* ============================================================ SVG scene engine: matter/energy dots + one-shot particles */
+const FLOWS=[];const SHOTS=[];
+function initScene(id,html){
+  const svg=$('#'+id);svg.innerHTML=html;
+  let g=ns('g');g.setAttribute('class','dots');svg.appendChild(g);
+  $$('path[data-flow]',svg).forEach(p=>{
+    const n=+p.dataset.n||3,col=p.dataset.col,len=p.getTotalLength();const dots=[];
+    for(let i=0;i<n;i++){const c=ns('circle');c.setAttribute('r',p.dataset.r||6);c.setAttribute('fill',col);c.setAttribute('stroke','rgba(0,0,0,.35)');c.setAttribute('stroke-width','1');g.appendChild(c);dots.push({c,t:i/n});}
+    FLOWS.push({scene:id,key:p.dataset.flow,path:p,len,dots,on:false,col});
+  });
+  return svg;
+}
+function setFlows(scene,keys){FLOWS.forEach(f=>{if(f.scene===scene)f.on=keys.includes(f.key);});}
+function flashFlows(scene,keys,ms){
+  setFlows(scene,keys);
+  clearTimeout(flashFlows['t'+scene]);
+  flashFlows['t'+scene]=setTimeout(()=>setFlows(scene,[]),ms||1200);
+}
+function shoot(scene,pathId,col,dur,done){
+  const svg=$('#'+scene);const p=svg.querySelector('#'+pathId);
+  const g=svg.querySelector('g.dots');const c=ns('circle');
+  c.setAttribute('r',7);c.setAttribute('fill',col);c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','1.5');
+  g.appendChild(c);
+  SHOTS.push({c,p,len:p.getTotalLength(),t0:performance.now(),dur,done});
+}
+function visibleSvg(svg){return svg.getClientRects().length>0;}
+
+/* ============================================================ animation loop */
+function frame(now){
+  FLOWS.forEach(f=>{
+    if(!visibleSvg(f.svg_ref||(f.svg_ref=$('#'+f.scene))))return;
+    const sp=f.on?0.0065:0.0016;
+    f.dots.forEach(d=>{
+      d.t=(d.t+sp)%1;
+      const pt=f.path.getPointAtLength(d.t*f.len);
+      d.c.setAttribute('cx',pt.x.toFixed(1));d.c.setAttribute('cy',pt.y.toFixed(1));
+      d.c.setAttribute('opacity',f.on?1:.4);
+    });
+  });
+  for(let i=SHOTS.length-1;i>=0;i--){
+    const s=SHOTS[i];const k=(now-s.t0)/s.dur;
+    if(k>=1){s.c.remove();SHOTS.splice(i,1);if(s.done)s.done();continue;}
+    const pt=s.p.getPointAtLength(k*s.len);s.c.setAttribute('cx',pt.x.toFixed(1));s.c.setAttribute('cy',pt.y.toFixed(1));
+  }
+  VIEWERS.forEach(v=>{
+    if(v.host.offsetParent===null)return;
+    if(v.spin&&!v.dragging)v.ry+=0.008;
+    v.draw();
+  });
+  if(freeState.curve&&visibleSvg($('#freeScene'))){
+    freeState.ballT=(freeState.ballT+0.0035)%1;
+    const pt=freeState.curve.getPointAtLength(freeState.ballT*freeState.curveLen);
+    const b=$('#ball');b.setAttribute('cx',pt.x.toFixed(1));b.setAttribute('cy',pt.y.toFixed(1));
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ============================================================ TAB 1 · Tree & Giraffe */
+const PLANT_SCENE=`
+<defs>
+  <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c2a3d"/><stop offset=".7" stop-color="#143a3a"/><stop offset="1" stop-color="#16321f"/></linearGradient>
+  <radialGradient id="sunG"><stop offset="0" stop-color="#fff4c2"/><stop offset=".45" stop-color="#ffd166"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+  <radialGradient id="canG" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#7ef0a8"/><stop offset="1" stop-color="#1f7a48"/></radialGradient>
+  <linearGradient id="gndG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a1c"/><stop offset="1" stop-color="#1d140c"/></linearGradient>
+  <marker id="ah-w" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c4d8cc"/></marker>
+</defs>
+<rect width="960" height="400" fill="url(#skyG)"/>
+<circle cx="110" cy="85" r="110" fill="url(#sunG)"/>
+<g class="hot" data-step="1"><circle cx="110" cy="85" r="36" fill="#ffd166"/><text x="110" y="94" text-anchor="middle" font-size="30">☀️</text></g>
+<rect x="0" y="335" width="960" height="65" fill="url(#gndG)"/>
+<path d="M0,336 Q240,326 480,336 T960,336" stroke="#2f6b3a" stroke-width="6" fill="none"/>
+<rect x="186" y="236" width="38" height="104" rx="9" fill="#6b4a2b"/>
+<g class="hot" data-step="2">
+  <circle cx="206" cy="130" r="50" fill="url(#canG)"/>
+  <circle cx="150" cy="185" r="50" fill="url(#canG)"/>
+  <circle cx="262" cy="180" r="52" fill="url(#canG)"/>
+  <circle cx="206" cy="195" r="60" fill="url(#canG)" opacity=".9"/>
+</g>
+<text class="lbl big" x="206" y="262" text-anchor="middle" font-size="16">Tree</text>
+<g class="hot" data-step="5"><text x="725" y="305" text-anchor="middle" font-size="150">🦒</text></g>
+<text class="lbl big" x="725" y="372" text-anchor="middle" font-size="16">Giraffe</text>
+<text class="lbl sm" x="380" y="72">CO₂ in</text>
+<text class="lbl sm" x="520" y="132" fill="#ff9f45">glucose</text>
+<text class="lbl sm" x="430" y="150" fill="#ff7d7d">O₂ out</text>
+<text class="lbl sm" x="50" y="394" fill="#4fb6ff">H₂O from soil</text>
+<text class="lbl sm" x="780" y="112" fill="#ffc53d">ATP → movement</text>
+<path class="flowline" d="M140,113 Q170,128 190,150"/>
+<path data-flow="sun" data-col="#ffd166" data-n="4" data-r="6" d="M142,112 Q172,128 194,148"/>
+<path data-flow="co2" data-col="#c3ccd6" data-n="3" d="M684,192 Q470,38 262,128"/>
+<path data-flow="water" data-col="#4fb6ff" data-n="3" d="M62,382 Q140,376 194,344"/>
+<path data-flow="glu" data-col="#ff9f45" data-n="3" d="M252,206 Q470,190 662,244"/>
+<path data-flow="o2" data-col="#ff7d7d" data-n="3" d="M254,170 Q480,120 694,168"/>
+<path data-flow="energy" data-col="#ffc53d" data-n="2" data-r="5" d="M742,246 Q778,186 800,120"/>
+`;
+const PSTEPS=[
+  {t:'Sunlight powers the tree',flows:['sun'],mols:[],
+   eq:`${eqs('☀ light energy')} → captured by chlorophyll`,
+   body:'The sun is the energy source for almost every ecosystem. Chlorophyll in the leaves absorbs mostly red and blue light. A photon has energy but no mass, so the energy is what moves on, not a molecule.'},
+  {t:'Photosynthesis builds glucose',flows:['co2','water','glu','o2'],mols:['CO2','H2O','GLU','O2'],
+   eq:`${eqc('6 CO₂','var(--co2)')} + ${eqc('6 H₂O','var(--water)')} + ${eqs('light')} → ${eqc('C₆H₁₂O₆','var(--glu)')} + ${eqc('6 O₂','var(--o2)')}`,
+   body:'Inside the chloroplasts, light energy drives the reaction. CO₂ and water go in. Glucose, which stores the energy in its chemical bonds, and O₂ come out. The O₂ is a leftover from splitting water.'},
+  {t:'The giraffe eats the leaves',flows:['glu'],mols:['GLU'],
+   eq:`${eqc('C₆H₁₂O₆','var(--glu)')} carries energy up the food chain`,
+   body:'Glucose moves into the giraffe when it eats leaves. Only about 10% of the energy in one level passes to the next. The rest is lost as heat, which is why energy must keep coming from the sun.'},
+  {t:'The giraffe breathes in O₂',flows:['o2'],mols:['O2'],
+   eq:`${eqc('O₂','var(--o2)')} enters through the lungs`,
+   body:'Oxygen made by the tree diffuses into the air. The giraffe inhales it and the blood carries it to every cell. Oxygen is the final electron acceptor for respiration.'},
+  {t:'Cellular respiration releases energy',flows:['co2','energy'],mols:['GLU','O2','CO2','H2O'],
+   eq:`${eqc('C₆H₁₂O₆','var(--glu)')} + ${eqc('6 O₂','var(--o2)')} → ${eqc('6 CO₂','var(--co2)')} + ${eqc('6 H₂O','var(--water)')} + ${eqs('ATP ≈ 30–32')}`,
+   body:'Mitochondria in the giraffe\'s cells break glucose down, releasing energy. Much of it is captured as ATP to power movement. The rest escapes as heat, which keeps the giraffe warm. CO₂ and H₂O are exhaled or released as waste.'},
+  {t:'The loop closes: matter is recycled',flows:['sun','co2','water'],mols:['CO2','H2O'],
+   eq:`${eqc('CO₂ + H₂O','var(--co2)')} return to the air and soil → the tree uses them again`,
+   body:'The CO₂ returns to the air, and water returns to the soil. Matter cycles endlessly. Energy does not cycle: it came in as sunlight, was stored in glucose, and left as heat. That one-way flow is why the loop needs the sun.'}
+];
+let plant={i:0,seen:new Set(),timer:null,viewer:null};
+function setPlant(i){
+  plant.i=i;plant.seen.add(i);
+  $$('#plantSteps .stepbtn').forEach((b,k)=>{b.classList.toggle('on',k===i);b.classList.toggle('seen',plant.seen.has(k));});
+  const s=PSTEPS[i];
+  $('#stepPill').textContent=`Step ${i+1} of 6`;
+  $('#plantDetail').innerHTML=`<span class="kicker">Step ${i+1} of 6</span><h3 style="margin-top:8px">${s.t}</h3><div class="eq">${s.eq}</div><p class="body">${s.body}</p>`;
+  setFlows('plantScene',s.flows);
+  $$('#plantScene .hot').forEach(h=>h.classList.toggle('sel',+h.dataset.step===i+1));
+  const host=$('#plantMol');
+  if(s.mols.length){
+    host.classList.remove('hide');
+    molChips('plantChips',s.mols,plant.viewer,s.mols[0]);
+    $('#plantNote').textContent='Simplified space-filling models: each sphere is an atom sized by its radius. Drag a model to rotate it.';
+  }else{
+    host.classList.add('hide');$('#plantChips').innerHTML='';
+    $('#plantNote').textContent='Light has energy but no mass, so there is no molecule to model. Look at the yellow dots leaving the sun.';
+  }
+  if(plant.seen.size===6)earn('plant');
+}
+function buildPlant(){
+  initScene('plantScene',PLANT_SCENE);
+  $('#plantSteps').innerHTML=PSTEPS.map((s,i)=>`<button class="stepbtn" data-i="${i}"><span class="n">${i+1}</span>${s.t}</button>`).join('');
+  $$('#plantSteps .stepbtn').forEach(b=>b.addEventListener('click',()=>{stopPlay();setPlant(+b.dataset.i);}));
+  $$('#plantScene .hot').forEach(h=>h.addEventListener('click',()=>{stopPlay();setPlant(+h.dataset.step-1);}));
+  plant.viewer=new Viewer($('#plantMol'),MOLS.CO2.mk(),'CO₂');
+  setPlant(0);
+}
+function stopPlay(){if(plant.timer){clearInterval(plant.timer);plant.timer=null;$('#playBtn').textContent='▶ Play the loop';}}
+$('#playBtn').addEventListener('click',()=>{
+  if(plant.timer){stopPlay();return;}
+  $('#playBtn').textContent='❚❚ Pause';
+  plant.timer=setInterval(()=>setPlant((plant.i+1)%6),3200);
+});
+
+/* ============================================================ TAB 2 · Inside a cell */
+const CELL_SCENE=`
+<defs>
+  <marker id="ah-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffd166"/></marker>
+  <marker id="ah-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c4d8cc"/></marker>
+  <linearGradient id="cellG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2c33"/><stop offset="1" stop-color="#0a1d22"/></linearGradient>
+</defs>
+<rect width="960" height="360" fill="#06120f"/>
+<ellipse cx="480" cy="190" rx="455" ry="175" fill="url(#cellG)" stroke="#4fb6ff" stroke-width="4"/>
+<ellipse cx="480" cy="190" rx="441" ry="161" fill="none" stroke="rgba(79,182,255,.25)" stroke-width="2"/>
+<text class="lbl sm" x="520" y="34" fill="#8fd6ff">cell membrane</text>
+<circle cx="800" cy="120" r="30" fill="#b693ff" opacity=".28"/>
+<text class="lbl sm" x="800" y="124" text-anchor="middle" fill="#d9c8ff">nucleus</text>
+<rect x="20" y="20" width="200" height="56" rx="14" fill="#1a1410" stroke="#ff9f45" stroke-width="2"/>
+<text class="lbl" x="120" y="45" text-anchor="middle" fill="#ffd9b0" font-size="13">Food outside the cell</text>
+<text x="120" y="66" text-anchor="middle" font-size="18">🍬 🥩</text>
+<path data-flow="intake" data-col="#ff9f45" data-n="3" d="M150,78 Q260,112 380,170" fill="none" stroke="rgba(255,159,69,.25)" stroke-width="3"/>
+<g class="hot" data-node="pool"><rect x="380" y="158" width="200" height="64" rx="16" fill="#132b3b" stroke="#4fb6ff" stroke-width="2"/>
+<text class="lbl big" x="480" y="186" text-anchor="middle" font-size="16">Monomer pool</text>
+<text class="lbl sm" x="480" y="208" text-anchor="middle">glucose · amino acids</text></g>
+<g class="hot" data-node="cata"><rect x="130" y="158" width="190" height="64" rx="16" fill="#2a1a10" stroke="#ff9f45" stroke-width="2"/>
+<text class="lbl big" x="225" y="186" text-anchor="middle" font-size="16">Catabolism</text>
+<text class="lbl sm" x="225" y="208" text-anchor="middle">break down</text></g>
+<g class="hot" data-node="ana"><rect x="640" y="158" width="190" height="64" rx="16" fill="#1d1630" stroke="#b693ff" stroke-width="2"/>
+<text class="lbl big" x="735" y="186" text-anchor="middle" font-size="16">Anabolism</text>
+<text class="lbl sm" x="735" y="208" text-anchor="middle">build up</text></g>
+<g class="hot" data-node="poly"><rect x="640" y="262" width="190" height="54" rx="14" fill="#1d1630" stroke="#b693ff" stroke-width="1.5"/>
+<text class="lbl" x="735" y="286" text-anchor="middle" font-size="14">Proteins · glycogen</text>
+<text class="lbl sm" x="735" y="304" text-anchor="middle">polymers</text></g>
+<g class="hot" data-node="atp"><rect x="380" y="262" width="200" height="54" rx="14" fill="#2b2208" stroke="#ffc53d" stroke-width="2"/>
+<text class="lbl big" x="480" y="286" text-anchor="middle" font-size="16">ATP</text>
+<text class="lbl sm" x="480" y="304" text-anchor="middle">energy currency</text></g>
+<line x1="378" y1="190" x2="322" y2="190" stroke="#c4d8cc" stroke-width="3" marker-end="url(#ah-g)"/>
+<line x1="582" y1="190" x2="638" y2="190" stroke="#c4d8cc" stroke-width="3" marker-end="url(#ah-g)"/>
+<line x1="735" y1="224" x2="735" y2="258" stroke="#c4d8cc" stroke-width="3" marker-end="url(#ah-g)"/>
+<path d="M225,224 Q230,289 378,289" fill="none" stroke="#ffc53d" stroke-width="2.5" stroke-dasharray="6 6" marker-end="url(#ah-y)"/>
+<path d="M582,289 Q690,289 700,224" fill="none" stroke="#ffc53d" stroke-width="2.5" stroke-dasharray="6 6" marker-end="url(#ah-y)"/>
+<path data-flow="burn" data-col="#ffc53d" data-n="3" d="M225,224 Q230,289 378,289" fill="none" stroke="none"/>
+<path data-flow="build" data-col="#ffc53d" data-n="3" d="M582,289 Q690,289 700,224" fill="none" stroke="none"/>
+<text class="lbl sm" x="180" y="250" fill="#ffc53d">+ energy</text>
+<text class="lbl sm" x="640" y="250" fill="#ffc53d">− energy</text>
+`;
+const cell={glu:2,aa:2,atp:6,prot:0,glyc:0};
+function renderCell(bumpIds){
+  $('#sGlu').textContent=cell.glu;$('#sAA').textContent=cell.aa;$('#sProt').textContent=cell.prot+' / 3';$('#sGlyc').textContent=cell.glyc+' / 2';
+  $('#sATP').textContent=cell.atp;$('#atpBar').style.width=(cell.atp/20*100)+'%';
+  $('#cellGoal').textContent=`Goal: ${Math.min(cell.prot,3)+Math.min(cell.glyc,2)} / 5`;
+  (bumpIds||[]).forEach(id=>bump($('#'+id)));
+  if(cell.prot>=3&&cell.glyc>=2){say('cellMsg','🎉 You built 3 proteins and 2 glycogen. The cell is thriving!','good');earn('cell');}
+}
+function cellLog(html){logLine('cellLog',html);}
+function cellAct(fn){
+  const r=fn();
+  if(r.msg)say('cellMsg',r.msg,r.ok?'good':'bad');
+  renderCell(r.bumps);
+}
+function cellNeed(ok,fail){return ok?null:fail;}
+const CELL_ACTS={
+  eatGlu:()=>{cell.glu+=1;cellLog('Ate glucose: <span style="color:var(--glu)">+1 glucose</span> in the pool.');flashFlows('cellScene',['intake'],900);return{ok:true,bumps:['sGlu'],msg:'Glucose added to the monomer pool.'};},
+  eatAA:()=>{cell.aa+=2;cellLog('Ate protein: <span style="color:#ff8fc7">+2 amino acids</span> from digestion.');flashFlows('cellScene',['intake'],900);return{ok:true,bumps:['sAA'],msg:'Digested protein gives amino acids.'};},
+  burnGlu:()=>{
+    if(cell.glu<1)return{ok:false,msg:'No glucose in the pool. Eat some first.'};
+    cell.glu--;cell.atp=Math.min(20,cell.atp+4);
+    cellLog('Catabolism: glucose → CO₂ + H₂O, <span style="color:var(--atp)">+4 ATP</span>');
+    flashFlows('cellScene',['burn'],1100);
+    return{ok:true,bumps:['sGlu','sATP'],msg:'Glucose broken down. Energy released and stored as ATP.'};
+  },
+  burnAA:()=>{
+    if(cell.aa<1)return{ok:false,msg:'No amino acids left. Eat protein first.'};
+    cell.aa--;cell.atp=Math.min(20,cell.atp+2);
+    cellLog('Catabolism: amino acid → smaller molecules, <span style="color:var(--atp)">+2 ATP</span>');
+    flashFlows('cellScene',['burn'],1100);
+    return{ok:true,bumps:['sAA','sATP'],msg:'Amino acid broken down. Energy captured in ATP.'};
+  },
+  prot:()=>{
+    if(cell.aa<2)return{ok:false,msg:'A protein needs 2 amino acids. Eat protein or break down less.'};
+    if(cell.atp<3)return{ok:false,msg:'Not enough ATP! Anabolism needs energy. Burn glucose or amino acids first.'};
+    cell.aa-=2;cell.atp-=3;cell.prot++;
+    cellLog('Anabolism: amino acids → protein, <span style="color:#b693ff">−3 ATP</span>');
+    flashFlows('cellScene',['build'],1100);
+    return{ok:true,bumps:['sAA','sATP','sProt'],msg:'Protein built! Peptide bonds were formed using ATP.'};
+  },
+  glyc:()=>{
+    if(cell.glu<2)return{ok:false,msg:'Glycogen needs 2 glucose. Eat or burn less.'};
+    if(cell.atp<2)return{ok:false,msg:'Not enough ATP! Burn something first.'};
+    cell.glu-=2;cell.atp-=2;cell.glyc++;
+    cellLog('Anabolism: glucose → glycogen, <span style="color:#b693ff">−2 ATP</span>');
+    flashFlows('cellScene',['build'],1100);
+    return{ok:true,bumps:['sGlu','sATP','sGlyc'],msg:'Glycogen stored for later energy.'};
+  }
+};
+function buildCell(){
+  initScene('cellScene',CELL_SCENE);
+  $('#bEatGlu').onclick=()=>cellAct(CELL_ACTS.eatGlu);
+  $('#bEatAA').onclick=()=>cellAct(CELL_ACTS.eatAA);
+  $('#bBurnGlu').onclick=()=>cellAct(CELL_ACTS.burnGlu);
+  $('#bBurnAA').onclick=()=>cellAct(CELL_ACTS.burnAA);
+  $('#bProt').onclick=()=>cellAct(CELL_ACTS.prot);
+  $('#bGlyc').onclick=()=>cellAct(CELL_ACTS.glyc);
+  cellViewer=new Viewer($('#cellMol'),MOLS.GLU.mk(),'Glucose');
+  molChips('cellChips',['GLU','AA','ATP'],cellViewer,'GLU');
+  renderCell();
+}
+let cellViewer=null;
+
+/* ============================================================ TAB 3 · Free energy */
+const freeState={type:'exo',mag:40,ea:40,cat:false,ballT:0,curve:null,curveLen:1};
+function drawFree(){
+  const F=freeState;
+  const dG=(F.type==='exo'?-1:1)*F.mag;
+  const Gr=70,Gp=Gr+dG;
+  // transition state sits exactly Ea above reactants (physically Ea must exceed a positive ΔG)
+  const ea0=F.ea*(F.cat?0.5:1);
+  const TS=Gr+Math.max(ea0,Math.max(dG,0)+5);
+  const peak=TS;
+  let d='';const N=120;
+  for(let i=0;i<=N;i++){
+    const t=i/N;
+    const G=t<=0.5
+      ? Gr+(TS-Gr)*(1-Math.cos(Math.PI*(t/0.5)))/2
+      : TS+(Gp-TS)*(1-Math.cos(Math.PI*((t-0.5)/0.5)))/2;
+    const x=60+t*540,y=300-G*1.6;
+    d+=(i?'L':'M')+x.toFixed(1)+','+y.toFixed(1);
+  }
+  const curve=$('#eCurve');
+  curve.setAttribute('d',d);
+  curve.setAttribute('stroke',dG<0?'#5fe39a':'#ffb347');
+  F.curve=curve;F.curveLen=curve.getTotalLength();
+  $('#lblR').setAttribute('y',300-Gr*1.6-16);
+  $('#lblP').setAttribute('y',300-Gp*1.6+(dG<0?-16:-16));
+  $('#lblP').setAttribute('x',dG<0?480:470);
+  $('#lblE').setAttribute('x',300);
+  $('#lblE').setAttribute('y',300-peak*1.6-10);
+  const eaReal=Math.round(peak-Gr);
+  $('#fDG').textContent=(dG>0?'+':'−')+Math.abs(dG)+' kJ/mol';
+  $('#fDG').style.color=dG<0?'var(--leaf)':'var(--warn)';
+  $('#fEa').textContent=eaReal+' kJ/mol';
+  $('#fSpon').textContent=dG<0?'Yes':'No';
+  $('#fSpon').style.color=dG<0?'var(--leaf)':'var(--warn)';
+  $('#fNote').textContent=(dG>0&&eaReal>ea0+0.01)
+    ? 'For an endergonic reaction the barrier must be higher than ΔG, so the peak was raised automatically. Eₐ shown is the real barrier.'
+    : 'The peak of the curve is the transition state. Eₐ is the climb from reactants to that peak.';
+  $('#magV').textContent=F.mag;$('#eaV').textContent=F.ea;$('#catState').textContent=F.cat?'on':'off';
+  $('#catBtn').classList.toggle('good',F.cat);
+  $('#typeExo').classList.toggle('on',F.type==='exo');$('#typeEndo').classList.toggle('on',F.type==='endo');
+}
+function buildFree(){
+  $('#typeExo').onclick=()=>{freeState.type='exo';drawFree();};
+  $('#typeEndo').onclick=()=>{freeState.type='endo';drawFree();};
+  $('#magS').oninput=e=>{freeState.mag=+e.target.value;drawFree();};
+  $('#eaS').oninput=e=>{freeState.ea=+e.target.value;drawFree();};
+  $('#catBtn').onclick=()=>{freeState.cat=!freeState.cat;drawFree();};
+  drawFree();
+  buildQuickCheck();
+  $('#coupleBtn').onclick=()=>{
+    coupleOn=!coupleOn;
+    $('#coupleBtn').textContent='Coupling: '+(coupleOn?'on':'off');
+    $('#coupleBtn').classList.toggle('on',coupleOn);
+    drawCouple();
+  };
+  $('#runCouple').onclick=runCouple;
+  drawCouple();
+}
+let coupleOn=false,glnMade=0,coupling=false;
+function drawCouple(){
+  const A=14.2,B=-30.5;
+  const net=coupleOn?A+B:A;
+  $('#barA').style.width=(Math.abs(A)/40*100)+'%';
+  $('#barB').style.width=(Math.abs(B)/40*100)+'%';
+  $('#barB').style.background=coupleOn?'var(--leaf)':'rgba(255,255,255,.12)';
+  $('#barNet').style.width=(Math.abs(net)/40*100)+'%';
+  $('#barNet').style.background=net<0?'var(--leaf)':'var(--warn)';
+  $('#netLabel').innerHTML=coupleOn?`Net (coupled): ${net.toFixed(1)} kJ/mol → <b style="color:var(--leaf)">spontaneous</b>`:`Net (uncoupled): +${net.toFixed(1)} kJ/mol → <b style="color:var(--warn)">not spontaneous</b>`;
+  $('#glnCount').textContent=glnMade;
+}
+function runCouple(){
+  if(coupling)return;
+  if(!coupleOn){
+    say('coupleMsg','Nothing happens. ΔG = +14.2 kJ/mol, so this reaction cannot run on its own. Turn coupling on to link it to ATP hydrolysis.','bad');
+    const b=$('#runCouple');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+    return;
+  }
+  coupling=true;
+  say('coupleMsg','ATP → ADP + Pi releases −30.5 kJ/mol…');
+  setTimeout(()=>say('coupleMsg','That energy drives glutamate + NH₃ → glutamine (+14.2 kJ/mol). Net: −16.3 kJ/mol.'),900);
+  setTimeout(()=>{glnMade++;drawCouple();bump($('#glnCount'));say('coupleMsg','✅ Glutamine made! The coupled reaction is spontaneous (net ΔG = −16.3 kJ/mol).','good');coupling=false;},1900);
+}
+const QC=[
+  {q:'Cellular respiration: glucose + O₂ → CO₂ + H₂O (ΔG ≈ −2,870 kJ/mol)',a:'exo',why:'Breaking glucose releases free energy. The products are more stable.'},
+  {q:'Photosynthesis: CO₂ + H₂O → glucose + O₂ (ΔG ≈ +2,870 kJ/mol)',a:'endo',why:'Building glucose needs an energy input: light.'},
+  {q:'ATP hydrolysis: ATP → ADP + Pi (ΔG ≈ −30.5 kJ/mol)',a:'exo',why:'The phosphate bond holds energy that is released when broken.'},
+  {q:'Joining amino acids into a protein (ΔG > 0 on its own)',a:'endo',why:'Building bigger molecules costs energy, so cells couple it to ATP.'}
+];
+let qcDone=new Set();
+function buildQuickCheck(){
+  $('#qcheck').innerHTML=QC.map((x,i)=>`<div class="qrow" data-i="${i}"><p>${x.q}</p><div class="row"><button class="btn sm" data-a="exo">Exergonic</button><button class="btn sm" data-a="endo">Endergonic</button></div></div>`).join('');
+  $$('#qcheck .qrow').forEach(row=>{
+    const i=+row.dataset.i;
+    $$('button',row).forEach(b=>b.addEventListener('click',()=>{
+      if(qcDone.has(i))return;
+      if(b.dataset.a===QC[i].a){
+        qcDone.add(i);row.style.borderColor='var(--good)';
+        $$('button',row).forEach(x=>x.disabled=true);
+        b.classList.add('good');
+        say('qcMsg',`✓ ${QC[i].why}`,'good');
+        if(qcDone.size===QC.length){say('qcMsg','🎉 All four correct! You can sort reactions by the sign of ΔG.','good');earn('free');}
+      }else{
+        b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+        say('qcMsg','Not quite. Check the sign of ΔG: negative means releases energy (exergonic).','bad');
+      }
+    }));
+  });
+}
+
+/* ============================================================ TAB 4 · ATP & ADP */
+const ATP_SCENE=`
+<defs>
+  <radialGradient id="atpG" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffe59a"/><stop offset=".55" stop-color="#ffc53d"/><stop offset="1" stop-color="#b8790a"/></radialGradient>
+  <radialGradient id="adpG" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#e0cfff"/><stop offset=".55" stop-color="#b693ff"/><stop offset="1" stop-color="#6c4cb0"/></radialGradient>
+  <marker id="ah-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffc53d"/></marker>
+  <marker id="ah-l" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b693ff"/></marker>
+</defs>
+<rect width="960" height="330" fill="#08140f"/>
+<circle cx="200" cy="165" r="88" fill="url(#atpG)" stroke="#ffe08a" stroke-width="2"/>
+<text x="200" y="168" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="40" fill="#2a1800">ATP</text>
+<text x="200" y="196" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#2a1800">3 phosphates</text>
+<circle cx="760" cy="165" r="88" fill="url(#adpG)" stroke="#d9c8ff" stroke-width="2"/>
+<text x="760" y="160" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="34" fill="#1d1038">ADP + Pi</text>
+<text x="760" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#1d1038">2 + 1 phosphates</text>
+<path d="M292,118 Q480,8 668,118" fill="none" stroke="#ffc53d" stroke-width="4" marker-end="url(#ah-a)"/>
+<path d="M668,212 Q480,322 292,212" fill="none" stroke="#b693ff" stroke-width="4" marker-end="url(#ah-l)"/>
+<path data-flow="hyd" data-col="#ffc53d" data-n="4" data-r="6" d="M292,118 Q480,8 668,118" fill="none" stroke="none"/>
+<path data-flow="phos" data-col="#b693ff" data-n="4" data-r="6" d="M668,212 Q480,322 292,212" fill="none" stroke="none"/>
+<text class="lbl" x="480" y="54" text-anchor="middle" fill="#ffd98a">Hydrolysis: ATP → ADP + Pi + energy for work</text>
+<text class="lbl" x="480" y="290" text-anchor="middle" fill="#d9c8ff">Phosphorylation: energy from respiration / light / fermentation stores it</text>
+<text class="lbl sm" x="480" y="162" text-anchor="middle" fill="#8fa99b">~30.5 kJ/mol released</text>
+`;
+const ATPSTATE={v:5,max:10,done:0};
+const WORK={
+  muscle:{cost:1,label:'Muscle contraction',note:'Myosin heads grab and pull actin filaments. Each pull uses one ATP.'},
+  pump:{cost:1,label:'Ion pumping',note:'The Na⁺/K⁺ pump moves ions against their gradients, using ATP.'},
+  nerve:{cost:1,label:'Nerve impulse',note:'Resetting ion gradients after a signal uses ATP.'},
+  build:{cost:2,label:'Protein building',note:'Anabolism forms peptide bonds. This is an endergonic reaction coupled to ATP.'}
+};
+const RECH={
+  resp:{gain:3,label:'Cellular respiration',note:'Energy from glucose oxidation re-adds the phosphate to ADP.'},
+  photo:{gain:2,label:'Light reactions',note:'Light energy drives ATP synthase in the thylakoid membrane.'},
+  ferm:{gain:1,label:'Fermentation',note:'Without O₂, glycolysis alone yields only 2 ATP per glucose.'}
+};
+function renderATP(){
+  const v=ATPSTATE.v;
+  $('#battery').innerHTML=Array.from({length:ATPSTATE.max},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('');
+  $('#aATP').textContent=v;$('#aADP').textContent=ATPSTATE.max-v;
+  $('#atpGoal').textContent=`Jobs done: ${Math.min(ATPSTATE.done,6)} / 6`;
+  $$('[data-work]').forEach(b=>b.disabled=v<WORK[b.dataset.work].cost);
+  if(ATPSTATE.done>=6){say('atpMsg','🎉 Six jobs done! You kept the cell powered.','good');earn('atp');}
+}
+function atpLog(html){logLine('atpLog',html);}
+function atpFlash(){flashFlows('atpScene',['hyd','phos'],1100);}
+function buildATP(){
+  initScene('atpScene',ATP_SCENE);
+  atpViewer=new Viewer($('#atpMol'),MOLS.ATP.mk(),'ATP');
+  molChips('atpChips',['ATP','ADP','PI'],atpViewer,'ATP');
+  $$('[data-work]').forEach(b=>b.addEventListener('click',()=>{
+    const w=WORK[b.dataset.work];
+    if(ATPSTATE.v<w.cost){say('atpMsg','Not enough ATP. Recharge first!','bad');return;}
+    ATPSTATE.v-=w.cost;ATPSTATE.done++;
+    atpLog(`${w.label}: <span style="color:var(--atp)">−${w.cost} ATP</span>. ${w.note}`);
+    atpFlash();
+    say('atpMsg',`Job done: ${w.label}.`,'good');
+    renderATP();bump($('#aATP'));
+  }));
+  $$('[data-recharge]').forEach(b=>b.addEventListener('click',()=>{
+    const r=RECH[b.dataset.recharge];
+    const gained=Math.min(r.gain,ATPSTATE.max-ATPSTATE.v);
+    if(gained<=0){say('atpMsg','The battery is full already.','bad');return;}
+    ATPSTATE.v+=gained;
+    atpLog(`${r.label}: <span style="color:var(--leaf)">+${gained} ATP</span>. ${r.note}`);
+    atpFlash();
+    say('atpMsg',`Recharged +${gained} ATP from ${r.label.toLowerCase()}.`,'good');
+    renderATP();bump($('#aATP'));
+  }));
+  $('#atpReset').onclick=()=>{ATPSTATE.v=5;ATPSTATE.done=0;$('#atpLog').innerHTML='<div>Battery reset to 5 ATP.</div>';say('atpMsg','');renderATP();};
+  renderATP();
+}
+let atpViewer=null;
+
+/* ============================================================ TAB 5 · NADP+ / NADPH */
+const NADP_SCENE=`
+<defs>
+  <linearGradient id="thyG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f5a3a"/><stop offset=".5" stop-color="#2f7d4f"/><stop offset="1" stop-color="#1f5a3a"/></linearGradient>
+  <radialGradient id="psG" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#c8ffdf"/><stop offset="1" stop-color="#2fbf71"/></radialGradient>
+  <marker id="ah-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6ef0ff"/></marker>
+</defs>
+<rect width="960" height="330" fill="#06120f"/>
+<text class="lbl sm" x="20" y="22" fill="#8fa99b">Lumen (inside thylakoid)</text>
+<rect x="0" y="100" width="960" height="46" fill="url(#thyG)"/>
+<text class="lbl sm" x="20" y="93" fill="#8fa99b">thylakoid membrane</text>
+<text class="lbl sm" x="20" y="308" fill="#8fa99b">Stroma (where the Calvin cycle runs)</text>
+<path data-flow="e" data-col="#6ef0ff" data-n="0" d="M200,102 C300,14 470,14 560,102 C640,14 760,14 820,102" fill="none" stroke="rgba(110,240,255,.35)" stroke-width="3" stroke-dasharray="6 8" marker-end="url(#ah-c)"/>
+<path id="eflow" d="M200,102 C300,14 470,14 560,102 C640,14 760,14 820,102" fill="none" stroke="none"/>
+<circle cx="200" cy="123" r="28" fill="url(#psG)"/><text class="lbl" x="200" y="128" text-anchor="middle" fill="#04210f" font-weight="700">PSII</text>
+<circle cx="560" cy="123" r="28" fill="url(#psG)"/><text class="lbl" x="560" y="128" text-anchor="middle" fill="#04210f" font-weight="700">PSI</text>
+<circle cx="820" cy="123" r="42" fill="#ffd166"/><text class="lbl" x="820" y="119" text-anchor="middle" fill="#2a1800" font-weight="700" font-size="13">NADP⁺</text><text class="lbl" x="820" y="136" text-anchor="middle" fill="#2a1800" font-weight="700" font-size="11">reductase</text>
+<text class="lbl sm" x="200" y="76" text-anchor="middle" fill="#c8ffdf">light ↓</text>
+<text class="lbl sm" x="560" y="76" text-anchor="middle" fill="#c8ffdf">light ↓</text>
+<text style="font-size:34px;cursor:pointer" x="36" y="62" id="sunIcon">☀️</text>
+<rect x="590" y="236" width="150" height="48" rx="14" fill="#132b3b" stroke="#6ef0ff" stroke-width="2"/>
+<text class="lbl big" x="665" y="266" text-anchor="middle" font-size="16">NADP⁺</text>
+<rect x="770" y="236" width="170" height="48" rx="14" fill="#1a3a3f" stroke="#ffd84d" stroke-width="2"/>
+<text class="lbl big" x="855" y="266" text-anchor="middle" font-size="16">NADPH</text>
+<line x1="665" y1="232" x2="800" y2="152" stroke="#6ef0ff" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#ah-c)"/>
+<line x1="820" y1="156" x2="855" y2="232" stroke="#ffd84d" stroke-width="2" stroke-dasharray="5 5"/>
+<text class="lbl sm" x="720" y="200" fill="#8fa99b">2 e⁻ + H⁺</text>
+<text class="lbl sm" x="790" y="260" fill="#8fa99b"></text>
+`;
+const NS_STATE={ph:0,pl:6,h:0,e:0,fixed:0,auto:false,autoT:null};
+function renderNADP(){
+  $('#nPh').textContent=NS_STATE.ph;$('#nP').textContent=NS_STATE.pl;$('#nH').textContent=NS_STATE.h;$('#nF').textContent=NS_STATE.fixed+' / 2';
+  $('#nadpNote').textContent=`Electrons waiting at reductase: ${NS_STATE.e}. Each NADPH needs 2 electrons + 1 H⁺.`;
+}
+function nadpLog(html){logLine('nLog',html);}
+function nadpTryReduce(){
+  while(NS_STATE.e>=2&&NS_STATE.pl>0){
+    NS_STATE.e-=2;NS_STATE.pl--;NS_STATE.h++;
+    nadpLog('<span style="color:var(--nadp)">2 e⁻ + H⁺</span> → NADPH. NADP⁺ becomes NADPH.');
+    bump($('#nH'));
+  }
+  if(NS_STATE.pl===0&&NS_STATE.e>=2)say('nMsg','NADP⁺ is used up. Use NADPH in the Calvin cycle to recycle it.','bad');
+  renderNADP();
+}
+function photon(){
+  NS_STATE.ph++;
+  bump($('#nPh'));
+  shoot('nadpScene','eflow','#6ef0ff',1500,()=>{
+    NS_STATE.e++;
+    nadpLog('An electron reaches NADP⁺ reductase.');
+    nadpTryReduce();
+    if(NS_STATE.h>=1&&!NS_STATE.hint){NS_STATE.hint=1;say('nMsg','Each electron that arrives at reductase helps make NADPH.','good');}
+  });
+  flashFlows('nadpScene',['e'],1500);
+  renderNADP();
+}
+function buildNADP(){
+  initScene('nadpScene',NADP_SCENE);
+  $('#photonBtn').onclick=photon;
+  $('#sunIcon').addEventListener('click',photon);
+  $('#autoBtn').onclick=()=>{
+    NS_STATE.auto=!NS_STATE.auto;
+    $('#autoBtn').textContent='Auto-shine: '+(NS_STATE.auto?'on':'off');
+    $('#autoBtn').classList.toggle('on',NS_STATE.auto);
+    if(NS_STATE.auto){NS_STATE.autoT=setInterval(photon,900);}
+    else{clearInterval(NS_STATE.autoT);}
+  };
+  $('#calvinBtn').onclick=()=>{
+    if(NS_STATE.h<2){say('nMsg','The Calvin cycle needs 2 NADPH per CO₂. Shine more light first.','bad');return;}
+    NS_STATE.h-=2;NS_STATE.pl+=2;NS_STATE.fixed++;
+    nadpLog('Calvin cycle: <span style="color:var(--leaf)">1 CO₂ fixed</span>, 2 NADPH → 2 NADP⁺ returned to the pool.');
+    say('nMsg',`Fixed CO₂ ${NS_STATE.fixed}/2. NADP⁺ goes back to be reused.`,'good');
+    renderNADP();
+    if(NS_STATE.fixed>=2){say('nMsg','🎉 Two CO₂ fixed! Light made NADPH, and the Calvin cycle used it.','good');earn('nadp');}
+  };
+  nadpViewer=new Viewer($('#nadpMol'),MOLS.NADP.mk(),'NADP⁺');
+  molChips('nadpChips',['NADP','NADPH'],nadpViewer,'NADP');
+  renderNADP();
+}
+let nadpViewer=null;
+
+/* ============================================================ TAB 6 · Quiz */
+const Q=[
+  {q:'Which gas is released as a byproduct of photosynthesis?',o:['Carbon dioxide','Oxygen','Nitrogen','Glucose'],a:1,e:'Photosynthesis splits water, releasing O₂. Glucose is the product the plant keeps, and CO₂ is an input.'},
+  {q:'Where does most of a giraffe cell\'s ATP come from during cellular respiration?',o:['The nucleus','The mitochondria','The ribosomes','The cell membrane'],a:1,e:'The Krebs cycle and electron transport chain in mitochondria capture most of the energy from glucose as ATP.'},
+  {q:'How does energy move through the tree–giraffe cycle?',o:['It cycles endlessly, like carbon','It flows one way and is lost as heat, while matter cycles','It is recycled completely','It is stored permanently in the giraffe'],a:1,e:'Matter cycles. Energy enters as sunlight, is captured in bonds, and leaves as heat.'},
+  {q:'A reaction has ΔG = −40 kJ/mol. Which statement is correct?',o:['It is endergonic and needs energy input','It is exergonic and spontaneous','It is at equilibrium','It cannot happen without a catalyst'],a:1,e:'Negative ΔG means exergonic: free energy is released and the reaction is spontaneous. A catalyst only changes how fast it happens.'},
+  {q:'How does a cell drive an endergonic reaction?',o:['Adding heat only','Coupling it to an exergonic reaction such as ATP hydrolysis','Removing the products','Increasing the activation energy'],a:1,e:'Coupling passes energy from an exergonic reaction (ATP → ADP + Pi) to the endergonic one, making the net ΔG negative.'},
+  {q:'Why does an enzyme speed up a reaction?',o:['It makes ΔG more negative','It lowers the activation energy','It adds energy to the reactants','It changes the products formed'],a:1,e:'Enzymes lower the activation energy barrier. They do not change ΔG or the products.'},
+  {q:'Why is hydrolysis of ATP exergonic?',o:['It stores extra energy in the phosphate bonds','The products (ADP + Pi) are more stable, and the negatively charged phosphates repel each other','It requires light','It gains electrons'],a:1,e:'The phosphates repel each other, and the products are more stable (resonance and hydration), so energy is released.'},
+  {q:'NADP⁺ becomes NADPH by gaining:',o:['One oxygen atom','Two electrons and one H⁺ (a hydride equivalent)','Two phosphate groups','One molecule of CO₂'],a:1,e:'NADP⁺ is reduced when it accepts 2 electrons and 1 H⁺. NADPH then carries those electrons to the Calvin cycle.'},
+  {q:'Which pairing is correct?',o:['Catabolism builds molecules and uses energy','Anabolism builds molecules and uses energy','Catabolism builds molecules and releases energy','Anabolism breaks molecules and releases energy'],a:1,e:'Anabolism builds (uses energy). Catabolism breaks down (releases energy). Together they keep the cell running.'},
+  {q:'Why do cells use glucose and fat for long-term storage instead of ATP?',o:['ATP cannot hold any energy','ATP is a short-term energy carrier that is rapidly recycled, so it is not stored in large amounts','ATP only exists in plants','ATP contains no phosphate bonds'],a:1,e:'ATP is recharged constantly. It carries energy for immediate work, while glucose and fat hold far more energy for later.'}
+];
+let qi=0,qScore=0,qAns=false;
+function renderQuiz(){
+  const box=$('#quizBox');
+  $('#qBar').style.width=(qi/Q.length*100)+'%';
+  $('#qScore').textContent='Score '+qScore;
+  if(qi>=Q.length){
+    const msg=qScore>=9?'Outstanding. You can explain how energy and matter move through living things.':qScore>=7?'Strong work. Review the questions you missed, then retry for a perfect score.':'Keep going. Revisit tabs 2 through 5, then try again.';
+    box.innerHTML=`<div style="text-align:center;padding:10px 0 4px"><span class="kicker" style="justify-content:center">Final score</span><div class="score" style="margin:12px 0 6px">${qScore}/${Q.length}</div><p class="body" style="max-width:520px;margin:0 auto">${msg}</p><div class="row" style="justify-content:center;margin-top:18px"><button class="btn primary" id="qRetry">↺ Try again</button></div></div>`;
+    $('#qRetry').onclick=()=>{qi=0;qScore=0;qAns=false;renderQuiz();};
+    $('#qBar').style.width='100%';
+    if(qScore>=7){earn('quiz');if(qScore>=9)confetti();}
+    return;
+  }
+  const x=Q[qi];
+  $('#qCount').textContent=`Question ${qi+1} of ${Q.length}`;
+  box.innerHTML=`<div class="qbig">${x.q}</div>
+    <div class="optgrid">${x.o.map((t,i)=>`<button class="opt" data-i="${i}"><span class="l">${'ABCD'[i]}</span>${t}</button>`).join('')}</div>
+    <div class="fb" id="qFb"></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn primary" id="qNext" disabled>${qi===Q.length-1?'See results →':'Next →'}</button></div>`;
+  $$('.opt',box).forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.i)));
+  $('#qNext').onclick=()=>{qi++;qAns=false;renderQuiz();};
+  qAns=false;
+}
+function answer(i){
+  if(qAns)return;
+  qAns=true;
+  const x=Q[qi];const ok=i===x.a;
+  if(ok)qScore++;
+  $$('.opt').forEach((b,k)=>{b.disabled=true;if(k===x.a)b.classList.add('right');else if(k===i)b.classList.add('wrong');});
+  const fb=$('#qFb');
+  fb.className='fb show '+(ok?'good':'bad');
+  fb.innerHTML=`<b>${ok?'✓ Correct!':'✗ Not quite.'}</b> ${x.e}`;
+  $('#qScore').textContent='Score '+qScore;
+  $('#qNext').disabled=false;
+  $('#qBar').style.width=((qi+0.5)/Q.length*100)+'%';
+}
+function confetti(){
+  const cols=['#ffd166','#5fe39a','#4fb6ff','#ff9f45','#b693ff','#6ef0ff'];
+  for(let i=0;i<60;i++){
+    const c=document.createElement('div');c.className='confetti';
+    c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];
+    c.style.animationDelay=(Math.random()*0.6)+'s';c.style.borderRadius=Math.random()>.5?'50%':'2px';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),3400);
+  }
+}
+
+/* ============================================================ boot */
+makeDefs();
+buildPlant();
+buildCell();
+buildFree();
+buildATP();
+buildNADP();
+renderQuiz();
+renderBadges();
+requestAnimationFrame(frame);
+const startTab=(location.hash||'').replace('#','');
+if(TABS.includes(startTab))showTab(startTab,false);
+</script>
+</body>
+</html>

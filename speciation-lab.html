@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branch Point · Allopatric vs. Sympatric Speciation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500;1,9..144,700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#03101d;--panel:rgba(255,255,255,.04);--panel2:rgba(255,255,255,.075);
+  --line:rgba(170,210,255,.12);--line2:rgba(170,210,255,.24);
+  --text:#eaf3fb;--muted:#9bb3c9;--dim:#6b859d;
+  --teal:#2ee6c5;--sky:#5cc8ff;--amber:#ffb547;--coral:#ff6b6b;--violet:#a78bfa;--lime:#b6f36b;--pink:#ff8fb1;--grey:#7d93a8;
+  --r:20px;
+  --serif:'Fraunces',Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,Segoe UI,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 600px at 85% -10%,rgba(46,230,197,.13),transparent 60%),
+    radial-gradient(900px 560px at -10% 15%,rgba(92,200,255,.14),transparent 60%),
+    linear-gradient(180deg,#051a2e 0%,#03101d 55%,#020a14 100%);
+  background-attachment:fixed;color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;min-height:100vh;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+button{font-family:inherit;cursor:pointer}
+h1,h2,h3,h4{font-family:var(--serif);margin:0;line-height:1.15;letter-spacing:-.01em}
+p{margin:0 0 .8em}
+kbd{font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.1);border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--muted)}
+em.g{font-style:italic;background:linear-gradient(90deg,var(--teal),var(--sky),#b6f36b,var(--teal));background-size:300% 100%;animation:shine 7s linear infinite;padding-right:.08em;-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes shine{to{background-position:300% 0}}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);margin-bottom:10px;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px;position:relative;z-index:2}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(6px)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* background: light rays + bubbles (Walking Whale look) */
+.rays{position:fixed;inset:-30%;pointer-events:none;z-index:0;opacity:.55;
+  background:repeating-conic-gradient(from 0deg at 50% -8%,rgba(120,220,255,.06) 0deg 5deg,transparent 5deg 15deg);
+  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 10%,transparent 65%);mask-image:radial-gradient(ellipse at 50% 0%,#000 10%,transparent 65%);
+  animation:sway 26s ease-in-out infinite alternate}
+@keyframes sway{to{transform:rotate(6deg)}}
+.bubbles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bubbles span{position:absolute;bottom:-40px;border-radius:50%;border:1px solid rgba(160,220,255,.25);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.25),rgba(255,255,255,.02));animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) translateX(30px)}}
+
+/* intro */
+#intro{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;
+  background:radial-gradient(900px 500px at 50% 40%,rgba(46,230,197,.16),transparent 70%),#03101d;transition:opacity .8s ease,visibility .8s}
+#intro.gone{opacity:0;visibility:hidden}
+.intro-inner{max-width:720px}
+.intro-tree{width:190px;height:150px;margin:0 auto 10px;display:block}
+.intro-tree path{fill:none;stroke:url(#tg);stroke-width:4;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:draw 2.2s ease forwards}
+.intro-tree path.b2{animation-delay:1.1s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.intro-title{font-family:var(--serif);font-weight:800;font-size:clamp(44px,8vw,84px);line-height:1;margin:10px 0 14px;letter-spacing:-.02em}
+.intro-title span{display:inline-block;opacity:0;transform:translateY(18px);animation:up .8s cubic-bezier(.2,.8,.2,1) forwards}
+.intro-title span:nth-child(2){animation-delay:.25s}
+@keyframes up{to{opacity:1;transform:none}}
+.intro-q{font-size:clamp(17px,2.4vw,21px);color:var(--muted);max-width:560px;margin:0 auto 26px;opacity:0;animation:fadeIn 1s 1s forwards}
+.intro-go{opacity:0;animation:fadeIn 1s 1.5s forwards}
+@keyframes fadeIn{to{opacity:1}}
+.intro-note{margin-top:18px;font-size:12.5px;color:var(--dim);font-family:var(--mono);opacity:0;animation:fadeIn 1s 1.8s forwards}
+
+/* buttons */
+.btn{border:0;border-radius:999px;padding:11px 20px;font-weight:700;font-size:15px;color:#03101d;background:linear-gradient(135deg,var(--teal),var(--sky));box-shadow:0 10px 26px -12px rgba(46,230,197,.8);transition:transform .15s,box-shadow .2s,filter .2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:none}
+.btn.ghost{background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--line2);box-shadow:none}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.btn.amber{background:linear-gradient(135deg,var(--amber),#ff8a5b);box-shadow:0 10px 26px -12px rgba(255,181,71,.8)}
+.btn.sm{padding:8px 14px;font-size:13.5px}
+.btn.on{outline:2px solid var(--teal);outline-offset:2px}
+
+/* header */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0 12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;flex:none;filter:drop-shadow(0 0 12px rgba(46,230,197,.45))}
+.brand b{display:block;font-family:var(--serif);font-size:21px;font-weight:800;letter-spacing:.01em}
+.brand small{color:var(--muted);font-size:13px;letter-spacing:.02em}
+.hud{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.xp{min-width:200px}
+.xp-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px;gap:10px}
+.xp-top b{font-family:var(--mono);color:var(--teal)}
+.xpbar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid var(--line)}
+.xpfill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--sky));box-shadow:0 0 14px var(--teal);transition:width .7s cubic-bezier(.2,.9,.3,1)}
+.badgebtn{background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:9px 14px;font:600 14px var(--sans);transition:.2s}
+.badgebtn:hover{border-color:var(--amber);transform:translateY(-1px)}
+
+/* tabs */
+nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 24px;position:sticky;top:0;z-index:40;padding:10px 0;background:linear-gradient(180deg,rgba(3,16,29,.97),rgba(3,16,29,.85) 80%,transparent);backdrop-filter:blur(8px)}
+.tab{display:flex;gap:12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:12px 14px;font-family:var(--sans);transition:.25s;position:relative;overflow:hidden}
+.tab:hover{background:var(--panel2);transform:translateY(-2px)}
+.tab .num{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;font:700 14px var(--mono);background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line2);transition:.25s}
+.tab .tt{font:700 15px var(--serif);display:block}
+.tab .ts{font-size:12px;color:var(--muted);display:block;line-height:1.3}
+.tab.active{border-color:rgba(46,230,197,.5);background:linear-gradient(135deg,rgba(46,230,197,.15),rgba(92,200,255,.08));box-shadow:0 8px 30px -12px rgba(46,230,197,.6)}
+.tab.active .num{background:linear-gradient(135deg,var(--teal),var(--sky));color:#03101d;border-color:transparent}
+.tab.done .num{background:rgba(46,230,197,.16);color:var(--teal);border-color:rgba(46,230,197,.5)}
+.tab.done .num::after{content:none}
+
+/* panels */
+main{padding:6px 0 40px;position:relative;z-index:2}
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:34px;align-items:center;margin:8px 0 34px}
+.hero h1{font-size:clamp(34px,5vw,54px);margin-bottom:14px;font-weight:800}
+.lead{font-size:18px;color:var(--muted);max-width:620px}
+.dq{border-left:3px solid var(--amber);padding:14px 18px;background:rgba(255,181,71,.07);border-radius:0 14px 14px 0;font-family:var(--serif);font-size:20px;font-style:italic;margin-top:18px}
+.stats{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;min-width:120px}
+.stat b{display:block;font:700 26px var(--serif);color:var(--teal)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.sec{margin:42px 0 18px}
+.sec h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}
+.sec p.sub{color:var(--muted);max-width:760px}
+.callout{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,rgba(92,200,255,.10),rgba(46,230,197,.05));border:1px solid rgba(92,200,255,.3);border-radius:16px;padding:16px 18px;margin:18px 0}
+.callout .ic{font-size:26px;line-height:1}
+.callout b{color:var(--sky)}
+
+/* hero diagram */
+.fork{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
+.fork svg{width:100%;height:auto;display:block}
+.fork .cap{font-family:var(--mono);font-size:11.5px;color:var(--dim);text-align:center;margin-top:6px}
+
+/* concept cards */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.route{border-radius:var(--r);padding:24px;border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden;transition:transform .25s,border-color .25s}
+.route:hover{transform:translateY(-3px)}
+.route.allo{border-color:rgba(92,200,255,.35);background:linear-gradient(160deg,rgba(92,200,255,.12),rgba(255,255,255,.02))}
+.route.sym{border-color:rgba(255,181,71,.35);background:linear-gradient(160deg,rgba(255,181,71,.12),rgba(255,255,255,.02))}
+.route h3{font-size:26px;margin-bottom:6px}
+.route .tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+.route.allo .tag{color:var(--sky)} .route.sym .tag{color:var(--amber)}
+.route ol{padding-left:20px;margin:12px 0 0;color:var(--muted)}
+.route ol li{margin-bottom:6px}
+.route .ex{margin-top:14px;font-size:14px;color:var(--text);opacity:.9}
+.mini{height:110px;margin:12px 0 4px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);position:relative;overflow:hidden}
+.mini i{position:absolute;width:9px;height:9px;border-radius:50%;animation:wander 4s ease-in-out infinite alternate}
+@keyframes wander{from{transform:translate(0,0)}to{transform:translate(var(--dx),var(--dy))}}
+.mini .river{position:absolute;left:50%;top:0;bottom:0;width:14px;margin-left:-7px;background:repeating-linear-gradient(180deg,rgba(92,200,255,.5) 0 10px,rgba(92,200,255,.15) 10px 20px);border-radius:6px}
+
+/* rules */
+.rule{display:flex;gap:14px;align-items:flex-start}
+.rule .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none;background:rgba(46,230,197,.12);border:1px solid rgba(46,230,197,.3)}
+.rule h3{font-size:20px;margin-bottom:4px}
+.rule p{color:var(--muted);font-size:15px;margin:0}
+
+/* flip cards */
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.flip{perspective:900px;height:170px;cursor:pointer;background:none;border:0;padding:0;text-align:left;color:inherit}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.flip-f,.flip-b{position:absolute;inset:0;border-radius:18px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line2)}
+.flip-f{background:linear-gradient(160deg,#0f2740,#0a1c2e)}
+.flip-f b{font-family:var(--serif);font-size:17px;line-height:1.3}
+.flip-f small{font-family:var(--mono);color:var(--dim);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.flip-b{transform:rotateY(180deg);font-size:14.5px;color:var(--text)}
+.flip-b.fact{background:linear-gradient(160deg,rgba(46,230,197,.22),#0a1c2e);border-color:rgba(46,230,197,.5)}
+.flip-b.myth{background:linear-gradient(160deg,rgba(255,107,107,.2),#0a1c2e);border-color:rgba(255,107,107,.5)}
+.flip-b .verdict{font-family:var(--mono);font-size:12px;letter-spacing:.12em;font-weight:700}
+.flip-b.fact .verdict{color:var(--teal)} .flip-b.myth .verdict{color:var(--coral)}
+
+/* match game */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mcol{display:flex;flex-direction:column;gap:8px}
+.mchip{background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:10px 12px;text-align:left;font-size:14.5px;transition:.2s}
+.mchip:hover{border-color:var(--sky)}
+.mchip.sel{border-color:var(--amber);box-shadow:0 0 0 2px rgba(255,181,71,.25)}
+.mchip.ok{border-color:var(--teal);background:rgba(46,230,197,.14);color:var(--teal);pointer-events:none}
+.mchip.bad{animation:shake .4s;border-color:var(--coral)}
+.mchip.term{font-family:var(--serif);font-weight:700;font-size:16px}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+/* case files */
+.cases{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.case{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:10px;transition:border-color .3s,transform .3s}
+.case:hover{transform:translateY(-3px)}
+.case.right{border-color:rgba(46,230,197,.6);background:linear-gradient(160deg,rgba(46,230,197,.12),rgba(255,255,255,.02))}
+.case.wrong{border-color:rgba(255,107,107,.5)}
+.case .emo{font-size:44px;line-height:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+.case h3{font-size:20px}
+.case .where{font-family:var(--mono);font-size:11.5px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.case .clue{font-size:14.5px;color:var(--muted);min-height:44px}
+.case .reveal{font-size:14px;background:rgba(0,0,0,.25);border-radius:12px;padding:12px;border:1px solid var(--line);display:none}
+.case .reveal.on{display:block;animation:fadeUp .45s both}
+.case .routes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.case .routes button{border-radius:12px;padding:10px;font-weight:700;font-size:14px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--text);transition:.2s}
+.case .routes button:hover:not(:disabled){transform:translateY(-1px)}
+.case .routes button:disabled{opacity:.45;cursor:default}
+.case .routes .r-allo{border-color:rgba(92,200,255,.45)}
+.case .routes .r-sym{border-color:rgba(255,181,71,.45)}
+.case .verdict{font-size:13.5px;font-weight:700;min-height:20px}
+.sortbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.sortbar .bar{flex:1;min-width:160px;height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid var(--line)}
+.sortbar .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--teal));transition:width .6s}
+.clue-count{font-family:var(--mono);font-size:13px;color:var(--muted)}
+
+/* lab */
+.lab-top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.seg-wrap{display:flex;gap:8px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:16px;padding:5px}
+.seg{border:0;background:transparent;color:var(--muted);border-radius:12px;padding:9px 16px;font-weight:700;font-size:15px;text-align:left;transition:.2s}
+.seg small{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;opacity:.8}
+.seg.on{background:linear-gradient(135deg,rgba(92,200,255,.25),rgba(255,181,71,.2));color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.seg.on.sym{background:linear-gradient(135deg,rgba(255,181,71,.25),rgba(255,107,107,.15))}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.missions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.mchip2{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 13px 7px 8px;font-size:13px;color:var(--muted);transition:.3s}
+.mchip2 .mi{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.07);border:1px solid var(--line2)}
+.mchip2.done{border-color:rgba(46,230,197,.55);color:var(--text);background:rgba(46,230,197,.1)}
+.mchip2.done .mi{background:var(--teal);color:#03101d;border-color:transparent}
+.mchip2 .mi::before{content:'○'}
+.mchip2.done .mi::before{content:'✓';font-weight:800}
+.lab-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:start}
+.stage{padding:14px}
+.stage-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:14px;color:var(--muted)}
+.stage-head b{color:var(--text);font-family:var(--serif);font-size:17px}
+.live-dot{width:9px;height:9px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 0 rgba(255,107,107,.6);animation:ping 1.6s infinite}
+.live-dot.paused{background:var(--dim);animation:none}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,107,107,.6)}70%{box-shadow:0 0 0 9px rgba(255,107,107,0)}100%{box-shadow:0 0 0 0 rgba(255,107,107,0)}}
+#genLbl{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--teal)}
+canvas{display:block;width:100%;border-radius:14px}
+#cParticles{height:270px;background:#041528;border:1px solid var(--line)}
+.narr{margin:8px 0;padding:9px 13px;border-radius:12px;background:linear-gradient(135deg,rgba(92,200,255,.1),rgba(46,230,197,.05));border:1px solid rgba(92,200,255,.28);font-size:14px;line-height:1.45;min-height:0;transition:border-color .4s}
+#tab-lab .sec{margin:0 0 6px}
+#tab-lab .sec h2{font-size:22px;margin-bottom:0}
+#tab-lab .sec .kicker{margin-bottom:4px}
+#tab-lab .sec p.sub{display:none}
+.birdkey{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.birdkey b{color:var(--text)}
+header.top{padding:8px 0 6px}
+nav.tabs{margin:2px 0 10px;padding:6px 0}
+nav.tabs .ts{display:none}
+nav.tabs .tab{padding:8px 12px}
+#tab-lab .side .card{padding:8px 12px}
+#tab-lab .side{gap:8px}
+#tab-lab .dotlegend,#tab-lab .legend{margin-top:4px;font-size:11.5px}
+.lab-top{margin-bottom:8px!important}
+.missions{gap:6px;margin-bottom:10px!important}
+.mchip2{padding:4px 11px 4px 5px;font-size:12px}
+.mchip2 .mi{width:20px;height:20px;font-size:10px}
+.side .card{padding:12px 14px}
+.side .card h4{margin-bottom:6px}
+.stage{padding:10px}
+.stage-head{margin-bottom:6px}
+.slider{margin-bottom:5px}
+.slider .hint{display:none}
+.sbox{padding:4px 10px}
+.sbox b{font-size:20px}
+.statgrid{gap:6px}
+.pill{margin-top:8px;padding:8px 12px;font-size:13.5px}
+.ctrl-row{gap:6px}
+.ctrl-row .btn{padding:8px 14px;font-size:14px}
+.narr b{color:var(--amber)}
+.ctrl-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.speed{display:flex;gap:4px;margin-left:auto;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:999px;padding:3px}
+.speed button{border:0;background:transparent;color:var(--muted);font-family:var(--mono);font-size:13px;padding:6px 11px;border-radius:999px}
+.speed button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.side h4{font-size:17px;margin-bottom:8px}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sbox{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.sbox span{display:block;font-size:12px;color:var(--muted)}
+.sbox b{font:700 24px var(--serif);color:var(--text)}
+.pill{margin-top:12px;padding:11px 14px;border-radius:14px;font-weight:700;font-size:14.5px;text-align:center;border:1px solid var(--line2);transition:.4s}
+.pill.one{background:rgba(255,255,255,.05);color:var(--muted)}
+.pill.forms{background:rgba(255,181,71,.14);border-color:rgba(255,181,71,.5);color:var(--amber)}
+.pill.species{background:rgba(46,230,197,.16);border-color:rgba(46,230,197,.6);color:var(--teal);box-shadow:0 0 24px -6px rgba(46,230,197,.6)}
+.slider{margin-bottom:14px}
+.slider .lb{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-bottom:4px;gap:8px}
+.slider .lb b{color:var(--text);font-family:var(--mono)}
+.slider .hint{font-size:12px;color:var(--dim);margin-top:3px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--sky),var(--teal));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 0 12px rgba(46,230,197,.7);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--teal);cursor:pointer}
+input[type=range]:disabled{opacity:.4}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.dotlegend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+#cTraits{height:108px;background:#041528;border:1px solid var(--line)}
+#cScope{height:84px;background:#041528;border:1px solid var(--line)}
+
+/* experiments */
+.exp-wrap{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+.exp-list{display:flex;flex-direction:column;gap:8px}
+.exp{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:16px;padding:12px 14px;text-align:left;transition:.2s}
+.exp:hover{background:var(--panel2)}
+.exp.on{border-color:rgba(46,230,197,.6);background:linear-gradient(135deg,rgba(46,230,197,.14),rgba(92,200,255,.06))}
+.exp b{display:block;font-family:var(--serif);font-size:16px;line-height:1.25}
+.exp small{color:var(--muted);font-size:12.5px}
+.exp-main h3{font-size:24px;margin-bottom:6px}
+.setup{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+.setup span{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:4px 10px;color:var(--muted)}
+.qbox{font-size:17px;font-family:var(--serif);margin:6px 0 12px}
+.preds{display:flex;gap:10px;flex-wrap:wrap}
+.pred{flex:1;min-width:180px;padding:14px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);font-weight:700;font-size:15px;transition:.2s}
+.pred:hover{border-color:var(--sky)}
+.pred.on{border-color:var(--amber);background:rgba(255,181,71,.14);box-shadow:0 0 0 2px rgba(255,181,71,.25)}
+.exp-chart{margin-top:16px}
+#cExp{height:220px;background:#041528;border:1px solid var(--line)}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.explain{margin-top:14px;padding:16px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.2);display:none}
+.explain.on{display:block;animation:fadeUp .5s both}
+.explain.ok{border-color:rgba(46,230,197,.6)}
+.explain.no{border-color:rgba(255,181,71,.6)}
+.explain h4{font-size:18px;margin-bottom:6px}
+.mystery{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.mcard h3{font-size:19px;margin-bottom:4px}
+.mcard .who{font-size:14px;color:var(--muted);margin-bottom:10px}
+.hist{display:flex;align-items:flex-end;gap:4px;height:110px;padding:8px;background:rgba(0,0,0,.25);border-radius:12px;border:1px solid var(--line)}
+.hist div{flex:1;background:linear-gradient(180deg,var(--sky),var(--teal));border-radius:4px 4px 0 0;position:relative;min-height:2px;transition:height .6s}
+.hist div span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font:10px var(--mono);color:var(--dim)}
+.hist-x{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--dim);padding:0 8px;margin-top:20px}
+.mchoices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.mchoices button{flex:1;min-width:120px;border-radius:12px;padding:10px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);font-weight:600;font-size:13.5px;transition:.2s}
+.mchoices button:hover:not(:disabled){border-color:var(--sky)}
+.mchoices button:disabled{opacity:.6;cursor:default}
+.mchoices button.right{border-color:var(--teal);background:rgba(46,230,197,.15);color:var(--teal)}
+.mchoices button.wrong{border-color:var(--coral);background:rgba(255,107,107,.12)}
+.mfb{margin-top:10px;font-size:14px;color:var(--muted);min-height:20px}
+
+/* quiz */
+.quiz{max-width:760px;margin:0 auto}
+.qprog{display:flex;gap:6px;margin-bottom:16px}
+.qprog i{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.1)}
+.qprog i.done{background:var(--teal)} .qprog i.cur{background:var(--amber)}
+.qq{font-family:var(--serif);font-size:22px;line-height:1.3;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);border-radius:14px;padding:13px 16px;font-size:15px;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--sky);background:rgba(92,200,255,.08)}
+.opt b{color:var(--sky);font-family:var(--mono);margin-right:8px}
+.opt.right{border-color:var(--teal);background:rgba(46,230,197,.15)}
+.opt.wrong{border-color:var(--coral);background:rgba(255,107,107,.12)}
+.opt:disabled{cursor:default}
+.qexp{margin-top:14px;padding:14px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);display:none;font-size:14.5px}
+.qexp.on{display:block;animation:fadeUp .4s both}
+.qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px;flex-wrap:wrap}
+.qscore{font-family:var(--mono);color:var(--muted)}
+
+/* CER */
+.cer{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cer label{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--sky);margin-bottom:6px}
+.cer textarea{width:100%;min-height:82px;resize:vertical;background:rgba(0,0,0,.3);color:var(--text);border:1px solid var(--line2);border-radius:14px;padding:12px;font:15px/1.5 var(--sans);outline:none}
+.cer textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(46,230,197,.15)}
+.cer .wide{grid-column:1 / -1}
+.rubric{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.rubric li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid var(--line)}
+.rubric li i{flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-style:normal;font-size:11px;margin-top:1px}
+.rubric li.ok{color:var(--text);border-color:rgba(46,230,197,.4)}
+.rubric li.ok i{background:var(--teal);color:#03101d;border-color:transparent}
+.score-big{font:700 40px var(--serif);color:var(--teal)}
+.score-big small{font-size:18px;color:var(--muted)}
+.cfb{margin-top:12px;font-size:14px;color:var(--amber);min-height:20px}
+
+/* modal + toasts + confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:300;width:100%;height:100%}
+#toasts{position:fixed;right:18px;top:18px;z-index:400;display:flex;flex-direction:column;gap:10px;align-items:flex-end;pointer-events:none}
+.toast{background:rgba(10,28,46,.95);border:1px solid var(--line2);color:var(--text);border-radius:14px;padding:11px 16px;font-size:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.6);animation:tin .4s cubic-bezier(.2,.8,.2,1);max-width:320px}
+.toast.xp{border-color:rgba(46,230,197,.5)}
+.toast.badge{border-color:rgba(255,181,71,.6)}
+@keyframes tin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.modal{position:fixed;inset:0;background:rgba(2,6,14,.75);backdrop-filter:blur(6px);z-index:150;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modal .box{max-width:760px;width:100%;max-height:85vh;overflow:auto;background:#0a1c2e;border:1px solid var(--line2);border-radius:20px;padding:24px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:14px}
+.bdg{padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);text-align:center;opacity:.4;filter:grayscale(1)}
+.bdg.got{opacity:1;filter:none;border-color:rgba(255,181,71,.5);background:linear-gradient(160deg,rgba(255,181,71,.14),rgba(0,0,0,.2))}
+.bdg .bi{font-size:30px}
+.bdg b{display:block;font-size:13.5px;font-family:var(--serif)}
+.bdg span{font-size:11.5px;color:var(--muted)}
+.kick-sm{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.shake{animation:shake .4s}
+
+footer{margin-top:50px;padding:24px 0 10px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;position:relative;z-index:2}
+footer h4{font-size:15px;color:var(--muted);margin-bottom:6px;font-family:var(--sans);font-weight:700}
+footer ul{margin:0 0 14px;padding-left:18px}
+footer li{margin-bottom:3px}
+.foot-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+
+/* responsive */
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr}
+  .lab-grid{grid-template-columns:1fr}
+  .side{grid-template-columns:1fr 1fr}
+  .exp-wrap{grid-template-columns:1fr}
+  .cases{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:760px){
+  nav.tabs{grid-template-columns:repeat(2,1fr);gap:8px}
+  .tab{padding:10px}
+  .tab .ts{display:none}
+  .side{grid-template-columns:1fr}
+  .grid2,.grid3,.mystery,.cer,.match{grid-template-columns:1fr}
+  .cases{grid-template-columns:1fr}
+  .results{grid-template-columns:1fr 1fr}
+  .xp{min-width:150px}
+  .wrap{padding:0 16px}
+  .seg-wrap{width:100%}
+  .seg{flex:1}
+  .speed{margin-left:0}
+  .hist-x{font-size:9px}
+}
+@media (max-width:420px){
+  .tab .tt{font-size:13.5px}
+  .statgrid{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<div class="rays" aria-hidden="true"></div>
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div id="toasts" aria-live="polite"></div>
+
+<!-- intro -->
+<div id="intro">
+  <div class="intro-inner">
+    <svg class="intro-tree" viewBox="0 0 190 150" aria-hidden="true">
+      <defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#2ee6c5"/><stop offset="1" stop-color="#5cc8ff"/></linearGradient></defs>
+      <path d="M95 148 V88"/>
+      <path class="b2" d="M95 100 C 80 84, 60 78, 38 46"/>
+      <path class="b2" d="M95 100 C 110 84, 130 78, 152 46"/>
+    </svg>
+    <span class="kicker" style="opacity:.9">Evolution · Speciation Investigation · Honors Biology</span>
+    <h1 class="intro-title"><span>Branch</span> <em class="g">Point</em></h1>
+    <p class="intro-q">Does a species have to be split by a river to become two? Build the evidence and find out.</p>
+    <div class="intro-go"><button class="btn" id="begin">Begin the investigation →</button></div>
+    <div class="intro-note">4 tabs · 1 live simulator · missions &amp; badges · saves progress on this device</div>
+  </div>
+</div>
+
+<div class="modal" id="badgeModal">
+  <div class="box">
+    <div class="row" style="justify-content:space-between">
+      <div><span class="kicker">Achievements</span><h3 style="margin-top:6px">Your Badge Collection</h3></div>
+      <button class="btn ghost sm" id="closeBadges">Close ✕</button>
+    </div>
+    <div class="bgrid" id="badgeGrid"></div>
+  </div>
+</div>
+
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#2ee6c5"/><stop offset="1" stop-color="#5cc8ff"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="14" fill="#0a1c2e" stroke="url(#lg)" stroke-width="2"/><path d="M24 40 V26 M24 28 C 18 22, 14 19, 11 13 M24 28 C 30 22, 34 19, 37 13" fill="none" stroke="url(#lg)" stroke-width="3.2" stroke-linecap="round"/><circle cx="11" cy="11" r="3" fill="#2ee6c5"/><circle cx="37" cy="11" r="3" fill="#ffb547"/></svg>
+    <div><b>Branch<em class="g" style="font-style:italic">Point</em></b><small>Allopatric vs. Sympatric Speciation · 9th Grade Honors Biology</small></div>
+  </div>
+  <div class="hud">
+    <div class="xp">
+      <div class="xp-top"><span id="lvlName">Lv 1 · Lone Population</span><span><b id="xpNum">0</b> XP</span></div>
+      <div class="xpbar"><div class="xpfill" id="xpFill"></div></div>
+    </div>
+    <button class="badgebtn" id="badgeBtn">🏅 <span id="badgeCount">0</span>/<span id="badgeTotal">0</span> badges</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="idea" role="tab"><span class="num">1</span><span><span class="tt">The Idea</span><span class="ts">What makes a species a species?</span></span></button>
+  <button class="tab" data-tab="cases" role="tab"><span class="num">2</span><span><span class="tt">Case Files</span><span class="ts">Seven real cases, two routes</span></span></button>
+  <button class="tab" data-tab="lab" role="tab"><span class="num">3</span><span><span class="tt">Speciation Lab</span><span class="ts">Live evolution simulator</span></span></button>
+  <button class="tab" data-tab="apply" role="tab"><span class="num">4</span><span><span class="tt">Prove It</span><span class="ts">Predict, diagnose, explain</span></span></button>
+</nav>
+
+<main>
+
+<!-- ================= TAB 1: THE IDEA ================= -->
+<section class="panel active" id="tab-idea">
+  <div class="hero">
+    <div>
+      <span class="kicker">Unit question</span>
+      <h1>How does one species become <em class="g">two?</em></h1>
+      <p class="lead">A species is a group that interbreeds and produces fertile offspring. For a new species to form, one group has to stop mixing genes with the others. There are two main routes, and they differ mainly in whether a physical barrier is involved.</p>
+      <div class="dq">“Does a species have to be split by a river to become two?”</div>
+      <div class="stats">
+        <div class="stat"><b data-count="2">0</b><span>routes to speciation</span></div>
+        <div class="stat"><b data-count="7">0</b><span>real case files</span></div>
+        <div class="stat"><b data-count="5">0</b><span>prediction experiments</span></div>
+      </div>
+    </div>
+    <div class="fork">
+      <svg viewBox="0 0 360 260" aria-label="Diagram: a population splits into two groups">
+        <defs>
+          <linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#2ee6c5"/><stop offset="1" stop-color="#5cc8ff"/></linearGradient>
+        </defs>
+        <rect x="0" y="0" width="360" height="260" fill="none"/>
+        <path d="M180 26 C 180 60, 90 70, 90 120" fill="none" stroke="url(#hg)" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+        <path d="M180 26 C 180 60, 270 70, 270 120" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+        <path d="M180 26 V 90" stroke="url(#hg)" stroke-width="4" stroke-linecap="round"/>
+        <line x1="180" y1="100" x2="180" y2="240" stroke="#5cc8ff" stroke-width="10" stroke-dasharray="6 6" opacity=".35"/>
+        <g fill="#5cc8ff"><circle cx="72" cy="150" r="7"/><circle cx="100" cy="176" r="5"/><circle cx="70" cy="200" r="6"/><circle cx="108" cy="140" r="4"/><circle cx="88" cy="222" r="5"/></g>
+        <g fill="#ffb547"><circle cx="250" cy="152" r="5"/><circle cx="288" cy="180" r="7"/><circle cx="262" cy="206" r="4"/><circle cx="296" cy="138" r="6"/><circle cx="276" cy="226" r="5"/></g>
+        <text x="90" y="252" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="#9bb3c9">bank A</text>
+        <text x="270" y="252" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="#9bb3c9">bank B</text>
+        <circle cx="180" cy="26" r="9" fill="#2ee6c5" opacity=".9"><animate attributeName="r" values="9;11;9" dur="2.2s" repeatCount="indefinite"/></circle>
+      </svg>
+      <div class="cap">one population → a river → two gene pools</div>
+    </div>
+  </div>
+
+  <div class="sec rv">
+    <span class="kicker">Step 1 · Rules</span>
+    <h2>Two ideas drive every species split</h2>
+    <p class="sub">Speciation is not one event. It is the slow point at which gene flow stops and reproductive isolation holds.</p>
+  </div>
+  <div class="grid2 rv">
+    <div class="card rule">
+      <div class="ic">🔀</div>
+      <div><h3>Gene flow</h3><p>Genes move between groups when individuals mate across them. Lots of gene flow keeps a population blended together.</p></div>
+    </div>
+    <div class="card rule">
+      <div class="ic">🧱</div>
+      <div><h3>Reproductive isolation</h3><p>Groups stop mating with each other. <b>Before mating</b> barriers include habitat, timing, songs, colors and mate choice. <b>After mating</b> barriers include hybrid offspring that are sterile or weak.</p></div>
+    </div>
+  </div>
+
+  <div class="sec rv">
+    <span class="kicker">Step 2 · Two routes</span>
+    <h2>Allopatric or sympatric?</h2>
+    <p class="sub">The Latin is the whole story. <b>Allo-</b> = “other”, <b>sym-</b> = “same”, <b>-patric</b> = “homeland”. Allopatric speciation happens in different homelands. Sympatric speciation happens in the same place.</p>
+  </div>
+  <div class="grid2 rv">
+    <article class="route allo">
+      <span class="tag">Allopatric · different homelands</span>
+      <h3>A barrier splits the group</h3>
+      <div class="mini" aria-hidden="true">
+        <div class="river"></div>
+        <i style="left:14%;top:30%;background:#5cc8ff;--dx:18px;--dy:12px"></i><i style="left:24%;top:62%;background:#5cc8ff;--dx:-10px;--dy:-18px;animation-delay:-1s"></i><i style="left:34%;top:40%;background:#5cc8ff;--dx:8px;--dy:20px;animation-delay:-2s"></i>
+        <i style="left:66%;top:34%;background:#2ee6c5;--dx:-14px;--dy:14px;animation-delay:-.5s"></i><i style="left:78%;top:66%;background:#2ee6c5;--dx:12px;--dy:-14px;animation-delay:-2.5s"></i><i style="left:88%;top:26%;background:#2ee6c5;--dx:-8px;--dy:16px;animation-delay:-1.5s"></i>
+      </div>
+      <ol>
+        <li>A river, canyon, mountain or sea divides a population.</li>
+        <li>Each side meets different food, weather and predators.</li>
+        <li>No gene flow across the barrier, so the two groups drift and adapt apart.</li>
+        <li>Over many generations, they may become unable to mate, even if the barrier is removed.</li>
+      </ol>
+      <p class="ex"><b>Example:</b> Darwin’s finches spread across the Galápagos islands.</p>
+    </article>
+    <article class="route sym">
+      <span class="tag">Sympatric · same homeland</span>
+      <h3>Choice splits the group</h3>
+      <div class="mini" aria-hidden="true">
+        <i style="left:14%;top:30%;background:#ffb547;--dx:16px;--dy:10px;width:6px;height:6px"></i><i style="left:20%;top:62%;background:#ffb547;--dx:-6px;--dy:-14px;width:12px;height:12px;animation-delay:-1s"></i><i style="left:30%;top:42%;background:#ffb547;--dx:10px;--dy:16px;width:6px;height:6px;animation-delay:-2s"></i>
+        <i style="left:66%;top:34%;background:#ff8fb1;--dx:-14px;--dy:12px;width:11px;height:11px;animation-delay:-.5s"></i><i style="left:78%;top:66%;background:#ff8fb1;--dx:12px;--dy:-14px;width:8px;height:8px;animation-delay:-2.5s"></i><i style="left:88%;top:26%;background:#ff8fb1;--dx:-8px;--dy:16px;width:10px;height:10px;animation-delay:-1.5s"></i>
+      </div>
+      <ol>
+        <li>One population lives in one place and eats two different foods.</li>
+        <li>Middle-sized individuals do poorly, so selection favors both extremes.</li>
+        <li>Animals mate with others like themselves (assortative mating), so gene flow between the extremes shrinks.</li>
+        <li>Two groups form without any barrier at all.</li>
+      </ol>
+      <p class="ex"><b>Example:</b> Apple maggot flies shifted from hawthorn fruit to apples in the same orchards.</p>
+    </article>
+  </div>
+  <div class="callout rv">
+    <div class="ic">🧲</div>
+    <div><b>One gene, two jobs:</b> For sympatric speciation, the trait that causes the split in food use must also control who a fly, bird or fish chooses to mate with. If the two are unlinked, the groups keep mixing. You will test this in the Speciation Lab.</div>
+  </div>
+
+  <div class="sec rv">
+    <span class="kicker">Step 3 · Myth or fact</span>
+    <h2>Flip each card</h2>
+    <p class="sub">Tap a card to check your first instinct. Flip all five to unlock a badge.</p>
+  </div>
+  <div class="flips rv" id="flips"></div>
+
+  <div class="sec rv">
+    <span class="kicker">Step 4 · Vocabulary</span>
+    <h2>Match-up</h2>
+    <p class="sub">Pick a term, then its definition. Fix mismatches until every pair is locked in.</p>
+  </div>
+  <div class="card rv">
+    <div class="match">
+      <div class="mcol" id="mTerms"></div>
+      <div class="mcol" id="mDefs"></div>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:14px"><span id="matchScore" class="kick-sm">0 / 8 matched</span><button class="btn ghost sm" id="matchReset">Shuffle</button></div>
+  </div>
+
+  <div class="row" style="justify-content:flex-end;margin-top:26px"><button class="btn" data-go="cases">Next: Case Files →</button></div>
+</section>
+
+<!-- ================= TAB 2: CASE FILES ================= -->
+<section class="panel" id="tab-cases">
+  <div class="sec" style="margin-top:6px">
+    <span class="kicker">Case connection</span>
+    <h2>Sort the seven case files</h2>
+    <p class="sub">Read each clue, examine it, then decide: did this split happen <b style="color:var(--sky)">allopatrically</b> (a barrier) or <b style="color:var(--amber)">sympatrically</b> (same place)? Some clues are subtle. Check your reasoning, then read the case.</p>
+  </div>
+  <div class="sortbar">
+    <div class="clue-count" id="clueCount">Clues examined 0/6</div>
+    <div class="bar"><i id="sortFill"></i></div>
+    <div class="clue-count" id="sortCount">Correct 0/6</div>
+  </div>
+  <div class="cases" id="caseGrid"></div>
+  <div class="row" style="justify-content:space-between;margin-top:26px"><button class="btn ghost" data-go="idea">← The Idea</button><button class="btn" data-go="lab">Next: Speciation Lab →</button></div>
+</section>
+
+<!-- ================= TAB 3: SPECIATION LAB ================= -->
+<section class="panel" id="tab-lab">
+  <div class="sec" style="margin-top:6px">
+    <span class="kicker">Live model</span>
+    <h2>Speciation Lab</h2>
+    <p class="sub">Each bird is an animal. <b>Beak length</b> = beak size (how it feeds). <b>Body color</b> = mating cue (the song or color that mates look for). The model runs one generation at a time. Adjust the levers, then watch what happens.</p>
+  </div>
+
+  <div class="lab-top">
+    <div class="seg-wrap" role="group" aria-label="Scenario">
+      <button class="seg on" data-mode="allo">🏞️ Two banks<small>allopatric</small></button>
+      <button class="seg sym" data-mode="sym">🌿 One place, two foods<small>sympatric</small></button>
+    </div>
+    <div class="presets">
+      <button class="btn ghost sm" data-preset="canyon">🏞️ Canyon</button>
+      <button class="btn ghost sm" data-preset="nomagic">🧲 Unlink the cue</button>
+      <button class="btn ghost sm" data-preset="control">🧪 Control</button>
+    </div>
+  </div>
+
+  <div class="missions" id="missions" style="display:none"></div>
+
+  <div class="lab-grid">
+    <div class="card stage">
+      <div class="stage-head"><span class="live-dot" id="liveDot"></span><b>Field view</b><span class="birdkey" style="margin:0 0 0 6px"><b>beak shape</b> = food adaptation · <b>body color</b> = mating cue</span><span id="genLbl">Gen 0</span></div>
+      <canvas id="cParticles"></canvas>
+      <div class="narr" id="narr"></div>
+      <div class="ctrl-row">
+        <button class="btn" id="btnPlay">▶ Run<kbd>Space</kbd></button>
+        <button class="btn ghost sm" id="btnStep">+1 generation<kbd>S</kbd></button>
+        <button class="btn amber sm" id="btnRiver">🌊 Build the river<kbd>B</kbd></button>
+        <button class="btn ghost sm" id="btnReset">↺ Restart<kbd>R</kbd></button>
+        <div class="speed" role="group" aria-label="Speed">
+          <button data-speed="1">1×</button><button data-speed="2" class="on">2×</button><button data-speed="4">4×</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card">
+        <h4>Live readout</h4>
+        <div class="statgrid">
+          <div class="sbox"><span>Mating groups</span><b id="stGroups">1</b></div>
+          <div class="sbox"><span>Feeding groups</span><b id="stFeed">1</b></div>
+          <div class="sbox"><span>Cross-group matings</span><b id="stIso">0%</b></div>
+          <div class="sbox"><span>Mean beak size</span><b id="stMean">0.50</b></div>
+        </div>
+        <div class="pill one" id="pill">🟢 One population</div>
+      </div>
+      <div class="card" hidden>
+        <h4>Levers</h4>
+        <div class="slider"><div class="lb"><span>Food difference</span><b id="vDiff">80</b></div><input type="range" id="sDiff" min="0" max="100" value="80"><div class="hint">How different the two banks (or food patches) are.</div></div>
+        <div class="slider"><div class="lb"><span>Selection strength</span><b id="vPress">90</b></div><input type="range" id="sPress" min="0" max="100" value="90"><div class="hint">How hard the wrong beak size gets punished.</div></div>
+        <div class="slider"><div class="lb"><span>Mate choosiness</span><b id="vChoose">100</b></div><input type="range" id="sChoose" min="0" max="100" value="100"><div class="hint">0 = mate at random. 100 = only mate with your own cue.</div></div>
+        <div class="slider"><div class="lb"><span>Cue tied to beak</span><b id="vLink">100</b></div><input type="range" id="sLink" min="0" max="100" value="100"><div class="hint">100 = the same genes set beak size and mating cue.</div></div>
+      </div>
+      <div class="card">
+        <h4>Trait space</h4>
+        <canvas id="cTraits"></canvas>
+        <div class="dotlegend"><span>x = beak size (food)</span><span>y = mating cue</span></div>
+      </div>
+      <div class="card">
+        <h4>Groups over time</h4>
+        <canvas id="cScope"></canvas>
+        <div class="legend"><span><i style="background:#2ee6c5"></i>mating groups</span><span><i style="background:#ffb547"></i>cross-group matings</span></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="row" style="justify-content:space-between;margin-top:26px"><button class="btn ghost" data-go="cases">← Case Files</button><button class="btn" data-go="apply">Next: Prove It →</button></div>
+</section>
+
+<!-- ================= TAB 4: PROVE IT ================= -->
+<section class="panel" id="tab-apply">
+  <div class="sec" style="margin-top:6px">
+    <span class="kicker">Predict → Run → Explain</span>
+    <h2>Lock in a prediction, then test it</h2>
+    <p class="sub">Choose an experiment, predict whether two species form, then run it. The grey line is the control: the same setup with no food difference. Your prediction is scored, and the explanation shows why.</p>
+  </div>
+  <div class="exp-wrap">
+    <div class="exp-list" id="expList"></div>
+    <div class="card exp-main" id="expMain"></div>
+  </div>
+
+  <div class="sec">
+    <span class="kicker">Mystery cases</span>
+    <h2>Diagnose from the data</h2>
+    <p class="sub">Each histogram shows beak sizes (small → large) in a population. Read the evidence and choose the route.</p>
+  </div>
+  <div class="mystery" id="mystery"></div>
+
+  <div class="sec">
+    <span class="kicker">Check your understanding</span>
+    <h2>Six questions</h2>
+  </div>
+  <div class="card quiz" id="quiz"></div>
+
+  <div class="sec">
+    <span class="kicker">Claim · Evidence · Reasoning</span>
+    <h2>Write your case</h2>
+    <p class="sub">Answer the question with evidence from your lab or case files. The rubric checks your claim, evidence and reasoning; use it to revise until you score 5 or more.</p>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:12px;padding:12px 14px;border-radius:14px;background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.3)"><b style="font-family:var(--serif);font-size:17px">Question:</b> <span id="cerQ">Can one species split into two without a river between them? Use evidence from your lab.</span></div>
+    <div class="cer">
+      <div class="wide"><label for="cerClaim">Claim</label><textarea id="cerClaim" placeholder="Example: Yes. Sympatric speciation can split one species into two without a river…"></textarea></div>
+      <div class="wide"><label for="cerEv">Evidence</label><textarea id="cerEv" placeholder="Include numbers from your lab runs, e.g., ‘By generation 40 there were 2 mating groups and only 4% cross-group matings.’"></textarea></div>
+      <div class="wide"><label for="cerR">Reasoning</label><textarea id="cerR" placeholder="Connect the evidence to a mechanism: selection on beak size, plus mate choice (assortative mating) keeps the groups apart, so gene flow drops…"></textarea></div>
+      <div>
+        <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="kick-sm">Rubric</span><span class="score-big" id="cerScore">0<small>/6</small></span></div>
+        <ul class="rubric" id="rubric"></ul>
+        <div class="cfb" id="cerFb"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;justify-content:flex-end">
+        <button class="btn" id="cerGo">Check my CER</button>
+        <button class="btn ghost" id="cerCopy">Copy my answer</button>
+        <div class="kick-sm" id="cerNote" style="color:var(--dim);text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:13px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:26px"><button class="btn ghost" data-go="lab">← Speciation Lab</button><button class="btn ghost" data-go="idea">Back to start ↺</button></div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <div class="foot-row">
+    <div style="max-width:680px">
+      <h4>Case sources &amp; credits</h4>
+      <ul>
+        <li>Darwin’s finches, Galápagos Islands (about 15 recognized species).</li>
+        <li>Abert’s and Kaibab squirrels, Grand Canyon (their status as species is still debated).</li>
+        <li>Snapping shrimp on either side of the Isthmus of Panama (land bridge formed about 3 million years ago).</li>
+        <li>Apple maggot fly (<i>Rhagoletis pomonella</i>), host-fruit shift in North American orchards.</li>
+        <li>Crater-lake cichlids, Barombi Mbo, Cameroon.</li>
+        <li>Cordgrass <i>Spartina anglica</i>, a polyploid hybrid that arose in England in the late 1800s.</li>
+        <li>Hawaiian silverswords (Hawaiian Islands), a radiation descended from a single colonizing ancestor.</li>
+      </ul>
+      <p style="font-size:12.5px;color:var(--dim)">The Speciation Lab is a simplified teaching model, not a forecast. Numbers are illustrative; the patterns (barriers, selection, mate choice, linked traits) are the point.</p>
+    </div>
+    <button class="btn ghost sm" id="resetAll">Reset all progress</button>
+  </div>
+</footer>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= SPECIATION MODEL (same engine as the lab and the experiments) ================= */
+const SP = (() => {
+  const N = 240;          // population size
+  const K = 16;           // candidate mates sampled per offspring
+  const SIG = 0.10;       // width of a food-niche fitness peak
+  const MUT_E = 0.03;     // mutation sd, beak size
+  const MUT_M = 0.035;    // mutation sd, mating cue
+  const COMP = 0.6;       // competition: crowding in one food patch lowers its payoff
+  const GAP = 0.12;       // gap in trait values that separates two groups
+  const MINF = 0.12;      // a group must hold at least 12% of the population
+  const KERN = 0.07;      // how far apart mating cues can be and still attract
+
+  function mulberry(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(rnd){ let u = 0; while (u === 0) u = rnd(); const v = rnd(); return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*v); }
+  const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+  const bump = (x, mu, s) => { const d = x - mu; return Math.exp(-d*d/(2*s*s)); };
+
+  function countGroups(vals){
+    const v = Array.from(vals).sort((a, b) => a - b);
+    const n = v.length, min = Math.round(MINF*n);
+    let cuts = 0, last = 0;
+    for (let i = 1; i < n; i++){
+      if (v[i] - v[i-1] > GAP && i - last >= min && n - i >= min){ cuts++; last = i; }
+    }
+    return cuts + 1;
+  }
+
+  function create(cfg, seed){
+    const rnd = mulberry(seed || (Math.random()*1e9 | 0));
+    const s = {
+      rnd,
+      mode: cfg.mode || 'allo',
+      diff: cfg.diff ?? 0.8,
+      press: cfg.press ?? 0.9,
+      choosy: cfg.choosy ?? 1,
+      link: cfg.link ?? 1,
+      barrier: false,
+      everSplit: false,
+      gen: 0, flow: 0, hist: [],
+      e: new Float32Array(N), m: new Float32Array(N), side: new Uint8Array(N)
+    };
+    for (let i = 0; i < N; i++){
+      s.e[i] = clamp01(0.5 + gauss(rnd)*0.04);
+      s.m[i] = clamp01(0.5 + (rnd() - 0.5)*0.6);
+      s.side[i] = rnd() < 0.5 ? 0 : 1;
+    }
+    s.hist.push(snap(s));
+    return s;
+  }
+
+  function opt(s){ return 0.02 + 0.28*s.diff; }
+
+  function fitnessOf(s, pool){
+    const o = opt(s), p = s.press, n = pool.length;
+    const w = new Float64Array(n), niche = new Uint8Array(n);
+    const share = [0, 0];
+    const local = s.mode === 'allo' && s.barrier;
+    const oneHabitat = s.mode === 'allo' && !s.everSplit;
+    for (let k = 0; k < n; k++){
+      const i = pool[k];
+      let g;
+      if (local){ niche[k] = s.side[i]; g = bump(s.e[i], s.side[i] ? 0.5+o : 0.5-o, SIG); }
+      else if (oneHabitat){ niche[k] = 0; g = bump(s.e[i], 0.5, 0.2); }
+      else { niche[k] = s.e[i] < 0.5 ? 0 : 1; g = bump(s.e[i], niche[k] ? 0.5+o : 0.5-o, SIG); }
+      share[niche[k]]++;
+      w[k] = g;
+    }
+    for (let k = 0; k < n; k++){
+      let crowd = 1;
+      if (!local && !oneHabitat){
+        const f = Math.max(share[niche[k]]/n, 0.02);
+        crowd = Math.pow(0.5/f, COMP);
+      }
+      w[k] = (1 - p) + p * w[k] * crowd;
+    }
+    return w;
+  }
+
+  function breed(s, pool, outCount, outSide, E, M, S, offset){
+    const rnd = s.rnd, n = pool.length;
+    const w = fitnessOf(s, pool);
+    const cum = new Float64Array(n); let tot = 0;
+    for (let k = 0; k < n; k++) tot += w[k];
+    let acc = 0;
+    for (let k = 0; k < n; k++){ acc += w[k]/tot; cum[k] = acc; }
+    const pick = () => { const r = rnd(); let lo = 0, hi = n - 1; while (lo < hi){ const mid = (lo + hi) >> 1; if (cum[mid] < r) lo = mid + 1; else hi = mid; } return pool[lo]; };
+    const kern = 2*KERN*KERN;
+    for (let c = 0; c < outCount; c++){
+      const i = pick();
+      let j = i, sumW = 0;
+      const cand = [], cw = [];
+      for (let t = 0; t < K; t++){
+        const jj = pool[(rnd()*n) | 0];
+        if (jj === i) continue;
+        const d = s.m[i] - s.m[jj];
+        const wj = (1 - s.choosy) + s.choosy * Math.exp(-d*d/kern);
+        cand.push(jj); cw.push(wj); sumW += wj;
+      }
+      if (cand.length){
+        let r = rnd()*sumW; j = cand[cand.length - 1];
+        for (let t = 0; t < cand.length; t++){ r -= cw[t]; if (r <= 0){ j = cand[t]; break; } }
+      }
+      if (Math.abs(s.m[i] - s.m[j]) > GAP) s.flow++;
+      const eC = clamp01((rnd() < 0.5 ? s.e[i] : s.e[j]) + gauss(rnd)*MUT_E);
+      const mP = clamp01((rnd() < 0.5 ? s.m[i] : s.m[j]) + gauss(rnd)*MUT_M);
+      const mC = clamp01(s.link*(eC + gauss(rnd)*0.01) + (1 - s.link)*mP);
+      E[offset + c] = eC; M[offset + c] = mC; S[offset + c] = outSide;
+    }
+  }
+
+  function generation(s){
+    const e2 = new Float32Array(N), m2 = new Float32Array(N), s2 = new Uint8Array(N);
+    s.flow = 0;
+    if (s.mode === 'allo' && s.barrier){
+      const left = [], right = [];
+      for (let i = 0; i < N; i++) (s.side[i] ? right : left).push(i);
+      const nL = Math.round(N/2);
+      breed(s, left, nL, 0, e2, m2, s2, 0);
+      breed(s, right, N - nL, 1, e2, m2, s2, nL);
+      for (let i = 0; i < N; i++) s.side[i] = s2[i];
+    } else {
+      const all = Array.from({length: N}, (_, i) => i);
+      breed(s, all, N, 0, e2, m2, s2, 0);
+      for (let i = 0; i < N; i++) s.side[i] = s.rnd() < 0.5 ? 0 : 1;
+    }
+    s.e.set(e2); s.m.set(m2);
+    s.gen++;
+    s.hist.push(snap(s));
+    if (s.hist.length > 1500) s.hist.shift();
+    return s;
+  }
+
+  function setBarrier(s, on){
+    s.barrier = on;
+    if (on){
+      s.everSplit = true;
+      const idx = Array.from({length: N}, (_, i) => i);
+      for (let k = N - 1; k > 0; k--){ const j = (s.rnd()*(k+1)) | 0; const t = idx[k]; idx[k] = idx[j]; idx[j] = t; }
+      for (let k = 0; k < N; k++) s.side[idx[k]] = k < N/2 ? 0 : 1;
+    }
+    return s;
+  }
+
+  function isolation(s){
+    const h = s.hist.slice(-10);
+    if (!h.length) return 0;
+    return h.reduce((a, x) => a + x.flow, 0) / h.length / N;
+  }
+
+  function snap(s){
+    let mt = 0; for (let i = 0; i < N; i++) mt += s.e[i];
+    return { gen: s.gen, groups: countGroups(s.m), feeding: countGroups(s.e), flow: s.flow, mean: mt/N };
+  }
+
+  return { N, create, generation, setBarrier, countGroups, isolation, opt };
+})();
+
+/* ================= HELPERS & STORAGE ================= */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('branchpoint_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v){ try { localStorage.setItem('branchpoint_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mcol = (m, a = 1) => {
+  // mating cue colour: teal (low) → amber (middle) → coral (high)
+  const A = [46,230,197], B = [255,181,71], C = [255,107,107];
+  let r, g, b;
+  if (m < 0.5){ const t = m/0.5; r = A[0]+(B[0]-A[0])*t; g = A[1]+(B[1]-A[1])*t; b = A[2]+(B[2]-A[2])*t; }
+  else { const t = (m-0.5)/0.5; r = B[0]+(C[0]-B[0])*t; g = B[1]+(C[1]-B[1])*t; b = B[2]+(C[2]-B[2])*t; }
+  return `rgba(${r|0},${g|0},${b|0},${a})`;
+};
+
+/* ================= BUBBLES ================= */
+(() => {
+  const host = $('#bubbles');
+  for (let i = 0; i < 16; i++){
+    const b = document.createElement('span');
+    const size = 8 + Math.random()*34;
+    b.style.width = b.style.height = size + 'px';
+    b.style.left = (Math.random()*100) + '%';
+    b.style.animationDuration = (14 + Math.random()*18) + 's';
+    b.style.animationDelay = (-Math.random()*20) + 's';
+    host.appendChild(b);
+  }
+})();
+
+/* ================= XP, LEVELS, BADGES, TOASTS, CONFETTI ================= */
+const LEVELS = [[0,'Lone Population'],[80,'Diverging Lineage'],[200,'Reproductively Isolated'],[380,'New Species!'],[600,'Speciation Scientist'],[900,'Evolution Master']];
+const BADGES = {
+  first:   {i:'⚡', n:'First Split', d:'Saw two mating groups appear in the lab'},
+  wall:    {i:'🧱', n:'Walled Off', d:'Built a river and kept it for 25 generations'},
+  contact: {i:'🤝', n:'Contact Test', d:'Removed the river and checked for mating'},
+  lake:    {i:'🏝️', n:'Lake Speciator', d:'Made two species in one place'},
+  magic:   {i:'🧲', n:'Linked Traits', d:'Showed that an unlinked cue stops the split'},
+  control: {i:'🧪', n:'Control Freak', d:'Ran a river with no food difference'},
+  hybrid:  {i:'🔎', n:'Hybrid Hunter', d:'Found two forms that still interbreed'},
+  myths:   {i:'🃏', n:'Myth Buster', d:'Flipped all five myth-or-fact cards'},
+  vocab:   {i:'🔤', n:'Vocab Master', d:'Completed the match-up'},
+  clue:    {i:'🔍', n:'Clue Collector', d:'Examined every case clue'},
+  sort:    {i:'🗂️', n:'Sort Master', d:'Sorted every case file correctly'},
+  oracle:  {i:'🔮', n:'Oracle', d:'Made 4 correct predictions'},
+  diag:    {i:'🩺', n:'Diagnostician', d:'Solved all four mystery cases'},
+  quiz:    {i:'🎓', n:'Exam Ready', d:'Scored 5+ on the six-question check'},
+  closed:  {i:'📁', n:'Case Closed', d:'Wrote a CER that scores 5 or more'},
+  marathon:{i:'🏃', n:'Marathon Breeder', d:'Ran 300 generations in total'}
+};
+let XP = store.get('xp', 0);
+let earned = store.get('badges', {});
+let once = store.get('once', {});
+let genTotal = store.get('gens', 0);
+
+function toast(msg, cls = ''){
+  const t = document.createElement('div');
+  t.className = 'toast ' + cls; t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.style.transition = '.4s'; t.style.opacity = 0; t.style.transform = 'translateX(30px)'; }, 2800);
+  setTimeout(() => t.remove(), 3300);
+}
+function levelIndex(){ let li = 0; LEVELS.forEach((l, i) => { if (XP >= l[0]) li = i; }); return li; }
+function updateXP(){
+  const li = levelIndex(), cur = LEVELS[li][0], nx = LEVELS[li+1] ? LEVELS[li+1][0] : cur + 300;
+  $('#lvlName').textContent = 'Lv ' + (li+1) + ' · ' + LEVELS[li][1];
+  $('#xpNum').textContent = XP;
+  $('#xpFill').style.width = clamp((XP - cur)/(nx - cur)*100, 0, 100) + '%';
+  $('#badgeCount').textContent = Object.keys(earned).length;
+  $('#badgeTotal').textContent = Object.keys(BADGES).length;
+}
+function addXP(n, why){
+  const before = levelIndex();
+  XP += n; store.set('xp', XP); updateXP();
+  if (why) toast('+' + n + ' XP · ' + why, 'xp');
+  const after = levelIndex();
+  if (after > before) setTimeout(() => { toast('🚀 Level up! ' + LEVELS[after][1], 'badge'); confetti(70); }, 500);
+}
+function award(id){
+  if (earned[id] || !BADGES[id]) return;
+  earned[id] = 1; store.set('badges', earned);
+  const b = BADGES[id];
+  setTimeout(() => toast(b.i + ' Badge unlocked: ' + b.n, 'badge'), 250);
+  confetti(50);
+  addXP(30);
+  renderBadges();
+  if (typeof MISSIONS !== 'undefined') renderMissions();
+}
+function xpOnce(key, n, why){
+  if (once[key]) return false;
+  once[key] = 1; store.set('once', once);
+  addXP(n, why);
+  return true;
+}
+function renderBadges(){
+  $('#badgeGrid').innerHTML = Object.entries(BADGES).map(([k, b]) =>
+    `<div class="bdg ${earned[k] ? 'got' : ''}"><div class="bi">${b.i}</div><b>${b.n}</b><span>${b.d}</span></div>`).join('');
+  updateXP();
+}
+$('#badgeBtn').onclick = () => { renderBadges(); $('#badgeModal').classList.add('on'); };
+$('#closeBadges').onclick = () => $('#badgeModal').classList.remove('on');
+$('#badgeModal').onclick = e => { if (e.target.id === 'badgeModal') $('#badgeModal').classList.remove('on'); };
+$('#resetAll').onclick = () => {
+  if (confirm('Reset all XP, badges, missions and saved answers on this device?')){
+    try { Object.keys(localStorage).filter(k => k.startsWith('branchpoint_')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    location.reload();
+  }
+};
+
+const cf = $('#confetti'), cfx = cf.getContext('2d');
+let parts = [], cfRunning = false;
+function sizeConfetti(){ cf.width = innerWidth; cf.height = innerHeight; }
+sizeConfetti(); addEventListener('resize', sizeConfetti);
+function confetti(n = 60){
+  const cols = ['#2ee6c5','#5cc8ff','#ffb547','#ff6b6b','#a78bfa','#b6f36b','#ff8fb1'];
+  for (let i = 0; i < n; i++) parts.push({x: innerWidth/2 + (Math.random()-.5)*innerWidth*.5, y: innerHeight*.35, vx: (Math.random()-.5)*12, vy: -Math.random()*12 - 4, r: Math.random()*6 + 3, c: cols[i % cols.length], a: Math.random()*6, va: (Math.random()-.5)*.3, life: 1});
+  if (!cfRunning){ cfRunning = true; requestAnimationFrame(cfStep); }
+}
+function cfStep(){
+  cfx.clearRect(0, 0, cf.width, cf.height);
+  parts.forEach(p => {
+    p.vy += .35; p.x += p.vx; p.y += p.vy; p.a += p.va; p.life -= .012;
+    cfx.save(); cfx.globalAlpha = Math.max(0, p.life); cfx.translate(p.x, p.y); cfx.rotate(p.a);
+    cfx.fillStyle = p.c; cfx.fillRect(-p.r/2, -p.r/4, p.r, p.r/2); cfx.restore();
+  });
+  parts = parts.filter(p => p.life > 0 && p.y < innerHeight + 40);
+  if (parts.length) requestAnimationFrame(cfStep); else { cfRunning = false; cfx.clearRect(0, 0, cf.width, cf.height); }
+}
+
+/* ================= INTRO & TABS ================= */
+$('#begin').onclick = () => { $('#intro').classList.add('gone'); };
+let visited = store.get('visited', {idea: 1});
+function go(t){
+  $$('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  $$('section.panel').forEach(s => s.classList.toggle('active', s.id === 'tab-' + t));
+  visited[t] = 1; store.set('visited', visited);
+  $$('.tab').forEach(b => b.classList.toggle('done', !!visited[b.dataset.tab] && b.dataset.tab !== t));
+  if (t === 'lab') requestAnimationFrame(resizeLab);
+  const top = $('nav.tabs').getBoundingClientRect().top + scrollY - 8;
+  if (scrollY > top) scrollTo({top, behavior: 'smooth'});
+}
+$$('.tab').forEach(b => b.onclick = () => go(b.dataset.tab));
+$$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+Object.keys(visited).forEach(t => { if (t !== 'idea') $$('.tab').forEach(b => { if (b.dataset.tab === t) b.classList.add('done'); }); });
+
+/* reveal on scroll + count-up stats */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+}), {threshold: .12});
+$$('.rv').forEach(el => io.observe(el));
+$$('[data-count]').forEach(el => {
+  const target = +el.dataset.count; let t0 = null;
+  const step = ts => { if (!t0) t0 = ts; const p = Math.min(1, (ts - t0)/900); el.textContent = Math.round(target*p); if (p < 1) requestAnimationFrame(step); };
+  setTimeout(() => requestAnimationFrame(step), 1200);
+});
+
+/* ================= TAB 1: MYTHS, MATCH-UP ================= */
+const MYTHS = [
+  {q:'A species can only split if a mountain, river or sea separates it.', fact:false, a:'MYTH. Sympatric speciation happens in one place. Food differences and mate choice can split a population with no barrier at all.'},
+  {q:'A new species appears in a single generation.', fact:false, a:'MYTH. Speciation builds up over many generations as gene flow slows. The rare exception is polyploidy in plants, which can happen fast.'},
+  {q:'Gene flow between two groups tends to keep them similar.', fact:true, a:'FACT. Mixing genes spreads new variants and blends differences. Less gene flow lets groups drift and adapt apart.'},
+  {q:'Two groups that look different are always two species.', fact:false, a:'MYTH. Species status depends on whether they still interbreed. Two forms that mate and produce fertile young are one species for now.'},
+  {q:'Sympatric speciation needs a trait that controls both food use and mate choice.', fact:true, a:'FACT. This is the idea of a linked trait. If food and mate choice are unlinked, mixing across food groups keeps the population together.'}
+];
+const flipsHost = $('#flips');
+MYTHS.forEach((m, i) => {
+  const b = document.createElement('button');
+  b.className = 'flip'; b.setAttribute('aria-label', 'Flip card ' + (i+1));
+  b.innerHTML = `<div class="flip-in"><div class="flip-f"><small>Card ${i+1} · tap to flip</small><b>${m.q}</b></div><div class="flip-b ${m.fact ? 'fact' : 'myth'}"><span class="verdict">${m.fact ? 'FACT' : 'MYTH'}</span><span>${m.a}</span></div></div>`;
+  b.onclick = () => {
+    b.classList.toggle('on');
+    const seen = store.get('myths', {}); seen[i] = 1; store.set('myths', seen);
+    if (Object.keys(seen).length >= MYTHS.length){ award('myths'); xpOnce('myths_x', 20, 'all myth cards'); }
+  };
+  flipsHost.appendChild(b);
+});
+
+const PAIRS = [
+  ['Allopatric speciation', 'A new species forms after a barrier separates populations, so no gene flow happens across it.'],
+  ['Sympatric speciation', 'A new species forms within the same area, without a geographic barrier.'],
+  ['Gene flow', 'Movement of alleles between populations through interbreeding.'],
+  ['Reproductive isolation', 'Mechanisms that stop groups from producing fertile offspring together.'],
+  ['Disruptive selection', 'Selection favoring both extreme phenotypes over the middle.'],
+  ['Assortative mating', 'Individuals choose mates that are similar to themselves in a trait.'],
+  ['Linked trait', 'One trait that both drives natural selection and controls mate choice.'],
+  ['Prezygotic barrier', 'A barrier that acts before mating or fertilization, such as different songs.']
+];
+let selTerm = null, matched = 0;
+function renderMatch(){
+  matched = 0; selTerm = null;
+  const tHost = $('#mTerms'), dHost = $('#mDefs');
+  tHost.innerHTML = ''; dHost.innerHTML = '';
+  PAIRS.forEach((p, i) => {
+    const t = document.createElement('button'); t.className = 'mchip term'; t.textContent = p[0]; t.dataset.i = i;
+    t.onclick = () => pickTerm(t);
+    tHost.appendChild(t);
+  });
+  shuffle(PAIRS.map((p, i) => i)).forEach(i => {
+    const d = document.createElement('button'); d.className = 'mchip'; d.textContent = PAIRS[i][1]; d.dataset.i = i;
+    d.onclick = () => pickDef(d);
+    dHost.appendChild(d);
+  });
+  $('#matchScore').textContent = '0 / ' + PAIRS.length + ' matched';
+}
+function pickTerm(t){
+  if (t.classList.contains('ok')) return;
+  $$('#mTerms .mchip').forEach(x => x.classList.remove('sel'));
+  t.classList.add('sel'); selTerm = t;
+}
+function pickDef(d){
+  if (!selTerm || d.classList.contains('ok')) return;
+  if (selTerm.dataset.i === d.dataset.i){
+    selTerm.classList.remove('sel'); selTerm.classList.add('ok');
+    d.classList.add('ok');
+    matched++;
+    $('#matchScore').textContent = matched + ' / ' + PAIRS.length + ' matched';
+    selTerm = null;
+    if (matched === PAIRS.length){ award('vocab'); xpOnce('vocab_x', 25, 'match-up complete'); }
+  } else {
+    d.classList.remove('shake'); void d.offsetWidth; d.classList.add('bad');
+    setTimeout(() => d.classList.remove('bad'), 450);
+  }
+}
+$('#matchReset').onclick = renderMatch;
+renderMatch();
+
+/* ================= TAB 2: CASE FILES ================= */
+const CASES = [
+  {emo:'🐦', name:'Darwin’s finches', where:'Galápagos Islands', route:'allo',
+   clue:'Finches on separate islands have different beak shapes, each matched to the seeds on its island.',
+   reveal:'Ocean water separated the islands, so finch groups rarely mixed. Each island’s birds adapted to its own food. Today there are about 15 recognized species.'},
+  {emo:'🐿️', name:'Grand Canyon squirrels', where:'Arizona, USA', route:'allo',
+   clue:'Two squirrel forms live on opposite rims of the Grand Canyon. The Colorado River carved the canyon between them.',
+   reveal:'A barrier this wide keeps squirrels from crossing. Scientists still debate whether the two forms are separate species or just subspecies, which is a good reminder that species lines can be blurry.'},
+  {emo:'🦐', name:'Snapping shrimp', where:'Isthmus of Panama', route:'allo',
+   clue:'Closely related snapping shrimp live on opposite sides of Central America. A land bridge rose about 3 million years ago.',
+   reveal:'The land bridge cut the marine populations apart. Atlantic and Pacific relatives stopped exchanging genes, and they are now separate species. Researchers use this split as a natural experiment.'},
+  {emo:'🪰', name:'Apple maggot fly', where:'North American orchards', route:'sym',
+   clue:'Some flies lay eggs in hawthorn fruit and others in apples. Both groups live in the same orchards.',
+   reveal:'Flies tend to mate on the fruit they grew up on, so the two groups seldom mix. This host shift is a textbook case of speciation in progress, with no barrier needed.'},
+  {emo:'🐟', name:'Crater-lake cichlids', where:'Barombi Mbo, Cameroon', route:'sym',
+   clue:'Several cichlid fish species share one small crater lake, each feeding on a different food.',
+   reveal:'These species evolved inside one lake without a river to split them. Food use and mate choice keep them apart, which is what the sympatric route predicts.'},
+  {emo:'🌾', name:'Cordgrass Spartina anglica', where:'England', route:'sym',
+   clue:'A hybrid cordgrass appeared where its two parent species grew. Its chromosomes doubled, and it could not breed with either parent.',
+   reveal:'This is polyploid speciation, and it can happen in a single step. The new grass grew in the same place as its parents, so it counts as sympatric, and it was reproductively isolated from the start.'},
+  {emo:'🌱', name:'Hawaiian silverswords', where:'Hawaiian Islands', route:'allo',
+   clue:'Relatives of one plant ancestor grow as shrubs on one island, as mats on another, and as tree-like plants on a volcano.',
+   reveal:'A single ancestor colonized the islands. Ocean water and the distance between islands then cut its descendants apart. Lava flows and changes in elevation created new habitats, and each island lineage adapted to its own conditions. Many species are named for the island or volcano they live on.'}
+];
+const examined = store.get('examined', {});
+const answers = store.get('cases', {});
+const caseHost = $('#caseGrid');
+CASES.forEach((c, i) => {
+  const card = document.createElement('article');
+  card.className = 'case' + (answers[i] ? (answers[i] === c.route ? ' right' : ' wrong') : '');
+  card.id = 'case' + i;
+  card.innerHTML = `
+    <div class="emo">${c.emo}</div>
+    <h3>${c.name}</h3>
+    <div class="where">📍 ${c.where}</div>
+    <div class="clue">${c.clue}</div>
+    <button class="btn ghost sm" data-ex="${i}" style="align-self:flex-start">🔍 ${examined[i] ? 'Clue examined' : 'Examine the clue'}</button>
+    <div class="reveal" data-rev="${i}">${c.reveal}</div>
+    <div class="routes">
+      <button class="r-allo" data-r="allo" data-i="${i}" disabled>Allopatric</button>
+      <button class="r-sym" data-r="sym" data-i="${i}" disabled>Sympatric</button>
+    </div>
+    <div class="verdict" data-v="${i}"></div>`;
+  caseHost.appendChild(card);
+});
+function refreshCases(){
+  CASES.forEach((c, i) => {
+    const card = $('#case' + i);
+    const btns = $$(`#case${i} .routes button`);
+    const ex = examined[i];
+    btns.forEach(b => b.disabled = !ex || !!answers[i]);
+    const exBtn = card.querySelector('[data-ex]');
+    exBtn.textContent = '🔍 ' + (ex ? 'Clue examined' : 'Examine the clue');
+    exBtn.disabled = !!ex;
+    if (ex) card.querySelector(`[data-rev="${i}"]`).classList.add('on');
+    const v = card.querySelector(`[data-v="${i}"]`);
+    if (answers[i]){
+      const right = answers[i] === c.route;
+      v.textContent = right ? '✓ Correct: ' + (c.route === 'allo' ? 'allopatric' : 'sympatric') : '✗ Not quite. This one is ' + (c.route === 'allo' ? 'allopatric' : 'sympatric') + '.';
+      v.style.color = right ? 'var(--teal)' : 'var(--coral)';
+      card.classList.toggle('right', right); card.classList.toggle('wrong', !right);
+    } else v.textContent = '';
+  });
+  const nEx = Object.keys(examined).filter(k => examined[k]).length;
+  const nRight = CASES.filter((c, i) => answers[i] === c.route).length;
+  $('#clueCount').textContent = `Clues examined ${nEx}/${CASES.length}`;
+  $('#sortCount').textContent = `Correct ${nRight}/${CASES.length}`;
+  $('#sortFill').style.width = (nRight/CASES.length*100) + '%';
+}
+caseHost.addEventListener('click', e => {
+  const ex = e.target.closest('[data-ex]');
+  if (ex){
+    const i = +ex.dataset.ex; examined[i] = 1; store.set('examined', examined);
+    xpOnce('ex' + i, 10, 'clue examined');
+    if (CASES.every((c, k) => examined[k])) award('clue');
+    refreshCases(); return;
+  }
+  const r = e.target.closest('[data-r]');
+  if (r && !r.disabled){
+    const i = +r.dataset.i, route = r.dataset.r;
+    answers[i] = route; store.set('cases', answers);
+    if (route === CASES[i].route){ xpOnce('case' + i, 25, 'correct route'); }
+    if (CASES.every((c, k) => answers[k] === c.route)){ award('sort'); }
+    refreshCases();
+  }
+});
+refreshCases();
+
+/* ================= TAB 3: SPECIATION LAB ================= */
+const pc = $('#cParticles'), pctx = pc.getContext('2d');
+const tc = $('#cTraits'), tctx = tc.getContext('2d');
+const sc = $('#cScope'), sctx = sc.getContext('2d');
+let dpr = Math.min(2, devicePixelRatio || 1);
+function fit(c){
+  const r = c.getBoundingClientRect();
+  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if (c.width !== Math.round(w*dpr) || c.height !== Math.round(h*dpr)){ c.width = Math.round(w*dpr); c.height = Math.round(h*dpr); }
+  const cx = c.getContext('2d'); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return {w, h};
+}
+function resizeLab(){ fit(pc); fit(tc); fit(sc); }
+addEventListener('resize', () => { if ($('#tab-lab').classList.contains('active')) resizeLab(); });
+
+const MISSIONS = [
+  {id:'first',   label:'Watch a split: 2+ mating groups', ic:'⚡'},
+  {id:'wall',    label:'Build the river, wait 25 gens', ic:'🧱'},
+  {id:'contact', label:'Remove the river after waiting', ic:'🤝'},
+  {id:'lake',    label:'Two species in one place', ic:'🏝️'},
+  {id:'magic',   label:'Unlink the cue: no split in a lake', ic:'🧲'},
+  {id:'control', label:'Control: river, same food both banks', ic:'🧪'},
+  {id:'hybrid',  label:'Find two forms still interbreeding', ic:'🔎'}
+];
+let progress = store.get('missions', {});
+function renderMissions(){
+  $('#missions').innerHTML = MISSIONS.map(m => `<span class="mchip2 ${earned[m.id] ? 'done' : ''}" title="${BADGES[m.id].d}"><span class="mi"></span>${m.ic} ${m.label}</span>`).join('');
+}
+renderMissions();
+
+const cfgSim = store.get('simcfg', {mode:'allo', diff:80, press:90, choosy:100, link:100});
+let S = null;
+let running = false, speed = 2, acc = 0, lastT = 0;
+let wallSince = null, lowLink = store.get('lowlink', 0), ctrlGens = store.get('ctrlgens', 0);
+let posX = new Float32Array(SP.N), posY = new Float32Array(SP.N);
+let lastHUD = 0;
+
+function resetSim(keepMode){
+  if (keepMode === undefined) keepMode = true;
+  S = SP.create({mode: cfgSim.mode, diff: cfgSim.diff/100, press: cfgSim.press/100, choosy: cfgSim.choosy/100, link: cfgSim.link/100}, (Math.random()*1e9)|0);
+  wallSince = null;
+  for (let i = 0; i < SP.N; i++){ posX[i] = Math.random(); posY[i] = 0.1 + Math.random()*0.8; }
+  placeIntoRegions();
+  updateRiverBtn(); updateHUD(true);
+}
+function applyLevers(){
+  if (!S) return;
+  S.diff = cfgSim.diff/100; S.press = cfgSim.press/100; S.choosy = cfgSim.choosy/100; S.link = cfgSim.link/100;
+}
+function regionOf(i){
+  if (S.mode === 'allo' && S.barrier) return S.side[i] ? [0.56, 0.96] : [0.04, 0.44];
+  return [0.04, 0.96];
+}
+function placeIntoRegions(){
+  for (let i = 0; i < SP.N; i++){
+    const [a, b] = regionOf(i);
+    if (posX[i] < a || posX[i] > b) posX[i] = a + Math.random()*(b - a);
+  }
+}
+function updateRiverBtn(){
+  const btn = $('#btnRiver');
+  if (S.mode !== 'allo'){ btn.style.display = 'none'; }
+  else {
+    btn.style.display = '';
+    btn.innerHTML = S.barrier ? '🌉 Remove the river<kbd>B</kbd>' : '🌊 Build the river<kbd>B</kbd>';
+  }
+}
+function setMode(mode){
+  cfgSim.mode = mode; store.set('simcfg', cfgSim);
+  $$('.seg').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  if (mode === 'sym'){ /* no river in one place */ }
+  resetSim();
+}
+
+function setMode2(m){ setMode(m); }
+$$('.seg').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
+function toggleRiver(){
+  if (!S || S.mode !== 'allo') return;
+  const on = !S.barrier;
+  SP.setBarrier(S, on);
+  if (on){ wallSince = S.gen; toast('🌊 River built. No animals cross now.', ''); }
+  else {
+    const contactReady = S.everSplit && wallSince !== null && (S.gen - wallSince) >= 25;
+    if (contactReady) award('contact');
+    toast('🌉 River removed. Do the two groups still mate?', '');
+  }
+  placeIntoRegions(); updateRiverBtn(); updateHUD(true);
+}
+$('#btnRiver').onclick = toggleRiver;
+$('#btnReset').onclick = () => { resetSim(); toast('↺ New population (same settings)', ''); };
+$('#btnStep').onclick = () => { step(); updateHUD(true); };
+function setRunning(v){
+  running = v;
+  $('#btnPlay').innerHTML = running ? '⏸ Pause<kbd>Space</kbd>' : '▶ Run<kbd>Space</kbd>';
+  $('#liveDot').classList.toggle('paused', !running);
+}
+$('#btnPlay').onclick = () => setRunning(!running);
+$$('.speed button').forEach(b => b.onclick = () => {
+  speed = +b.dataset.speed;
+  $$('.speed button').forEach(x => x.classList.toggle('on', x === b));
+});
+
+/* sliders */
+const SL = [['sDiff','vDiff','diff'], ['sPress','vPress','press'], ['sChoose','vChoose','choosy'], ['sLink','vLink','link']];
+SL.forEach(([sid, vid, key]) => {
+  const el = $('#' + sid);
+  el.value = cfgSim[key];
+  $('#' + vid).textContent = cfgSim[key];
+  el.oninput = () => {
+    cfgSim[key] = +el.value; $('#' + vid).textContent = el.value;
+    applyLevers(); store.set('simcfg', cfgSim);
+  };
+});
+
+function presetTo(p){
+  if (p === 'canyon') Object.assign(cfgSim, {mode:'allo', diff:80, press:90, choosy:100, link:100});
+  if (p === 'lake') Object.assign(cfgSim, {mode:'sym', diff:100, press:90, choosy:100, link:100});
+  if (p === 'nomagic') Object.assign(cfgSim, {mode:'sym', diff:100, press:90, choosy:100, link:0});
+  if (p === 'control') Object.assign(cfgSim, {mode:'allo', diff:0, press:90, choosy:100, link:100});
+  SL.forEach(([sid, vid, key]) => { $('#' + sid).value = cfgSim[key]; $('#' + vid).textContent = cfgSim[key]; });
+  $$('.seg').forEach(b => b.classList.toggle('on', b.dataset.mode === cfgSim.mode));
+  store.set('simcfg', cfgSim);
+  resetSim();
+  setRunning(true);
+  toast('Preset loaded. Watch the field view.', '');
+}
+$$('[data-preset]').forEach(b => b.onclick = () => presetTo(b.dataset.preset));
+
+/* one generation + mission checks */
+function step(){
+  if (!S) return;
+  applyLevers();
+  SP.generation(S);
+  genTotal++; if (genTotal % 10 === 0) store.set('gens', genTotal);
+  if (genTotal >= 300) award('marathon');
+  placeIntoRegions();
+  checkMissions();
+}
+function checkMissions(){
+  const h = S.hist[S.hist.length - 1];
+  const iso = SP.isolation(S);
+  if (h.groups >= 2) award('first');
+  if (S.mode === 'allo' && S.barrier && wallSince !== null && (S.gen - wallSince) >= 25) award('wall');
+  if (S.mode === 'sym' && h.groups >= 2 && iso < 0.10 && S.gen >= 10) award('lake');
+  if (h.groups >= 2 && iso >= 0.25 && S.gen >= 10) award('hybrid');
+  if (S.mode === 'allo' && S.barrier && S.diff <= 0.05 && wallSince !== null && (S.gen - wallSince) >= 25) award('control');
+  if (S.mode === 'sym' && S.link <= 0.2 && S.choosy >= 0.5){
+    lowLink++; store.set('lowlink', lowLink);
+    if (lowLink >= 40 && h.groups < 2) award('magic');
+  }
+  if (S.mode === 'allo' && S.barrier === false && S.everSplit === false) { /* nothing */ }
+  if (S.mode === 'sym' && S.link <= 0.2 && h.groups < 2) xpOnce('lowlink_gen' + Math.floor(S.gen/40), 5, 'unlinked cue tested');
+  if (S.mode === 'allo' && S.barrier && S.diff <= 0.05){ ctrlGens++; store.set('ctrlgens', ctrlGens); }
+}
+function status(){
+  const h = S.hist[S.hist.length - 1];
+  const iso = SP.isolation(S);
+  if (h.groups >= 2 && iso < 0.10) return {cls:'species', text:'🧬 Two species: the groups rarely mate with each other'};
+  if (h.groups >= 2) return {cls:'forms', text:'🔀 Two forms, still interbreeding: one species for now'};
+  return {cls:'one', text:'🟢 One population'};
+}
+function narrate(){
+  const h = S.hist[S.hist.length - 1];
+  const iso = SP.isolation(S);
+  const o = (S.mode === 'allo');
+  let t;
+  if (o){
+    if (!S.everSplit) t = 'One population on one habitat. Nothing separates the animals yet. Press <b>Build the river</b> to split them.';
+    else if (S.barrier){
+      if (S.diff <= 0.05) t = 'The river is up, but both banks have the <b>same food</b>. Watch: no clear split forms. That is the control.';
+      else if (h.groups >= 2) t = 'The river has split the population. Each bank is adapting to its own food, and the <b>two clusters</b> in the trait-space plot are forming.';
+      else t = 'The river is up: no animals cross. Each bank is adapting to its food. Give it more generations.';
+    } else {
+      if (h.groups >= 2 && iso < 0.10) t = 'The river is gone, but the two groups <b>rarely mate across</b>. That is reproductive isolation: two species.';
+      else if (h.groups >= 2) t = 'The river is gone and the groups still interbreed a lot. <b>Two forms, one species</b> for now.';
+      else t = 'The banks are reconnected. Animals mate across the old river, and the population is still one group.';
+    }
+  } else {
+    if (h.groups < 2){
+      t = 'One place, <b>two foods</b>. Middle-sized beaks do poorly, so selection favors both extremes. Keep watching.';
+      if (S.link <= 0.2) t += ' The mating cue is <b>not tied</b> to beak size, so mates do not sort by food.';
+    } else if (iso < 0.10) t = 'Two groups in the same place, and they <b>mostly mate within their own group</b>. Assortative mating did it, without a river.';
+    else t = 'Two groups share the lake, and many pairs cross between them. <b>Mate choice</b> is too weak to separate them yet.';
+  }
+  return t;
+}
+function updateHUD(force){
+  const now = performance.now();
+  if (!force && now - lastHUD < 110) return;
+  lastHUD = now;
+  const h = S.hist[S.hist.length - 1];
+  const iso = SP.isolation(S);
+  $('#genLbl').textContent = 'Gen ' + S.gen;
+  $('#stGroups').textContent = h.groups;
+  $('#stFeed').textContent = h.feeding;
+  $('#stIso').textContent = Math.round(iso*100) + '%';
+  $('#stMean').textContent = h.mean.toFixed(2);
+  const st = status();
+  const pill = $('#pill');
+  pill.className = 'pill ' + st.cls; pill.textContent = st.text;
+  $('#narr').innerHTML = narrate();
+}
+
+/* ---- drawing ---- */
+/* small finch sprites: beak length shows beak size (e), colour shows mating cue (m) */
+const SPRITES = new Map();
+function birdSprite(m, e){
+  const mb = Math.round(m*11), eb = Math.round(e*7);
+  const key = mb + '_' + eb;
+  if (SPRITES.has(key)) return SPRITES.get(key);
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(56*dpr); cv.height = Math.round(36*dpr);
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const col = mcol(mb/11, 1), edge = 'rgba(0,0,0,.45)';
+  const ee = eb/7;
+  const beakLen = 19 - 10*ee;     // seed-eaters: long; nut-crackers: short
+  const beakDepth = 2.5 + 9*ee;   // seed-eaters: slim; nut-crackers: deep and thick
+  g.fillStyle = col; g.strokeStyle = edge; g.lineWidth = 1;
+  // tail
+  g.beginPath(); g.moveTo(11, 20); g.lineTo(1, 13); g.lineTo(2, 25); g.closePath(); g.fill(); g.stroke();
+  // body
+  g.beginPath(); g.ellipse(21, 21, 12, 8, -0.15, 0, Math.PI*2); g.fill(); g.stroke();
+  // head
+  g.beginPath(); g.arc(31, 14, 6.5, 0, Math.PI*2); g.fill(); g.stroke();
+  // beak (longer = bigger beak)
+  g.fillStyle = '#ffb547';
+  const by = 15;
+  g.beginPath(); g.moveTo(35, by - beakDepth/2);
+  if (ee > 0.5){
+    // blunt, deep crushing beak
+    g.quadraticCurveTo(35 + beakLen, by - beakDepth/2, 35 + beakLen, by + 0.4);
+    g.quadraticCurveTo(35 + beakLen, by + beakDepth/2, 35, by + beakDepth/2);
+  } else {
+    // slim, pointed seed-picking beak
+    g.lineTo(35 + beakLen, by + 0.6); g.lineTo(35, by + beakDepth/2);
+  }
+  g.closePath(); g.fill(); g.stroke();
+  // wing
+  g.fillStyle = 'rgba(0,0,0,.18)';
+  g.beginPath(); g.ellipse(18, 19, 7, 4, -0.2, 0, Math.PI*2); g.fill();
+  // eye
+  g.fillStyle = '#041528'; g.beginPath(); g.arc(33, 12.5, 1.4, 0, Math.PI*2); g.fill();
+  SPRITES.set(key, cv);
+  return cv;
+}
+
+/* real landscape behind the birds: a grassland with seeding grasses (left, small seeds)
+   and a woodland with nut trees (right, large seeds). Before the canyon the land is one
+   continuous plateau; once the river carves the canyon it stays carved (rivers do not refill). */
+const LS = {carve: 0};
+function drawLandscape(ctx, w, h){
+  const allo = S.mode === 'allo';
+  if (!S.everSplit) LS.carve = 0; else LS.carve += (1 - LS.carve)*0.03;
+  const carve = allo ? LS.carve : 0;
+  const cx = w*0.5, y0 = h*0.46;
+  const Wtop = w*0.04 + carve*w*0.16;
+  const D = carve*h*0.34;
+  const prof = x => { if (D <= 0) return 0; const t = Math.abs(x - cx)/Wtop; return D*Math.min(1, Math.max(0, (1 - t)*1.6)); };
+  const yAt = x => y0 + prof(x);
+  const rnd = k => { const v = Math.sin(k*127.1 + 311.7)*43758.5453; return v - Math.floor(v); };
+
+  // sky
+  const sky = ctx.createLinearGradient(0, 0, 0, y0);
+  sky.addColorStop(0, '#081d33'); sky.addColorStop(1, '#17405a');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, w, y0 + 1);
+  // distant ridge
+  ctx.fillStyle = '#12334c';
+  ctx.beginPath(); ctx.moveTo(0, y0);
+  for (let x = 0; x <= w; x += 6) ctx.lineTo(x, y0 - h*(0.10 + 0.05*Math.sin(x*0.018) + 0.03*Math.sin(x*0.047 + 1.3)));
+  ctx.lineTo(w, y0); ctx.closePath(); ctx.fill();
+  // ground: plateau, or canyon once carved
+  const gg = ctx.createLinearGradient(0, y0, 0, h);
+  gg.addColorStop(0, '#3f7a5c'); gg.addColorStop(1, '#1b4236');
+  ctx.beginPath(); ctx.moveTo(0, h);
+  for (let x = 0; x <= w; x += 3) ctx.lineTo(x, yAt(x));
+  ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = gg; ctx.fill();
+  // rock rim
+  ctx.strokeStyle = 'rgba(214,150,96,.85)'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  for (let x = 0; x <= w; x += 3){ x ? ctx.lineTo(x, yAt(x)) : ctx.moveTo(x, yAt(x)); }
+  ctx.stroke();
+  // food zones: grassland (left) and woodland (right)
+  ctx.fillStyle = 'rgba(92,200,255,.07)'; ctx.fillRect(0, y0 - 4, w*0.5, h);
+  ctx.fillStyle = 'rgba(255,181,71,.07)'; ctx.fillRect(w*0.5, y0 - 4, w*0.5, h);
+  // river on the canyon floor
+  if (carve > 0.05){
+    const yF = y0 + D + 2, half = Wtop*0.37, t = performance.now()/700;
+    ctx.fillStyle = 'rgba(40,130,220,.6)';
+    ctx.beginPath(); ctx.moveTo(cx - half, yF);
+    for (let x = cx - half; x <= cx + half; x += 4) ctx.lineTo(x, yF + Math.sin(x*0.2 + t)*1.2);
+    ctx.lineTo(cx + half, yF + 6);
+    for (let x = cx + half; x >= cx - half; x -= 4) ctx.lineTo(x, yF + 6 + Math.sin(x*0.2 + t + 1)*1.2);
+    ctx.closePath(); ctx.fill();
+  }
+  // seeding grasses (left)
+  for (let k = 0; k < 90; k++){
+    const x = w*(0.02 + 0.46*rnd(k)), base = yAt(x) + 2 + rnd(k + 500)*h*0.08;
+    ctx.strokeStyle = 'rgba(160,225,130,.7)'; ctx.lineWidth = 1.2;
+    for (let b = -1; b <= 1; b++){
+      ctx.beginPath(); ctx.moveTo(x, base); ctx.quadraticCurveTo(x + b*2, base - 6, x + b*4, base - 10 - rnd(k + b + 3)*4); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(230,240,150,.8)';
+    ctx.beginPath(); ctx.arc(x, base - 12, 1.6, 0, Math.PI*2); ctx.fill();
+  }
+  // nut trees (right)
+  for (let k = 0; k < 16; k++){
+    const x = w*(0.53 + 0.44*rnd(k + 77)), base = yAt(x) + 4 + rnd(k + 900)*h*0.08;
+    const sc = 0.8 + rnd(k + 31)*0.5, th = h*0.09*sc;
+    ctx.strokeStyle = 'rgba(90,70,50,.85)'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base - th*0.6); ctx.stroke();
+    ctx.fillStyle = 'rgba(70,140,78,.9)';
+    ctx.beginPath(); ctx.ellipse(x, base - th*0.85, th*0.42, th*0.36, 0, 0, Math.PI*2); ctx.fill();
+  }
+}
+
+function drawParticles(){
+  const {w, h} = fit(pc);
+  const ctx = pctx;
+  ctx.clearRect(0, 0, w, h);
+  // real landscape behind the birds
+  drawLandscape(ctx, w, h);
+  ctx.textAlign = 'left';
+  if (S.mode === 'allo'){
+    ctx.font = '600 12px JetBrains Mono, monospace';
+    ctx.fillStyle = 'rgba(92,200,255,.95)'; ctx.fillText('LEFT · small seeds', 12, 20);
+    ctx.fillStyle = 'rgba(255,181,71,.95)'; ctx.textAlign = 'right';
+    ctx.fillText('RIGHT · large seeds', w - 12, 20); ctx.textAlign = 'center';
+    if (!S.everSplit){
+      ctx.fillStyle = 'rgba(234,243,251,.9)';
+      ctx.fillText('Before the canyon: one population with medium beaks', w*0.5, h - 12);
+    } else if (!S.barrier){
+      ctx.fillStyle = 'rgba(155,179,201,.8)';
+      ctx.fillText('River removed: animals roam both sides', w*0.5, h - 12);
+    }
+    ctx.textAlign = 'left';
+  } else {
+    ctx.font = '600 11px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(92,200,255,.95)'; ctx.fillText('small seeds · thin beaks', w*0.22, h - 10);
+    ctx.fillStyle = 'rgba(255,181,71,.95)'; ctx.fillText('large seeds · thick beaks', w*0.78, h - 10);
+    ctx.textAlign = 'left';
+  }
+  // animals (draw every other bird so the field is less crowded; the model still uses all of them)
+  for (let i = 0; i < SP.N; i += 2){
+    const x = posX[i]*w, y = posY[i]*h;
+    const sw = 26 + 12*S.e[i], sh = sw*0.75;    // bird size on screen
+    const sx = sw*56/48;   // sprite is 56 units wide (beak included)
+    ctx.drawImage(birdSprite(S.m[i], S.e[i]), x - sx/2, y - sh/2, sx, sh);
+  }
+  // adaptation key: a close-up of the beak each food rewards
+  const kw = 122, kh = 96;
+  [[8, 0.05, 'SMALL SEEDS', 'thin, pointed beak', '#5cc8ff'], [w - kw - 8, 0.95, 'LARGE SEEDS', 'thick, crushing beak', '#ffb547']].forEach(([kx, ee, t1, t2, col]) => {
+    ctx.fillStyle = 'rgba(3,16,29,.82)'; ctx.fillRect(kx, 30, kw, kh);
+    ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.strokeRect(kx + .5, 30.5, kw - 1, kh - 1);
+    ctx.font = '700 10px JetBrains Mono, monospace'; ctx.fillStyle = col; ctx.textAlign = 'center';
+    ctx.fillText(t1, kx + kw/2, 44);
+    ctx.font = '500 10px DM Sans, sans-serif'; ctx.fillStyle = 'rgba(234,243,251,.9)';
+    ctx.fillText(t2, kx + kw/2, 57);
+    ctx.drawImage(birdSprite(0.5, ee), kx + (kw - 77)/2, 62, 77, 49);
+    ctx.textAlign = 'left';
+  });
+}
+function moveAnimals(){
+  for (let i = 0; i < SP.N; i++){
+    posX[i] += (Math.random() - .5)*0.012;
+    posY[i] += (Math.random() - .5)*0.012;
+    const [a, b] = regionOf(i);
+    if (posX[i] < a) posX[i] = a; if (posX[i] > b) posX[i] = b;
+    posY[i] = clamp(posY[i], 0.06, 0.94);
+  }
+}
+function drawTraits(){
+  const {w, h} = fit(tc);
+  const ctx = tctx; ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#041528'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(170,210,255,.12)'; ctx.lineWidth = 1;
+  for (let k = 1; k < 4; k++){ ctx.beginPath(); ctx.moveTo(w*k/4, 0); ctx.lineTo(w*k/4, h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, h*k/4); ctx.lineTo(w, h*k/4); ctx.stroke(); }
+  ctx.font = '10px JetBrains Mono, monospace'; ctx.fillStyle = 'rgba(155,179,201,.6)';
+  ctx.fillText('small beak', 6, h - 6); ctx.textAlign = 'right'; ctx.fillText('big beak', w - 6, h - 6); ctx.textAlign = 'left';
+  ctx.fillText('cue ↑', 6, 12);
+  for (let i = 0; i < SP.N; i++){
+    const x = S.e[i]*(w - 16) + 8, y = (1 - S.m[i])*(h - 22) + 10;
+    ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI*2);
+    ctx.fillStyle = mcol(S.m[i], .8); ctx.fill();
+  }
+}
+function drawScope(){
+  const {w, h} = fit(sc);
+  const ctx = sctx; ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#041528'; ctx.fillRect(0, 0, w, h);
+  const hist = S.hist.slice(-160);
+  const n = hist.length, x0 = 28, x1 = w - 8, y0 = 10, y1 = h - 14;
+  ctx.font = '10px JetBrains Mono, monospace'; ctx.fillStyle = 'rgba(155,179,201,.7)';
+  for (let g = 0; g <= 3; g++){
+    const y = y1 - (g/3)*(y1 - y0);
+    ctx.strokeStyle = 'rgba(170,210,255,.10)'; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    ctx.fillText(String(g), 8, y + 3);
+  }
+  ctx.fillStyle = 'rgba(155,179,201,.5)'; ctx.fillText('gen ' + Math.max(0, S.gen - 159), x0, h - 2);
+  if (n < 2) return;
+  const X = i => x0 + (i/(159))*(x1 - x0) + (x1 - x0)*(160 - n)/159;
+  // isolation line
+  ctx.strokeStyle = '#ffb547'; ctx.lineWidth = 2; ctx.beginPath();
+  hist.forEach((hh, i) => {
+    const iso = Math.min(1, (hh.flow || 0)/SP.N);
+    const y = y1 - iso*(y1 - y0)*(1);
+    i ? ctx.lineTo(X(i), y) : ctx.moveTo(X(i), y);
+  });
+  ctx.stroke();
+  // groups line
+  ctx.strokeStyle = '#2ee6c5'; ctx.lineWidth = 2.5; ctx.shadowColor = '#2ee6c5'; ctx.shadowBlur = 8;
+  ctx.beginPath();
+  hist.forEach((hh, i) => {
+    const y = y1 - (Math.min(3, hh.groups)/3)*(y1 - y0);
+    i ? ctx.lineTo(X(i), y) : ctx.moveTo(X(i), y);
+  });
+  ctx.stroke(); ctx.shadowBlur = 0;
+}
+
+let lastFrame = performance.now();
+function frame(t){
+  const dt = Math.min(0.1, (t - lastFrame)/1000); lastFrame = t;
+  if (running && $('#tab-lab').classList.contains('active') && S){
+    acc += dt * speed * 2.2;
+    let steps = 0;
+    while (acc >= 1 && steps < 8){ step(); acc -= 1; steps++; }
+    if (steps === 0 && acc > 1) acc = 1;
+  }
+  if (S && $('#tab-lab').classList.contains('active')){
+    moveAnimals();
+    drawParticles(); drawTraits(); drawScope();
+    updateHUD(false);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* keyboard shortcuts (only on the lab tab, not while typing) */
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('textarea,input')) return;
+  if (!$('#tab-lab').classList.contains('active')) return;
+  if (e.key === ' '){ e.preventDefault(); setRunning(!running); }
+  else if (e.key === 's' || e.key === 'S'){ $('#btnStep').click(); }
+  else if (e.key === 'b' || e.key === 'B'){ if (S && S.mode === 'allo') toggleRiver(); }
+  else if (e.key === 'r' || e.key === 'R'){ $('#btnReset').click(); }
+});
+
+/* ================= TAB 4: PREDICT → RUN → EXPLAIN ================= */
+const EXPS = [
+  {id:'x1', title:'A river with different food on each bank', cfg:{mode:'allo', diff:.8, press:.9, choosy:1, link:1}, sched:{on:5, off:65}, ghost:{mode:'allo', diff:0, press:.9, choosy:1, link:1},
+   setup:['River gen 5–65','Food: different','Mate choice: strong','Cue tied to beak: yes'],
+   q:'Both banks have different food. The river stays for 60 generations, then is removed. Will there be two species?',
+   answer:'two',
+   why:'Yes. The river stops gene flow, so each bank adapts to its own food. Mate choice keeps the groups apart after the river is removed. This is the allopatric route. Compare with the grey control: same river, same food, and no split forms.'},
+  {id:'x2', title:'A river with the same food on both banks', cfg:{mode:'allo', diff:0, press:.9, choosy:1, link:1}, sched:{on:5, off:65}, ghost:{mode:'allo', diff:0, press:.9, choosy:1, link:1},
+   setup:['River gen 5–65','Food: same','Mate choice: strong','Cue tied to beak: yes'],
+   q:'The river stays for 60 generations. Both banks have the same food. Will there be two species?',
+   answer:'one',
+   why:'No. A barrier alone is not enough. With no difference in food, selection does not push the two banks apart, so they stay similar and can still mate after the river is removed. Separation plus different selection is what drives divergence.'},
+  {id:'x3', title:'One lake, two foods, mates choose at random', cfg:{mode:'sym', diff:1, press:.9, choosy:0, link:1}, sched:null, ghost:{mode:'sym', diff:0, press:.9, choosy:0, link:1},
+   setup:['One place','Food: two patches','Mate choice: random','Cue tied to beak: yes'],
+   q:'There is no river. Small-beaked and large-beaked animals feed on different foods, but mates are chosen at random. Will two species form?',
+   answer:'one',
+   why:'Not yet. Two feeding forms can appear, but random mating lets them interbreed a lot. The groups are not reproductively isolated, so you have two forms of one species. Mate choice is the missing ingredient.'},
+  {id:'x4', title:'One lake, two foods, mates choose similar partners', cfg:{mode:'sym', diff:1, press:.9, choosy:1, link:1}, sched:null, ghost:{mode:'sym', diff:0, press:.9, choosy:1, link:1},
+   setup:['One place','Food: two patches','Mate choice: strong','Cue tied to beak: yes'],
+   q:'There is no river. Animals feed on one of two foods, and they choose mates that look like them. Will two species form?',
+   answer:'two',
+   why:'Yes. Disruptive selection creates two feeding groups, and mate choice tied to the same trait keeps them apart. Gene flow between the groups falls, so they become reproductively isolated. This is the sympatric route.'},
+  {id:'x5', title:'Same lake, but the mating cue is not tied to beak size', cfg:{mode:'sym', diff:1, press:.9, choosy:1, link:0}, sched:null, ghost:{mode:'sym', diff:0, press:.9, choosy:1, link:0},
+   setup:['One place','Food: two patches','Mate choice: strong','Cue tied to beak: no'],
+   q:'Same lake and foods as before, and mate choice is strong. But the mating cue is inherited separately from beak size. Will two species form?',
+   answer:'one',
+   why:'No. Without a linked trait, mate choice is not linked to food use. The groups can feed differently, but they do not sort into separate mating groups, so the population stays together. Linking the two traits is the key requirement.'}
+];
+let activeExp = EXPS[0].id;
+const expLog = store.get('expLog', {});
+const predState = {};
+
+function runExperiment(exp, seedBase){
+  const run = (cfg, sched) => {
+    const s = SP.create(cfg, seedBase);
+    const groups = [], iso = [];
+    for (let g = 1; g <= 90; g++){
+      if (sched && g === sched.on) SP.setBarrier(s, true);
+      if (sched && g === sched.off) SP.setBarrier(s, false);
+      SP.generation(s);
+      groups.push(s.hist[s.hist.length-1].groups);
+      iso.push(SP.isolation(s));
+    }
+    const last = s.hist[s.hist.length-1].groups, isoEnd = SP.isolation(s);
+    const outcome = (last >= 2 && isoEnd < 0.10) ? 'two' : (last >= 2 ? 'forms' : 'one');
+    return {groups, iso, last, isoEnd, outcome};
+  };
+  const treat = run(exp.cfg, exp.sched), ghost = run(exp.ghost, null);
+  return {treat, ghost};
+}
+
+function renderExpList(){
+  $('#expList').innerHTML = EXPS.map((x, i) => `
+    <button class="exp ${x.id === activeExp ? 'on' : ''}" data-x="${x.id}">
+      <small>Experiment ${i+1}${expLog[x.id] ? ' · ' + (expLog[x.id].ok ? '✓ predicted' : 'revisit') : ''}</small>
+      <b>${x.title}</b>
+    </button>`).join('');
+}
+function renderExpMain(){
+  const x = EXPS.find(e => e.id === activeExp);
+  const pred = predState[x.id] || null;
+  $('#expMain').innerHTML = `
+    <span class="kicker">Predict first</span>
+    <h3>${x.title}</h3>
+    <div class="setup">${x.setup.map(t => `<span>${t}</span>`).join('')}</div>
+    <div class="qbox">${x.q}</div>
+    <div class="preds">
+      <button class="pred ${pred === 'two' ? 'on' : ''}" data-p="two">🧬 Two species form</button>
+      <button class="pred ${pred === 'one' ? 'on' : ''}" data-p="one">🟢 One species (or two forms that still interbreed)</button>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="runExp" ${pred ? '' : 'disabled'}>▶ Run the experiment</button><span class="kick-sm" style="color:var(--dim)">${pred ? 'Prediction locked in. Run it.' : 'Choose a prediction to unlock the run.'}</span></div>
+    <div class="exp-chart"><canvas id="cExp"></canvas><div class="legend"><span><i style="background:#2ee6c5"></i>treatment (your setup)</span><span><i style="background:#7d93a8;height:2px"></i>grey control (no food difference)</span></div></div>
+    <div class="results" id="expRes"></div>
+    <div class="explain" id="expExp"></div>`;
+  $$('#expMain .pred').forEach(b => b.onclick = () => {
+    predState[x.id] = b.dataset.p; renderExpMain();
+  });
+  $('#runExp').onclick = () => execExp(x);
+  // if this experiment already ran, show its saved result
+  if (expLog[x.id] && expLog[x.id].results){ drawExpStatic(x, expLog[x.id].results); showExpResult(x, expLog[x.id].results, expLog[x.id].pred); }
+  else drawExpEmpty();
+}
+function drawExpEmpty(){
+  const c = $('#cExp'); if (!c) return;
+  const {w, h} = (() => { const r = c.getBoundingClientRect(); c.width = r.width*dpr; c.height = r.height*dpr; const cx = c.getContext('2d'); cx.setTransform(dpr,0,0,dpr,0,0); return {w: r.width, h: r.height}; })();
+  const ctx = c.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle = '#041528'; ctx.fillRect(0, 0, w, h);
+  ctx.font = '13px Inter, DM Sans, sans-serif'; ctx.fillStyle = 'rgba(155,179,201,.7)'; ctx.textAlign = 'center';
+  ctx.fillText('Lock in a prediction, then run to see the trace.', w/2, h/2); ctx.textAlign = 'left';
+}
+function drawExpTrace(x, res, progress){
+  const c = $('#cExp'); if (!c) return;
+  const r = c.getBoundingClientRect();
+  c.width = Math.round(r.width*dpr); c.height = Math.round(r.height*dpr);
+  const ctx = c.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  const w = r.width, h = r.height, x0 = 34, x1 = w - 12, y0 = 14, y1 = h - 24;
+  ctx.fillStyle = '#041528'; ctx.fillRect(0, 0, w, h);
+  ctx.font = '10px JetBrains Mono, monospace'; ctx.fillStyle = 'rgba(155,179,201,.7)';
+  for (let g = 0; g <= 3; g++){
+    const y = y1 - (g/3)*(y1 - y0);
+    ctx.strokeStyle = 'rgba(170,210,255,.10)'; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    ctx.fillText(String(g), 10, y + 3);
+  }
+  ctx.fillText('generation 0', x0, h - 6); ctx.textAlign = 'right'; ctx.fillText('90', x1, h - 6); ctx.textAlign = 'left';
+  const n = Math.max(2, Math.floor(progress*90));
+  const X = i => x0 + (i/89)*(x1 - x0);
+  const drawLine = (arr, col, dash, width) => {
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = width; if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    for (let i = 0; i < Math.min(n, arr.length); i++){
+      const y = y1 - (Math.min(3, arr[i])/3)*(y1 - y0);
+      i ? ctx.lineTo(X(i), y) : ctx.moveTo(X(i), y);
+    }
+    ctx.stroke(); ctx.restore();
+  };
+  drawLine(res.ghost.groups, '#7d93a8', [6, 5], 2);
+  drawLine(res.treat.groups, '#2ee6c5', null, 2.8);
+}
+function drawExpStatic(x, res){ drawExpTrace(x, res, 1); }
+function execExp(x){
+  const pred = predState[x.id];
+  if (!pred) return;
+  const seed = (Math.random()*1e9)|0;
+  const res = runExperiment(x, seed);
+  const label = res.treat.outcome === 'two' ? 'Two species' : res.treat.outcome === 'forms' ? 'Two forms, still interbreeding' : 'One species';
+  res.label = label;
+  let p = 0; const t0 = performance.now();
+  const anim = now => {
+    p = Math.min(1, (now - t0)/1600);
+    drawExpTrace(x, res, p);
+    if (activeExp !== x.id) return;          // student switched experiments mid-run
+    if (p < 1) requestAnimationFrame(anim); else {
+      showExpResult(x, res, pred);
+      recordExp(x, res, pred);
+    }
+  };
+  $('#runExp').disabled = true;
+  requestAnimationFrame(anim);
+}
+function recordExp(x, res, pred){
+  const correct = pred === x.answer;
+  expLog[x.id] = {ok: correct, pred, results: {treat: {outcome: res.treat.outcome, last: res.treat.last, isoEnd: res.treat.isoEnd, groups: res.treat.groups}, ghost: {outcome: res.ghost.outcome, last: res.ghost.last, isoEnd: res.ghost.isoEnd, groups: res.ghost.groups}}};
+  store.set('expLog', expLog);
+  if (correct){ xpOnce('pred_' + x.id, 30, 'correct prediction'); }
+  const right = Object.values(expLog).filter(v => v.ok).length;
+  if (right >= 4) award('oracle');
+  renderExpList();
+}
+function showExpResult(x, res, pred){
+  const t = res.treat, g = res.ghost;
+  const label = t.outcome === 'two' ? 'Two species' : t.outcome === 'forms' ? 'Two forms, interbreeding' : 'One species';
+  const glabel = g.outcome === 'two' ? 'Two species' : g.outcome === 'forms' ? 'Two forms' : 'One species';
+  const correct = pred === x.answer;
+  const predLabel = pred === 'two' ? 'Two species' : 'One species';
+  $('#expRes').innerHTML = `
+    <div class="sbox"><span>Your run: outcome</span><b style="font-size:17px">${label}</b></div>
+    <div class="sbox"><span>Cross-group matings (last 10 gens)</span><b>${Math.round(t.isoEnd*100)}%</b></div>
+    <div class="sbox"><span>Control (grey) outcome</span><b style="font-size:17px;color:var(--grey)">${glabel}</b></div>`;
+  const ex = $('#expExp');
+  ex.className = 'explain on ' + (correct ? 'ok' : 'no');
+  const runOutcome = t.outcome === x.answer ? '' : `<p style="font-size:13px;color:var(--amber)">This run came out differently from the usual result. These runs are random, so try again to see the typical pattern.</p>`;
+  ex.innerHTML = `
+    <h4>${correct ? '✓ Your prediction matched the expected result' : '✗ Not this time. Here is why'}</h4>
+    <p style="color:var(--muted)">You predicted: <b style="color:var(--text)">${predLabel}</b>. The expected result is <b style="color:var(--text)">${x.answer === 'two' ? 'two species' : 'one species'}</b>.</p>
+    <p>${x.why}</p>${runOutcome}`;
+}
+
+function renderExps(){
+  renderExpList();
+  renderExpMain();
+  $('#expList').addEventListener('click', e => {
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    activeExp = b.dataset.x; renderExpList(); renderExpMain();
+  });
+}
+renderExps();
+
+/* ----- mystery cases ----- */
+const MYST = [
+  {id:'m1', who:'Seed-eating finches · one forest · all year', bars:[2,3,9,14,6,1,2,11,16,8], x:['small','','','','','','','','','large'],
+   facts:'Both forms share one forest. Birds feed on two seed types and mostly sing with birds of their own beak size. No river or mountain is nearby.',
+   opts:['Allopatric', 'Sympatric', 'No speciation yet'], ans:1,
+   fb:'Sympatric. The same forest, two food types, and mate choice that sorts by beak size point to the sympatric route.'},
+  {id:'m2', who:'Frogs · two valleys on either side of a mountain range', bars:[7,8,9,6,2,1,2,3,2,1], x:['','','','','','','','','',''],
+   facts:'Each valley holds a frog population with a distinct call. No frogs cross the range. Calls are the trait that differs most.',
+   opts:['Allopatric', 'Sympatric', 'No speciation yet'], ans:0,
+   fb:'Allopatric. A mountain range separates the two populations, and the two groups have stopped mixing.'},
+  {id:'m3', who:'Lizards · one continuous forest · free mating', bars:[3,6,9,11,12,11,9,6,3,2], x:['','','','','','','','','',''],
+   facts:'One population with a single peak in body size. Lizards mate freely across the whole forest. No groups are visible.',
+   opts:['Allopatric', 'Sympatric', 'No speciation yet'], ans:2,
+   fb:'No speciation yet. A single peak with free mating means one population. Nothing has split.'},
+  {id:'m4', who:'Lake fish · two feeding groups · mixed pairs', bars:[10,12,4,2,1,2,4,11,13,8], x:['','','','','','','','','',''],
+   facts:'Two clusters of fish share one lake. Small-mouthed fish eat plankton and large-mouthed fish eat snails. About 40% of matings cross between groups.',
+   opts:['Allopatric', 'Sympatric', 'No speciation yet'], ans:2,
+   fb:'No speciation yet. Two feeding forms are present, but 40% cross-group matings means gene flow is still strong. Two forms, one species (for now). Sympatric speciation is in progress.'}
+];
+const mystDone = store.get('myst', {});
+function renderMyst(){
+  $('#mystery').innerHTML = MYST.map((m, i) => {
+    const bars = m.bars.map(v => `<div style="height:${Math.max(3, v*5)}px"></div>`).join('');
+    return `<div class="mcard rv in" data-m="${i}">
+      <h3>Case ${i+1}</h3>
+      <div class="who">${m.who}</div>
+      <div class="hist">${bars}</div>
+      <div class="hist-x"><span>small beak</span><span>large beak</span></div>
+      <p style="margin-top:12px;font-size:14.5px;color:var(--muted)">${m.facts}</p>
+      <div class="mchoices">${m.opts.map((o, k) => `<button data-a="${k}" ${mystDone[m.id] !== undefined ? 'disabled' : ''} class="${mystDone[m.id] !== undefined ? (k === m.ans ? 'right' : (mystDone[m.id] === k ? 'wrong' : '')) : ''}">${o}</button>`).join('')}</div>
+      <div class="mfb">${mystDone[m.id] !== undefined ? (mystDone[m.id] === m.ans ? '✓ ' : '✗ ') + m.fb : ''}</div>
+    </div>`;
+  }).join('');
+}
+$('#mystery').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const card = b.closest('[data-m]'); const i = +card.dataset.m; const m = MYST[i];
+  if (mystDone[m.id] !== undefined) return;
+  mystDone[m.id] = +b.dataset.a; store.set('myst', mystDone);
+  if (+b.dataset.a === m.ans) xpOnce('myst' + m.id, 20, 'case solved');
+  renderMyst();
+  if (MYST.every(x => mystDone[x.id] !== undefined)) award('diag');
+});
+renderMyst();
+
+/* ----- quiz ----- */
+const QUIZ = [
+  {q:'Which best describes allopatric speciation?', o:['A new species forms in the same place with no barrier','A new species forms after a barrier separates populations','A species splits when it hybridizes with another','A species changes gradually within one population'], a:1,
+   e:'Allopatric = “other homeland.” A barrier divides the population, gene flow stops, and the groups diverge.'},
+  {q:'Why does gene flow slow speciation?', o:['It creates more mutations','It makes the groups more similar by mixing genes','It creates physical barriers','It causes sterile hybrids'], a:1,
+   e:'Gene flow spreads variants between groups. Less gene flow lets the groups differ.'},
+  {q:'What two conditions drive sympatric speciation?', o:['Gene flow and drift only','Disruptive selection and non-random mating','Geographic barriers and drift','Polyploidy and random mating'], a:1,
+   e:'Disruptive selection favors both extremes. Non-random mating (assortative mating) keeps those extremes from mixing.'},
+  {q:'In the lab, what happened when the mating cue was unlinked from beak size (link removed)?', o:['Two species formed faster','The groups formed but kept mixing, with no split','The river formed automatically','Selection stopped working'], a:1,
+   e:'Without a link, mate choice is unrelated to food use. The groups do not separate into mating groups, so no species forms.'},
+  {q:'Which is a prezygotic (pre-mating) barrier?', o:['Hybrid offspring that are sterile','Different mating songs or colors','Hybrid breakdown in the second generation','Reduced fitness of hybrid embryos'], a:1,
+   e:'Prezygotic barriers act before fertilization. Differences in song, color, timing or habitat stop mating.'},
+  {q:'Darwin’s finches on separate islands look different mainly because:', o:['Each island’s birds chose random mates','Each island had different food, and beaks adapted to it','The birds were born with different beaks','Mutations occurred only on one island'], a:1,
+   e:'Each island’s food supply drove selection on beak shape. Isolation by water kept the populations apart.'}
+];
+let qi = 0, qScore = 0, qAnswered = false, qPick = -1;
+function renderQuiz(){
+  const host = $('#quiz');
+  if (qi >= QUIZ.length){
+    host.innerHTML = `<span class="kicker">Result</span><h3 style="font-size:28px;margin-bottom:8px">You scored ${qScore} / ${QUIZ.length}</h3>
+      <p style="color:var(--muted)">${qScore >= 5 ? 'Exam ready. Your reasoning about barriers, selection and mate choice is solid.' : 'Review the Case Files and Speciation Lab, then try again. The lab is the fastest way to check your thinking.'}</p>
+      <div class="qfoot"><button class="btn" id="qRetry">Retake the check ↺</button></div>`;
+    if (qScore >= 5) award('quiz');
+    $('#qRetry').onclick = () => { qi = 0; qScore = 0; qAnswered = false; renderQuiz(); };
+    return;
+  }
+  const Q = QUIZ[qi];
+  host.innerHTML = `
+    <div class="qprog">${QUIZ.map((_, k) => `<i class="${k < qi ? 'done' : (k === qi ? 'cur' : '')}"></i>`).join('')}</div>
+    <div class="kick-sm" style="margin-bottom:6px">Question ${qi+1} of ${QUIZ.length}</div>
+    <div class="qq">${Q.q}</div>
+    <div class="opts">${Q.o.map((o, k) => `<button class="opt" data-k="${k}"><b>${'ABCD'[k]}</b>${o}</button>`).join('')}</div>
+    <div class="qexp" id="qExp">${Q.e}</div>
+    <div class="qfoot"><span class="qscore">Score ${qScore}</span><button class="btn" id="qNext" ${qAnswered ? '' : 'disabled'}>${qi === QUIZ.length - 1 ? 'See results →' : 'Next →'}</button></div>`;
+  $$('#quiz .opt').forEach(b => {
+    b.disabled = qAnswered;
+    if (qAnswered){
+      const k = +b.dataset.k;
+      if (k === Q.a) b.classList.add('right');
+      else if (k === qPick) b.classList.add('wrong');
+    }
+    b.onclick = () => {
+      if (qAnswered) return;
+      qAnswered = true;
+      const k = +b.dataset.k;
+      qPick = k;
+      if (k === Q.a){ qScore++; xpOnce('quiz' + qi, 10, 'correct answer'); }
+      renderQuiz();
+    };
+  });
+  const nx = $('#qNext');
+  if (nx) nx.onclick = () => { qi++; qAnswered = false; qPick = -1; renderQuiz(); };
+}
+renderQuiz();
+
+/* ----- CER builder ----- */
+const CER_CHECKS = [
+  {k:'claim-route', t:'Claim names a route (allopatric or sympatric)', hint:'State the route in your claim.', test:(c, e, r) => /sympatric|allopatric/i.test(c)},
+  {k:'claim-yesno', t:'Claim takes a clear position (yes / no / can / cannot)', hint:'Answer the question directly: “Yes…” or “No…”.', test:(c) => /\b(yes|no|can|cannot|can't|does not|doesn't)\b/i.test(c)},
+  {k:'ev-number', t:'Evidence includes a number from your data', hint:'Add a number: a generation count, a percentage of cross-group matings, or a count of groups.', test:(c, e) => /\d/.test(e)},
+  {k:'ev-source', t:'Evidence says where the data came from (lab, generation, case, experiment)', hint:'Name the source: “In the lab by generation 40…” or “In the Galápagos…”.', test:(c, e) => /lab|generation|gen\b|experiment|case|simulat|island|lake|%|percent|matings/i.test(e)},
+  {k:'rs-mech', t:'Reasoning names a mechanism (gene flow, reproductive isolation or mate choice)', hint:'Explain the mechanism: gene flow falls, reproductive isolation holds, mate choice sorts groups.', test:(c, e, r) => /gene flow|reproductive isolation|mate|mating|choos/i.test(r)},
+  {k:'rs-select', t:'Reasoning links it to selection on food or beak size', hint:'Connect the mechanism to natural selection: food, niche or beak size.', test:(c, e, r) => /select|food|niche|beak|diet|resource/i.test(r)}
+];
+function cerScore(){
+  const c = $('#cerClaim').value, e = $('#cerEv').value, r = $('#cerR').value;
+  const res = CER_CHECKS.map(ch => ({...ch, ok: !!(c.trim() || e.trim() || r.trim()) && ch.test(c, e, r)}));
+  return res;
+}
+function renderCER(res){
+  const score = res.filter(x => x.ok).length;
+  $('#cerScore').innerHTML = `${score}<small>/6</small>`;
+  $('#rubric').innerHTML = res.map(x => `<li class="${x.ok ? 'ok' : ''}"><i>${x.ok ? '✓' : ''}</i><span>${x.ok ? x.t : x.t + ' — <span style="color:var(--amber)">' + x.hint + '</span>'}</span></li>`).join('');
+  const r = $('#cerR').value;
+  let fb = [];
+  if (/need(s|ed)? to|in order to|so that they (could|would)|in order for/i.test(r)) fb.push('Careful: organisms do not evolve a trait because they need it. Variation exists first, and selection favors the variants that work.');
+  if (/must have (a|the) (river|mountain|barrier)|needs? a (river|barrier)|requires? a (river|barrier)/i.test(r)) fb.push('Sympatric speciation does not need a river or barrier. That is the whole point of the sympatric route.');
+  $('#cerFb').textContent = fb.join(' ');
+  return score;
+}
+let cerLast = store.get('cer', null);
+function restoreCER(){
+  if (cerLast){ $('#cerClaim').value = cerLast.c || ''; $('#cerEv').value = cerLast.e || ''; $('#cerR').value = cerLast.r || ''; renderCER(cerScore()); }
+  else renderCER(cerScore());
+}
+$('#cerGo').onclick = () => {
+  const res = cerScore(); const score = renderCER(res);
+  store.set('cer', {c: $('#cerClaim').value, e: $('#cerEv').value, r: $('#cerR').value});
+  if (score >= 5){ award('closed'); $('#cerNote').textContent = '✓ Saved. Case closed.'; }
+  else $('#cerNote').textContent = 'Revise and check again. Aim for 5 of 6.';
+};
+['cerClaim','cerEv','cerR'].forEach(id => $('#' + id).addEventListener('input', () => {
+  renderCER(cerScore());
+}));
+$('#cerCopy').onclick = async () => {
+  const txt = `Question: Can one species split into two without a river between them?\n\nClaim: ${$('#cerClaim').value}\n\nEvidence: ${$('#cerEv').value}\n\nReasoning: ${$('#cerR').value}`;
+  try { await navigator.clipboard.writeText(txt); $('#cerNote').textContent = '✓ Copied to clipboard.'; }
+  catch (e) { $('#cerNote').textContent = 'Select the text in the boxes and copy it manually.'; }
+};
+restoreCER();
+
+/* ================= BOOT ================= */
+renderBadges();
+updateXP();
+$$('.seg').forEach(b => b.classList.toggle('on', b.dataset.mode === cfgSim.mode));
+$$('.speed button').forEach(x => x.classList.toggle('on', +x.dataset.speed === speed));
+resetSim();
+requestAnimationFrame(t => { lastFrame = t; requestAnimationFrame(frame); });
+resizeLab();
+window.__SP = SP;
+
+})();
+</script>
+</body>
+</html>

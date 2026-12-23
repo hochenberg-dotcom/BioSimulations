@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enzyme Lab · Rate of Reaction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500;1,9..144,700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#03101d;--panel:#0a1c2e;--panel2:#0f2740;
+  --line:rgba(170,210,255,.12);--line2:rgba(170,210,255,.22);
+  --text:#eaf3fb;--muted:#9bb3c9;--dim:#6b859d;
+  --teal:#2ee6c5;--sky:#5cc8ff;--amber:#ffb547;--coral:#ff6b6b;--violet:#a78bfa;--lime:#b6f36b;
+  --r:20px;
+  --serif:'Fraunces',Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.55;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(1100px 600px at 8% -10%,rgba(46,230,197,.11),transparent 60%),radial-gradient(900px 600px at 100% 0%,rgba(92,200,255,.10),transparent 60%),radial-gradient(900px 700px at 50% 120%,rgba(255,181,71,.07),transparent 60%)}
+.rays{position:fixed;left:-10%;right:-10%;top:-10%;height:120vh;pointer-events:none;z-index:0;opacity:.5;background:repeating-linear-gradient(105deg,transparent 0 60px,rgba(120,220,255,.05) 60px 64px,transparent 64px 130px);-webkit-mask-image:linear-gradient(to bottom,#000,transparent 70%);mask-image:linear-gradient(to bottom,#000,transparent 70%);animation:sway 14s ease-in-out infinite alternate}
+@keyframes sway{to{transform:translateX(40px)}}
+.bub{position:fixed;bottom:-60px;border-radius:50%;border:1px solid rgba(170,230,255,.3);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.3),rgba(255,255,255,.02) 45%);pointer-events:none;z-index:0;animation:rise linear infinite;opacity:.45}
+@keyframes rise{to{transform:translateY(-115vh)}}
+
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 16px 60px}
+header.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(3,16,29,.82);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand b{font-family:var(--serif);font-size:20px;letter-spacing:-.01em;display:block;line-height:1.1}
+.brand small{display:block;color:var(--muted);font-size:12px}
+.hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lvl{font-family:var(--mono);font-size:12px;background:rgba(46,230,197,.12);border:1px solid rgba(46,230,197,.4);color:var(--teal);padding:4px 10px;border-radius:999px}
+.xpbar{width:140px;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--sky));transition:width .6s}
+.xptxt{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.badgerow{display:flex;gap:6px}
+.bdg{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:rgba(255,255,255,.05);border:1px solid var(--line);filter:grayscale(1);opacity:.4;transition:.3s}
+.bdg.on{filter:none;opacity:1;border-color:var(--amber);box-shadow:0 0 14px rgba(255,181,71,.35)}
+
+nav.tabs{display:flex;gap:6px;overflow:visible;padding:10px 0 2px}
+.tab{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--text);cursor:pointer;font:inherit;text-align:left;transition:.25s}
+.tab:hover{border-color:var(--line2);transform:translateY(-2px)}
+.tab .ic{font-size:16px}
+.tab b{display:block;font-family:var(--serif);font-size:12.5px;line-height:1.2}
+.tab small{display:none}
+.tab.on{background:linear-gradient(135deg,rgba(46,230,197,.16),rgba(92,200,255,.10));border-color:rgba(46,230,197,.5);box-shadow:0 10px 30px -14px rgba(46,230,197,.6)}
+.tab.done .tk{color:var(--lime)}
+.tab .tk{margin-left:auto;font-weight:800;color:transparent;font-size:12px}
+
+.hero{margin:10px 0 0;padding:9px 14px;border-radius:var(--r);background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.01));border:1px solid var(--line)}
+.hero h1{font-size:clamp(17px,2vw,21px);margin:2px 0 0}
+.hero p{display:none}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+h1,h2,h3{font-family:var(--serif);margin:0;line-height:1.15;letter-spacing:-.01em}
+.grad{background:linear-gradient(90deg,var(--teal),var(--sky) 45%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic}
+
+.panel{display:none}
+.panel.on{display:block;animation:fadeUp .5s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}}
+.phead h2{font-size:clamp(19px,2.2vw,24px);margin:4px 0 4px}
+.phead .eyebrow{font-size:10px}
+.phead .q{margin:0;color:var(--muted)}
+
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:11px;box-shadow:0 24px 60px -36px rgba(0,0,0,.9);min-width:0}
+.card+.card,.grid2+.card,.card+.grid2,.pred{margin-top:10px}
+.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:10px;margin-top:10px;align-items:start}
+.grid2.sim-graph{grid-template-columns:1fr 1fr}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}.grid2.sim-graph{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid2.sim-graph{grid-template-columns:1fr}}
+.cardtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.cardtop b{font-family:var(--serif);font-size:15px}
+.chip{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap;display:inline-block}
+.chip.good{color:var(--lime);border-color:rgba(182,243,107,.5);background:rgba(182,243,107,.08)}
+.chip.warn{color:var(--amber);border-color:rgba(255,181,71,.5);background:rgba(255,181,71,.08)}
+.chip.bad{color:var(--coral);border-color:rgba(255,107,107,.5);background:rgba(255,107,107,.08)}
+.chip.live::before{content:"● ";color:var(--coral);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.2}}
+
+canvas.sim{width:100%;height:220px;display:block;border-radius:12px;border:1px solid var(--line);background:#06142a}
+canvas.graph{width:100%;height:185px;display:block}
+@media(max-width:520px){canvas.sim{height:200px}canvas.graph{height:170px}}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.note{font-size:12px;color:var(--dim);margin:8px 0 0}
+
+.readout{display:flex;gap:12px;margin-bottom:10px}
+.readout>div{flex:1;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.readout small{display:block;color:var(--muted);font-size:12px}
+.readout b{font-family:var(--mono);font-size:20px;color:var(--teal);font-weight:700}
+.readout span{font-size:12px;color:var(--dim)}
+.readout .made b{color:var(--amber);font-size:22px}
+
+.btn{font:inherit;font-weight:700;font-size:12.5px;color:#042018;background:linear-gradient(135deg,var(--teal),var(--sky));border:0;border-radius:999px;padding:7px 12px;cursor:pointer;transition:transform .15s,box-shadow .2s;box-shadow:0 10px 24px -12px rgba(46,230,197,.7)}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line2);box-shadow:none}
+.btn.sm{padding:7px 12px;font-size:12.5px}
+.btn.big{font-size:17px;padding:14px 26px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+.sl{display:block;margin:6px 0}
+.sl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--muted)}
+.sl .top output{font-family:var(--mono);color:var(--text);font-weight:700}
+.ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:0 8px}
+.ctl .sl{margin:0}
+.ctl .sl .top{font-size:11.5px}
+.ctl .sl.wide{grid-column:1/-1;margin-top:4px}
+.ctl select{padding:4px 8px;font-size:12px}
+.ctl input[type=range]{margin-top:6px}
+@media(max-width:520px){.ctl{grid-template-columns:1fr 1fr}}
+.sl.focus{background:rgba(46,230,197,.06);border:1px solid rgba(46,230,197,.35);border-radius:10px;padding:5px 8px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--teal) var(--p,50%),rgba(255,255,255,.12) var(--p,50%));outline:none;margin:10px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 0 0 6px rgba(46,230,197,.15)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--teal)}
+select{font:inherit;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:9px 10px;width:100%;margin-top:6px}
+
+.pred{border-color:rgba(255,181,71,.35);background:linear-gradient(135deg,rgba(255,181,71,.08),rgba(255,255,255,.02))}
+.pred h3{font-size:clamp(14px,1.5vw,16px);margin:4px 0 8px;line-height:1.3}
+.opts{display:grid;gap:5px}
+.opt{font:inherit;font-size:13px;text-align:left;color:var(--text);background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:10px;padding:6px 10px;cursor:pointer;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--amber);background:rgba(255,181,71,.08)}
+.opt.right{border-color:var(--lime);background:rgba(182,243,107,.12)}
+.opt.wrong{border-color:var(--coral);background:rgba(255,107,107,.1)}
+.opt:disabled{cursor:default}
+.fb{margin-top:6px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:12.5px;line-height:1.4;color:var(--muted)}
+.fb b{color:var(--text)}
+
+.explain{font-size:13px;line-height:1.45;background:rgba(92,200,255,.06);border-left:3px solid var(--sky);padding:7px 10px;border-radius:10px;margin-bottom:6px}
+.explain b{color:var(--sky)}
+ul.ms{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ms li{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid var(--line);font-size:12.5px}
+.ms .box{width:22px;height:22px;flex:0 0 22px;border-radius:7px;border:2px solid var(--line2);display:grid;place-items:center;font-size:12px;font-weight:800;color:#042018}
+.ms li.done{border-color:rgba(182,243,107,.4);background:rgba(182,243,107,.06)}
+.ms li.done .box{background:var(--lime);border-color:var(--lime)}
+.ms .xp{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--amber);white-space:nowrap}
+
+.realworld{margin-top:10px;border-color:rgba(92,200,255,.3);padding:8px 11px}
+.realworld summary{cursor:pointer;list-style:none}
+.realworld[open] summary{margin-bottom:4px}
+.realworld p{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.4}
+
+footer{margin-top:28px;color:var(--dim);font-size:13px;text-align:center;line-height:1.7}
+
+#intro{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 35%,#0b2a47,#03101d 70%);display:grid;place-items:center;padding:20px;transition:opacity .6s}
+#intro.hide{opacity:0;pointer-events:none}
+.intro-in{text-align:center;max-width:680px;animation:fadeUp .9s ease both}
+.intro h1{font-size:clamp(42px,7vw,76px);margin:10px 0 14px}
+.intro p{color:var(--muted);font-size:17px;margin:0 0 18px}
+.steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 24px}
+.steps span{font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);background:rgba(255,255,255,.03)}
+.intro .small{margin-top:18px;color:var(--dim);font-size:14px}
+
+.toasts{position:fixed;right:16px;bottom:16px;z-index:99;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 32px)}
+.toast{background:#0b2238;border:1px solid var(--amber);border-radius:14px;padding:10px 14px;box-shadow:0 16px 40px -16px rgba(0,0,0,.8);animation:tin .4s ease both;font-size:14px}
+@keyframes tin{from{transform:translateX(30px);opacity:0}}
+.cf{position:fixed;top:-12px;width:9px;height:14px;z-index:150;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="rays"></div>
+<div id="bubbles"></div>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div><b>Enzyme Lab</b><small>Rate of reaction · Biology</small></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" id="tabs"></nav>
+
+  <div id="panels"></div>
+
+  <footer>
+    <div>Teacher note: the graph uses an illustrative model, rate = 60 × ([E] ÷ 10) × [S] ÷ (Km + [S]) × f(T) × f(pH), with Km = 20 mM. The temperature and pH factors are scaled so their optimum equals 1.</div>
+    <div>Built for biology students · Enzyme images are original illustrations drawn in this page.</div>
+  </footer>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const KM=20, VMAX=60;
+
+/* ---------- enzyme + model ---------- */
+const ENZ={
+  amylase:{name:'Salivary amylase',home:'mouth',pKa1:5.0,pKa2:8.5,c:{l:'#d9fff6',m:'#2ee6c5',d:'#0b5f5c',g:'#7ef5dc'}},
+  pepsin:{name:'Pepsin',home:'stomach',pKa1:0.9,pKa2:3.2,c:{l:'#ffe6c2',m:'#ff8a65',d:'#7a2a12',g:'#ffd166'}}
+};
+function rawT(T){return Math.pow(2,(T-10)/10)/(1+Math.exp((T-42)/2));}
+const MAXT=(()=>{let m=0;for(let t=0;t<=70;t+=0.05)m=Math.max(m,rawT(t));return m;})();
+function rawP(pH,e){const p=ENZ[e];return 1/(1+Math.pow(10,p.pKa1-pH)+Math.pow(10,pH-p.pKa2));}
+for(const k in ENZ){let m=0,o=7;for(let p=0;p<=14;p+=0.01){const v=rawP(p,k);if(v>m){m=v;o=p;}}ENZ[k].max=m;ENZ[k].opt=o;}
+function fT(T){return rawT(T)/MAXT;}
+function fP(pH,e){return rawP(pH,e)/ENZ[e].max;}
+function activity(s){return fT(s.T)*fP(s.pH,s.enz);}
+function rate(s){return VMAX*(s.E/10)*(s.S/(KM+s.S))*activity(s);}
+
+const VAR={
+  T:{name:'Temperature',unit:'°C',min:0,max:70,step:1,dec:0},
+  pH:{name:'pH',unit:'',min:1,max:13,step:0.1,dec:1},
+  E:{name:'Enzyme concentration',unit:'µM',min:0,max:10,step:0.5,dec:1},
+  S:{name:'Substrate concentration',unit:'mM',min:0,max:100,step:1,dec:0}
+};
+const DEFAULT={T:25,pH:7,E:5,S:50,enz:'amylase'};
+let ST={...DEFAULT};
+const DATA={temp:[],ph:[],enz:[],sub:[]};
+let ACTIVE='temp', PLAY=true;
+
+function argmax(ys){let b=0;for(let i=1;i<ys.length;i++) if(ys[i]>ys[b]) b=i;return b;}
+function curve(tab){
+  const xs=[],ys=[];
+  for(let i=0;i<=240;i++){const x=tab.x0+(tab.x1-tab.x0)*i/240;xs.push(x);ys.push(rate({...ST,[tab.v]:x}));}
+  return {xs,ys};
+}
+function fmt(k,v){const V=VAR[k];const n=v.toFixed(V.dec);return k==='pH'?'pH '+n:`${n} ${V.unit}`;}
+
+/* ---------- tab definitions ---------- */
+const TABS=[
+{
+  id:'temp',v:'T',ic:'🌡️',label:'Temperature',eyebrow:'Tab 1 · Temperature',
+  h:'Heat it up… then <span class="grad">watch it break</span>',
+  q:'How does temperature change how fast an enzyme works?',
+  xl:'Temperature (°C)',x0:0,x1:70,ticks:[0,10,20,30,40,50,60,70],
+  pred:{q:'As temperature rises from 0 °C to 70 °C, what happens to the rate of an enzyme-catalyzed reaction?',
+    opts:['It keeps rising faster and faster','It rises to an optimum, then falls sharply','It stays the same at every temperature'],ans:1,
+    why:'Warmer molecules move faster and collide more often, so the rate rises. Past the optimum (about 37–40 °C for human enzymes), heat breaks the weak bonds that hold the enzyme in shape. The active site unfolds (denatures), the substrate no longer fits, and the rate crashes.'},
+  missions:[
+    {t:'Find the optimum: reach 95% of max activity',chk:s=>fT(s.T)>=0.95},
+    {t:'Push it past 50 °C and watch the enzyme unfold',chk:s=>s.T>=50}
+  ],
+  badge:{n:'Heat Seeker',e:'🔥'},
+  real:'Human enzymes work best near 37 °C, which is why body temperature is held so tightly. Organisms that live in hot springs (thermophiles) have enzymes that stay folded at 70 °C or higher.',
+  status:s=>fT(s.T)>=0.95?['good','Optimal']:s.T>=44?['bad','Denatured zone']:s.T>=40?['warn','Past optimum']:s.T<20?['warn','Too cold: slow']:['warn','Warming up'],
+  explain:s=>{
+    const T=s.T,f=fT(T);
+    if(T<20) return '<b>Cold.</b> Molecules have little kinetic energy, so enzyme and substrate rarely collide. The rate is low.';
+    if(T<=41&&f>=0.95) return '<b>Optimum.</b> Molecules collide often and with enough energy, and the active site still matches its substrate. This is where the enzyme is most active.';
+    if(T<=41) return '<b>Warming up.</b> Faster-moving molecules collide more often and with more energy, so more substrate binds every second.';
+    if(f>0.12) return '<b>Too hot.</b> Heat breaks the hydrogen and ionic bonds that hold the enzyme in shape. The active site starts to lose its fit.';
+    return '<b>Denatured.</b> The enzyme’s shape is lost. The substrate can’t bind, so almost no product forms.';
+  },
+  marks:cur=>{const i=argmax(cur.ys);return [{x:cur.xs[i],label:'optimum ≈ '+cur.xs[i].toFixed(0)+' °C'}];}
+},
+{
+  id:'ph',v:'pH',ic:'⚗️',label:'pH',eyebrow:'Tab 2 · pH',
+  h:'Too acidic, too basic… <span class="grad">the shape changes</span>',
+  q:'How does pH change the rate of an enzyme-catalyzed reaction?',
+  xl:'pH',x0:1,x1:13,ticks:[1,2,3,4,5,6,7,8,9,10,11,12,13],
+  pred:{q:'As pH goes from 1 to 13, what happens to enzyme activity?',
+    opts:['Activity rises steadily as pH increases','Activity peaks at one pH (the optimum), then falls on both sides','Activity is the same at every pH'],ans:1,
+    why:'Each enzyme has a pH optimum. Too much acid (H⁺) or base (OH⁻) changes the charges on amino acids in the active site and breaks the bonds that keep its shape. Salivary amylase works best near pH 7 in the mouth; pepsin works best near pH 2 in the stomach.'},
+  missions:[
+    {t:'Find the pH optimum: reach 95% of max activity',chk:s=>fP(s.pH,s.enz)>=0.95},
+    {t:'Switch to pepsin and find its stomach pH (95%+)',chk:s=>s.enz==='pepsin'&&fP(s.pH,'pepsin')>=0.95}
+  ],
+  badge:{n:'Acid Tester',e:'🧪'},
+  real:'Your mouth is near pH 7, where salivary amylase starts breaking down starch. Your stomach is around pH 2, where pepsin digests protein. In the small intestine, pancreatic enzymes work in a more basic environment near pH 8.',
+  status:s=>fP(s.pH,s.enz)>=0.95?['good','Optimal pH']:fP(s.pH,s.enz)<0.15?['bad','Enzyme denatured']:['warn','Off optimum'],
+  explain:s=>{
+    const E=ENZ[s.enz],f=fP(s.pH,s.enz);
+    if(f>=0.95) return `<b>Optimum for ${E.name}.</b> The charged amino acids in the active site are in the right state to grab the substrate and speed up the reaction.`;
+    if(f<0.15) return '<b>Far from optimum.</b> The pH has pulled the enzyme’s shape apart. Almost no substrate fits the active site.';
+    return s.pH<E.opt
+      ?'<b>Too acidic.</b> Extra H⁺ ions attach to amino acids in the active site, changing their charges and loosening the bonds that hold the enzyme in shape.'
+      :'<b>Too basic.</b> OH⁻ ions pull H⁺ off amino acids, changing their charges and disrupting the bonds that hold the enzyme in shape.';
+  },
+  marks:cur=>{const i=argmax(cur.ys);return [{x:cur.xs[i],label:'optimum ≈ pH '+cur.xs[i].toFixed(1)}];}
+},
+{
+  id:'enz',v:'E',ic:'🧬',label:'Enzyme concentration',eyebrow:'Tab 3 · Enzyme concentration',
+  h:'More enzyme, <span class="grad">more active sites</span>',
+  q:'How does the amount of enzyme change the rate, when substrate is plentiful?',
+  xl:'Enzyme concentration (µM)',x0:0,x1:10,ticks:[0,1,2,3,4,5,6,7,8,9,10],
+  pred:{q:'With plenty of substrate, what happens to the rate if you double the enzyme concentration?',
+    opts:['The rate doubles','The rate stays the same','The rate is cut in half'],ans:0,
+    why:'Each enzyme molecule has its own active site, so more enzyme means more reactions can happen at the same time. This holds only while substrate is plentiful. If substrate runs short, extra enzyme has nothing to work on.'},
+  missions:[
+    {t:'Double the enzyme: reach 8 µM or more',chk:s=>s.E>=8},
+    {t:'Push the rate to 30 products/s',chk:s=>rate(s)>=30}
+  ],
+  badge:{n:'Enzyme Engineer',e:'🧬'},
+  real:'Cells control how much of each enzyme they make. Many medicines work by blocking an enzyme. A cell that makes more of an enzyme needs a higher dose of the blocking medicine to slow the same reaction.',
+  status:s=>s.S>=20?['good','Rate ∝ enzyme']:['warn','Substrate-limited'],
+  explain:s=>{
+    let t=`<b>More enzyme = more active sites.</b> Each enzyme works on its own. With ${s.S} mM substrate available, the rate is about ${rate(s).toFixed(1)} products/s at ${s.E.toFixed(1)} µM.`;
+    if(s.S<20) t+=' <b>Note:</b> substrate is now the limit, so extra enzyme helps less.';
+    return t;
+  },
+  marks:()=>[]
+},
+{
+  id:'sub',v:'S',ic:'🍬',label:'Substrate concentration',eyebrow:'Tab 4 · Substrate concentration',
+  h:'More food, <span class="grad">until the enzyme is full</span>',
+  q:'How does substrate concentration change the rate, when the enzyme amount is fixed?',
+  xl:'Substrate concentration (mM)',x0:0,x1:100,ticks:[0,20,40,60,80,100],
+  pred:{q:'Keeping the enzyme amount fixed, what happens as substrate concentration keeps increasing?',
+    opts:['The rate keeps increasing in a straight line','The rate rises, then levels off as the active sites fill up','The rate drops because the enzyme gets used up'],ans:1,
+    why:'Each active site holds one substrate at a time. At low substrate, many active sites sit empty. At high substrate, nearly all are occupied, so the enzyme is saturated and the rate levels off near its maximum. The substrate concentration at half of maximum rate is called the Km.'},
+  missions:[
+    {t:'Reach saturation: rate at 80% of max',chk:s=>s.S/(KM+s.S)>=0.8},
+    {t:'Find Km: half-max rate (substrate 17–23 mM)',chk:s=>s.S>=17&&s.S<=23}
+  ],
+  badge:{n:'Saturation Scientist',e:'🎯'},
+  real:'Lactase digests lactose, the sugar in milk. Once nearly all lactase active sites are busy, adding more milk cannot speed up digestion. That is why the rate of a large meal levels off instead of rising forever.',
+  status:s=>{const r=s.S/(KM+s.S);return r>=0.8?['good','Saturated']:s.S<=25?['warn','Substrate-limited']:['warn','Filling up'];},
+  explain:s=>{
+    const r=s.S/(KM+s.S);
+    if(r>=0.8) return '<b>Saturated.</b> Nearly every active site is occupied. Adding substrate barely speeds things up, because the enzyme is working as fast as it can.';
+    if(s.S<=25) return '<b>Substrate-limited.</b> Many active sites are empty. Each new substrate molecule finds an open site, so the rate climbs steeply.';
+    return `<b>Filling up.</b> The rate is now about ${(r*100).toFixed(0)}% of the maximum. The climb slows as the active sites fill.`;
+  },
+  marks:()=>[{x:KM,label:'Km ≈ 20 mM (half max)'}]
+}
+];
+const TAB=id=>TABS.find(t=>t.id===id);
+
+/* ---------- persistent progress ---------- */
+const KEY='enzymeLab.v2';
+let P={xp:0,done:{temp:[0,0,0],ph:[0,0,0],enz:[0,0,0],sub:[0,0,0]},pred:{},badges:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j){P.xp=j.xp||0;P.pred=j.pred||{};P.badges=j.badges||{};for(const k in P.done) if(j.done&&j.done[k]) P.done[k]=j.done[k];}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}}
+
+/* ---------- build panels ---------- */
+function slidersHTML(tab){
+  const order=[tab.v,...['T','pH','E','S'].filter(k=>k!==tab.v)];
+  const SHORT={T:'Temp',pH:'pH',E:'Enzyme',S:'Substrate'};
+  return order.map(k=>{const V=VAR[k];return `<label class="sl ${k===tab.v?'focus':''}"><div class="top"><span>${SHORT[k]}</span><output data-out="${k}"></output></div><input type="range" data-var="${k}" min="${V.min}" max="${V.max}" step="${V.step}"></label>`;}).join('');
+}
+function panelHTML(tab){
+  return `
+  <div class="grid2 sim-graph">
+    <div class="card">
+      <div class="cardtop"><b>Molecule view</b><span class="chip live">LIVE</span></div>
+      <canvas class="sim" id="sim-${tab.id}"></canvas>
+      <div class="legend">
+        <span><i style="background:#2ee6c5"></i>Enzyme (dark cleft = active site)</span>
+        <span><i style="background:#ffb547"></i>Substrate (maltose)</span>
+        <span><i style="background:#8fe0ff"></i>Product (glucose)</span>
+      </div>
+      <p class="note">Animation: about 1 reaction per 4 products/s. Rate uses the exact model value.</p>
+      <div class="chips" id="chips-${tab.id}"></div>
+    </div>
+    <div class="card">
+      <div class="cardtop"><b>Rate graph</b><span class="chip" id="status-${tab.id}">…</span></div>
+      <div class="readout">
+        <div><small>Current rate</small><b id="rate-${tab.id}">0</b><span>products / s</span></div>
+        <div class="made"><small>Products made this run</small><b id="made-${tab.id}">0</b><span>molecules</span></div>
+      </div>
+      <canvas class="graph" id="gr-${tab.id}"></canvas>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="cardtop"><b>Control the conditions</b><button class="btn ghost sm" data-act="play">⏸ Pause</button></div>
+      <div class="ctl">${slidersHTML(tab)}
+      <label class="sl wide"><div class="top"><span>Enzyme type</span></div>
+        <select data-var="enz">
+          <option value="amylase">Salivary amylase (mouth · optimum pH ≈ 7)</option>
+          <option value="pepsin">Pepsin (stomach · optimum pH ≈ 2)</option>
+        </select>
+      </label>
+      </div>
+      <div class="btnrow"><button class="btn ghost sm" data-act="base">↺ Reset to baseline</button></div>
+    </div>
+    <div class="card">
+      <div class="cardtop"><b>What’s happening</b></div>
+      <div class="explain" id="explain-${tab.id}"></div>
+    </div>
+  </div>
+  <details class="card realworld"><summary class="eyebrow">Real-world connection ▸</summary><p>${tab.real}</p></details>`;
+}
+const panelsEl=$('#panels'), tabsEl=$('#tabs');
+TABS.forEach(tab=>{
+  const sec=document.createElement('section');
+  sec.className='panel';sec.id='panel-'+tab.id;sec.innerHTML=panelHTML(tab);
+  panelsEl.appendChild(sec);
+  const b=document.createElement('button');
+  b.className='tab';b.dataset.tab=tab.id;
+  b.innerHTML=`<span><b>${tab.label}</b><small>${tab.eyebrow.split('· ')[0]}</small></span><span class="tk">✓</span>`;
+  tabsEl.appendChild(b);
+});
+
+
+/* ---------- XP, badges, missions ---------- */
+function toast(html){
+  const d=document.createElement('div');d.className='toast';d.innerHTML=html;
+  $('#toasts').appendChild(d);setTimeout(()=>d.remove(),3400);
+}
+function gainXP(n){P.xp+=n;save();}
+function confetti(){
+  const cols=['#2ee6c5','#5cc8ff','#ffb547','#ff6b6b','#b6f36b','#a78bfa'];
+  for(let i=0;i<46;i++){
+    const s=document.createElement('span');s.className='cf';
+    s.style.left=(Math.random()*100)+'vw';s.style.background=cols[i%cols.length];
+    s.style.animationDuration=(1.6+Math.random()*1.4)+'s';s.style.animationDelay=(Math.random()*0.4)+'s';
+    document.body.appendChild(s);setTimeout(()=>s.remove(),3600);
+  }
+}
+function checkMissions(){
+  let changed=false;
+  for(const tab of TABS){
+    const n=DATA[tab.id].length;
+    tab.missions.forEach((m,i)=>{
+      const ok=m.chk(ST,n);
+      if(ok&&!P.done[tab.id][i]){
+        P.done[tab.id][i]=1;changed=true;
+        gainXP(20);
+      }
+    });
+    if(tab.missions.every((m,i)=>P.done[tab.id][i])&&!P.badges[tab.id]){
+      P.badges[tab.id]=1;changed=true;
+      gainXP(50);
+      confetti();toast(`Badge unlocked: <b>${tab.badge.n}</b>`);
+    }
+  }
+  if(TABS.every(t=>P.badges[t.id])&&!P.badges.master){
+    P.badges.master=1;changed=true;confetti();toast('<b>Master Biochemist</b>: all four factors mastered!');
+  }
+  if(changed) save();
+  updateHUD();
+}
+function updateHUD(){
+  TABS.forEach(t=>{
+    const btn=$(`.tab[data-tab="${t.id}"]`);
+    if(btn) btn.classList.toggle('done',t.missions.every((m,i)=>P.done[t.id][i]));
+  });
+}
+function resetProgress(){
+  P={xp:0,done:{temp:[0,0,0],ph:[0,0,0],enz:[0,0,0],sub:[0,0,0]},pred:{},badges:{}};
+  save();
+  updateHUD();renderPanel(ACTIVE);
+  toast('Progress reset. Fresh start!');
+}
+
+/* ---------- molecule scene ---------- */
+function newScene(id){
+  const cv=$('#sim-'+id);
+  return {id,cv,ctx:cv.getContext('2d'),W:0,H:0,E:[],Sb:[],Pr:[],R:[],acc:0,made:0,t:0};
+}
+function sizeCanvas(cv){
+  const dpr=window.devicePixelRatio||1;
+  const w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=Math.max(1,Math.round(w*dpr));cv.height=Math.max(1,Math.round(h*dpr));
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  return {w,h,c};
+}
+const scenes={};
+TABS.forEach(t=>{scenes[t.id]=newScene(t.id);});
+function enzR(sc){return Math.min(sc.W||340,sc.H||340)*0.08;}
+function hexR(sc){return Math.min(sc.W||340,sc.H||340)*0.024;}
+function pocket(ex,ey,ang,rad){return {x:ex+Math.cos(ang)*rad*0.45,y:ey+Math.sin(ang)*rad*0.45};}
+
+function addEnz(sc){
+  const W=sc.W||500,H=sc.H||340;
+  let best=null,bd=-1;
+  for(let k=0;k<14;k++){
+    const fx=0.14+Math.random()*0.72,fy=0.24+Math.random()*0.52;
+    let md=1e9;
+    for(const e of sc.E) md=Math.min(md,Math.hypot((e.fx-fx)*W,(e.fy-fy)*H));
+    if(md>bd){bd=md;best={fx,fy};}
+  }
+  sc.E.push({fx:best.fx,fy:best.fy,ang:Math.random()*Math.PI*2,seed:Math.random()*50,busy:false});
+}
+function addSub(sc,edge){
+  const fx=edge?(Math.random()<.5?0.03:0.97):Math.random();
+  const fy=0.12+Math.random()*0.76;
+  sc.Sb.push({fx,fy,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,rot:Math.random()*6.283,vr:(Math.random()-.5)*1.5,rxn:null,split:0});
+}
+function syncScene(sc){
+  const nE=clamp(Math.round(ST.E*1.6),0,16), nS=clamp(Math.round(ST.S*0.4),0,40);
+  while(sc.E.length<nE) addEnz(sc);
+  while(sc.E.length>nE){
+    const e=sc.E.pop();
+    for(const r of sc.R) if(r.e===e){r.done=true;r.s.rxn=null;}
+  }
+  sc.R=sc.R.filter(r=>!r.done);
+  while(sc.Sb.length<nS) addSub(sc,false);
+  while(sc.Sb.length>nS){const i=sc.Sb.findIndex(s=>!s.rxn);if(i<0)break;sc.Sb.splice(i,1);}
+}
+function spawn(sc){
+  const fe=sc.E.filter(e=>!e.busy), fs=sc.Sb.filter(s=>!s.rxn);
+  if(!fe.length||!fs.length) return;
+  const e=fe[Math.floor(Math.random()*fe.length)];
+  let best=fs[0],bd=1e9;
+  for(const s of fs){const d=Math.hypot((s.fx-e.fx)*sc.W,(s.fy-e.fy)*sc.H);if(d<bd){bd=d;best=s;}}
+  const r={e,s:best,ph:0,t:0,done:false};
+  e.busy=true;best.rxn=r;sc.R.push(r);
+}
+function stepRxn(sc,r,dt,tf){
+  const W=sc.W,H=sc.H,e=r.e,s=r.s,rad=enzR(sc),hr=hexR(sc);
+  const pk=pocket(e.fx*W,e.fy*H,e.ang,rad);
+  if(r.ph===0){
+    const sx=s.fx*W,sy=s.fy*H,dx=pk.x-sx,dy=pk.y-sy,d=Math.hypot(dx,dy)||1,sp=(170*tf+60)*dt;
+    if(d<=sp){s.fx=pk.x/W;s.fy=pk.y/H;r.ph=1;r.t=0;}
+    else{s.fx=(sx+dx/d*sp)/W;s.fy=(sy+dy/d*sp)/H;}
+    let diff=(e.ang-s.rot)%(Math.PI*2);if(diff>Math.PI)diff-=Math.PI*2;if(diff<-Math.PI)diff+=Math.PI*2;
+    s.rot+=diff*Math.min(1,dt*5);
+  } else if(r.ph===1){
+    r.t+=dt;s.fx=pk.x/W;s.fy=pk.y/H;s.rot=e.ang;
+    if(r.t>0.35){r.ph=2;r.t=0;}
+  } else if(r.ph===2){
+    r.t+=dt;s.fx=pk.x/W;s.fy=pk.y/H;s.rot=e.ang;s.split=Math.min(1,r.t/0.35);
+    if(r.t>=0.35){
+      const ux=Math.cos(e.ang),uy=Math.sin(e.ang),px=-uy,py=ux,sp=100*tf+50;
+      for(const side of [-1,1]){
+        sc.Pr.push({fx:(pk.x+px*side*hr*0.7)/W,fy:(pk.y+py*side*hr*0.7)/H,
+          vx:ux*sp+px*side*sp*0.6,vy:uy*sp+py*side*sp*0.6,
+          rot:Math.random()*6,vr:(Math.random()-.5)*3,life:2.6});
+      }
+      sc.Sb=sc.Sb.filter(x=>x!==s);
+      addSub(sc,true);
+      e.busy=false;r.done=true;
+    }
+  }
+}
+function stepScene(sc,dt){
+  const W=sc.W,H=sc.H,tf=Math.sqrt((ST.T+273)/310),rt=rate(ST),hr=hexR(sc);
+  sc.acc+=rt/4*dt;
+  while(sc.acc>=1){sc.acc-=1;spawn(sc);}
+  sc.made+=rt*dt;sc.t+=dt;
+  for(const e of sc.E) e.ang+=dt*0.25;
+  for(const s of sc.Sb){
+    if(s.rxn) continue;
+    s.vx+=(Math.random()-.5)*300*tf*dt;s.vy+=(Math.random()-.5)*300*tf*dt;
+    const sp=Math.hypot(s.vx,s.vy),max=110*tf;
+    if(sp>max){s.vx*=max/sp;s.vy*=max/sp;}
+    let x=s.fx*W+s.vx*dt,y=s.fy*H+s.vy*dt;
+    if(x<hr||x>W-hr){s.vx*=-1;x=clamp(x,hr,W-hr);}
+    if(y<hr||y>H-hr){s.vy*=-1;y=clamp(y,hr,H-hr);}
+    s.fx=x/W;s.fy=y/H;s.rot+=s.vr*dt;
+  }
+  for(const r of sc.R) stepRxn(sc,r,dt,tf);
+  const damp=Math.pow(0.6,dt);
+  for(const p of sc.Pr){
+    p.life-=dt;p.vx*=damp;p.vy*=damp;
+    p.fx=(p.fx*W+p.vx*dt)/W;p.fy=(p.fy*H+p.vy*dt)/H;p.rot+=p.vr*dt;
+  }
+  sc.Pr=sc.Pr.filter(p=>p.life>0);
+  sc.R=sc.R.filter(r=>!r.done);
+}
+
+/* drawing */
+function mixc(a,b,t){
+  const A=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)),B=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));
+  return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`;
+}
+function hexagon(c,x,y,r,mid,edge){
+  c.beginPath();
+  for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;const px=x+r*Math.cos(a),py=y+r*Math.sin(a);i?c.lineTo(px,py):c.moveTo(px,py);}
+  c.closePath();
+  const g=c.createRadialGradient(x-r*0.35,y-r*0.4,r*0.1,x,y,r*1.1);
+  g.addColorStop(0,'#ffffff');g.addColorStop(0.35,mid);g.addColorStop(1,edge);
+  c.fillStyle=g;c.fill();
+  c.lineWidth=Math.max(1,r*0.14);c.strokeStyle=edge;c.stroke();
+  c.beginPath();c.arc(x,y,r*0.42,0,Math.PI*2);c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=1;c.stroke();
+}
+function drawMaltose(c,x,y,rot,h,split,a){
+  c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=a;
+  const off=h*0.95+split*h*1.5;
+  const x0=-off+h*0.8,x1=off-h*0.8;
+  if(split<1&&x1>x0){
+    c.strokeStyle=`rgba(255,220,160,${(1-split)*0.9})`;c.lineWidth=Math.max(2,h*0.3);c.lineCap='round';
+    c.beginPath();c.moveTo(x0,0);c.lineTo(x1,0);c.stroke();
+  }
+  hexagon(c,-off,0,h,'#ffd27a','#b7791f');
+  hexagon(c,off,0,h,'#ffd27a','#b7791f');
+  c.restore();
+}
+function drawGlucose(c,x,y,rot,h,a){
+  c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=a;
+  hexagon(c,0,0,h*0.85,'#8fe0ff','#1c79a8');
+  c.beginPath();c.arc(0,-h*0.85,h*0.2,0,Math.PI*2);c.fillStyle='#ff7b7b';c.fill();
+  c.restore();
+}
+function denatOf(){
+  const dT=1/(1+Math.exp(-(ST.T-44)/2));
+  const dP=clamp((1-fP(ST.pH,ST.enz))*1.1,0,1);
+  return clamp(dT+dP*0.6,0,1);
+}
+function drawEnzyme(c,x,y,r,ang,act,denat,col,seed,t){
+  // Pac-Man shape: a round body with a wedge-shaped mouth (the active-site cleft) facing `ang`.
+  // The mouth is wider when the enzyme is less active or denatured, so the shape visibly reflects its state.
+  const mouth=0.42+0.16*(1-act)+0.1*denat+0.04*Math.sin(t*2+seed);
+  const N=48,pts=[];
+  for(let i=0;i<=N;i++){
+    const th=ang+mouth+(Math.PI*2-2*mouth)*i/N;
+    const wob=0.035*Math.sin(3*th+seed)+denat*(0.12*Math.sin(7*th+t*2.2+seed)+0.05*Math.sin(2*th-t*1.3));
+    const rr=r*(1+wob);
+    pts.push([x+Math.cos(th)*rr,y+Math.sin(th)*rr]);
+  }
+  c.beginPath();
+  c.moveTo(x,y);
+  for(const p of pts) c.lineTo(p[0],p[1]);
+  c.closePath();
+  const g=c.createRadialGradient(x-r*0.35,y-r*0.4,r*0.1,x,y,r*1.15);
+  g.addColorStop(0,col.l);g.addColorStop(0.5,col.m);g.addColorStop(1,col.d);
+  c.fillStyle=g;c.fill();
+  c.lineJoin='round';c.lineWidth=1.5;c.strokeStyle='rgba(255,255,255,.35)';c.stroke();
+  // soft protein texture inside the body
+  c.save();c.clip();
+  for(let k=-1;k<=1;k++){
+    c.beginPath();
+    for(let i=0;i<=30;i++){
+      const u=-1+2*i/30;
+      const px=x+u*r*0.9,py=y+k*r*0.42+Math.sin(u*6+k*2+seed+t*(0.6+denat))*r*0.1;
+      i?c.lineTo(px,py):c.moveTo(px,py);
+    }
+    c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=r*0.12;c.lineCap='round';c.stroke();
+  }
+  c.restore();
+  // glowing rim on the two mouth edges
+  const pulse=0.5+0.5*Math.sin(t*3+seed);
+  c.save();
+  c.shadowColor=col.g;c.shadowBlur=5+10*act*pulse;c.strokeStyle=col.g;c.lineWidth=2.2;
+  for(const side of [-1,1]){
+    const a=ang+side*mouth;
+    c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*r*1.02,y+Math.sin(a)*r*1.02);c.stroke();
+  }
+  c.restore();
+  // active-site pocket in the mouth where the substrate binds
+  const px=x+Math.cos(ang)*r*0.45,py=y+Math.sin(ang)*r*0.45,pr=r*(0.22+0.08*act);
+  c.save();c.translate(px,py);c.rotate(ang);
+  const pg=c.createRadialGradient(0,0,0,0,0,pr*1.1);
+  pg.addColorStop(0,'rgba(2,6,20,.9)');pg.addColorStop(1,'rgba(20,40,70,.55)');
+  c.beginPath();c.ellipse(0,0,pr*(1-0.3*denat),pr*(1+0.2*denat),0,0,Math.PI*2);c.fillStyle=pg;c.fill();
+  c.restore();
+  // eye, so the enzyme reads as a character as well as a shape
+  const ex=x+Math.cos(ang-Math.PI/2)*r*0.2-Math.cos(ang)*r*0.15,ey=y+Math.sin(ang-Math.PI/2)*r*0.2-Math.sin(ang)*r*0.15;
+  c.beginPath();c.arc(ex,ey,r*0.1,0,Math.PI*2);c.fillStyle='#ffffff';c.fill();
+  c.beginPath();c.arc(ex+r*0.03*Math.cos(ang),ey+r*0.03*Math.sin(ang),r*0.05,0,Math.PI*2);c.fillStyle='#0b1220';c.fill();
+}
+function drawScene(sc){
+  const c=sc.ctx,W=sc.W,H=sc.H;
+  if(!W||!H) return;
+  c.clearRect(0,0,W,H);
+  const tn=clamp(ST.T/70,0,1);
+  const g=c.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,mixc('#0b2b4b','#2b1030',tn));g.addColorStop(1,mixc('#071c33','#3d1620',tn));
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  const pd=(ST.pH-7)/6;
+  if(Math.abs(pd)>0.01){
+    const col=pd<0?'255,181,71':'167,139,250';
+    const rg=c.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*0.7);
+    rg.addColorStop(0,`rgba(${col},${Math.min(.22,Math.abs(pd)*.3)})`);rg.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=rg;c.fillRect(0,0,W,H);
+  }
+  c.save();c.globalAlpha=.06;c.fillStyle='#bfe9ff';
+  for(let i=0;i<4;i++){const x=((i*W/3+sc.t*12)%(W+200))-100;c.beginPath();c.moveTo(x,0);c.lineTo(x+60,0);c.lineTo(x-20,H);c.lineTo(x-80,H);c.fill();}
+  c.restore();
+  if(ST.T>42){
+    const a=Math.min(.2,(ST.T-42)/28*.2);
+    c.strokeStyle=`rgba(255,200,160,${a})`;c.lineWidth=1.5;
+    for(let k=0;k<3;k++){c.beginPath();for(let x=0;x<=W;x+=8){const y=H*(0.15+0.25*k)+Math.sin(x*0.04+sc.t*3+k)*4;x?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}
+  }
+  const rad=enzR(sc),hr=hexR(sc),act=activity(ST),den=denatOf(),col=ENZ[ST.enz].c;
+  for(const s of sc.Sb) if(!s.rxn) drawMaltose(c,s.fx*W,s.fy*H,s.rot,hr,0,1);
+  for(const e of sc.E) drawEnzyme(c,e.fx*W,e.fy*H,rad,e.ang,act,den,col,e.seed,sc.t);
+  for(const s of sc.Sb) if(s.rxn) drawMaltose(c,s.fx*W,s.fy*H,s.rot,hr,s.split||0,1);
+  for(const p of sc.Pr) drawGlucose(c,p.fx*W,p.fy*H,p.rot,hr,Math.min(1,p.life/0.7));
+}
+
+/* ---------- graph ---------- */
+function niceCeil(v){const p=Math.pow(10,Math.floor(Math.log10(v)));return Math.ceil(v/p)*p;}
+function drawGraph(tab){
+  const {w,h,c}=sizeCanvas($('#gr-'+tab.id));
+  if(!w) return;
+  const L=56,R=16,T=16,B=46,pw=w-L-R,ph=h-T-B;
+  const cur=curve(tab),dat=DATA[tab.id];
+  const ymax=niceCeil(Math.max(5,...cur.ys,...dat.map(p=>p.y),rate(ST))*1.12);
+  const X=x=>L+(x-tab.x0)/(tab.x1-tab.x0)*pw, Y=y=>T+ph-(y/ymax)*ph;
+  c.clearRect(0,0,w,h);
+  c.font='11px "JetBrains Mono",monospace';
+  c.textAlign='right';c.textBaseline='middle';
+  for(let i=0;i<=4;i++){
+    const v=ymax*i/4,yy=Y(v);
+    c.strokeStyle='rgba(170,210,255,.10)';c.lineWidth=1;c.beginPath();c.moveTo(L,yy);c.lineTo(L+pw,yy);c.stroke();
+    c.fillStyle='#6b859d';c.fillText(String(Math.round(v*10)/10),L-8,yy);
+  }
+  c.textAlign='center';c.textBaseline='top';
+  for(const tk of tab.ticks){
+    const xx=X(tk);
+    c.strokeStyle='rgba(170,210,255,.06)';c.beginPath();c.moveTo(xx,T);c.lineTo(xx,T+ph);c.stroke();
+    c.fillStyle='#6b859d';c.fillText(String(tk),xx,T+ph+8);
+  }
+  c.fillStyle='#9bb3c9';c.font='12px "DM Sans",sans-serif';
+  c.fillText(tab.xl,L+pw/2,h-18);
+  c.save();c.translate(14,T+ph/2);c.rotate(-Math.PI/2);c.textAlign='center';c.textBaseline='middle';c.fillText('Rate (products/s)',0,0);c.restore();
+  const grd=c.createLinearGradient(0,T,0,T+ph);
+  grd.addColorStop(0,'rgba(46,230,197,.32)');grd.addColorStop(1,'rgba(46,230,197,0)');
+  c.beginPath();
+  cur.xs.forEach((x,i)=>{const px=X(x),py=Y(cur.ys[i]);i?c.lineTo(px,py):c.moveTo(px,py);});
+  c.lineTo(X(tab.x1),T+ph);c.lineTo(X(tab.x0),T+ph);c.closePath();c.fillStyle=grd;c.fill();
+  c.beginPath();
+  cur.xs.forEach((x,i)=>{const px=X(x),py=Y(cur.ys[i]);i?c.lineTo(px,py):c.moveTo(px,py);});
+  c.strokeStyle='#2ee6c5';c.lineWidth=3;c.lineJoin='round';c.stroke();
+  for(const m of tab.marks(cur)){
+    const xx=X(m.x);
+    c.setLineDash([5,5]);c.strokeStyle='rgba(255,181,71,.85)';c.lineWidth=1.5;
+    c.beginPath();c.moveTo(xx,T);c.lineTo(xx,T+ph);c.stroke();c.setLineDash([]);
+    c.fillStyle='#ffb547';c.font='11px "JetBrains Mono",monospace';c.textAlign='left';c.textBaseline='top';
+    c.fillText(m.label,xx+6,T+4);
+  }
+  for(const p of dat){
+    c.beginPath();c.arc(X(p.x),Y(p.y),5,0,Math.PI*2);c.fillStyle='#ffb547';c.fill();
+    c.lineWidth=2;c.strokeStyle='#fff';c.stroke();
+  }
+  const cx=X(ST[tab.v]),cy=Y(rate(ST));
+  c.setLineDash([3,4]);c.strokeStyle='rgba(234,243,251,.5)';c.lineWidth=1;
+  c.beginPath();c.moveTo(cx,T);c.lineTo(cx,T+ph);c.stroke();c.setLineDash([]);
+  c.beginPath();c.arc(cx,cy,13,0,Math.PI*2);c.fillStyle='rgba(46,230,197,.25)';c.fill();
+  c.beginPath();c.arc(cx,cy,6,0,Math.PI*2);c.fillStyle='#fff';c.fill();
+  c.lineWidth=3;c.strokeStyle='#2ee6c5';c.stroke();
+  c.textAlign='left';c.textBaseline='top';c.font='11px "JetBrains Mono",monospace';
+  c.fillStyle='#2ee6c5';c.fillText('— model curve',L+6,T+4);
+}
+
+/* ---------- render ---------- */
+function renderPanel(id){
+  const tab=TAB(id),st=tab.status(ST),act=activity(ST);
+  $('#rate-'+id).textContent=rate(ST).toFixed(1);
+  $('#chips-'+id).innerHTML=
+    `<span class="chip">🌡 ${ST.T} °C</span>`+
+    `<span class="chip">pH ${ST.pH.toFixed(1)}</span>`+
+    `<span class="chip">Enzyme ${ST.E.toFixed(1)} µM</span>`+
+    `<span class="chip">Substrate ${ST.S} mM</span>`+
+    `<span class="chip ${act>=0.8?'good':act>=0.4?'warn':'bad'}">Activity ${(act*100).toFixed(0)}%</span>`;
+  const sc=$('#status-'+id);sc.className='chip '+st[0];sc.textContent=st[1];
+  const other=(tab.v!=='T'?fT(ST.T):1)*(tab.v!=='pH'?fP(ST.pH,ST.enz):1);
+  const heads=other<0.5
+    ?`<div class="fb" style="margin-top:8px"><b>Heads up:</b> temperature and pH are limiting activity right now (${(other*100).toFixed(0)}% of their best). Press “Reset to baseline” to test one factor at a time.</div>`
+    :'';
+  $('#explain-'+id).innerHTML=tab.explain(ST)+heads;
+  drawGraph(tab);
+}
+function syncControls(){
+  $$('[data-var]').forEach(el=>{
+    const k=el.dataset.var;
+    if(k==='enz'){el.value=ST.enz;return;}
+    el.value=ST[k];
+    el.style.setProperty('--p',((ST[k]-VAR[k].min)/(VAR[k].max-VAR[k].min)*100)+'%');
+  });
+  $$('[data-out]').forEach(o=>{o.textContent=fmt(o.dataset.out,ST[o.dataset.out]);});
+}
+function onChange(){
+  syncControls();
+  for(const id in scenes) if(scenes[id].E) syncScene(scenes[id]);
+  checkMissions();
+  renderPanel(ACTIVE);
+}
+function record(id){
+  const tab=TAB(id);
+  const y=rate(ST)*(1+(Math.random()-.5)*0.08);
+  DATA[id].push({x:ST[tab.v],y});
+  checkMissions();
+  renderPanel(id);
+}
+function updatePlayBtns(){
+  $$('[data-act="play"]').forEach(b=>b.textContent=PLAY?'⏸ Pause':'▶ Play');
+}
+function resizeScene(id){const sc=scenes[id];const {w,h,c}=sizeCanvas(sc.cv);sc.W=w;sc.H=h;sc.ctx=c;}
+function showTab(id){
+  ACTIVE=id;
+  $$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));
+  $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='panel-'+id));
+  resizeScene(id);
+  syncScene(scenes[id]);
+  renderPanel(id);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('input',e=>{
+  const k=e.target.dataset.var;
+  if(!k) return;
+  ST[k]=k==='enz'?e.target.value:parseFloat(e.target.value);
+  onChange();
+});
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('.tab');
+  if(tb){showTab(tb.dataset.tab);return;}
+  const act=e.target.closest('[data-act]');
+  if(!act) return;
+  const id=act.closest('.panel')?.id.replace('panel-','')||ACTIVE;
+  switch(act.dataset.act){
+    case 'rec': record(id);break;
+    case 'clr': DATA[id]=[];checkMissions();renderPanel(id);break;
+    case 'restart': scenes[id].made=0;renderPanel(id);break;
+    case 'play': PLAY=!PLAY;updatePlayBtns();break;
+    case 'base': ST={...DEFAULT};onChange();break;
+  }
+});
+let rzT=null;
+if('ResizeObserver' in window){
+  new ResizeObserver(()=>{
+    clearTimeout(rzT);
+    rzT=setTimeout(()=>{resizeScene(ACTIVE);renderPanel(ACTIVE);},80);
+  }).observe($('.wrap'));
+} else {
+  window.addEventListener('resize',()=>{resizeScene(ACTIVE);renderPanel(ACTIVE);});
+}
+
+/* ---------- ambient bubbles ---------- */
+(function(){
+  const host=$('#bubbles');
+  for(let i=0;i<14;i++){
+    const b=document.createElement('span');b.className='bub';
+    const s=10+Math.random()*34;
+    b.style.left=(Math.random()*100)+'vw';b.style.width=s+'px';b.style.height=s+'px';
+    b.style.animationDuration=(14+Math.random()*18)+'s';b.style.animationDelay=(-Math.random()*20)+'s';
+    host.appendChild(b);
+  }
+})();
+
+/* ---------- boot ---------- */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  const sc=scenes[ACTIVE];
+  if(sc&&sc.W){
+    if(PLAY) stepScene(sc,dt);
+    drawScene(sc);
+    $('#made-'+ACTIVE).textContent=Math.round(sc.made).toLocaleString();
+  }
+  requestAnimationFrame(loop);
+}
+updateHUD();
+updatePlayBtns();
+showTab('temp');
+checkMissions();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

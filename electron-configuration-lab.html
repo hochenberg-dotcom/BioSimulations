@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electron Address Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a19; --bg2:#0b1230; --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.18);
+  --text:#eaf0ff; --muted:#9ba7cf; --dim:#6b77a3;
+  --accent:#8b5cf6; --accent2:#22d3ee; --s:#fbbf24; --p:#f472b6; --lvl:#60a5fa;
+  --good:#34d399; --bad:#fb7185; --warn:#fbbf24;
+  --r:18px; --shadow:0 20px 60px -20px rgba(0,0,0,.6);
+  --fd:'Space Grotesk',system-ui,sans-serif; --fb:'Inter',system-ui,sans-serif; --fm:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:15px;line-height:1.55;min-height:100vh;overflow-x:hidden;
+  background-image:radial-gradient(1200px 600px at 10% -10%,rgba(139,92,246,.22),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(34,211,238,.14),transparent 60%),radial-gradient(900px 700px at 50% 120%,rgba(244,114,182,.12),transparent 60%);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 80%);z-index:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+h1,h2,h3{font-family:var(--fd);letter-spacing:-.02em;margin:0}
+code,.mono{font-family:var(--fm)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:100}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(6,10,25,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0}
+.brand svg{width:34px;height:34px;filter:drop-shadow(0 0 10px rgba(34,211,238,.5))}
+.brand b{font-family:var(--fd);font-size:16px;display:block;line-height:1.1}
+.brand small{color:var(--muted);font-size:11px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px}
+nav::-webkit-scrollbar{display:none}
+nav button{white-space:nowrap;padding:8px 13px;border-radius:999px;color:var(--muted);font-size:13.5px;font-weight:600;transition:.2s;position:relative}
+nav button:hover{color:var(--text);background:var(--card2)}
+nav button.on{color:#fff;background:linear-gradient(135deg,rgba(139,92,246,.55),rgba(34,211,238,.35));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+nav button .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--good);margin-left:6px;vertical-align:middle;opacity:0}
+nav button.complete .dot{opacity:1}
+.hud{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.stars{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);font-weight:700;font-family:var(--fd)}
+.stars svg{width:18px;height:18px;fill:var(--s)}
+.stars.bump{animation:bump .5s}
+.iconbtn{width:36px;height:36px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:16px}
+@keyframes bump{40%{transform:scale(1.25)}}
+
+main{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:22px 18px 60px}
+.view{display:none;animation:fadeUp .5s ease}
+.view.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);position:relative}
+.glass{backdrop-filter:blur(10px)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:600;transition:.2s;background:var(--card2);border:1px solid var(--line2)}
+.btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.12)}
+.btn.primary{background:linear-gradient(135deg,#8b5cf6,#22d3ee);border:0;color:#fff;box-shadow:0 10px 30px -10px rgba(139,92,246,.8)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.sm{padding:7px 13px;font-size:13.5px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:rgba(139,92,246,.18);color:#c4b5fd;border:1px solid rgba(139,92,246,.4)}
+.view-head{margin:4px 0 18px;max-width:860px}
+.view-head h2{font-size:clamp(26px,3.4vw,38px);margin:10px 0 6px}
+.view-head p{color:var(--muted);margin:0}
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.qcol{display:flex;flex-direction:column;gap:14px}
+.sticky{position:sticky;top:76px}
+@media (max-width:980px){.split{grid-template-columns:1fr}.sticky{position:static}}
+
+/* ---------- home ---------- */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center;min-height:440px}
+.eyebrow{color:var(--accent2);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.hero h1{font-size:clamp(36px,5.6vw,66px);line-height:1.02;margin:12px 0 16px}
+.grad{background:linear-gradient(90deg,#a78bfa,#22d3ee 50%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+.lead{color:#c8d1f0;font-size:17px;max-width:560px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+.hero-vis{position:relative;aspect-ratio:1/1;max-height:480px;width:100%}
+.hero-vis canvas{width:100%;height:100%}
+.hero-label{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font-family:var(--fm);background:rgba(6,10,25,.7);border:1px solid var(--line2);padding:6px 14px;border-radius:999px;font-size:14px;white-space:nowrap}
+.decode{display:flex;gap:14px;align-items:flex-end;margin-top:6px;flex-wrap:wrap}
+.decode .part{display:flex;flex-direction:column;align-items:center;gap:6px;animation:fadeUp .6s both}
+.decode .part:nth-child(2){animation-delay:.15s}.decode .part:nth-child(3){animation-delay:.3s}
+.decode .big{font-family:var(--fm);font-size:40px;font-weight:700;line-height:1}
+.decode small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.sec-title{font-size:24px;margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.mission{text-align:left;padding:18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.mission:hover{transform:translateY(-4px);border-color:var(--line2);background:var(--card2)}
+.mission .ic{font-size:30px;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(34,211,238,.2));margin-bottom:12px}
+.mission h3{font-size:17px}
+.mission p{margin:2px 0 12px;color:var(--muted);font-size:13px}
+.pbar{height:7px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#22d3ee);border-radius:9px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.mission .pc{font-size:12px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between}
+.mission.done::after{content:"✓ Complete";position:absolute;top:14px;right:14px;font-size:11px;font-weight:700;color:#052e1f;background:var(--good);padding:3px 9px;border-radius:999px}
+.analogy{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.an{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.an .l,.an .r{flex:1;font-size:13.5px}
+.an .l b,.an .r b{display:block;font-size:15px}
+.an .l small,.an .r small{color:var(--muted)}
+.an .arrow{color:var(--accent2);font-size:18px}
+.reset{margin-top:26px;color:var(--dim);font-size:12px;text-decoration:underline}
+@media (max-width:860px){.hero{grid-template-columns:1fr}.hero-vis{max-width:380px;margin:0 auto}}
+
+/* ---------- question cards ---------- */
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;transition:border-color .3s,background .3s}
+.q.done{border-color:rgba(52,211,153,.45);background:linear-gradient(180deg,rgba(52,211,153,.07),var(--card))}
+.qhead{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.qnum{flex-shrink:0;font-family:var(--fd);font-weight:700;font-size:13px;padding:3px 9px;border-radius:8px;background:rgba(34,211,238,.15);color:#67e8f9;border:1px solid rgba(34,211,238,.35)}
+.qprompt{flex:1;font-weight:500}
+.qstar{font-size:20px;color:rgba(255,255,255,.15);transition:.4s;flex-shrink:0}
+.q.done .qstar,.case.done .qstar{color:var(--s);text-shadow:0 0 14px rgba(251,191,36,.7);transform:rotate(72deg)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:flex;gap:10px;align-items:center;transition:.2s}
+.opt:hover{border-color:var(--line2);background:rgba(255,255,255,.08)}
+.opt .od{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);flex-shrink:0}
+.opt.right{border-color:var(--good);background:rgba(52,211,153,.14)}
+.opt.right .od{background:var(--good);border-color:var(--good)}
+.opt.wrong{border-color:var(--bad);background:rgba(251,113,133,.14);animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.fb{display:none;margin-top:12px;padding:10px 14px;border-radius:12px;font-size:14px}
+.fb.show{display:block;animation:fadeUp .35s}
+.fb.good{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:#bbf7d0}
+.fb.bad{background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.4);color:#fecdd3}
+.fb.info{background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.4);color:#dbeafe}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.inp{flex:1;min-width:140px;background:rgba(0,0,0,.3);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;color:var(--text);font:inherit}
+textarea.inp{width:100%;resize:vertical;margin-bottom:8px}
+.inp.mono{font-family:var(--fm)}
+.legend{display:grid;gap:4px;font-size:13px;color:#c8d1f0;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.2)}
+.legend b{color:#67e8f9;font-family:var(--fd);display:inline-block;min-width:28px}
+.mrows{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.mrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);flex-wrap:wrap}
+.mrow.ok{border-color:var(--good)}.mrow.no{border-color:var(--bad);animation:shake .45s}
+.mlet{font-weight:700;color:var(--muted);width:18px}
+.msym{flex:1;min-width:90px;display:flex;align-items:center;gap:6px;min-height:44px}
+.mpick{display:flex;gap:4px;flex-wrap:wrap}
+.mpick button{min-width:38px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-family:var(--fd);font-weight:700;font-size:13px}
+.mpick button.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.helper{margin-top:8px}
+
+/* tag tool */
+.tagtools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tagtools button{padding:7px 11px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13px;display:flex;align-items:center;gap:7px}
+.tagtools button.on{border-color:var(--accent2);background:rgba(34,211,238,.14)}
+.tagtools .sw{display:inline-block;width:20px;height:14px}
+.sw.u{border-bottom:3px solid var(--lvl)}.sw.c{border:2px solid var(--s);border-radius:50%}.sw.b{border:2px solid var(--good);border-radius:3px}
+.tagline{display:flex;gap:18px;justify-content:center;padding:16px;border-radius:14px;background:rgba(0,0,0,.25);font-family:var(--fm);font-size:34px;font-weight:700;flex-wrap:wrap}
+.tagline .term{display:flex;align-items:flex-start;gap:3px}
+.tk{padding:2px 7px;border-radius:6px;transition:.15s;line-height:1.1;border:2px solid transparent}
+.tk:hover{background:rgba(255,255,255,.08)}
+.tk.cnt{font-size:20px;margin-top:-2px}
+.tk.m-u{border-bottom-color:var(--lvl);border-radius:0}
+.tk.m-c{border-color:var(--s);border-radius:50%}
+.tk.m-b{border-color:var(--good);border-radius:4px}
+
+/* code chips */
+.code{font-family:var(--fm);font-weight:700;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;min-height:1.4em}
+.code .term{display:inline-flex;align-items:flex-start;animation:pop .4s}
+.code .lv{color:var(--lvl)}.code .sb.s{color:var(--s)}.code .sb.p{color:var(--p)}
+.code sup{font-size:.62em;color:#fff;margin-left:1px}
+.code .none{color:var(--dim);font-weight:500}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+
+/* ---------- boarding house ---------- */
+.seg{display:inline-flex;padding:4px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line);gap:4px;flex-wrap:wrap}
+.seg button{padding:8px 14px;border-radius:10px;font-weight:600;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--card2);color:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
+.ctlrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.clock{display:flex;align-items:center;gap:10px}
+.clock svg{width:58px;height:58px}
+.clock .face{fill:#fffbeb;stroke:#f59e0b;stroke-width:4}
+.clock .hh{stroke:#1f2937;stroke-width:5;stroke-linecap:round;transform-origin:50px 50px;transition:transform .9s cubic-bezier(.5,1.6,.4,1)}
+.clock .mh{stroke:#6b7280;stroke-width:3;stroke-linecap:round}
+.clock b{font-family:var(--fd);font-size:20px;display:block;line-height:1.1}
+.clock small{color:var(--muted);font-size:12px}
+.tl{display:flex;gap:6px;flex-wrap:wrap}
+.tl button{padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12.5px;font-weight:600;line-height:1.2;text-align:center}
+.tl button small{display:block;color:var(--muted);font-weight:500;font-size:11px}
+.tl button.on{border-color:var(--s);background:rgba(251,191,36,.15)}
+.range{display:flex;align-items:center;gap:10px;flex:1;min-width:200px}
+input[type=range]{flex:1;accent-color:var(--accent2)}
+.codeboard{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,#1a1033,#0e1a33);border:1px solid var(--line2);flex-wrap:wrap}
+.codeboard small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.codeboard .code{font-size:24px}
+.headcount{font-family:var(--fd);font-size:15px;color:var(--muted)}
+.headcount b{font-size:28px;color:#fff;margin-right:4px}
+.house{position:relative;margin-top:16px;--bw:clamp(34px,4.6vw,54px);user-select:none}
+.roof{height:78px;position:relative;margin:0 -6px}
+.roof::before{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(180deg,#7c3aed,#4c1d95);}
+.roof::after{content:"";position:absolute;right:16%;top:6px;width:28px;height:44px;background:#5b21b6;border-radius:3px 3px 0 0;box-shadow:inset 0 6px 0 #4c1d95}
+.sign{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#fef3c7;color:#78350f;font-family:var(--fd);font-weight:700;padding:4px 14px;border-radius:8px;text-align:center;line-height:1.1;font-size:14px;box-shadow:0 4px 0 #b45309;z-index:2;white-space:nowrap}
+.sign small{display:block;font-size:9.5px;font-weight:600;letter-spacing:.05em}
+.floors{background:repeating-linear-gradient(0deg,#3a2a4f 0 14px,#33244a 14px 15px),#3a2a4f;border-left:8px solid #2a1d3d;border-right:8px solid #2a1d3d;padding:6px}
+.floor{display:grid;grid-template-columns:38px minmax(46px,.5fr) minmax(0,1fr) minmax(0,2.4fr);gap:6px;padding:6px 0;border-bottom:6px solid #2a1d3d}
+.flabel{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--fd);color:#e9d5ff;font-size:24px;font-weight:700;line-height:1;background:rgba(0,0,0,.25);border-radius:10px}
+.flabel small{font-size:8.5px;letter-spacing:.12em;color:#c4b5fd}
+.kitchen{border-radius:10px;background:repeating-conic-gradient(#e5e7eb 0 25%,#cbd5e1 0 50%) 0 0/14px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;color:#334155;position:relative}
+.kitchen small{font-size:8.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.85);padding:1px 5px;border-radius:4px;margin-top:2px}
+.room{border-radius:12px;padding:22px 4px 6px;position:relative;display:flex;justify-content:space-around;align-items:flex-end;min-height:calc(var(--bw)*1.35 + 32px);transition:filter .5s;overflow:hidden}
+.room.sunny{background:linear-gradient(180deg,#fff7cc,#fcd34d)}
+.room.pink{background:linear-gradient(180deg,#ffe4f1,#f9a8d4)}
+.room .rname{position:absolute;top:4px;left:8px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(60,20,40,.7);white-space:nowrap}
+.room.sunny::before{content:"";position:absolute;right:6px;top:5px;width:14px;height:14px;border-radius:50%;background:#f59e0b;box-shadow:0 0 12px #fbbf24}
+.room::after{content:"";position:absolute;inset:0;background:rgba(14,10,32,.72);opacity:0;transition:opacity .5s;pointer-events:none;z-index:5}
+.room.closed::after{opacity:1}
+.room .closedsign{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%) rotate(-4deg);background:#dc2626;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.12em;padding:4px 10px;border-radius:5px;border:2px solid #fecaca;box-shadow:0 4px 12px rgba(0,0,0,.5);opacity:0;transition:.4s;z-index:6;pointer-events:none;white-space:nowrap}
+.room.closed .closedsign{opacity:1}
+.lobbyspace{border-radius:12px;background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;color:#a78bfa;font-size:11px;text-align:center;padding:6px;border:2px dashed rgba(167,139,250,.25)}
+.bunk{position:relative;z-index:1;width:var(--bw);height:calc(var(--bw)*1.35);border-left:4px solid #92400e;border-right:4px solid #92400e;border-radius:3px 3px 0 0}
+.slot{position:absolute;left:0;right:0;height:50%;cursor:default}
+.slot.top{top:0}.slot.bot{bottom:0}
+.slot::after{content:"";position:absolute;left:1px;right:1px;bottom:4px;height:7px;background:#fff;border-radius:3px;box-shadow:0 3px 0 #b45309}
+.slot.bot::after{bottom:3px}
+.manage .slot{cursor:pointer}
+.manage .slot:hover::after{background:#a5f3fc;box-shadow:0 3px 0 #b45309,0 0 12px #22d3ee}
+.slot .av{position:absolute;left:50%;bottom:9px;width:72%;transform:translateX(-50%);z-index:2}
+.slot .av.pop{animation:popav .45s cubic-bezier(.3,1.7,.5,1)}
+@keyframes popav{from{transform:translateX(-50%) scale(0) translateY(10px)}}
+.slot.bad::after{background:#fecaca;box-shadow:0 3px 0 #b91c1c,0 0 14px #ef4444}
+.lobby{display:flex;align-items:flex-end;gap:10px;height:54px;background:linear-gradient(#2a1d3d,#1c1430);border-left:8px solid #2a1d3d;border-right:8px solid #2a1d3d;padding:0 12px;position:relative}
+.door{width:38px;height:46px;background:linear-gradient(#b45309,#78350f);border-radius:18px 18px 0 0;position:relative;box-shadow:inset 0 0 0 3px #451a03}
+.door::after{content:"";position:absolute;right:7px;top:24px;width:5px;height:5px;border-radius:50%;background:#fde68a}
+.lobby .welcome{color:#c4b5fd;font-size:12px;padding-bottom:12px}
+.street{height:10px;background:repeating-linear-gradient(90deg,#334155 0 30px,#475569 30px 34px);margin:0 -6px;border-radius:0 0 8px 8px}
+.flyer-av{position:absolute;left:0;top:0;width:28px;pointer-events:none;z-index:20;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.issues{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:6px}
+.issues li{padding:8px 12px;border-radius:10px;font-size:13.5px;display:flex;gap:8px;align-items:flex-start}
+.issues li.ok{background:rgba(52,211,153,.1);color:#bbf7d0;border:1px solid rgba(52,211,153,.3)}
+.issues li.no{background:rgba(251,113,133,.1);color:#fecdd3;border:1px solid rgba(251,113,133,.35);animation:fadeUp .3s}
+.steps{list-style:none;padding:0;margin:10px 0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.steps li::before{content:"○";margin-right:8px;color:var(--dim)}
+.steps li.ok{color:#bbf7d0}.steps li.ok::before{content:"✓";color:var(--good)}
+
+/* ---------- orbital diagram ---------- */
+.odiag{position:relative;height:var(--dh,360px);min-width:250px;--bx:44px;border-radius:16px;background:radial-gradient(ellipse at 60% 100%,rgba(34,211,238,.08),transparent 60%),rgba(0,0,0,.22);border:1px solid var(--line);overflow:hidden}
+.odiag.compact{--bx:32px;--dh:250px;min-width:0}
+.odiag .axis{position:absolute;left:10px;top:14px;bottom:14px;width:18px;display:flex;align-items:center;justify-content:center}
+.odiag .axis::before{content:"";position:absolute;left:50%;top:6px;bottom:0;width:3px;transform:translateX(-50%);background:linear-gradient(0deg,rgba(96,165,250,.2),#a78bfa);border-radius:3px}
+.odiag .axis::after{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);border:7px solid transparent;border-bottom:10px solid #a78bfa;border-top:0}
+.odiag .axis span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:#0a1128;padding:6px 0;position:relative;font-weight:700}
+.odiag.compact .axis span{font-size:8px}
+.osub{position:absolute;display:flex;align-items:center;gap:5px;transform:translateY(50%)}
+.osub label{font-family:var(--fm);font-weight:700;font-size:13px;width:26px;text-align:right;color:#c8d1f0}
+.odiag.compact .osub label{font-size:11px;width:22px}
+.obox{width:var(--bx);height:var(--bx);border:2px solid;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:1px;background:rgba(255,255,255,.04);transition:box-shadow .3s,background .3s,transform .2s;position:relative}
+.osub.s .obox{border-color:rgba(251,191,36,.7)}.osub.p .obox{border-color:rgba(244,114,182,.7)}
+.osub.s.hot .obox{box-shadow:0 0 18px rgba(251,191,36,.45)}.osub.p.hot .obox{box-shadow:0 0 18px rgba(244,114,182,.45)}
+.interactive .obox{cursor:pointer}
+.interactive .obox:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.obox.hint{animation:hintp 1s ease-in-out 3;}
+@keyframes hintp{50%{box-shadow:0 0 0 6px rgba(34,211,238,.5);background:rgba(34,211,238,.25)}}
+.obox.err{animation:shake .45s;background:rgba(251,113,133,.25)}
+.ar{width:calc(var(--bx)*.32);height:calc(var(--bx)*.78);color:#e0f2fe;display:block}
+.ar svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 4px rgba(125,211,252,.8))}
+.ar.d svg{transform:rotate(180deg)}
+.ar.pop{animation:pop .35s}
+.ar.bad{color:#fda4af}.ar.bad svg{filter:drop-shadow(0 0 4px rgba(251,113,133,.9))}
+.eflyer{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#67e8f9 40%,#0891b2);box-shadow:0 0 18px 4px rgba(34,211,238,.7);pointer-events:none;z-index:10}
+.arflyer{position:absolute;left:0;top:0;width:14px;height:34px;color:#fde68a;pointer-events:none;z-index:10}
+.arflyer svg{width:100%;height:100%;filter:drop-shadow(0 0 8px #fbbf24)}
+
+/* ---------- model 2 ---------- */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{position:relative;width:46px;height:50px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;transition:.2s}
+.chip small{font-size:9.5px;color:var(--muted)}
+.chip b{font-family:var(--fd);font-size:18px}
+.chip:hover{border-color:var(--line2);transform:translateY(-2px)}
+.chip.on{background:linear-gradient(135deg,rgba(139,92,246,.6),rgba(34,211,238,.4));border-color:transparent}
+.chip.m2::after{content:"★";position:absolute;top:2px;right:4px;font-size:9px;color:var(--s)}
+.m2grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media (max-width:640px){.m2grid{grid-template-columns:1fr}}
+.elemcard{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.elemcard img,.ph{width:84px;height:84px;object-fit:cover;border-radius:12px;background:linear-gradient(135deg,#312e81,#0e7490);flex-shrink:0}
+.elemcard h3{font-size:20px}
+.elemcard .z{color:var(--muted);font-size:13px}
+.bohrwrap{position:relative;margin-top:10px;aspect-ratio:1/1;max-height:260px;width:100%;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.bohrwrap canvas{width:100%;height:100%}
+.bohrwrap span{position:absolute;left:10px;top:8px;font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.narr{margin-top:14px;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(139,92,246,.14),rgba(34,211,238,.08));border:1px solid rgba(139,92,246,.35);min-height:52px;font-size:14.5px;display:flex;gap:10px;align-items:center}
+.narr .ico{font-size:22px}
+.rulechips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rulechips span{font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);transition:.3s}
+.rulechips span.lit{color:#fff;border-color:var(--accent2);background:rgba(34,211,238,.18);box-shadow:0 0 16px rgba(34,211,238,.35)}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.bigcode{margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bigcode .code{font-size:26px}
+.bigcode small{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+
+/* ---------- lab / builder ---------- */
+.palette{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.palette button{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-weight:600;font-size:13px}
+.palette button.on{border-color:var(--accent2);background:rgba(34,211,238,.16);color:#fff}
+.labgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:14px}
+@media (max-width:640px){.labgrid{grid-template-columns:1fr}}
+.targets{display:flex;gap:8px;flex-wrap:wrap}
+.targets button{padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-weight:600;display:flex;align-items:center;gap:8px}
+.targets button.on{border-color:var(--accent);background:rgba(139,92,246,.2)}
+.targets button.won::after{content:"★";color:var(--s)}
+.checks{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:6px}
+.checks li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:13.5px;transition:.3s}
+.checks li .st{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;flex-shrink:0;background:rgba(255,255,255,.1)}
+.checks li.ok{border-color:rgba(52,211,153,.4)}.checks li.ok .st{background:var(--good);color:#052e1f}
+.checks li.no{border-color:rgba(251,113,133,.4)}.checks li.no .st{background:var(--bad);color:#4c0519}
+.counter{font-family:var(--fd);font-size:44px;font-weight:700;line-height:1}
+.counter small{font-size:16px;color:var(--muted)}
+
+/* ---------- detective ---------- */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;transition:.3s}
+.case.done{border-color:rgba(52,211,153,.45)}
+.case-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.case-h b{font-family:var(--fd);font-size:16px}
+.case .cfg{font-family:var(--fm);font-size:14px;text-align:center;margin:8px 0;color:#c8d1f0}
+.verdict{display:flex;gap:6px;margin-bottom:8px}
+.verdict button{flex:1;padding:8px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-weight:700;font-size:13px}
+.verdict button.on[data-v=right]{background:rgba(52,211,153,.2);border-color:var(--good)}
+.verdict button.on[data-v=wrong]{background:rgba(251,113,133,.2);border-color:var(--bad)}
+select.inp{width:100%;margin-bottom:8px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9ba7cf 50%),linear-gradient(135deg,#9ba7cf 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+select.inp option{background:#0b1230}
+
+/* ---------- excited ---------- */
+.exgrid{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:14px;margin-top:12px;position:relative}
+.meter{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mbar{flex:1;width:34px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line2);position:relative;overflow:hidden;min-height:220px}
+.mfill{position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(0deg,#22d3ee,#a78bfa,#f472b6);transition:height 1s cubic-bezier(.3,1.4,.5,1);border-radius:999px}
+.meter span{font-size:10.5px;text-align:center;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.2}
+.meter b{font-family:var(--fd);font-size:13px}
+.photon{position:absolute;left:0;top:0;width:90px;height:24px;pointer-events:none;z-index:12;opacity:0}
+.flash{position:absolute;inset:0;border-radius:16px;pointer-events:none;opacity:0;z-index:11}
+.lock{margin-top:12px;padding:12px 16px;border-radius:14px;border:1px dashed var(--line2);color:var(--muted);text-align:center;font-size:14px}
+.readthis{margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);font-size:14px}
+.readthis b{color:var(--s);font-family:var(--fd);display:block;margin-bottom:4px}
+
+/* ---------- explorer ---------- */
+.ptable{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.pt{aspect-ratio:1/1.1;border-radius:10px;padding:5px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:1px solid var(--line);transition:.2s;line-height:1;min-width:0}
+.pt small{font-size:10px;opacity:.75}
+.pt b{font-family:var(--fd);font-size:clamp(15px,2vw,22px)}
+.pt span{font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+.pt.s{background:linear-gradient(135deg,rgba(251,191,36,.28),rgba(251,191,36,.08))}
+.pt.p{background:linear-gradient(135deg,rgba(244,114,182,.28),rgba(244,114,182,.08))}
+.pt:hover{transform:translateY(-3px) scale(1.04);border-color:#fff;z-index:1}
+.pt.on{box-shadow:0 0 0 2px #fff,0 0 24px rgba(34,211,238,.6)}
+.pgap{visibility:hidden}
+.grp{font-size:10px;color:var(--dim);text-align:center;font-weight:700}
+.split.ex2{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+@media (max-width:980px){.split.ex2{grid-template-columns:1fr}}
+.detail{container-type:inline-size}
+@container (max-width:540px){.molwrap{grid-template-columns:1fr!important}.kv{grid-template-columns:1fr 1fr!important}}
+.exgrid{overflow:hidden;padding-top:6px}
+.detail .top2{display:grid;grid-template-columns:170px 1fr;gap:16px}
+@media (max-width:520px){.detail .top2{grid-template-columns:1fr}}
+.photo{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1/1;background:linear-gradient(135deg,#312e81,#0e7490)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;animation:fadeIn .6s}
+.photo .fall{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--fd);font-size:60px;font-weight:700}
+.photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;font-size:10.5px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#e5e7eb}
+@keyframes fadeIn{from{opacity:0}}
+.bigsym{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bigsym b{font-family:var(--fd);font-size:46px;line-height:1}
+.bigsym h3{font-size:24px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:12px}
+.kv div{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.kv small{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.kv b{font-family:var(--fd);font-size:16px}
+.molwrap{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:640px){.molwrap{grid-template-columns:1fr}}
+.molbox{position:relative;border-radius:14px;background:radial-gradient(circle at 50% 40%,rgba(139,92,246,.18),rgba(0,0,0,.35));border:1px solid var(--line);aspect-ratio:1/1;max-height:300px;touch-action:none;cursor:grab}
+.molbox canvas{width:100%;height:100%;display:block}
+.molbox .mname{position:absolute;left:10px;top:8px;font-size:12px;font-weight:700;color:#e9d5ff}
+.molbox .drag{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--muted)}
+.mleg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.fact{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.3);font-size:14px}
+
+/* ---------- phenomenon ---------- */
+.brand svg .rays{transform-origin:20px 20px;animation:burst 2.6s ease-in-out infinite}
+.brand svg .twk{animation:twk 1.3s ease-in-out infinite alternate}
+.brand svg .twk:nth-of-type(2n){animation-delay:.6s}
+@keyframes burst{0%,100%{transform:scale(.9) rotate(0)}50%{transform:scale(1.06) rotate(12deg)}}
+@keyframes twk{from{opacity:.25}to{opacity:1}}
+.dq{position:relative;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,rgba(255,45,85,.16),rgba(255,176,0,.12),rgba(139,92,246,.16));border:1px solid rgba(255,176,0,.35);margin-bottom:18px;display:flex;gap:14px;align-items:center}
+.dq .big{font-size:38px;line-height:1}
+.dq small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fcd34d}
+.dq b{font-family:var(--fd);font-size:clamp(18px,2.4vw,24px);line-height:1.2;display:block}
+.phgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.phgrid{grid-template-columns:1fr}}
+.sky{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/10;min-height:300px;border:1px solid var(--line2);cursor:crosshair;background:#02030a;box-shadow:0 30px 80px -30px rgba(255,90,60,.35)}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sky .skyhint{position:absolute;top:12px;left:14px;font-size:12px;font-weight:600;color:rgba(255,255,255,.75);background:rgba(0,0,0,.35);padding:5px 10px;border-radius:999px;pointer-events:none;backdrop-filter:blur(4px)}
+.launch{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.launch button{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-weight:600;font-size:13.5px;transition:.2s}
+.launch button:hover{transform:translateY(-2px);border-color:var(--line2)}
+.launch button.on{border-color:#fff;background:rgba(255,255,255,.12)}
+.launch i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 10px currentColor}
+.flames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.flames figure{margin:0;position:relative;border-radius:14px;overflow:hidden;aspect-ratio:3/4;background:#111;border:1px solid var(--line)}
+.flames img{width:100%;height:100%;object-fit:cover;display:block}
+.flames figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 7px;background:linear-gradient(transparent,rgba(0,0,0,.88));font-size:11.5px;line-height:1.25}
+.flames figcaption b{font-family:var(--fd);font-size:14px;display:block}
+.credit{font-size:10.5px;color:var(--dim);margin-top:6px}
+.zstage{position:relative;height:240px;border-radius:16px;background:radial-gradient(circle at 30% 80%,rgba(255,120,40,.12),transparent 60%),rgba(0,0,0,.3);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+.zlv{position:absolute;left:18%;right:30%;height:3px;border-radius:3px;background:rgba(255,255,255,.55)}
+.zlv span{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);font-family:var(--fm);font-weight:700;font-size:14px;white-space:nowrap}
+.zlv.lo span{color:var(--s)}.zlv.hi span{color:var(--p)}
+.zgap{position:absolute;left:73%;width:2px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.5) 0 4px,transparent 4px 8px)}
+.zgap b{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);white-space:nowrap;font-weight:600}
+.zel{position:absolute;left:44%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#67e8f9 45%,#0891b2);box-shadow:0 0 18px 5px rgba(34,211,238,.6);z-index:3}
+.zfire{position:absolute;left:44%;bottom:6px;transform:translateX(-50%);font-size:30px;opacity:0;transition:opacity .3s;filter:drop-shadow(0 0 10px #f97316)}
+.zfire.on{opacity:1;animation:flick .25s infinite alternate}
+@keyframes flick{to{transform:translateX(-50%) scale(1.15)}}
+.zph{position:absolute;left:0;top:0;width:110px;height:26px;opacity:0;z-index:4;pointer-events:none}
+.zglow{position:absolute;inset:0;opacity:0;pointer-events:none}
+.zcfg{position:absolute;right:12px;top:10px;font-family:var(--fm);font-size:13px;text-align:right;line-height:1.4}
+.zcfg small{display:block;font-family:var(--fb);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.nwlist{margin:8px 0 10px;padding-left:18px;color:#c8d1f0;font-size:13.5px}
+.callback{margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(255,45,85,.14),rgba(255,176,0,.1));border:1px solid rgba(255,176,0,.35);font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+/* toast, modal */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);z-index:90;padding:12px 18px;border-radius:14px;background:#111a3d;border:1px solid var(--line2);box-shadow:var(--shadow);font-size:14px;max-width:min(92vw,520px);transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.bad{border-color:var(--bad)}#toast.good{border-color:var(--good)}
+.modal{position:fixed;inset:0;z-index:95;background:rgba(3,6,18,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.cert{max-width:560px;width:100%;text-align:center;padding:34px 26px;border-radius:24px;background:linear-gradient(160deg,#1b1145,#0b1a3a);border:2px solid rgba(251,191,36,.6);box-shadow:0 0 80px rgba(251,191,36,.25);animation:pop .6s}
+.cert .trophy{font-size:64px}
+.cert h2{font-size:30px;margin:8px 0}
+.cert .who{font-family:var(--fd);font-size:28px;color:var(--s);min-height:38px;margin:10px 0}
+footer{color:var(--dim);font-size:11.5px;text-align:center;padding:10px 18px 30px;position:relative;z-index:1}
+footer a{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (max-width:560px){.top{padding:8px 10px;gap:8px}.brand div{display:none}main{padding:16px 12px 50px}.card{padding:14px}.tagline{font-size:26px}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<header class="top">
+  <div class="brand" data-go="home" role="button" tabindex="0" aria-label="Home">
+    <svg viewBox="0 0 40 40" aria-hidden="true" style="filter:drop-shadow(0 0 8px rgba(255,140,40,.6))"><defs><radialGradient id="ng"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#ff2d55" stop-opacity="0"/></radialGradient></defs><g class="rays" stroke-linecap="round" stroke-width="2.2"><line x1="20" y1="10" x2="20" y2="2" stroke="#ff2d55"/><line x1="27" y1="13" x2="32.7" y2="7.3" stroke="#ffb000"/><line x1="30" y1="20" x2="38" y2="20" stroke="#ffffff"/><line x1="27" y1="27" x2="32.7" y2="32.7" stroke="#ff2d55"/><line x1="20" y1="30" x2="20" y2="38" stroke="#ffb000"/><line x1="13" y1="27" x2="7.3" y2="32.7" stroke="#ffffff"/><line x1="10" y1="20" x2="2" y2="20" stroke="#ff2d55"/><line x1="13" y1="13" x2="7.3" y2="7.3" stroke="#ffb000"/></g><circle cx="20" cy="20" r="7" fill="url(#ng)"/><circle class="twk" cx="33" cy="4" r="1.6" fill="#fff"/><circle class="twk" cx="6" cy="34" r="1.4" fill="#ffd166"/><circle class="twk" cx="36" cy="30" r="1.2" fill="#ff8fa3"/></svg>
+    <div><b>Electron Address Lab</b><small>POGIL · Electron Configurations</small></div>
+  </div>
+  <nav id="nav">
+    <button data-go="phenom" data-m="phenom">🎆 Phenomenon<span class="dot"></span></button>
+    <button data-go="home">Home</button>
+    <button data-go="house" data-m="house">① Boarding House<span class="dot"></span></button>
+    <button data-go="orbital" data-m="orbital">② Orbital Diagrams<span class="dot"></span></button>
+    <button data-go="detective" data-m="detective">③ Rule Detective<span class="dot"></span></button>
+    <button data-go="lab" data-m="lab">④ Orbital Lab<span class="dot"></span></button>
+    <button data-go="excited" data-m="excited">⑤ Excited States<span class="dot"></span></button>
+    <button data-go="explorer">🔬 Element Explorer</button>
+  </nav>
+  <div class="hud">
+    <div class="stars" id="stars" title="Stars earned"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg><span id="starCount">0</span>/<span id="starTotal">0</span></div>
+    <button class="iconbtn" id="soundBtn" aria-label="Toggle sound">🔊</button>
+  </div>
+</header>
+
+<main>
+<!-- ================= PHENOMENON ================= -->
+<section class="view on" id="v-phenom">
+  <div class="view-head"><span class="tag">Phenomenon</span><h2>Same fire. Different colors. 🎆</h2><p>Fireworks get their colors from the elements packed inside them. Launch a few, look at the real flame photos, and start wondering about the cause.</p></div>
+  <div class="dq"><span class="big">❓</span><div><small>Driving question</small><b>Why does each element light up with its own color, and what do electrons have to do with it?</b></div></div>
+  <div class="phgrid">
+    <div>
+      <div class="sky" id="sky"><canvas id="skycv"></canvas><span class="skyhint">👆 Tap the sky to launch</span></div>
+      <div class="launch" id="launch">
+        <button data-el="Li" class="on"><i style="color:#ff2d55;background:#ff2d55"></i>Lithium</button>
+        <button data-el="Na"><i style="color:#ffb000;background:#ffb000"></i>Sodium</button>
+        <button data-el="Mg"><i style="color:#fff;background:#fff"></i>Magnesium</button>
+        <button data-el="mix">🎲 Mix</button>
+        <button data-fin>🎇 Grand finale</button>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3 style="font-size:18px">🔬 Zoom into one atom</h3>
+        <p style="color:var(--muted);font-size:14px;margin:4px 0 8px">Heat gives an electron energy. Watch where it goes, and what comes out when it falls back.</p>
+        <div class="launch" id="zpick" style="margin-top:0"><button data-z="Li" class="on"><i style="color:#ff2d55;background:#ff2d55"></i>Lithium atom</button><button data-z="Na"><i style="color:#ffb000;background:#ffb000"></i>Sodium atom</button><button class="btn sm primary" id="zheat" style="margin-left:auto">🔥 Heat it!</button></div>
+        <div class="zstage" id="zstage">
+          <div class="zglow" id="zglow"></div>
+          <div class="zlv hi" id="zhi"><span id="zhiL">2p</span></div>
+          <div class="zlv lo" id="zlo"><span id="zloL">2s</span></div>
+          <div class="zgap" id="zgap"><b>energy gap</b></div>
+          <div class="zel" id="zel"></div>
+          <div class="zfire" id="zfire">🔥</div>
+          <svg class="zph" id="zph" viewBox="0 0 110 26"><path d="M0 13 Q 6.9 0 13.75 13 T 27.5 13 T 41.25 13 T 55 13 T 68.75 13 T 82.5 13 T 96.25 13 T 110 13" fill="none" stroke-width="3" stroke-linecap="round"/></svg>
+          <div class="zcfg" id="zcfg"><small>Ground state</small>1s² 2s¹</div>
+        </div>
+        <div class="narr" id="znarr"><span class="ico">🔥</span><span>Press <b>Heat it!</b> to give the outermost electron a burst of energy.</span></div>
+      </div>
+    </div>
+    <div class="qcol">
+      <div class="card" style="padding:14px">
+        <h3 style="font-size:16px;margin-bottom:10px">📸 Real flames, real elements</h3>
+        <div class="flames">
+          <figure><img src="https://upload.wikimedia.org/wikipedia/commons/d/da/Flammenf%C3%A4rbungLi.png" alt="Lithium compound turning a burner flame crimson red" loading="lazy" referrerpolicy="no-referrer" style="object-position:50% 22%"><figcaption><b style="color:#ff6b86">Lithium</b>crimson red</figcaption></figure>
+          <figure><img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Flammenf%C3%A4rbungNa.png" alt="Sodium compound turning a burner flame yellow-orange" loading="lazy" referrerpolicy="no-referrer" style="object-position:50% 25%"><figcaption><b style="color:#ffc94d">Sodium</b>yellow-orange</figcaption></figure>
+          <figure><img src="https://upload.wikimedia.org/wikipedia/commons/0/0d/Magnesium_Sparks.jpg" alt="Magnesium shavings burning with a brilliant white flame" loading="lazy" referrerpolicy="no-referrer" style="object-position:72% 60%"><figcaption><b>Magnesium</b>brilliant white</figcaption></figure>
+        </div>
+        <p class="credit">Photos: Wikimedia Commons (CC BY-SA). The same burner flame turns a different color for each element.</p>
+      </div>
+      <div data-q="p1"></div>
+      <div data-q="p2"></div>
+      <div class="card" style="padding:16px">
+        <b style="font-family:var(--fd)">🧭 Your path to the answer</b>
+        <p style="color:var(--muted);font-size:14px;margin:6px 0 10px">Each mission gives you one piece of the explanation. In Mission ⑤ you'll come back and explain the fireworks yourself.</p>
+        <button class="btn primary sm" data-go="house">Start Mission 1 →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOME ================= -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div>
+      <span class="eyebrow">Interactive POGIL · High School Chemistry</span>
+      <h1>Every electron has an <span class="grad">address.</span></h1>
+      <p class="lead">Your address has a house number, a street, a city and a state. Electrons get multi-part “addresses” too. Scientists use them to predict how atoms bond, what charges they form, and how elements behave. Let's find out how electrons fill the spaces in an atom.</p>
+      <div class="decode" aria-label="Decoding 2p4">
+        <div class="part"><span class="big" style="color:var(--lvl)">2</span><small>Energy level<br>(floor)</small></div>
+        <div class="part"><span class="big" style="color:var(--p)">p</span><small>Sublevel<br>(room type)</small></div>
+        <div class="part"><span class="big" style="font-size:26px;align-self:flex-start">4</span><small>Electrons<br>(boarders)</small></div>
+      </div>
+      <div class="cta">
+        <button class="btn primary" data-go="house">Start Mission 1 →</button>
+        <button class="btn" data-go="explorer">🔬 Explore real elements</button>
+      </div>
+    </div>
+    <div class="hero-vis"><canvas id="heroAtom"></canvas><div class="hero-label" id="heroLabel">Oxygen · 1s² 2s² 2p⁴</div></div>
+  </div>
+
+  <h2 class="sec-title">🚀 Your missions</h2>
+  <div class="missions" id="missions"></div>
+
+  <h2 class="sec-title">🔗 The big analogy</h2>
+  <div class="analogy">
+    <div class="an"><div class="l"><b>🏢 Floor</b><small>1st, 2nd, 3rd</small></div><span class="arrow">⟷</span><div class="r"><b style="color:var(--lvl)">Energy level</b><small>n = 1, 2, 3</small></div></div>
+    <div class="an"><div class="l"><b>🚪 Room type</b><small>Sunny or Pink</small></div><span class="arrow">⟷</span><div class="r"><b><span style="color:var(--s)">s</span> / <span style="color:var(--p)">p</span> Sublevel</b><small>set of equal-energy orbitals</small></div></div>
+    <div class="an"><div class="l"><b>🛏️ Bunk bed</b><small>holds 2 boarders</small></div><span class="arrow">⟷</span><div class="r"><b>Orbital</b><small>holds 2 electrons</small></div></div>
+    <div class="an"><div class="l"><b>🧑 Boarder</b><small>bottom bunk / top bunk</small></div><span class="arrow">⟷</span><div class="r"><b>Electron</b><small>spin ↑ / spin ↓</small></div></div>
+    <div class="an"><div class="l"><b>📋 Manager's code</b><small>1s² 2s² 2p⁴</small></div><span class="arrow">⟷</span><div class="r"><b>Electron configuration</b><small>the electron's address</small></div></div>
+  </div>
+  <button class="reset" id="resetBtn">Reset my progress</button>
+</section>
+
+<!-- ================= BOARDING HOUSE ================= -->
+<section class="view" id="v-house">
+  <div class="view-head"><span class="tag">Model 1</span><h2>The Boarding House 🏨</h2><p>The manager of the Aufbau Arms rents out beds using a very strict set of rules. Watch the house fill up through the evening, decode the manager's code, then take over the front desk yourself.</p></div>
+  <div class="split">
+    <div class="card stage">
+      <div class="seg" id="houseMode"><button class="on" data-m="watch">👀 Watch the manager</button><button data-m="manage">🧑‍💼 You be the manager</button></div>
+      <div id="watchCtl">
+        <div class="ctlrow">
+          <div class="clock"><svg viewBox="0 0 100 100"><circle class="face" cx="50" cy="50" r="45"/><g stroke="#d97706" stroke-width="3"><line x1="50" y1="9" x2="50" y2="16"/><line x1="91" y1="50" x2="84" y2="50"/><line x1="50" y1="91" x2="50" y2="84"/><line x1="9" y1="50" x2="16" y2="50"/></g><line class="mh" x1="50" y1="50" x2="50" y2="16"/><line class="hh" id="hourHand" x1="50" y1="50" x2="50" y2="28"/><circle cx="50" cy="50" r="4" fill="#1f2937"/></svg><div><b id="clockTxt">Doors open</b><small>Evening check-in</small></div></div>
+          <button class="btn sm primary" id="playEvening">▶ Play the evening</button>
+        </div>
+        <div class="ctlrow"><div class="tl" id="timeline"></div></div>
+        <div class="ctlrow"><div class="range"><span style="font-size:13px;color:var(--muted)">Boarders</span><input type="range" id="houseSlider" min="0" max="18" value="0" aria-label="Number of boarders"><b id="sliderVal" style="font-family:var(--fd);width:22px">0</b></div></div>
+      </div>
+      <div id="manageCtl" hidden>
+        <p style="margin:12px 0 0;color:var(--muted);font-size:14px">Tap a mattress to check a boarder in. Tap again to check them out. The rule-checker watches every move. 👀</p>
+        <ul class="issues" id="houseIssues"></ul>
+      </div>
+      <div class="codeboard"><div><small>📋 Manager's code</small><div class="code" id="houseCode"></div></div><div class="headcount"><b id="houseCount">0</b>boarders</div></div>
+      <div class="house" id="house"></div>
+    </div>
+
+    <div class="qcol">
+      <div data-q="q1"></div>
+      <div data-q="q2a"></div>
+      <div data-q="q2b"></div>
+      <div data-q="q3"></div>
+      <div data-q="q4a"></div>
+      <div data-q="q4b"></div>
+      <div data-q="q4c"></div>
+      <div data-q="q4d"></div>
+      <div class="q" id="Q-q5">
+        <div class="qhead"><span class="qnum">Q5</span><div class="qprompt">Run the front desk: check in exactly <b>12 boarders</b> following every rule, then write the manager's code.</div><span class="qstar">★</span></div>
+        <button class="btn sm" id="q5open">🧑‍💼 Switch to manager mode</button>
+        <ul class="steps"><li id="q5s1">(b) Diagram: 12 boarders, no rules broken</li><li id="q5s2">(a) Manager's code for 12 boarders</li></ul>
+        <div class="inrow"><input class="inp mono" id="q5code" placeholder="e.g. 1s2 2s2 …" aria-label="Manager's code for 12 boarders"><button class="btn sm" id="q5check">Check code</button></div>
+        <div class="fb"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ORBITAL DIAGRAMS ================= -->
+<section class="view" id="v-orbital">
+  <div class="view-head"><span class="tag">Model 2</span><h2>Ground State Orbital Diagrams ⚛️</h2><p>Pick an element and watch its electrons move in, one at a time, into the lowest energy spots available. Each arrow is an electron and each box is an orbital. ★ marks the elements in Model 2.</p></div>
+  <div class="split">
+    <div class="card stage">
+      <div class="chips" id="m2chips"></div>
+      <div class="m2grid">
+        <div class="odiag" id="m2diag"></div>
+        <div>
+          <div class="elemcard" id="m2elem"></div>
+          <div class="bohrwrap"><span>Shell view</span><canvas id="bohr"></canvas></div>
+        </div>
+      </div>
+      <div class="narr" id="m2narr"><span class="ico">💡</span><span>Press play to watch the electrons fill in.</span></div>
+      <div class="rulechips" id="m2rules"><span data-r="aufbau">Aufbau principle</span><span data-r="pauli">Pauli exclusion</span><span data-r="hund">Hund's rule</span></div>
+      <div class="controls">
+        <button class="btn sm primary" id="m2play">▶ Play</button>
+        <button class="btn sm" id="m2step">Step ›</button>
+        <button class="btn sm" id="m2reset">↺ Reset</button>
+        <div class="range" style="min-width:160px"><span style="font-size:12px;color:var(--muted)">🐢</span><input type="range" id="m2speed" min="1" max="5" value="3" aria-label="Speed"><span style="font-size:12px;color:var(--muted)">🐇</span></div>
+      </div>
+      <div class="bigcode"><div><small>Electron configuration</small><div class="code" id="m2code"></div></div><div class="headcount"><b id="m2count">0</b>electrons</div></div>
+    </div>
+    <div class="qcol">
+      <div data-q="q6"></div>
+      <div data-q="q7a"></div>
+      <div data-q="q7b"></div>
+      <div data-q="q8"></div>
+      <div data-q="q9"></div>
+      <div data-q="q10a"></div>
+      <div data-q="q10b"></div>
+      <div data-q="q10c"></div>
+      <div data-q="q11"></div>
+      <div data-q="q12a"></div>
+      <div data-q="q12b"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DETECTIVE ================= -->
+<section class="view" id="v-detective">
+  <div class="view-head"><span class="tag">Q13 – Q14</span><h2>Rule Detective 🔍</h2><p>First connect the two models. Then check these students' orbital diagrams for <b>nitrogen</b> (7 electrons). Which ones follow every rule, and which rule does each wrong one break?</p></div>
+  <div class="split">
+    <div>
+      <div class="cases" id="cases"></div>
+    </div>
+    <div class="qcol">
+      <div data-q="q13a"></div>
+      <div data-q="q13b"></div>
+      <div data-q="q13c"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section class="view" id="v-lab">
+  <div class="view-head"><span class="tag">Q15 · Build it</span><h2>Orbital Lab 🧪</h2><p>Your turn to place the electrons. Choose a spin, then tap an orbital to drop in an electron. The live rule-checker tells you right away if you break the Aufbau principle, the Pauli exclusion principle or Hund's rule. Complete the ground state for <b>sulfur, silicon and neon</b> to earn the stars.</p></div>
+  <div class="card">
+    <div class="targets" id="labTargets"></div>
+    <div class="labgrid">
+      <div id="labBuilder"></div>
+      <div>
+        <div class="elemcard" id="labCard"></div>
+        <ul class="checks" id="labChecks"></ul>
+        <div class="bigcode" style="margin-top:0"><div><small>Your diagram's configuration</small><div class="code" id="labCode"></div></div></div>
+        <div class="q" style="margin-top:12px" id="labQ">
+          <div class="qhead"><span class="qnum">Q15</span><div class="qprompt" id="labQprompt">Write the electron configuration.</div></div>
+          <div class="inrow"><input class="inp mono" id="labCfg" placeholder="e.g. 1s2 2s2 2p6" aria-label="Electron configuration"><button class="btn sm" id="labCheck">Check</button></div>
+          <div class="fb" id="labFb"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXCITED ================= -->
+<section class="view" id="v-excited">
+  <div class="view-head"><span class="tag">Model 3 · Extension</span><h2>Excited States ⚡</h2><p>Here is the orbital diagram for one atom of a mystery <b>Element X</b>. Count its electrons, figure out what it is, and then use energy to push an electron up and watch it drop back down.</p></div>
+  <div class="split">
+    <div class="card stage">
+      <h3 id="xTitle" style="font-size:19px">Orbital diagram for an atom of Element X</h3>
+      <div class="exgrid" id="xgrid">
+        <div class="odiag" id="xdiag"></div>
+        <div class="meter"><b id="xState">Excited?</b><div class="mbar"><div class="mfill" id="mfill"></div></div><span>Total<br>potential<br>energy</span></div>
+        <div class="flash" id="xflash"></div>
+        <svg class="photon" id="photon" viewBox="0 0 90 24"><path d="M0 12 Q 7.5 0 15 12 T 30 12 T 45 12 T 60 12 T 75 12 T 90 12" fill="none" stroke-width="3" stroke-linecap="round"/></svg>
+      </div>
+      <div class="lock" id="xlock">🔒 Identify Element X in Q16b to unlock the photon simulator.</div>
+      <div class="controls" id="xctl" hidden><button class="btn sm primary" id="xRel">✨ Release light (relax)</button><button class="btn sm" id="xAbs">⚡ Absorb energy</button></div>
+      <div class="narr" id="xnarr"><span class="ico">🔎</span><span>Look closely: is every electron in the lowest-energy spot it could be in?</span></div>
+      <div class="readthis"><b>📖 Read This!</b>An <b style="display:inline;color:#fff">excited state</b> electron configuration is any configuration that has the correct total number of electrons but a higher total electron potential energy than the ground state configuration.</div>
+    </div>
+    <div class="qcol">
+      <div data-q="q16a"></div>
+      <div data-q="q16b"></div>
+      <div data-q="q16b2"></div>
+      <div data-q="q16c"></div>
+      <div class="q" id="Q-q17">
+        <div class="qhead"><span class="qnum">Q17</span><div class="qprompt">Build a <b>different</b> excited state for Element X. It needs the same number of electrons, a higher energy than the ground state, and it can't match Model 3.</div><span class="qstar">★</span></div>
+        <div id="q17builder"></div>
+        <div class="bigcode"><div><small>Your configuration</small><div class="code" id="q17code"></div></div></div>
+        <ul class="checks" id="q17checks"></ul>
+        <button class="btn sm primary" id="q17submit">Submit my excited state</button>
+        <div class="fb"></div>
+      </div>
+      <div class="callback"><span style="font-size:28px">🎆</span><span style="flex:1;min-width:180px"><b>Back to the phenomenon.</b> You now have every piece you need to explain the fireworks.</span><button class="btn sm" data-go="phenom">Revisit the fireworks</button></div>
+      <div data-q="p3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXPLORER ================= -->
+<section class="view" id="v-explorer">
+  <div class="view-head"><span class="tag">Real-world connection</span><h2>Element Explorer 🔬</h2><p>Here's why electron addresses matter. Click any element to see a real photo of it, its electron configuration, and a 3D model of a substance it forms. Drag the model to spin it. The unpaired and valence electrons predict how the atom bonds.</p></div>
+  <div class="split ex2">
+    <div class="card">
+      <div class="ptable" id="ptable"></div>
+      <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0">Tile color shows the sublevel being filled: <b style="color:var(--s)">s-block</b> (sunny rooms) and <b style="color:var(--p)">p-block</b> (pink rooms).</p>
+    </div>
+    <div class="card detail" id="edetail"></div>
+  </div>
+</section>
+</main>
+
+<footer>Element photos: Wikimedia Commons (CC BY / CC BY-SA, various authors). Based on the POGIL™ activity “Electron Configurations,” <i>POGIL Activities for High School Chemistry</i>.</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="certModal"><div class="cert"><div class="trophy">🏆</div><span class="tag" id="certTag">All stars earned</span><h2>Electron Configuration Master</h2><p style="color:var(--muted)">This certifies that</p><div class="who" id="certName">—</div><p style="color:var(--muted);font-size:14px">has mastered the Aufbau principle, the Pauli exclusion principle, Hund's rule, and excited states, and can explain why fireworks glow in different colors. 🎆</p><div class="inrow" style="margin:16px 0"><input class="inp" id="certInput" placeholder="Type your name" aria-label="Your name"></div><button class="btn primary" id="certClose">Awesome! 🎉</button></div></div>
+
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ======================= CORE CHEMISTRY MODEL ======================= */
+const SUB=[{n:'1s',l:1,t:'s',o:[0]},{n:'2s',l:2,t:'s',o:[1]},{n:'2p',l:2,t:'p',o:[2,3,4]},{n:'3s',l:3,t:'s',o:[5]},{n:'3p',l:3,t:'p',o:[6,7,8]}];
+const OSUB=[0,1,2,2,2,3,4,4,4];
+const ORDER=[];SUB.forEach(s=>{s.o.forEach(i=>ORDER.push([i,'u']));s.o.forEach(i=>ORDER.push([i,'d']));});
+const empty=()=>Array.from({length:9},()=>[]);
+const clone=st=>st.map(o=>o.slice());
+const ground=n=>{const st=empty();for(let k=0;k<n;k++){const[i,s]=ORDER[k];st[i].push(s);}return st;};
+const counts=st=>SUB.map(s=>s.o.reduce((a,i)=>a+st[i].length,0));
+const total=st=>st.reduce((a,o)=>a+o.length,0);
+const SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup=n=>String(n).split('').map(d=>SUPS[d]).join('');
+const cfgStr=c=>SUB.map((s,i)=>c[i]?s.n+sup(c[i]):'').filter(Boolean).join(' ');
+const cfgPlain=c=>SUB.map((s,i)=>c[i]?s.n+c[i]:'').join('');
+const cfgHTML=c=>{const h=SUB.map((s,i)=>c[i]?`<span class="term"><span class="lv">${s.l}</span><span class="sb ${s.t}">${s.t}</span><sup>${c[i]}</sup></span>`:'').join('');return h||'<span class="none">— empty —</span>';};
+const normCfg=v=>v.toLowerCase().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,ch=>SUPS.indexOf(ch)).replace(/[\s^,]/g,'');
+function analyze(st){
+  const c=counts(st),issues=[];
+  st.forEach((o,i)=>{if(o.length===2&&o[0]===o[1])issues.push({r:'pauli',i,m:`Pauli exclusion principle: two electrons share a ${SUB[OSUB[i]].n} orbital with the same spin. They need opposite spins.`});});
+  for(let i=1;i<SUB.length;i++){if(!c[i])continue;for(let j=0;j<i;j++){if(c[j]<SUB[j].o.length*2){issues.push({r:'aufbau',m:`Aufbau principle: there are electrons in ${SUB[i].n}, but the lower-energy ${SUB[j].n} isn't full yet.`});break;}}}
+  SUB.forEach(s=>{if(s.t!=='p')return;const os=s.o.map(i=>st[i]);
+    if(os.some(o=>o.length===2)&&os.some(o=>o.length===0))issues.push({r:'hund',m:`Hund's rule: electrons paired up in ${s.n} while another ${s.n} orbital is still empty.`});
+    const singles=os.filter(o=>o.length===1).map(o=>o[0]);if(new Set(singles).size>1)issues.push({r:'hund',m:`Hund's rule: the unpaired ${s.n} electrons should all have the same spin.`});});
+  return{c,n:total(st),issues,ok:!issues.length};
+}
+
+/* ======================= ELEMENT DATA ======================= */
+const IMG=p=>`https://upload.wikimedia.org/wikipedia/commons/thumb/${p}/330px-${p.split('/').pop()}`;
+const E=[null,
+ {s:'H',n:'Hydrogen',img:'8/83/Hydrogen_discharge_tube.jpg',cap:'Hydrogen gas glowing in a discharge tube',ion:'+1 or shares 1',mol:'H2',fact:'Hydrogen has just one electron (1s¹). Sharing it with another hydrogen atom gives each atom a full 1s orbital, so H₂ forms.'},
+ {s:'He',n:'Helium',img:'8/82/Helium_discharge_tube.jpg',cap:'Helium glowing in a discharge tube',ion:'none (stable)',mol:'He',fact:'1s² fills the entire first energy level. With its only floor completely full, helium almost never reacts.'},
+ {s:'Li',n:'Lithium',img:'8/8a/Purified_lithium_in_an_ampoule_under_argon%2C_dark_background.png',cap:'Lithium metal sealed under argon',ion:'+1',mol:'LiF',fact:'Lithium easily loses its single 2s electron to form Li⁺. That is why lithium works so well in rechargeable batteries.'},
+ {s:'Be',n:'Beryllium',img:'0/0c/Be-140g.jpg',cap:'A piece of beryllium metal',ion:'+2',mol:'BeCl2',fact:'Beryllium is light and stiff. The James Webb Space Telescope’s mirrors are made of gold-coated beryllium.'},
+ {s:'B',n:'Boron',img:'1/19/Boron_R105.jpg',cap:'Pieces of boron',ion:'shares 3',mol:'BF3',fact:'With 2s² 2p¹, boron has 3 valence electrons, so it forms three bonds, as in flat, triangular BF₃.'},
+ {s:'C',n:'Carbon',img:'f/f0/Graphite-and-diamond-with-scale.jpg',cap:'Graphite and diamond, both pure carbon',ion:'shares 4',mol:'CH4',fact:'Carbon has 4 valence electrons (2s² 2p²), so it forms 4 bonds. That is the basis of all life chemistry, starting with methane, CH₄.'},
+ {s:'N',n:'Nitrogen',img:'f/f5/Fluessiger_Stickstoff.jpg',cap:'Liquid nitrogen (−196 °C)',ion:'−3 or shares 3',mol:'NH3',fact:'Hund’s rule gives nitrogen three unpaired 2p electrons, so it forms three bonds, as in ammonia, NH₃.'},
+ {s:'O',n:'Oxygen',img:'a/a0/Liquid_oxygen_in_a_beaker_%28cropped_and_retouched%29.jpg',cap:'Liquid oxygen is pale blue',ion:'−2 or shares 2',mol:'H2O',fact:'Oxygen (2p⁴) has two unpaired electrons, so it forms two bonds. That is why water is H₂O.'},
+ {s:'F',n:'Fluorine',img:'2/2c/Fluoro_liquido_a_-196%C2%B0C_1.jpg',cap:'Liquid fluorine at −196 °C',ion:'−1',mol:'HF',fact:'Fluorine is one electron short of a full 2p sublevel, which makes it the most reactive element of all. It readily becomes F⁻.'},
+ {s:'Ne',n:'Neon',img:'4/46/Neon_discharge_tube.jpg',cap:'The classic neon glow',ion:'none (stable)',mol:'Ne',fact:'Neon’s 2s² 2p⁶ fills energy level 2 completely, so it doesn’t bond. When electricity excites its electrons, they give off the famous red-orange glow as they fall back down.'},
+ {s:'Na',n:'Sodium',img:'2/27/Na_%28Sodium%29.jpg',cap:'Sodium metal, soft enough to cut',ion:'+1',mol:'NaCl',fact:'Sodium’s lone 3s¹ electron is easy to remove. Na⁺ pairs with Cl⁻ to build the cubic crystals of table salt.'},
+ {s:'Mg',n:'Magnesium',img:'5/5c/CSIRO_ScienceImage_2893_Crystalised_magnesium.jpg',cap:'Crystallized magnesium',ion:'+2',mol:'MgO',fact:'Magnesium gives up its two 3s electrons to form Mg²⁺. When it burns, it makes a blinding white light and white MgO.'},
+ {s:'Al',n:'Aluminum',img:'5/5d/Aluminium-4.jpg',cap:'A piece of aluminum metal',ion:'+3',mol:'AlCl3',fact:'Aluminum (3s² 3p¹) loses 3 electrons to form Al³⁺. It is the most abundant metal in Earth’s crust.'},
+ {s:'Si',n:'Silicon',img:'c/c9/A_piece_of_zone_refined_silicon.JPG',cap:'Ultra-pure silicon',ion:'shares 4',mol:'SiH4',fact:'Like carbon right above it, silicon has 4 valence electrons. Its crystals are the foundation of every computer chip.'},
+ {s:'P',n:'Phosphorus',img:'8/88/PhosphComby.jpg',cap:'White, red, violet and black phosphorus',ion:'−3 or shares 3',mol:'PCl3',fact:'Phosphorus has three unpaired 3p electrons (3p³), just like nitrogen above it, so it forms three bonds, as in PCl₃.'},
+ {s:'S',n:'Sulfur',img:'4/44/Sulfur-sample.jpg',cap:'Yellow sulfur crystals',ion:'−2 or shares 2',mol:'H2S',fact:'Sulfur (3p⁴) bonds just like oxygen. H₂S is shaped like water, but it is the gas that smells like rotten eggs.'},
+ {s:'Cl',n:'Chlorine',img:'f/f4/Chlorine_ampoule.jpg',cap:'Yellow-green chlorine gas',ion:'−1',mol:'HCl',fact:'Chlorine needs just one more electron to fill 3p. It grabs one to become Cl⁻, as in hydrochloric acid and table salt.'},
+ {s:'Ar',n:'Argon',img:'8/87/Argon_discharge_tube.jpg',cap:'Argon glowing violet in a discharge tube',ion:'none (stable)',mol:'Ar',fact:'Argon’s 3s² 3p⁶ is full, so it is inert. It makes up almost 1% of the air you breathe.'}
+];
+const valence=z=>{const c=counts(ground(z));const lv=z<=2?1:z<=10?2:3;return SUB.reduce((a,s,i)=>a+(s.l===lv?c[i]:0),0);};
+const blockOf=z=>{const c=counts(ground(z));let last=0;c.forEach((v,i)=>{if(v)last=i;});return SUB[last].t;};
+const photoHTML=(z,cls='')=>`<img class="${cls}" src="${IMG(E[z].img)}" alt="${E[z].cap}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph ${cls}',innerHTML:'<span style=\\'display:grid;place-items:center;height:100%;font:700 32px Space Grotesk\\'>${E[z].s}</span>'}))">`;
+
+/* ======================= STATE / PROGRESS ======================= */
+const KEY='ecfg-pogil-v1';
+let S={done:{},text:{},name:''};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const MQ={phenom:['p1','p2'],house:['q1','q2a','q2b','q3','q4a','q4b','q4c','q4d','q5'],orbital:['q6','q7a','q7b','q8','q9','q10a','q10b','q10c','q11','q12a','q12b'],detective:['q13a','q13b','q13c','q14a','q14b','q14c','q14d'],lab:['q15S','q15Si','q15Ne'],excited:['q16a','q16b','q16b2','q16c','q17','p3']};
+const ALL=Object.values(MQ).flat();
+const MISSIONS=[
+ {id:'phenom',title:'The Phenomenon',sub:'Fireworks · Notice, wonder, predict',ic:'🎆'},
+ {id:'house',title:'The Boarding House',sub:'Model 1 · Questions 1–5',ic:'🏨'},
+ {id:'orbital',title:'Orbital Diagrams',sub:'Model 2 · Questions 6–12',ic:'⚛️'},
+ {id:'detective',title:'Rule Detective',sub:'Questions 13–14',ic:'🔍'},
+ {id:'lab',title:'Orbital Lab',sub:'Question 15 · Build S, Si, Ne',ic:'🧪'},
+ {id:'excited',title:'Excited States',sub:'Model 3 · Q16–17 + explain the fireworks',ic:'⚡'}];
+
+function markDone(id,silent){
+  if(S.done[id])return;S.done[id]=true;save();
+  const card=document.getElementById('Q-'+id);if(card)card.classList.add('done');
+  updateProgress(true);
+  if(!silent){sfx.good();confetti(card);}
+  if(ALL.every(k=>S.done[k]))setTimeout(showCert,900);
+}
+function updateProgress(bump){
+  const n=ALL.filter(k=>S.done[k]).length;
+  $('#starCount').textContent=n;$('#starTotal').textContent=ALL.length;
+  if(bump){const st=$('#stars');st.classList.remove('bump');void st.offsetWidth;st.classList.add('bump');}
+  $('#missions').innerHTML=MISSIONS.map(m=>{const q=MQ[m.id],d=q.filter(k=>S.done[k]).length;return`<button class="mission ${d===q.length?'done':''}" data-go="${m.id}"><div class="ic">${m.ic}</div><h3>${m.title}</h3><p>${m.sub}</p><div class="pbar"><i style="width:${d/q.length*100}%"></i></div><div class="pc"><span>${d}/${q.length} ★</span><span>${d===q.length?'Replay':d?'Continue →':'Start →'}</span></div></button>`;}).join('');
+  $$('#nav button[data-m]').forEach(b=>{const q=MQ[b.dataset.m];b.classList.toggle('complete',q.every(k=>S.done[k]));});
+}
+
+/* ======================= SOUND / FX ======================= */
+let AC=null,soundOn=true;
+try{soundOn=localStorage.getItem(KEY+'-snd')!=='0';}catch(e){}
+function tone(f,d=.08,type='sine',v=.05,delay=0){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const sfx={
+  place:(k=0)=>tone(520+k*45,.09,'triangle',.05),
+  pop:()=>tone(900,.06,'sine',.04),
+  bad:()=>{tone(220,.16,'sawtooth',.03);tone(170,.2,'sawtooth',.03,.08);},
+  good:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.05,i*.08)),
+  zap:()=>{for(let i=0;i<8;i++)tone(300+i*120,.06,'square',.02,i*.03);},
+  glow:()=>{for(let i=0;i<8;i++)tone(1400-i*110,.08,'sine',.035,i*.04);}
+};
+const sndBtn=$('#soundBtn');const paintSnd=()=>sndBtn.textContent=soundOn?'🔊':'🔇';paintSnd();
+sndBtn.onclick=()=>{soundOn=!soundOn;paintSnd();try{localStorage.setItem(KEY+'-snd',soundOn?'1':'0');}catch(e){}if(soundOn)sfx.pop();};
+
+let toastT;function toast(msg,kind=''){const t=$('#toast');t.className=kind;t.innerHTML=msg;void t.offsetWidth;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200);}
+
+const fx=$('#fx'),fctx=fx.getContext('2d');let parts=[],fxRun=false;
+function sizeFx(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio;}
+sizeFx();addEventListener('resize',sizeFx);
+function confetti(el,n=70){if(RM)return;let x=innerWidth/2,y=innerHeight/2;if(el){const r=el.getBoundingClientRect();x=r.left+r.width/2;y=Math.min(innerHeight-40,Math.max(40,r.top+30));}
+  const cols=['#8b5cf6','#22d3ee','#f472b6','#fbbf24','#34d399','#fff'];
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=4+Math.random()*7;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,r:3+Math.random()*4,c:cols[i%cols.length],life:1,rot:Math.random()*6,vr:(Math.random()-.5)*.4,sq:Math.random()<.5});}
+  if(!fxRun){fxRun=true;requestAnimationFrame(fxLoop);}}
+function fxLoop(){const d=devicePixelRatio;fctx.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.life>0);parts.forEach(p=>{p.vy+=.28;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life-=.012;fctx.save();fctx.globalAlpha=Math.max(0,p.life);fctx.translate(p.x*d,p.y*d);fctx.rotate(p.rot);fctx.fillStyle=p.c;if(p.sq)fctx.fillRect(-p.r*d,-p.r*d/2,p.r*2*d,p.r*d);else{fctx.beginPath();fctx.arc(0,0,p.r*d*.8,0,7);fctx.fill();}fctx.restore();});
+  if(parts.length)requestAnimationFrame(fxLoop);else{fxRun=false;fctx.clearRect(0,0,fx.width,fx.height);}}
+
+/* ======================= NAVIGATION ======================= */
+let current='home';const views={};
+function go(v){if(!$('#v-'+v))return;current=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
+  const nb=$(`#nav button[data-go="${v}"]`);if(nb)nb.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+  window.scrollTo({top:0,behavior:RM?'auto':'smooth'});if(views[v]&&views[v].enter)views[v].enter();try{history.replaceState(null,'','#'+v);}catch(e){}}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);sfx.pop();}});
+$('.brand').addEventListener('keydown',e=>{if(e.key==='Enter')go('home');});
+
+/* ======================= SVG SNIPPETS ======================= */
+const ARROW='<svg viewBox="0 0 10 26"><path d="M5 24V3M1.2 7.5L5 2.2 8.8 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const arrowEl=(s,cls='')=>`<i class="ar ${s} ${cls}">${ARROW}</i>`;
+const SKIN=['#f8d5b0','#e8b48a','#c68642','#8d5524','#f1c27d'],HAIR=['#2d1b0e','#6b3e1f','#111','#c08a3e','#7c2d12','#3f3f46'],SHIRT=['#ef4444','#3b82f6','#10b981','#8b5cf6','#f59e0b','#06b6d4','#ec4899','#84cc16','#f97316','#6366f1','#14b8a6','#e11d48','#0ea5e9','#a855f7','#22c55e','#eab308','#d946ef','#64748b'];
+function avatar(k){const sk=SKIN[k%5],h=HAIR[(k*7)%6],sh=SHIRT[k%18];return`<svg viewBox="0 0 32 34"><path d="M4 34c1-9 5.5-12.5 12-12.5S27 25 28 34z" fill="${sh}"/><circle cx="16" cy="12" r="8" fill="${sk}"/><path d="M8 11a8 8 0 0 1 16 0c-2.5-2.6-5-3.4-8-3.2s-5.4 1-8 3.2z" fill="${h}"/><circle cx="13" cy="12.5" r="1.1" fill="#1f2937"/><circle cx="19" cy="12.5" r="1.1" fill="#1f2937"/><path d="M13.2 15.6q2.8 2.3 5.6 0" stroke="#1f2937" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="11" cy="15" r="1.3" fill="#f87171" opacity=".35"/><circle cx="21" cy="15" r="1.3" fill="#f87171" opacity=".35"/></svg>`;}
+const BUNK_ICON='<svg viewBox="0 0 40 44" width="40" height="44"><g stroke="#b45309" stroke-width="3"><line x1="5" y1="2" x2="5" y2="42"/><line x1="35" y1="2" x2="35" y2="42"/></g><rect x="6" y="15" width="28" height="5" rx="2" fill="#fff"/><rect x="6" y="35" width="28" height="5" rx="2" fill="#fff"/></svg>';
+const boxSym=(sp=[],t='s')=>`<span style="display:inline-flex;width:40px;height:40px;border:2px solid ${t==='s'?'rgba(251,191,36,.8)':'rgba(244,114,182,.8)'};border-radius:8px;align-items:center;justify-content:center;--bx:40px">${sp.map(s=>arrowEl(s)).join('')}</span>`;
+const loneArrow=s=>`<span style="--bx:40px;display:inline-flex">${arrowEl(s)}</span>`;
+const subSym=`<span style="display:inline-flex;gap:3px;align-items:center"><span style="font-family:var(--fm);font-size:12px;margin-right:4px">2p</span>${boxSym([],'p')}${boxSym([],'p')}${boxSym([],'p')}</span>`;
+
+/* ======================= ORBITAL DIAGRAM COMPONENT ======================= */
+const POS={'1s':6,'2s':36,'2p':46,'3s':70,'3p':80};
+function makeDiagram(el,{compact=false,onBox=null,onCtx=null}={}){
+  el.classList.add('odiag');if(compact)el.classList.add('compact');if(onBox)el.classList.add('interactive');
+  el.innerHTML=`<div class="axis"><span>Increasing energy</span></div>`+SUB.map((s,si)=>`<div class="osub ${s.t}" data-si="${si}" style="bottom:${POS[s.n]}%;left:${s.t==='s'?'40px':'calc(40px + var(--bx) + 40px)'}"><label>${s.n}</label>${s.o.map(i=>`<div class="obox" data-i="${i}" ${onBox?'role="button" tabindex="0" aria-label="'+s.n+' orbital"':''}></div>`).join('')}</div>`).join('');
+  const boxes=$$('.obox',el);
+  const fit=()=>{const w=el.clientWidth;if(!w)return;el.style.setProperty('--bx',Math.max(22,Math.min(compact?32:44,(w-128)/4))+'px');};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(el);
+  if(onBox)boxes.forEach(b=>{b.addEventListener('click',()=>onBox(+b.dataset.i,b));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onBox(+b.dataset.i,b);}});b.addEventListener('contextmenu',e=>{if(onCtx){e.preventDefault();onCtx(+b.dataset.i,b);}});});
+  let cur=empty();
+  const api={el,boxes,
+    set(st,popIdx=-1){const a=analyze(st);const pauliBad=new Set(a.issues.filter(x=>x.r==='pauli').map(x=>x.i));
+      st.forEach((o,i)=>{const sig=o.join('')+(pauliBad.has(i)?'!':'');if(boxes[i].dataset.sig===sig&&i!==popIdx)return;boxes[i].dataset.sig=sig;boxes[i].innerHTML=o.map((s,k)=>arrowEl(s,(i===popIdx&&k===o.length-1?'pop ':'')+(pauliBad.has(i)?'bad':''))).join('');});
+      cur=clone(st);const c=counts(st);$$('.osub',el).forEach((d,si)=>d.classList.toggle('hot',c[si]>0));},
+    get st(){return clone(cur);},
+    center(i){const r=el.getBoundingClientRect(),b=boxes[i].getBoundingClientRect();return[b.left-r.left+b.width/2,b.top-r.top+b.height/2];}
+  };
+  return api;
+}
+function flyElectron(d,i,dur){return new Promise(res=>{if(RM){res();return;}const f=document.createElement('div');f.className='eflyer';d.el.appendChild(f);const[ex,ey]=d.center(i);const sx=d.el.clientWidth*.62,sy=-10;
+  const a=f.animate([{transform:`translate(${sx}px,${sy}px) translate(-50%,-50%) scale(.4)`,opacity:0},{transform:`translate(${(sx+ex)/2+30}px,${Math.min(sy,ey)+20}px) translate(-50%,-50%) scale(1.2)`,opacity:1,offset:.45},{transform:`translate(${ex}px,${ey}px) translate(-50%,-50%) scale(.8)`,opacity:1}],{duration:dur,easing:'cubic-bezier(.5,0,.3,1)'});a.onfinish=()=>{f.remove();res();};});}
+
+/* ======================= BUILDER (Lab & Q17) ======================= */
+function makeBuilder(root,{initial=empty(),compact=false,onChange=()=>{},hintFor=null}){
+  root.innerHTML=`<div class="palette"><button data-t="u" class="on">${'<span style="--bx:22px;display:inline-flex;vertical-align:middle">'+arrowEl('u')+'</span>'} Spin up</button><button data-t="d"><span style="--bx:22px;display:inline-flex;vertical-align:middle">${arrowEl('d')}</span> Spin down</button><button data-t="x">⌫ Remove</button><button data-a="clear">Clear</button>${hintFor?'<button data-a="hint">💡 Hint</button>':''}</div><div class="bd"></div><p style="font-size:12px;color:var(--muted);margin:8px 0 0">Tip: right-click (or choose ⌫) to remove an electron.</p>`;
+  let tool='u',st=clone(initial);
+  const remove=(i,b)=>{if(!st[i].length)return;st[i].pop();d.set(st);sfx.pop();onChange(st);};
+  const d=makeDiagram($('.bd',root),{compact,onBox:(i,b)=>{
+    if(tool==='x'){remove(i,b);return;}
+    if(st[i].length>=2){b.classList.remove('err');void b.offsetWidth;b.classList.add('err');sfx.bad();toast('🚫 An orbital holds at most <b>2 electrons</b>.','bad');return;}
+    if(st[i].includes(tool)){b.classList.remove('err');void b.offsetWidth;b.classList.add('err');sfx.bad();toast(`🚫 <b>Pauli exclusion principle:</b> two electrons in the same orbital must have <b>opposite spins</b>. Try ${tool==='u'?'↓':'↑'}.`,'bad');return;}
+    st[i].push(tool);st[i].sort((a,b)=>a==='u'?-1:1);d.set(st,i);sfx.place(total(st)%12);onChange(st);
+  },onCtx:remove});
+  $$('.palette button',root).forEach(b=>b.onclick=()=>{if(b.dataset.t){tool=b.dataset.t;$$('.palette [data-t]',root).forEach(x=>x.classList.toggle('on',x===b));sfx.pop();}
+    else if(b.dataset.a==='clear'){st=empty();d.set(st);onChange(st);sfx.pop();}
+    else if(b.dataset.a==='hint'){const tgt=hintFor();if(!tgt)return;const g=ground(tgt);let idx=-1;for(let i=0;i<9;i++){if(st[i].join('')!==g[i].join('')){idx=i;break;}}
+      if(idx<0){toast('✅ Your diagram already matches the ground state!','good');return;}
+      const have=st[idx].length,want=g[idx].length;
+      toast(have>want?`💡 Too many electrons in this <b>${SUB[OSUB[idx]].n}</b> orbital. Check the glowing box.`:`💡 The next electron belongs in the glowing <b>${SUB[OSUB[idx]].n}</b> orbital${want===2&&have===1?' (as a pair, with opposite spin)':''}.`);
+      d.boxes[idx].classList.remove('hint');void d.boxes[idx].offsetWidth;d.boxes[idx].classList.add('hint');}});
+  d.set(st);
+  return{get st(){return clone(st);},set(n){st=clone(n);d.set(st);onChange(st);},d};
+}
+function checksHTML(rows){return rows.map(([ok,txt])=>`<li class="${ok===null?'':ok?'ok':'no'}"><span class="st">${ok===null?'·':ok?'✓':'✗'}</span><span>${txt}</span></li>`).join('');}
+
+/* ======================= QUESTION ENGINE ======================= */
+const R=['I','II','III','IV','V'];
+const Q={
+ p1:{num:'P1',type:'nw',prompt:'<b>Notice & wonder.</b> Launch some fireworks and look at the flame photos. What do you <b>notice</b>? What do you <b>wonder</b>?',ph:'I notice… / I wonder…',reply:'Great observations! Hold on to your “wonders.” By Mission ⑤ you’ll be able to answer them.'},
+ p2:{num:'P2',type:'nw',prompt:'<b>Make a first prediction.</b> Every flame here is equally hot, but the colors differ. What could be different <i>inside</i> lithium, sodium and magnesium atoms that changes the color?',ph:'I think the color depends on…',reply:'Prediction saved. Scientists start with a hunch and then test it. Watch how your idea changes as you work through the missions.'},
+ p3:{num:'P3',type:'free',prompt:'<b>Explain the phenomenon.</b> Why does a lithium firework glow red while a sodium firework glows yellow? Use the words <i>ground state</i>, <i>excited state</i> and <i>energy</i>.',model:'Heat from the explosion gives an electron energy and it jumps to a higher-energy sublevel, an <b>excited state</b> (lithium: 2s → 2p; sodium: 3s → 3p). The excited state is unstable, so the electron falls back to the <b>ground state</b> and releases that extra <b>energy</b> as light. Each element has a different electron arrangement, so the energy gap is different, and the energy of the light decides its color. Lithium’s smaller gap gives red light, and sodium’s slightly larger gap gives yellow light.'},
+ q1:{num:'1',type:'match',prompt:'Look at the boarding house diagrams in Model 1. Match each symbol with its most likely meaning.',
+   rows:[{sym:BUNK_ICON,ans:0},{sym:`<span style="width:36px;display:inline-block">${avatar(3)}</span>`,ans:2},{sym:'<code style="font-size:15px">1s² 2s² 2p⁶ 3s¹</code>',ans:1}],
+   opts:['Bunk bed for boarders',"Manager's code for the number of boarders in the house and their room assignments",'Boarder'],explain:'Bunk = bed, person = boarder, and the code is the manager’s record of who is where.'},
+ q2a:{num:'2a',type:'num',prompt:'How many boarders were in the boarding house at <b>5:00 pm</b>?',ans:8,helper:'⏱ Show me 5:00 pm',explain:'8 boarders. The 5:00 pm code is 1s² 2s² 2p⁴, and 2 + 2 + 4 = 8.',wrong:'Not quite. Jump to 5:00 pm and count the people, or add the small raised numbers in the code.'},
+ q2b:{num:'2b',type:'free',prompt:'Describe how you determined your answer to part a.',model:'You can count the boarders in the 5:00 pm diagram. A faster way: add the superscripts in the manager’s code. 1s² 2s² 2p⁴ → 2 + 2 + 4 = 8 boarders.'},
+ q3:{num:'3',type:'tag',prompt:'Use the tools to mark the manager’s code: <b>underline</b> the floor numbers, <b>circle</b> the types of rooms, and <b>box</b> the numbers of boarders.',labels:['Floor number','Type of room','Number of boarders']},
+ q4a:{num:'4a',type:'mc',prompt:'The boarding house will rent out beds on the ____ floor first.',opts:['1st','2nd','3rd'],ans:0,explain:'At 1:00 pm the only boarder (1s¹) is on floor 1. The lowest floor always fills first.',why:{1:'Look at 1:00 pm. Which floor is the very first boarder on?',2:'Look at 1:00 pm. Which floor is the very first boarder on?'}},
+ q4b:{num:'4b',type:'mc',prompt:'Boarders are only allowed to double up in a bunk in a room when ____.',opts:['there is an even number of boarders in the room','all bottom bunks are occupied'],ans:1,explain:'At 3:00 pm the two pink-room boarders get their own bunks. Nobody takes a top bunk until every bottom bunk in the room is full.',why:{0:'At 5:00 pm the pink room has 4 boarders (even). Are they paired up in only two bunks?'}},
+ q4c:{num:'4c',type:'mc',prompt:'The next floor of rooms is opened for boarders only when ____ on the floor below are occupied.',opts:['half of the bunks','at least one of the rooms','all of the bunks'],ans:2,explain:'Floor 3 only opens at 7:00 pm, after floor 2 has all 8 of its beds filled (2s² 2p⁶).',why:{0:'At 5:00 pm floor 2 is more than half full. Is floor 3 open yet?',1:'At 3:00 pm both rooms on floor 2 have boarders. Is floor 3 open?'}},
+ q4d:{num:'4d',type:'mc',prompt:'The pink room on a floor is opened for boarders only when ____.',opts:['all of the lower bunks in the sunny room on that floor are occupied','all of the bunks in the sunny room on that floor are occupied','the sunny room on that floor is open'],ans:1,explain:'At 7:00 pm (3s¹) the floor 3 pink room stays closed. It opens at 9:00 pm, after both sunny-room beds are taken (3s²).',why:{0:'At 7:00 pm one boarder is in the floor 3 sunny room. Is the pink room open yet?',2:'At 7:00 pm the floor 3 sunny room is open. Is the floor 3 pink room open?'}},
+ q6:{num:'6',type:'match',prompt:'Look at the orbital diagrams in Model 2. Match each symbol with its meaning.',
+   rows:[{sym:boxSym(['u','d']),ans:1},{sym:boxSym([]),ans:2},{sym:loneArrow('u'),ans:0},{sym:subSym,ans:3},{sym:'<code style="font-size:15px">1s² 2s² 2p⁴</code>',ans:4}],
+   opts:['Single electron','Pair of electrons with opposite spins','Atomic orbital (region of space where an electron is likely to be found)','Sublevel (set of orbitals having equivalent energy)','Electron configuration'],explain:'Arrow = electron, box = orbital, a row of same-energy boxes = sublevel, and the written code = electron configuration.'},
+ q7a:{num:'7a',type:'num',prompt:'Look at oxygen’s orbital diagram (tap <b>O</b> above). How many electrons are present?',ans:8,explain:'8 electrons: 1s² 2s² 2p⁴ → 2 + 2 + 4.',wrong:'Count every arrow, or add the superscripts in 1s² 2s² 2p⁴.'},
+ q7b:{num:'7b',type:'free',prompt:'Based on its position in the periodic table, explain how you know that your answer to part a is the correct number of electrons for oxygen.',model:'Oxygen is element 8, so its atomic number is 8. A neutral atom has the same number of electrons as protons, so oxygen has 8 electrons.'},
+ q8:{num:'8',type:'tag',prompt:'Mark the electron configuration: <b>underline</b> the energy levels, <b>circle</b> the sublevels, and <b>box</b> the numbers of electrons.',labels:['Energy level','Sublevel','Number of electrons']},
+ q9:{num:'9',type:'free',prompt:'The 2s and 2p sublevels are very close in energy, and so are 3s and 3p. Explain how the orbital diagram for <b>sodium</b> shows that 3s is lower in energy than 3p. (Tap <b>Na</b> and watch.)',model:'Sodium’s 11th electron goes into 3s, not 3p. Electrons always fill the lowest-energy spot available, so 3s must be lower in energy than 3p.'},
+ q10a:{num:'10a',type:'mc',prompt:'Based on where a single electron is placed, the lowest potential energy electron in an atom is found in the ____ sublevel.',opts:['1s','2s','3s'],ans:0,explain:'Hydrogen’s only electron goes to 1s, the lowest-energy sublevel.',why:{1:'Where does hydrogen’s single electron go?',2:'Where does hydrogen’s single electron go?'}},
+ q10b:{num:'10b',type:'mc',prompt:'Electrons will occupy a p orbital only after ____.',opts:['the previous s-orbital is half full','the previous s-orbital is completely full','the previous s-orbital is empty'],ans:1,explain:'Carbon fills 2s² completely before any electron goes into 2p.',why:{0:'Watch carbon. Does an electron enter 2p when 2s has just one electron?',2:'Every Model 2 element with p electrons also has a filled s orbital first.'}},
+ q10c:{num:'10c',type:'mc',prompt:'Electrons can begin to occupy the next energy level (e.g., 2 vs. 1, 3 vs. 2) only after ____ on the level below are occupied.',opts:['half of the orbitals','at least one of the orbitals','all of the orbitals'],ans:2,explain:'Sodium’s 11th electron only goes into level 3 after every level-2 orbital is full (2s² 2p⁶).',why:{0:'Look at oxygen. Its 2p is not full, and level 3 is still empty.',1:'Look at carbon. It has electrons in 2s and 2p, but none in level 3. Why not?'}},
+ q11:{num:'11',type:'mc',prompt:'Pauli exclusion principle: “If two electrons occupy the same orbital, they must have ____.”',opts:['the same spin','opposite spins'],ans:1,explain:'Every paired orbital shows one ↑ and one ↓: opposite spins.',why:{0:'Look closely at any filled box. Do both arrows point the same way?'}},
+ q12a:{num:'12a',type:'mc',prompt:'Hund’s rule, part 1: electrons will pair up in an orbital only when ____.',opts:['there is an even number of electrons in the sublevel','all orbitals in the same sublevel have one electron'],ans:1,explain:'Carbon (2p²) puts its two 2p electrons in separate orbitals. Pairing starts only after all three 2p orbitals have one electron.',why:{0:'Carbon has 2 electrons in 2p (an even number). Are they paired?'}},
+ q12b:{num:'12b',type:'mc',prompt:'Hund’s rule, part 2: when single electrons occupy different orbitals of the same sublevel, ____.',opts:['they all have the same spin','they all have different spins','their spins are random'],ans:0,explain:'Phosphorus’s three 3p electrons all point up ↑ ↑ ↑.',why:{1:'Look at phosphorus’s 3p orbitals. Which way do the arrows point?',2:'Look at phosphorus’s 3p orbitals. Is there a pattern?'}},
+ q13a:{num:'13a',type:'match',prompt:'For each symbol from Model 2, choose the analogous part of the boarding house (Model 1).',
+   rows:[{sym:loneArrow('u'),ans:0},{sym:boxSym([]),ans:1},{sym:subSym,ans:2},{sym:'<span style="font-family:var(--fm);font-size:15px">the <b style="color:var(--lvl)">2</b> in 2p</span>',ans:3},{sym:'<code style="font-size:15px">1s² 2s² 2p⁴</code>',ans:4}],
+   opts:['Boarder','Bunk bed','Room (sunny or pink)','Floor',"Manager's code"],explain:'Electron ↔ boarder, orbital ↔ bunk bed, sublevel ↔ room, energy level ↔ floor, configuration ↔ manager’s code.'},
+ q13b:{num:'13b',type:'mc',prompt:'Which characteristic of electrons is <b>not</b> well represented by the boarding house model?',opts:['Electron spin. Bunkmates don’t have “opposite” directions the way paired electrons do.','The total number of electrons','The order in which sublevels fill'],ans:0,explain:'The model shows how many electrons there are and where they go, but a bottom/top bunk doesn’t capture opposite spins. It also doesn’t show that p rooms are slightly higher in energy than s rooms.',why:{1:'Counting boarders gives the number of electrons, so the model shows this well.',2:'The manager’s rules match the Aufbau order exactly.'}},
+ q13c:{num:'13c',type:'free',prompt:'How could the boarding house model be changed to better show the relative energies of s and p sublevels?',model:'Put the pink (p) rooms a little higher than the sunny (s) room on each floor, for example up a half-flight of stairs. That way it takes a bit more energy to reach a p room than the s room on the same floor.'},
+ q16a:{num:'16a',type:'num',prompt:'How many electrons are there in one atom of Element X?',ans:12,explain:'12 electrons: 2 + 2 + 6 + 1 + 1.',wrong:'Count every arrow in the Model 3 diagram.'},
+ q16b:{num:'16b',type:'text',prompt:'Identify Element X. Assume the atom is neutral. (Name or symbol.)',accept:['mg','magnesium'],explain:'12 electrons → atomic number 12 → <b>Magnesium (Mg)</b>. The photon simulator is now unlocked! ⚡',wrong:'A neutral atom has as many electrons as protons. Which element has atomic number 12?',norm:v=>v.trim().toLowerCase()},
+ q16b2:{num:'16b',type:'text',prompt:'Write the <b>ground state</b> electron configuration of Element X.',accept:['1s22s22p63s2'],explain:'1s² 2s² 2p⁶ 3s². Both of the last two electrons belong in 3s.',wrong:'Fill in Aufbau order (1s → 2s → 2p → 3s → 3p) until you have placed all 12 electrons.',norm:normCfg,mono:true},
+ q16c:{num:'16c',type:'mc',prompt:'Is the arrangement in Model 3 <b>higher</b> or <b>lower</b> in total potential energy than X’s ground state?',opts:['Higher','Lower','The same'],ans:0,explain:'Higher. One electron sits in 3p even though a lower-energy spot in 3s is still open. Since 3p is higher in energy than 3s, the total potential energy is higher. That makes it an <b>excited state</b>.',why:{1:'The ground state is, by definition, the lowest energy arrangement.',2:'One electron is in a different sublevel, and sublevels have different energies.'}}
+};
+
+function shell(id,q,inner){return`<div class="q ${S.done[id]?'done':''}" id="Q-${id}"><div class="qhead"><span class="qnum">Q${q.num}</span><div class="qprompt">${q.prompt}</div><span class="qstar">★</span></div>${inner}<div class="fb"></div></div>`;}
+function fb(id,ok,html){const el=$(`#Q-${id} .fb`);if(!el)return;el.className='fb show '+(ok===true?'good':ok===false?'bad':'info');el.innerHTML=html;}
+const R_={
+ mc(id,q,h){h.outerHTML=shell(id,q,`<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="od"></span><span>${o}</span></button>`).join('')}</div>`);
+   const c=$('#Q-'+id),os=$$('.opt',c);if(S.done[id]){os[q.ans].classList.add('right');fb(id,true,'✓ '+q.explain);}
+   os.forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k===q.ans){os.forEach(x=>x.classList.remove('wrong'));b.classList.add('right');fb(id,true,'✓ '+q.explain);markDone(id);}else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');sfx.bad();fb(id,false,'🤔 '+((q.why&&q.why[k])||'Not quite. Look at the model again.'));}});},
+ match(id,q,h){h.outerHTML=shell(id,q,`<div class="legend">${q.opts.map((o,k)=>`<div><b>${R[k]}</b>${o}</div>`).join('')}</div><div class="mrows">${q.rows.map((r,i)=>`<div class="mrow" data-i="${i}"><span class="mlet">${'abcde'[i]}.</span><div class="msym">${r.sym}</div><div class="mpick">${q.opts.map((o,k)=>`<button data-k="${k}" aria-label="${'abcde'[i]} is ${R[k]}">${R[k]}</button>`).join('')}</div></div>`).join('')}</div><button class="btn sm chk">Check matches</button>`);
+   const c=$('#Q-'+id),pick=q.rows.map(()=>-1),rows=$$('.mrow',c);
+   const paint=()=>rows.forEach((r,i)=>$$('button',r).forEach(b=>b.classList.toggle('sel',+b.dataset.k===pick[i])));
+   if(S.done[id]){q.rows.forEach((r,i)=>pick[i]=r.ans);paint();rows.forEach(r=>r.classList.add('ok'));fb(id,true,'✓ '+q.explain);}
+   rows.forEach((r,i)=>$$('button',r).forEach(b=>b.onclick=()=>{pick[i]=+b.dataset.k;r.classList.remove('ok','no');paint();sfx.pop();}));
+   $('.chk',c).onclick=()=>{if(pick.includes(-1)){fb(id,null,'Pick a match for every row first.');return;}let right=0;rows.forEach((r,i)=>{const ok=pick[i]===q.rows[i].ans;right+=ok;r.classList.remove('ok','no');void r.offsetWidth;r.classList.add(ok?'ok':'no');});
+     if(right===q.rows.length){fb(id,true,'✓ '+q.explain);markDone(id);}else{sfx.bad();fb(id,false,`${right}/${q.rows.length} correct. Fix the rows outlined in red.`);}};},
+ num(id,q,h){h.outerHTML=shell(id,q,`<div class="inrow"><input type="number" class="inp" inputmode="numeric" aria-label="Answer"><button class="btn sm chk">Check</button></div>${q.helper?`<button class="btn sm helper" data-help>${q.helper}</button>`:''}`);
+   const c=$('#Q-'+id),inp=$('input',c);if(S.done[id]){inp.value=q.ans;fb(id,true,'✓ '+q.explain);}
+   const chk=()=>{if(+inp.value===q.ans&&inp.value!==''){fb(id,true,'✓ '+q.explain);markDone(id);}else{sfx.bad();fb(id,false,'🤔 '+q.wrong);}};
+   $('.chk',c).onclick=chk;inp.onkeydown=e=>{if(e.key==='Enter')chk();};
+   const hb=$('[data-help]',c);if(hb)hb.onclick=()=>{house.toWatch();house.target(8,true);house.setClock(5);$('#house').scrollIntoView({behavior:'smooth',block:'center'});};},
+ text(id,q,h){h.outerHTML=shell(id,q,`<div class="inrow"><input class="inp ${q.mono?'mono':''}" aria-label="Answer" placeholder="${q.mono?'e.g. 1s2 2s2 …':'Type your answer'}"><button class="btn sm chk">Check</button></div>`);
+   const c=$('#Q-'+id),inp=$('input',c);if(S.done[id]){inp.value=q.mono?'1s² 2s² 2p⁶ 3s²':'Magnesium';fb(id,true,'✓ '+q.explain);}
+   const chk=()=>{if(q.accept.includes(q.norm(inp.value))){fb(id,true,'✓ '+q.explain);markDone(id);if(id==='q16b')exc.unlock(true);}else{sfx.bad();fb(id,false,'🤔 '+q.wrong);}};
+   $('.chk',c).onclick=chk;inp.onkeydown=e=>{if(e.key==='Enter')chk();};},
+ nw(id,q,h){h.outerHTML=shell(id,q,`<textarea class="inp" rows="3" placeholder="${q.ph}" aria-label="Your response"></textarea><button class="btn sm chk">Save my thinking</button>`);
+   const c=$('#Q-'+id),ta=$('textarea',c);ta.value=S.text[id]||'';ta.oninput=()=>{S.text[id]=ta.value;save();};
+   if(S.done[id])fb(id,true,'💾 '+q.reply);
+   $('.chk',c).onclick=()=>{if(ta.value.trim().length<12){sfx.bad();fb(id,false,'✏️ Write at least one full sentence. There are no wrong answers here!');return;}fb(id,true,'💾 '+q.reply);markDone(id);};},
+ free(id,q,h){h.outerHTML=shell(id,q,`<textarea class="inp" rows="3" placeholder="Explain in your own words…" aria-label="Your explanation"></textarea><button class="btn sm chk">Compare with an expert answer</button>`);
+   const c=$('#Q-'+id),ta=$('textarea',c);ta.value=S.text[id]||'';ta.oninput=()=>{S.text[id]=ta.value;save();};
+   if(S.done[id])fb(id,true,'🧠 <b>Expert answer:</b> '+q.model);
+   $('.chk',c).onclick=()=>{if(ta.value.trim().length<12){sfx.bad();fb(id,false,'✏️ Write at least a full sentence first. Explaining it yourself is how it sticks!');return;}fb(id,true,`🧠 <b>Expert answer:</b> ${q.model}<br><span style="opacity:.8;font-size:13px">Compare it with yours. Did you include the key idea?</span>`);markDone(id);};},
+ tag(id,q,h){const terms=[['1','s','2'],['2','s','2'],['2','p','4']];const kinds=['lvl','sub','cnt'],need={lvl:'u',sub:'c',cnt:'b'};
+   h.outerHTML=shell(id,q,`<div class="tagtools">${['u','c','b'].map((t,k)=>`<button data-t="${t}" class="${k?'':'on'}"><span class="sw ${t}"></span>${['Underline','Circle','Box'][k]} = ${q.labels[k]}</button>`).join('')}<button data-t="">⌫ Erase</button></div><div class="tagline">${terms.map(t=>`<span class="term">${t.map((ch,k)=>`<button class="tk ${kinds[k]==='cnt'?'cnt':''}" data-k="${kinds[k]}" style="color:${k===1?(ch==='s'?'var(--s)':'var(--p)'):'#fff'}">${ch}</button>`).join('')}</span>`).join('')}</div><div style="margin-top:10px"><button class="btn sm chk">Check my marks</button></div>`);
+   const c=$('#Q-'+id),tks=$$('.tk',c);let tool='u';
+   $$('.tagtools button',c).forEach(b=>b.onclick=()=>{tool=b.dataset.t;$$('.tagtools button',c).forEach(x=>x.classList.toggle('on',x===b));});
+   const setM=(t,m)=>{t.classList.remove('m-u','m-c','m-b');t.dataset.m=m||'';if(m)t.classList.add('m-'+m);};
+   tks.forEach(t=>t.onclick=()=>{setM(t,t.dataset.m===tool?'':tool);sfx.pop();});
+   if(S.done[id]){tks.forEach(t=>setM(t,need[t.dataset.k]));fb(id,true,'✓ Number = '+q.labels[0].toLowerCase()+', letter = '+q.labels[1].toLowerCase()+', superscript = '+q.labels[2].toLowerCase()+'.');}
+   $('.chk',c).onclick=()=>{const wrong=tks.filter(t=>t.dataset.m!==need[t.dataset.k]);if(!wrong.length){fb(id,true,`✓ Perfect! The big number is the <b style="color:var(--lvl)">${q.labels[0].toLowerCase()}</b>, the letter is the <b style="color:var(--s)">${q.labels[1].toLowerCase()}</b>, and the small raised number is the <b>${q.labels[2].toLowerCase()}</b>.`);markDone(id);}
+     else{sfx.bad();const un=tks.filter(t=>!t.dataset.m).length;fb(id,false,un?`${un} piece${un>1?'s are':' is'} still unmarked. Every character gets a mark.`:`${wrong.length} mark${wrong.length>1?'s are':' is'} on the wrong kind of piece. Compare with the diagrams in the model.`);}};}
+};
+$$('[data-q]').forEach(h=>{const id=h.dataset.q;R_[Q[id].type](id,Q[id],h);});
+
+/* ======================= MODEL 1: BOARDING HOUSE ======================= */
+const TIMES=[{h:1,t:'1:00 pm',n:1},{h:3,t:'3:00 pm',n:6},{h:5,t:'5:00 pm',n:8},{h:7,t:'7:00 pm',n:11},{h:9,t:'9:00 pm',n:13},{h:11,t:'11:00 pm',n:15}];
+const house=(()=>{
+  const el=$('#house');let hb=Array.from({length:9},()=>({b:-1,t:-1}));let mode='watch',gen=0,seq=0;
+  const bunk=i=>`<div class="bunk"><div class="slot top" data-o="${i}" data-s="t" role="button" aria-label="top bunk"></div><div class="slot bot" data-o="${i}" data-s="b" role="button" aria-label="bottom bunk"></div></div>`;
+  const room=(si,cls,name)=>`<div class="room ${cls}" data-si="${si}"><span class="rname">${name}</span>${SUB[si].o.map(bunk).join('')}<span class="closedsign">CLOSED</span></div>`;
+  let html=`<div class="roof"><div class="sign">The Aufbau Arms<small>BOARDING HOUSE · BEDS BY THE NIGHT</small></div></div><div class="floors">`;
+  [[3,3,4],[2,1,2],[1,0,null]].forEach(([f,s,p])=>{html+=`<div class="floor"><div class="flabel">${f}<small>FLOOR</small></div><div class="kitchen">🍳<small>kitchen</small></div>${room(s,'sunny','Sunny')}${p!==null?room(p,'pink','Pink Rooms'):'<div class="lobbyspace">🪴 Floor 1 has<br>only a sunny room</div>'}</div>`;});
+  html+=`</div><div class="lobby"><div class="door" id="door"></div><div class="welcome">← Check-in</div></div><div class="street"></div>`;
+  el.innerHTML=html;
+  const slot=(i,s)=>$(`.slot[data-o="${i}"][data-s="${s}"]`,el);
+  const toSt=()=>hb.map(o=>[...(o.b>=0?['u']:[]),...(o.t>=0?['d']:[])]);
+  const n=()=>hb.reduce((a,o)=>a+(o.b>=0)+(o.t>=0),0);
+  function issues(){const c=counts(toSt()),out=[];const room=si=>`${SUB[si].t==='s'?'Sunny':'Pink'} room on floor ${SUB[si].l}`;
+    for(let i=1;i<5;i++){if(!c[i])continue;for(let j=0;j<i;j++){if(c[j]<SUB[j].o.length*2){out.push(SUB[j].l<SUB[i].l?`Floor ${SUB[i].l} has boarders, but floor ${SUB[j].l} still has empty beds (${room(j)}).`:`The ${room(i)} opened before the Sunny room on that floor was full.`);break;}}}
+    SUB.forEach((s,si)=>{const os=s.o.map(i=>hb[i]);if(os.some(o=>o.t>=0)&&os.some(o=>o.b<0))out.push(`Someone took a top bunk in the ${room(si)} while a bottom bunk there is still free.`);});
+    return out;}
+  function render(popKey){
+    hb.forEach((o,i)=>['b','t'].forEach(s=>{const sl=slot(i,s),v=o[s],sig=String(v);if(sl.dataset.sig===sig)return;sl.dataset.sig=sig;sl.innerHTML=v>=0?`<div class="av ${popKey===i+s?'pop':''}">${avatar(v)}</div>`:'';}));
+    const c=counts(toSt());$$('.room',el).forEach(r=>r.classList.toggle('closed',mode==='watch'&&!c[+r.dataset.si]));
+    $('#houseCode').innerHTML=cfgHTML(c);$('#houseCount').textContent=n();
+    if(mode==='manage'){const is=issues();$$('.slot',el).forEach(s=>s.classList.remove('bad'));
+      $('#houseIssues').innerHTML=is.length?is.map(m=>`<li class="no">⚠️ <span>${m}</span></li>`).join(''):`<li class="ok">✅ <span>${n()?'All rules followed. The manager approves!':'The house is empty. Start checking boarders in.'}</span></li>`;
+      const ok=!is.length&&n()===12;$('#q5s1').classList.toggle('ok',ok||!!S.done.q5);if(ok&&!S.q5diag){S.q5diag=true;save();toast('🎉 12 boarders placed perfectly! Now write the code in Q5.','good');sfx.good();}}
+  }
+  function fly(i,s,k,dur){return new Promise(res=>{if(RM){res();return;}const door=$('#door'),to=slot(i,s),cr=el.getBoundingClientRect(),a=door.getBoundingClientRect(),b=to.getBoundingClientRect();
+    const f=document.createElement('div');f.className='flyer-av';f.innerHTML=avatar(k);el.appendChild(f);
+    const sx=a.left-cr.left+a.width/2,sy=a.top-cr.top+a.height/2,ex=b.left-cr.left+b.width/2,ey=b.top-cr.top+b.height*.45;
+    const an=f.animate([{transform:`translate(${sx}px,${sy}px) translate(-50%,-50%) scale(.5)`,opacity:0},{transform:`translate(${sx}px,${sy-10}px) translate(-50%,-50%) scale(1)`,opacity:1,offset:.1},{transform:`translate(${sx}px,${ey}px) translate(-50%,-50%)`,offset:.55},{transform:`translate(${ex}px,${ey}px) translate(-50%,-50%)`}],{duration:dur,easing:'ease-in-out'});
+    an.onfinish=()=>{f.remove();res();};});}
+  async function target(m,fast){const g=++gen;$('#houseSlider').value=m;$('#sliderVal').textContent=m;let cur=n();
+    if(m<cur){for(let k=cur-1;k>=m;k--){const[i,s]=ORDER[k];hb[i][s==='u'?'b':'t']=-1;}render();sfx.pop();return;}
+    for(let k=cur;k<m;k++){if(g!==gen)return;const[i,s]=ORDER[k],sl=s==='u'?'b':'t';const dur=fast?380:Math.max(380,900-(m-cur)*40);await fly(i,sl,k,dur);if(g!==gen)return;hb[i][sl]=k;render(i+sl);sfx.place(k);await sleep(fast?30:80);}
+  }
+  function setClock(h){$('#hourHand').style.transform=`rotate(${h*30}deg)`;const t=TIMES.find(x=>x.h===h);$('#clockTxt').textContent=t?t.t:'Doors open';$$('#timeline button').forEach(b=>b.classList.toggle('on',+b.dataset.h===h));}
+  $('#timeline').innerHTML=TIMES.map(t=>`<button data-h="${t.h}">${t.t}<small>${t.n} boarder${t.n>1?'s':''}</small></button>`).join('');
+  $$('#timeline button').forEach(b=>b.onclick=()=>{const t=TIMES.find(x=>x.h===+b.dataset.h);setClock(t.h);target(t.n);});
+  $('#houseSlider').oninput=e=>{setClock(-1);$('#clockTxt').textContent='Any time';target(+e.target.value,true);};
+  let playTok=0;
+  $('#playEvening').onclick=async()=>{const tok=++playTok;gen++;hb.forEach(o=>{o.b=-1;o.t=-1;});render();await sleep(250);
+    for(const t of TIMES){if(tok!==playTok)return;setClock(t.h);await target(t.n);if(tok!==playTok)return;await sleep(1100);}};
+  $('#watchCtl').addEventListener('pointerdown',e=>{if(!e.target.closest('#playEvening'))playTok++;});
+  el.addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s||mode!=='manage')return;const i=+s.dataset.o,k=s.dataset.s;
+    if(hb[i][k]>=0){hb[i][k]=-1;sfx.pop();render();}else{hb[i][k]=(seq++)%18;sfx.place(n());render(i+k);}});
+  function setMode(m){mode=m;gen++;playTok++;$$('#houseMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#watchCtl').hidden=m!=='watch';$('#manageCtl').hidden=m!=='manage';el.classList.toggle('manage',m==='manage');
+    hb.forEach(o=>{o.b=-1;o.t=-1;});$('#houseSlider').value=0;$('#sliderVal').textContent=0;setClock(0);$('#clockTxt').textContent=m==='watch'?'Doors open':'Your shift';render();}
+  $$('#houseMode button').forEach(b=>b.onclick=()=>{setMode(b.dataset.m);sfx.pop();});
+  render();
+  return{target,setClock,setMode,toWatch(){if(mode!=='watch')setMode('watch');},get ok12(){return mode==='manage'&&!issues().length&&n()===12;},enter(){if(mode==='watch'&&!n()&&!views.house.played){views.house.played=true;setTimeout(()=>{if(mode==='watch'&&!n()){setClock(5);target(8);}},400);}}};
+})();
+views.house={enter:()=>house.enter()};
+$('#q5open').onclick=()=>{house.setMode('manage');$('#house').scrollIntoView({behavior:'smooth',block:'center'});};
+if(S.done.q5){$('#Q-q5').classList.add('done');$('#q5s1').classList.add('ok');$('#q5s2').classList.add('ok');$('#q5code').value='1s² 2s² 2p⁶ 3s²';}
+$('#q5check').onclick=()=>{const v=normCfg($('#q5code').value),okCode=v==='1s22s22p63s2';
+  if(!okCode){sfx.bad();fb('q5',false,'🤔 Not quite. 12 boarders fill floor 1 (2), floor 2 (2 + 6), and then 2 more on floor 3. Which room on floor 3 opens first?');return;}
+  $('#q5s2').classList.add('ok');
+  if(house.ok12||S.q5diag){$('#q5s1').classList.add('ok');fb('q5',true,'✓ 1s² 2s² 2p⁶ 3s². Floors 1 and 2 are completely full, and the last 2 boarders share the floor 3 sunny room bunk.');markDone('q5');}
+  else fb('q5',null,'✓ Code is correct! Now finish part (b): check in 12 boarders in manager mode without breaking any rules.');};
+
+/* ======================= MODEL 2: ORBITAL DIAGRAMS ======================= */
+const m2=(()=>{
+  const d=makeDiagram($('#m2diag'));let Z=8,st=empty(),k=0,playing=false,gen=0;
+  const M2SET=[1,6,8,11,13,15];
+  $('#m2chips').innerHTML=E.slice(1).map((e,i)=>`<button class="chip ${M2SET.includes(i+1)?'m2':''}" data-z="${i+1}" aria-label="${e.n}"><small>${i+1}</small><b>${e.s}</b></button>`).join('');
+  const speed=()=>[1500,1100,750,480,260][+$('#m2speed').value-1];
+  function card(){const e=E[Z];bohr.sym(e.s);$('#m2elem').innerHTML=`${photoHTML(Z)}<div><h3>${e.n}</h3><div class="z">Atomic number <b>${Z}</b> → <b>${Z}</b> electrons</div><div class="z" style="margin-top:4px">${M2SET.includes(Z)?'★ Featured in Model 2':'Bonus element'}</div></div>`;}
+  function upd(pop=-1){d.set(st,pop);const c=counts(st);$('#m2code').innerHTML=cfgHTML(c);$('#m2count').textContent=total(st);bohr.set(st);}
+  function narrate(k){const[i,s]=ORDER[k],si=OSUB[i],sub=SUB[si],before=counts(st)[si];let r=[],msg,ico='⚛️';
+    if(k===0){msg=`Electron 1 goes to <b>1s</b>, the lowest energy sublevel. <b>Aufbau principle:</b> fill from the bottom up.`;r=['aufbau'];}
+    else if(before===0){msg=`<b>${SUB[si-1].n}</b> is full, so electron ${k+1} moves up to the next-lowest sublevel, <b>${sub.n}</b>.`;r=['aufbau'];ico='⬆️';}
+    else if(sub.t==='s'){msg=`Electron ${k+1} shares the <b>${sub.n}</b> orbital, but with the <b>opposite spin</b> (↑↓). <b>Pauli exclusion principle.</b>`;r=['pauli'];ico='🔄';}
+    else if(before<3){msg=`Electron ${k+1} takes its <b>own empty ${sub.n} orbital</b> with the same spin as the others. <b>Hund's rule:</b> spread out before pairing.`;r=['hund'];ico='↔️';}
+    else{msg=`All three ${sub.n} orbitals now have one electron, so electron ${k+1} <b>pairs up</b> with opposite spin. <b>Hund + Pauli.</b>`;r=['hund','pauli'];ico='🤝';}
+    $('#m2narr').innerHTML=`<span class="ico">${ico}</span><span>${msg}</span>`;$$('#m2rules span').forEach(x=>x.classList.toggle('lit',r.includes(x.dataset.r)));}
+  async function step(){if(k>=Z)return false;const g=gen;narrate(k);const[i,s]=ORDER[k];await flyElectron(d,i,Math.min(700,speed()*.8));if(g!==gen)return false;st[i].push(s);upd(i);sfx.place(k);k++;
+    if(k===Z){$$('#m2rules span').forEach(x=>x.classList.remove('lit'));$('#m2narr').innerHTML=`<span class="ico">✅</span><span><b>${E[Z].n}</b> ground state complete: <b class="mono">${cfgStr(counts(st))}</b>. All ${Z} electrons are in the lowest-energy arrangement possible.</span>`;}return true;}
+  async function play(){if(playing){playing=false;$('#m2play').textContent='▶ Play';return;}if(k>=Z)reset();playing=true;$('#m2play').textContent='❚❚ Pause';const g=gen;
+    while(playing&&k<Z&&g===gen){await step();if(g!==gen)return;await sleep(speed()*.35);}playing=false;$('#m2play').textContent=k>=Z?'↻ Replay':'▶ Play';}
+  function reset(){gen++;playing=false;st=empty();k=0;upd();$('#m2play').textContent='▶ Play';$$('#m2rules span').forEach(x=>x.classList.remove('lit'));$('#m2narr').innerHTML=`<span class="ico">💡</span><span>${E[Z].n} has ${Z} electron${Z>1?'s':''} to place. Press play or step through.</span>`;}
+  function select(z,auto=true){Z=z;$$('#m2chips .chip').forEach(c=>c.classList.toggle('on',+c.dataset.z===z));card();reset();if(auto)setTimeout(play,250);}
+  $('#m2chips').onclick=e=>{const c=e.target.closest('.chip');if(c){select(+c.dataset.z);sfx.pop();}};
+  $('#m2play').onclick=play;$('#m2step').onclick=()=>{if(playing)return;if(k>=Z)reset();step();};$('#m2reset').onclick=reset;
+  return{select,enter(){if(!views.orbital.started){views.orbital.started=true;select(Z,true);}}};
+})();
+views.orbital={enter:()=>m2.enter()};
+
+/* Bohr model canvas */
+const bohr=(()=>{const cv=$('#bohr'),ctx=cv.getContext('2d');let sh=[0,0,0],sym='';
+  return{sym(s){sym=s;},set(st){const c=counts(st);sh=[c[0],c[1]+c[2],c[3]+c[4]];},
+    draw(t){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const dp=devicePixelRatio;if(cv.width!==w*dp){cv.width=w*dp;cv.height=h*dp;}ctx.setTransform(dp,0,0,dp,0,0);ctx.clearRect(0,0,w,h);
+      const cx=w/2,cy=h/2,R0=Math.min(w,h)*.14,gap=Math.min(w,h)*.11;
+      for(let s=0;s<3;s++){const r=R0+gap*(s+1)*.95;ctx.strokeStyle=sh[s]?'rgba(167,139,250,.55)':'rgba(255,255,255,.1)';ctx.lineWidth=1.5;ctx.setLineDash(sh[s]?[]:[4,5]);ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();ctx.setLineDash([]);
+        for(let j=0;j<sh[s];j++){const a=t*(.0009/(s+1))*(s%2?-1:1)+j*Math.PI*2/sh[s];const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;const g=ctx.createRadialGradient(x,y,0,x,y,9);g.addColorStop(0,'rgba(103,232,249,.9)');g.addColorStop(1,'rgba(34,211,238,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.fillStyle='#e0f2fe';ctx.beginPath();ctx.arc(x,y,3.4,0,7);ctx.fill();}
+        ctx.fillStyle='rgba(155,167,207,.75)';ctx.font='600 10px Inter';ctx.textAlign='center';ctx.fillText('n='+(s+1),cx,cy-r-4);ctx.textAlign='left';}
+      const g=ctx.createRadialGradient(cx-R0*.3,cy-R0*.3,2,cx,cy,R0);g.addColorStop(0,'#fff');g.addColorStop(.3,'#f9a8d4');g.addColorStop(1,'#9d174d');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R0*.75,0,7);ctx.fill();
+      const z=sh[0]+sh[1]+sh[2];ctx.fillStyle='#fff';ctx.font=`700 ${Math.round(R0*.62)}px Space Grotesk`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sym,cx,cy);ctx.font='600 11px Inter';ctx.fillStyle='#9ba7cf';ctx.fillText(z+' electron'+(z===1?'':'s'),cx,h-12);ctx.textAlign='left';ctx.textBaseline='alphabetic';}};})();
+
+/* ======================= DETECTIVE (Q14) ======================= */
+const CASES=[
+ {id:'q14a',L:'A',st:[['u','d'],['u','d'],['u','d'],['u'],[],[],[],[],[]],v:'wrong',r:'hund',ex:'Wrong. Two 2p electrons paired up while a 2p orbital is still empty. Hund’s rule says to spread them out first: ↑ ↑ ↑.'},
+ {id:'q14b',L:'B',st:[['u','d'],['u','d'],['u'],['u'],['u'],[],[],[],[]],v:'right',ex:'Right! 1s² 2s² 2p³, with three unpaired 2p electrons all spinning the same way. It follows every rule.'},
+ {id:'q14c',L:'C',st:[['u','d'],['u'],['u'],['u'],['u'],['u'],[],[],[]],v:'wrong',r:'aufbau',ex:'Wrong. 2s has only one electron, but an electron was placed up in 3s. The Aufbau principle says to fill the lower-energy 2s first.'},
+ {id:'q14d',L:'D',st:[['u','d'],['u','u'],['u'],['u'],['u'],[],[],[],[]],v:'wrong',r:'pauli',ex:'Wrong. The two electrons in 2s have the same spin (↑↑). The Pauli exclusion principle requires opposite spins in one orbital.'}];
+$('#cases').innerHTML=CASES.map(c=>`<div class="case ${S.done[c.id]?'done':''}" id="Q-${c.id}"><div class="case-h"><b>Student ${c.L}</b><span class="qnum" style="margin-left:auto;margin-right:8px">Q14</span><span class="qstar">★</span></div><div class="cd"></div><div class="cfg">${cfgStr(counts(c.st))}</div><div class="verdict"><button data-v="right">✓ Right</button><button data-v="wrong">✗ Wrong</button></div><select class="inp reason" hidden aria-label="Which rule is broken"><option value="">Which rule is broken?</option><option value="aufbau">Aufbau principle (filled a higher sublevel too early)</option><option value="pauli">Pauli exclusion principle (same spins in one orbital)</option><option value="hund">Hund's rule (paired too soon or mismatched spins)</option></select><button class="btn sm chk" style="width:100%;justify-content:center">Check verdict</button><div class="fb"></div></div>`).join('');
+CASES.forEach(c=>{const el=$('#Q-'+c.id);const d=makeDiagram($('.cd',el),{compact:true});d.set(c.st);let v='';
+  $$('.verdict button',el).forEach(b=>b.onclick=()=>{v=b.dataset.v;$$('.verdict button',el).forEach(x=>x.classList.toggle('on',x===b));$('.reason',el).hidden=v!=='wrong';sfx.pop();});
+  if(S.done[c.id])fb(c.id,true,'✓ '+c.ex);
+  $('.chk',el).onclick=()=>{if(!v){fb(c.id,null,'Decide: right or wrong?');return;}const r=$('.reason',el).value;
+    if(v==='wrong'&&!r){fb(c.id,null,'Which rule does it break? Pick one from the list.');return;}
+    if(v===c.v&&(v==='right'||r===c.r)){fb(c.id,true,'✓ '+c.ex);markDone(c.id);}
+    else{sfx.bad();fb(c.id,false,v!==c.v?(c.v==='right'?'🤔 Check again. Count the electrons (7?), then test each rule. Does this one break any?':'🤔 Look more carefully. One of the three rules is broken here.'):'🤔 It is wrong, but for a different reason. Test each rule one at a time.');}};});
+
+/* ======================= LAB (Q15) ======================= */
+const lab=(()=>{const TG=[{z:16,id:'q15S'},{z:14,id:'q15Si'},{z:10,id:'q15Ne'},{z:0,id:null}];let tg=TG[0],diagOK=false;
+  const paintTargets=()=>{$('#labTargets').innerHTML=TG.map((t,k)=>`<button data-k="${k}" class="${t===tg?'on':''} ${t.id&&S.done[t.id]?'won':''}">${t.z?`<b style="font-family:var(--fd)">${E[t.z].s}</b> ${E[t.z].n}`:'🎨 Free build'}</button>`).join('');};
+  const b=makeBuilder($('#labBuilder'),{onChange:st=>check(st),hintFor:()=>tg.z||null});
+  function check(st){const a=analyze(st);$('#labCode').innerHTML=cfgHTML(a.c);const has=r=>a.issues.find(x=>x.r===r);
+    const rows=[];if(tg.z)rows.push([a.n===tg.z?true:a.n>tg.z?false:null,`Electrons: <b>${a.n}</b> / ${tg.z}${a.n>tg.z?' (too many!)':''}`]);else rows.push([null,`Electrons placed: <b>${a.n}</b>${a.n?` → this looks like <b>${E[Math.min(a.n,18)].n}</b>`:''}`]);
+    rows.push([a.n?!has('aufbau'):null,has('aufbau')?has('aufbau').m:'Aufbau principle: lowest energy sublevels first']);
+    rows.push([a.n?!has('pauli'):null,has('pauli')?has('pauli').m:'Pauli exclusion principle: paired electrons have opposite spins']);
+    rows.push([a.n?!has('hund'):null,has('hund')?has('hund').m:'Hund’s rule: spread out with the same spin before pairing']);
+    $('#labChecks').innerHTML=checksHTML(rows);
+    const was=diagOK;diagOK=!!tg.z&&a.n===tg.z&&a.ok;
+    if(diagOK&&!was){sfx.good();toast(`🎯 Perfect ground-state diagram for <b>${E[tg.z].n}</b>! Now write its configuration.`,'good');confetti($('#labChecks'),40);}}
+  function select(t){tg=t;paintTargets();b.set(empty());$('#labCfg').value='';$('#labFb').className='fb';
+    if(t.z){$('#labCard').innerHTML=`${photoHTML(t.z)}<div><h3>${E[t.z].n}</h3><div class="z">Build the ground state: <b>${t.z} electrons</b></div><div class="z">${S.done[t.id]?'★ Completed':'Goal: diagram ✓ + configuration ✓'}</div></div>`;$('#labQ').style.display='';$('#labQprompt').innerHTML=`Write the ground-state electron configuration for <b>${E[t.z].n}</b>.`;}
+    else{$('#labCard').innerHTML=`<div class="ph" style="display:grid;place-items:center;font-size:36px">🎨</div><div><h3>Free build</h3><div class="z">Experiment! Make excited states, break rules, and see what the checker says.</div></div>`;$('#labQ').style.display='none';}}
+  $('#labTargets').onclick=e=>{const x=e.target.closest('button');if(x){select(TG[+x.dataset.k]);sfx.pop();}};
+  const cfgCheck=()=>{if(!tg.z)return;const ok=normCfg($('#labCfg').value)===cfgPlain(counts(ground(tg.z)));const el=$('#labFb');
+    if(!ok){sfx.bad();el.className='fb show bad';el.innerHTML='🤔 Not quite. Use your diagram: write each sublevel that has electrons, followed by how many it holds.';return;}
+    if(!diagOK){el.className='fb show info';el.innerHTML='✓ The configuration is right! Now make your orbital diagram match it. The checker must be all green.';return;}
+    el.className='fb show good';el.innerHTML=`✓ ${E[tg.z].n}: <b class="mono">${cfgStr(counts(ground(tg.z)))}</b>. Star earned!`;markDone(tg.id);paintTargets();
+    const next=TG.find(t=>t.id&&!S.done[t.id]);if(next)setTimeout(()=>{toast(`Next up: <b>${E[next.z].n}</b> →`);select(next);},1800);};
+  $('#labCheck').onclick=cfgCheck;$('#labCfg').onkeydown=e=>{if(e.key==='Enter')cfgCheck();};
+  select(TG.find(t=>t.id&&!S.done[t.id])||TG[0]);return{};})();
+
+/* ======================= EXCITED (Model 3, Q16-17) ======================= */
+const MODEL3=[['u','d'],['u','d'],['u','d'],['u','d'],['u','d'],['u'],['u'],[],[]];
+const exc=(()=>{const d=makeDiagram($('#xdiag'));let excited=true,busy=false,unlocked=false;d.set(MODEL3);$('#mfill').style.height='74%';
+  const narr=(ico,m)=>$('#xnarr').innerHTML=`<span class="ico">${ico}</span><span>${m}</span>`;
+  function photon(fromX,fromY,toX,toY,color,dur){return new Promise(res=>{const p=$('#photon');p.querySelector('path').setAttribute('stroke',color);p.style.filter=`drop-shadow(0 0 8px ${color})`;
+    const a=p.animate([{transform:`translate(${fromX}px,${fromY}px)`,opacity:0},{opacity:1,offset:.15},{transform:`translate(${toX}px,${toY}px)`,opacity:1,offset:.9},{transform:`translate(${toX}px,${toY}px)`,opacity:0}],{duration:dur,easing:'ease-in'});a.onfinish=()=>res();});}
+  function moveArrow(fromI,toI,dur){return new Promise(res=>{const g=$('#xgrid'),gr=g.getBoundingClientRect(),dr=d.el.getBoundingClientRect(),ox=dr.left-gr.left,oy=dr.top-gr.top;const[a1,b1]=d.center(fromI),[a2,b2]=d.center(toI);
+    const f=document.createElement('div');f.className='arflyer';f.innerHTML=ARROW;g.appendChild(f);
+    const an=f.animate([{transform:`translate(${ox+a1-7}px,${oy+b1-17}px)`},{transform:`translate(${ox+(a1+a2)/2-7}px,${oy+Math.min(b1,b2)-40}px) scale(1.3)`,offset:.5},{transform:`translate(${ox+a2-7}px,${oy+b2-17}px)`}],{duration:dur,easing:'cubic-bezier(.4,0,.2,1)'});an.onfinish=()=>{f.remove();res();};});}
+  function flash(color){const f=$('#xflash');f.style.background=`radial-gradient(circle at 60% 30%,${color},transparent 70%)`;f.animate([{opacity:0},{opacity:.85},{opacity:0}],{duration:900});}
+  async function relax(){if(busy||!excited)return;busy=true;const st=clone(MODEL3);st[6]=[];d.set(st);sfx.glow();await moveArrow(6,5,800);d.set(ground(12),5);excited=false;$('#mfill').style.height='30%';$('#xState').textContent='Ground';
+    const g=$('#xgrid'),dr=d.el.getBoundingClientRect(),gr=g.getBoundingClientRect(),[x,y]=d.center(5);flash('rgba(167,139,250,.6)');await photon(dr.left-gr.left+x,dr.top-gr.top+y-12,g.clientWidth+40,dr.top-gr.top+y-60,'#c4b5fd',900);
+    $('#xTitle').textContent='Magnesium (Mg): ground state';narr('✨','The electron dropped from <b>3p</b> back down to the empty spot in <b>3s</b>. The extra energy left as a <b>photon of light</b>. Now every electron is as low as it can go: 1s² 2s² 2p⁶ 3s². This is the <b>ground state</b>.');busy=false;paint();}
+  async function absorb(){if(busy||excited)return;busy=true;const g=$('#xgrid'),dr=d.el.getBoundingClientRect(),gr=g.getBoundingClientRect(),[x,y]=d.center(5);sfx.zap();
+    await photon(-90,dr.top-gr.top+y-12,dr.left-gr.left+x-60,dr.top-gr.top+y-12,'#fde68a',800);flash('rgba(251,191,36,.55)');
+    const st=ground(12);st[5]=['u'];d.set(st);await moveArrow(5,6,800);d.set(MODEL3,6);excited=true;$('#mfill').style.height='74%';$('#xState').textContent='Excited';
+    $('#xTitle').textContent='Magnesium (Mg): excited state (Model 3)';narr('⚡','The electron <b>absorbed energy</b> and jumped from <b>3s</b> up to <b>3p</b>. It still has 12 electrons, but the total potential energy is higher. That is an <b>excited state</b>: 1s² 2s² 2p⁶ 3s¹ 3p¹.');busy=false;paint();}
+  function paint(){$('#xRel').disabled=!excited;$('#xAbs').disabled=excited;}
+  $('#xRel').onclick=relax;$('#xAbs').onclick=absorb;
+  function unlock(anim){if(unlocked)return;unlocked=true;$('#xlock').hidden=true;$('#xctl').hidden=false;$('#xTitle').textContent='Element X = Magnesium (Mg). Model 3 arrangement';$('#xState').textContent='Excited?';paint();
+    narr('🔓','Simulator unlocked! Press <b>Release light</b> to let the excited electron fall to where it belongs.');if(anim)confetti($('#xctl'),40);}
+  if(S.done.q16b)unlock(false);
+  return{unlock};})();
+/* Q17 builder */
+(()=>{const g12=cfgPlain(counts(ground(12))),m3=cfgPlain(counts(MODEL3));let good=false;
+  const b=makeBuilder($('#q17builder'),{initial:ground(12),compact:true,onChange:upd});
+  function upd(st){const a=analyze(st),p=cfgPlain(a.c);$('#q17code').innerHTML=cfgHTML(a.c);
+    const pauli=a.issues.some(x=>x.r==='pauli');
+    const rows=[[a.n===12,`Exactly 12 electrons (now ${a.n})`],[p!==g12&&a.n===12,'Higher energy than the ground state (a different configuration)'],[p!==m3,'Different from Model 3 (1s² 2s² 2p⁶ 3s¹ 3p¹)'],[!pauli,'No Pauli violations (that would be impossible, not excited)']];
+    $('#q17checks').innerHTML=checksHTML(rows);good=rows.every(r=>r[0]);}
+  upd(b.st);
+  if(S.done.q17)fb('q17',true,'✓ Excited state submitted. Any arrangement with 12 electrons that isn’t the lowest-energy one counts!');
+  $('#q17submit').onclick=()=>{if(good){fb('q17',true,`✓ <b class="mono">${cfgStr(counts(b.st))}</b> is a valid excited state of magnesium. It has the right number of electrons, but at least one is higher than it needs to be.`);markDone('q17');}
+    else{sfx.bad();fb('q17',false,'🤔 Look at the red items in the checklist. Try moving one electron from 3s up into 3p, or from 2p up into 3s.');}};})();
+
+/* ======================= HERO ATOM ======================= */
+const hero=(()=>{const cv=$('#heroAtom'),ctx=cv.getContext('2d');const stars=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,p:Math.random()*6}));
+  const nuc=[];for(let i=0;i<16;i++){const a=i*2.4,r=Math.sqrt(i)*5.2;nuc.push({x:Math.cos(a)*r,y:Math.sin(a)*r,p:i%2});}
+  const ELS=[{z:8,lbl:'Oxygen · 1s² 2s² 2p⁴'},{z:11,lbl:'Sodium · 1s² 2s² 2p⁶ 3s¹'},{z:6,lbl:'Carbon · 1s² 2s² 2p²'},{z:15,lbl:'Phosphorus · 1s² 2s² 2p⁶ 3s² 3p³'}];let ei=0,since=0;
+  return{draw(t){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const dp=devicePixelRatio;if(cv.width!==w*dp){cv.width=w*dp;cv.height=h*dp;}ctx.setTransform(dp,0,0,dp,0,0);ctx.clearRect(0,0,w,h);
+    stars.forEach(s=>{ctx.fillStyle=`rgba(200,210,255,${.25+.35*Math.sin(t*.002+s.p)})`;ctx.beginPath();ctx.arc(s.x*w,s.y*h,s.r,0,7);ctx.fill();});
+    if(t-since>5200){since=t;ei=(ei+1)%ELS.length;$('#heroLabel').textContent=ELS[ei].lbl;}
+    const z=ELS[ei].z,sh=[Math.min(z,2),Math.max(0,Math.min(z-2,8)),Math.max(0,z-10)];const cx=w/2,cy=h/2,S0=Math.min(w,h)*.47;
+    const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,S0);glow.addColorStop(0,'rgba(139,92,246,.25)');glow.addColorStop(1,'rgba(139,92,246,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+    const orbits=[{rx:.36,ry:.13,rot:0},{rx:.62,ry:.22,rot:Math.PI/3},{rx:.9,ry:.3,rot:-Math.PI/3}];
+    orbits.forEach((o,s)=>{ctx.save();ctx.translate(cx,cy);ctx.rotate(o.rot+t*.00004*(s+1));ctx.strokeStyle=sh[s]?'rgba(34,211,238,.35)':'rgba(255,255,255,.07)';ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(0,0,o.rx*S0,o.ry*S0,0,0,7);ctx.stroke();
+      for(let j=0;j<sh[s];j++){for(let tr=0;tr<6;tr++){const a=t*.0012*(1.4-s*.3)+j*Math.PI*2/sh[s]-tr*.06;const x=Math.cos(a)*o.rx*S0,y=Math.sin(a)*o.ry*S0;ctx.fillStyle=`rgba(103,232,249,${tr?.18-tr*.025:1})`;ctx.beginPath();ctx.arc(x,y,tr?4-tr*.4:4.2,0,7);ctx.fill();}
+        const a=t*.0012*(1.4-s*.3)+j*Math.PI*2/sh[s],x=Math.cos(a)*o.rx*S0,y=Math.sin(a)*o.ry*S0;const g=ctx.createRadialGradient(x,y,0,x,y,14);g.addColorStop(0,'rgba(34,211,238,.6)');g.addColorStop(1,'rgba(34,211,238,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fill();}
+      ctx.restore();});
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(t*.0003);nuc.forEach(n=>{const g=ctx.createRadialGradient(n.x-2,n.y-2,1,n.x,n.y,6.5);g.addColorStop(0,'#fff');g.addColorStop(.35,n.p?'#f472b6':'#a78bfa');g.addColorStop(1,n.p?'#831843':'#3b0764');ctx.fillStyle=g;ctx.beginPath();ctx.arc(n.x,n.y,6.5,0,7);ctx.fill();});ctx.restore();}};})();
+
+/* ======================= 3D MOLECULE VIEWER ======================= */
+const COL={H:'#f1f5f9',He:'#67e8f9',Li:'#a78bfa',Be:'#a3e635',B:'#fdba74',C:'#475569',N:'#3b82f6',O:'#ef4444',F:'#86efac',Ne:'#f97316',Na:'#8b5cf6',Mg:'#22c55e',Al:'#cbd5e1',Si:'#d6b48a',P:'#f97316',S:'#facc15',Cl:'#4ade80',Ar:'#c084fc'};
+const RAD={H:.3,He:.6,Li:.45,Be:.42,B:.4,C:.42,N:.4,O:.4,F:.38,Ne:.6,Na:.55,Mg:.5,Al:.48,Si:.48,P:.48,S:.5,Cl:.52,Ar:.65};
+const NAMES={H:'hydrogen',He:'helium',Li:'lithium',Be:'beryllium',B:'boron',C:'carbon',N:'nitrogen',O:'oxygen',F:'fluorine',Ne:'neon',Na:'sodium',Mg:'magnesium',Al:'aluminum',Si:'silicon',P:'phosphorus',S:'sulfur',Cl:'chlorine',Ar:'argon'};
+function tetra(c,o,d){const k=d/Math.sqrt(3);return{atoms:[[c,0,0,0],[o,k,k,k],[o,k,-k,-k],[o,-k,k,-k],[o,-k,-k,k]],bonds:[[0,1],[0,2],[0,3],[0,4]]};}
+function trig(c,o,d){const a=[[c,0,0,0]];for(let i=0;i<3;i++){const t=i*2*Math.PI/3+Math.PI/2;a.push([o,d*Math.cos(t),d*Math.sin(t),0]);}return{atoms:a,bonds:[[0,1],[0,2],[0,3]]};}
+function pyr(c,o,d,h){const r=Math.sqrt(d*d-h*h),a=[[c,0,h*.25,0]];for(let i=0;i<3;i++){const t=i*2*Math.PI/3;a.push([o,r*Math.cos(t),-h*.75,r*Math.sin(t)]);}return{atoms:a,bonds:[[0,1],[0,2],[0,3]]};}
+function lattice(a,b,sp=2.3){const at=[],bo=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)at.push([Math.abs(i+j+k)%2?b:a,i*sp,j*sp,k*sp]);
+  at.forEach((p,x)=>at.forEach((q,y)=>{if(y>x&&Math.abs(Math.hypot(p[1]-q[1],p[2]-q[2],p[3]-q[3])-sp)<.01)bo.push([x,y]);}));return{atoms:at,bonds:bo,ionic:true};}
+const lone=s=>({atoms:[[s,0,0,0]],bonds:[]});
+const MOL={H2:{name:'Hydrogen gas · H₂',atoms:[['H',-.37,0,0],['H',.37,0,0]],bonds:[[0,1]]},He:{name:'Helium · lone atoms (noble gas)',...lone('He')},LiF:{name:'Lithium fluoride crystal · LiF',...lattice('Li','F')},
+  BeCl2:{name:'Beryllium chloride · BeCl₂ (linear)',atoms:[['Be',0,0,0],['Cl',-1.8,0,0],['Cl',1.8,0,0]],bonds:[[0,1],[0,2]]},BF3:{name:'Boron trifluoride · BF₃ (flat triangle)',...trig('B','F',1.31)},
+  CH4:{name:'Methane · CH₄ (tetrahedral)',...tetra('C','H',1.09)},NH3:{name:'Ammonia · NH₃ (pyramid)',...pyr('N','H',1.01,.38)},H2O:{name:'Water · H₂O (bent)',atoms:[['O',0,.15,0],['H',.76,-.45,0],['H',-.76,-.45,0]],bonds:[[0,1],[0,2]]},
+  HF:{name:'Hydrogen fluoride · HF',atoms:[['H',-.46,0,0],['F',.46,0,0]],bonds:[[0,1]]},Ne:{name:'Neon · lone atoms (noble gas)',...lone('Ne')},NaCl:{name:'Table salt crystal · NaCl',...lattice('Na','Cl',2.8)},
+  MgO:{name:'Magnesium oxide crystal · MgO',...lattice('Mg','O',2.1)},AlCl3:{name:'Aluminum chloride · AlCl₃',...trig('Al','Cl',2.06)},SiH4:{name:'Silane · SiH₄ (tetrahedral)',...tetra('Si','H',1.48)},
+  PCl3:{name:'Phosphorus trichloride · PCl₃ (pyramid)',...pyr('P','Cl',2.04,.8)},H2S:{name:'Hydrogen sulfide · H₂S (bent)',atoms:[['S',0,.3,0],['H',.97,-.6,0],['H',-.97,-.6,0]],bonds:[[0,1],[0,2]]},
+  HCl:{name:'Hydrogen chloride · HCl',atoms:[['H',-.64,0,0],['Cl',.64,0,0]],bonds:[[0,1]]},Ar:{name:'Argon · lone atoms (noble gas)',...lone('Ar')}};
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*(1+f));g=Math.round(g*(1+f));b=Math.round(b*(1+f));const c=v=>Math.max(0,Math.min(255,v));return`rgb(${c(r)},${c(g)},${c(b)})`;}
+const mol=(()=>{let cv,ctx,M=null,ax=-.4,ay=.6,drag=null,vx=.006,scale=1;
+  function load(key,canvas){cv=canvas;ctx=cv.getContext('2d');const m=MOL[key];let mx=0;m.atoms.forEach(a=>mx=Math.max(mx,Math.hypot(a[1],a[2],a[3])+RAD[a[0]]));scale=1/(mx||1);M=m;
+    cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.parentElement.style.cursor='grabbing';};
+    cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;ay+=dx*.01;ax+=dy*.01;vx=dx*.0015;drag={x:e.clientX,y:e.clientY};};
+    cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.parentElement.style.cursor='';if(Math.abs(vx)<.002)vx=.006*Math.sign(vx||1);};}
+  function draw(){if(!M||!cv||!cv.clientWidth)return;const w=cv.clientWidth,h=cv.clientHeight,dp=devicePixelRatio;if(cv.width!==w*dp){cv.width=w*dp;cv.height=h*dp;}ctx.setTransform(dp,0,0,dp,0,0);ctx.clearRect(0,0,w,h);
+    if(!drag){ay+=vx;}const ca=Math.cos(ax),sa=Math.sin(ax),cb=Math.cos(ay),sb=Math.sin(ay);const Z=Math.min(w,h)*.4;
+    const P=M.atoms.map(([el,x,y,z])=>{x*=scale;y*=scale;z*=scale;let x1=x*cb+z*sb,z1=-x*sb+z*cb;let y1=y*ca-z1*sa,z2=y*ca*0+y*sa+z1*ca;const p=3.2/(3.2-z2);return{el,x:w/2+x1*Z*p,y:h/2-y1*Z*p,z:z2,p,r:RAD[el]*scale*Z*p*(M.ionic?1.05:.78)};});
+    const items=[];M.bonds.forEach(([a,b])=>items.push({t:'b',a:P[a],b:P[b],z:(P[a].z+P[b].z)/2-.05}));P.forEach(p=>items.push({t:'a',p,z:p.z}));items.sort((u,v)=>u.z-v.z);
+    items.forEach(it=>{if(it.t==='b'){const{a,b}=it,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,wd=Math.max(2,.09*Z*scale*(a.p+b.p)/2*(M.ionic?.45:1));ctx.lineCap='round';
+        [[a,mx,my],[b,mx,my]].forEach(([q,ex,ey])=>{ctx.strokeStyle=shade(COL[q.el],-.5);ctx.lineWidth=wd+2;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.strokeStyle=M.ionic?'rgba(203,213,225,.55)':shade(COL[q.el],-.1);ctx.lineWidth=wd;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(ex,ey);ctx.stroke();});}
+      else{const{p}=it,g=ctx.createRadialGradient(p.x-p.r*.35,p.y-p.r*.4,p.r*.08,p.x,p.y,p.r);g.addColorStop(0,'#ffffff');g.addColorStop(.28,COL[p.el]);g.addColorStop(1,shade(COL[p.el],-.62));ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
+        if(M.atoms.length===1){const t=performance.now();for(let k=0;k<3;k++){ctx.strokeStyle=`rgba(103,232,249,${.35-k*.08})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*(1.5+k*.35),p.r*(.5+k*.12),t*.0006+k*1.05,0,7);ctx.stroke();}}}});}
+  return{load,draw,get legend(){return M?[...new Set(M.atoms.map(a=>a[0]))]:[];}};})();
+
+/* ======================= EXPLORER ======================= */
+const explorer=(()=>{let sel=8;const layout=[[1,0,0,0,0,0,0,2],[3,4,5,6,7,8,9,10],[11,12,13,14,15,16,17,18]];
+  $('#ptable').innerHTML=['1','2','13','14','15','16','17','18'].map(g=>`<div class="grp">${g}</div>`).join('')+layout.flat().map(z=>z?`<button class="pt ${blockOf(z)}" data-z="${z}" aria-label="${E[z].n}"><small>${z}</small><b>${E[z].s}</b><span>${E[z].n}</span></button>`:'<div class="pgap"></div>').join('');
+  function show(z){sel=z;$$('.pt').forEach(p=>p.classList.toggle('on',+p.dataset.z===z));const e=E[z],c=counts(ground(z));const unp=ground(z).filter(o=>o.length===1).length;
+    $('#edetail').innerHTML=`<div class="top2"><figure class="photo" style="margin:0">${photoHTML(z)}<figcaption>${e.cap} · Wikimedia Commons</figcaption></figure>
+      <div><div class="bigsym"><b>${e.s}</b><h3>${e.n}</h3></div><div class="code" style="font-size:20px;margin-top:8px">${cfgHTML(c)}</div>
+      <div class="kv"><div><small>Atomic number</small><b>${z}</b></div><div><small>Valence electrons</small><b>${valence(z)}</b></div><div><small>Unpaired e⁻</small><b>${unp}</b></div><div><small>Typical charge / bonding</small><b>${e.ion}</b></div></div></div></div>
+      <div class="molwrap"><div class="molbox" id="molbox"><canvas id="molcv"></canvas><span class="mname">${MOL[e.mol].name}</span><span class="drag">⟲ drag to rotate</span></div><div class="odiag compact" id="exdiag"></div></div>
+      <div class="mleg" id="mleg"></div><div class="fact">💡 ${e.fact}</div>
+      <div class="controls"><button class="btn sm primary" id="watchFill">▶ Watch ${e.n} fill up</button></div>`;
+    mol.load(e.mol,$('#molcv'));$('#mleg').innerHTML=mol.legend.map(s=>`<span><i style="background:${COL[s]}"></i>${NAMES[s]}</span>`).join('');
+    makeDiagram($('#exdiag'),{compact:true}).set(ground(z));
+    $('#watchFill').onclick=()=>{views.orbital.started=true;go('orbital');m2.select(z,true);};}
+  $('#ptable').onclick=e=>{const p=e.target.closest('.pt');if(p){show(+p.dataset.z);sfx.pop();}};
+  show(sel);return{};})();
+
+/* ======================= PHENOMENON: FIREWORKS ======================= */
+const FW={Li:{c:'#ff2d55',c2:'#ff9aae',n:'Lithium'},Na:{c:'#ffb000',c2:'#ffe08a',n:'Sodium'},Mg:{c:'#ffffff',c2:'#dbeafe',n:'Magnesium',glit:true}};
+const sky=(()=>{const box=$('#sky'),cv=$('#skycv'),ctx=cv.getContext('2d');let W=0,H=0,rockets=[],sparks=[],labels=[],stars=[],city=[],flash=null,last=0,lastLaunch=0,pick='Li';
+  function resize(){const w=box.clientWidth,h=box.clientHeight;if(!w)return false;if(w!==W||h!==H){W=w;H=h;const dp=Math.min(2,devicePixelRatio);cv.width=w*dp;cv.height=h*dp;ctx.setTransform(dp,0,0,dp,0,0);
+      stars=Array.from({length:Math.round(w*h/2600)},()=>({x:Math.random()*w,y:Math.random()*h*.7,r:Math.random()*1.2+.2,p:Math.random()*6}));
+      city=[];let x=-10;while(x<w){const bw=22+Math.random()*48,bh=h*(.07+Math.random()*.2),wins=[];for(let wy=h-bh+8;wy<h-6;wy+=10)for(let wx=x+5;wx<x+bw-6;wx+=9)if(Math.random()<.32)wins.push([wx,wy]);city.push({x,w:bw,h:bh,wins});x+=bw+2;}}return true;}
+  const boom=el=>{tone(70,.55,'sine',.12);tone(110,.3,'triangle',.05);if(FW[el].glit)for(let i=0;i<10;i++)tone(2400+Math.random()*1500,.03,'square',.012,.25+i*.06);};
+  function launch(el,x){if(!resize())return;if(!el||el==='mix')el=['Li','Na','Mg'][Math.random()*3|0];x=x??W*(.15+Math.random()*.7);
+    rockets.push({el,x,y:H,vx:(Math.random()-.5)*.5,vy:-H*(.017+Math.random()*.004),ty:H*(.14+Math.random()*.26)});lastLaunch=performance.now();tone(500,.25,'sawtooth',.012);}
+  function explode(r){const f=FW[r.el],n=RM?40:115,sp=H/430;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(1.2+Math.random()*3.6)*sp;sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,dec:.008+Math.random()*.009,c:Math.random()<.25?f.c2:f.c,g:f.glit});}
+    if(labels.length<2)labels.push({t:`${r.el} · ${f.n}`,c:f.c,x:r.x,y:r.y-10,life:1});flash={c:f.c,a:.22};boom(r.el);}
+  function draw(t){if(!resize())return;const dt=Math.min(3,(t-(last||t))/16.7)||1;last=t;
+    if(t-lastLaunch>3200)launch('mix');
+    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#02030c');g.addColorStop(.7,'#0b1035');g.addColorStop(1,'#1a1240');ctx.globalCompositeOperation='source-over';ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    stars.forEach(s=>{ctx.fillStyle=`rgba(220,225,255,${.3+.35*Math.sin(t*.002+s.p)})`;ctx.fillRect(s.x,s.y,s.r,s.r);});
+    if(flash){ctx.fillStyle=flash.c;ctx.globalAlpha=flash.a;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;flash.a-=.012*dt;if(flash.a<=0)flash=null;}
+    ctx.globalCompositeOperation='lighter';
+    rockets=rockets.filter(r=>{r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy*=Math.pow(.992,dt);for(let k=0;k<2;k++)sparks.push({x:r.x+(Math.random()-.5)*2,y:r.y+4,vx:(Math.random()-.5)*.4,vy:Math.random()*.8,life:.6,dec:.03,c:'#ffcf8a'});
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(r.x,r.y,2.2,0,7);ctx.fill();if(r.y<=r.ty||r.vy>-1.2){explode(r);return false;}return true;});
+    sparks=sparks.filter(p=>{p.vx*=Math.pow(.985,dt);p.vy=p.vy*Math.pow(.985,dt)+.045*dt*(H/430);p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=p.dec*dt;if(p.life<=0)return false;
+      const a=p.g?(Math.random()<.35?1:.25)*p.life:p.life;ctx.strokeStyle=p.c;ctx.globalAlpha=Math.max(0,a);ctx.lineWidth=p.g?1.6:2;ctx.beginPath();ctx.moveTo(p.x-p.vx*2.5,p.y-p.vy*2.5);ctx.lineTo(p.x,p.y);ctx.stroke();return true;});
+    if(sparks.length>4000)sparks.splice(0,sparks.length-4000);
+    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+    labels=labels.filter(l=>{l.life-=.009*dt;l.y-=.25*dt;if(l.life<=0)return false;ctx.globalAlpha=Math.min(1,l.life*1.6);ctx.font='700 15px Space Grotesk, sans-serif';ctx.textAlign='center';ctx.fillStyle=l.c;ctx.shadowColor=l.c;ctx.shadowBlur=12;ctx.fillText(l.t,l.x,l.y);ctx.shadowBlur=0;return true;});
+    ctx.globalAlpha=1;ctx.textAlign='left';
+    city.forEach(b=>{ctx.fillStyle='#04050d';ctx.fillRect(b.x,H-b.h,b.w,b.h);ctx.fillStyle='rgba(255,214,120,.55)';b.wins.forEach(([x,y])=>ctx.fillRect(x,y,4,5));});}
+  box.addEventListener('click',e=>{const r=box.getBoundingClientRect();launch(pick,e.clientX-r.left);});
+  $('#launch').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-fin')){['Li','Na','Mg','Li','Na','Mg','Li','Na','Mg','mix','mix','mix'].forEach((el,i)=>setTimeout(()=>launch(el,W*(.1+.8*((i*.37)%1))),i*220));return;}
+    pick=b.dataset.el;$$('#launch [data-el]').forEach(x=>x.classList.toggle('on',x===b));launch(pick);};
+  return{draw,enter(){setTimeout(()=>{launch('Li',W*.25);setTimeout(()=>launch('Na',W*.55),500);setTimeout(()=>launch('Mg',W*.8),1000);},300);}};})();
+views.phenom={enter:()=>sky.enter()};
+
+/* Zoom-into-one-atom: one electron, excited and relaxing */
+(()=>{const Z={Li:{lo:'2s',hi:'2p',g:'1s² 2s¹',x:'1s² 2p¹',gap:92,c:'#ff2d55',col:'red',nm:671},Na:{lo:'3s',hi:'3p',g:'1s² 2s² 2p⁶ 3s¹',x:'1s² 2s² 2p⁶ 3p¹',gap:106,c:'#ffb000',col:'yellow-orange',nm:589}};
+  let el='Li',busy=false;const LO=180;
+  const narr=(i,m)=>$('#znarr').innerHTML=`<span class="ico">${i}</span><span>${m}</span>`;
+  function layout(){const z=Z[el];$('#zlo').style.top=LO+'px';$('#zhi').style.top=(LO-z.gap)+'px';$('#zloL').textContent=z.lo;$('#zhiL').textContent=z.hi;
+    const gp=$('#zgap');gp.style.top=(LO-z.gap+3)+'px';gp.style.height=(z.gap-3)+'px';$('#zel').style.top=(LO-8)+'px';$('#zel').style.transform='';$('#zcfg').innerHTML=`<small>Ground state</small>${z.g}`;}
+  async function heat(){if(busy)return;busy=true;const z=Z[el],e=$('#zel'),f=$('#zfire');f.classList.add('on');sfx.zap();
+    narr('🔥',`Heat pours energy into the atom. The outermost electron absorbs it…`);await sleep(RM?50:700);
+    await e.animate([{transform:'translateY(0)'},{transform:`translateY(${-z.gap-12}px)`,offset:.75},{transform:`translateY(${-z.gap}px)`}],{duration:RM?10:650,easing:'ease-out',fill:'forwards'}).finished;
+    f.classList.remove('on');$('#zcfg').innerHTML=`<small style="color:var(--p)">Excited state</small>${z.x}`;
+    narr('⚡',`…and jumps up from <b>${z.lo}</b> to <b>${z.hi}</b>. This is an <b>excited state</b>: same number of electrons, more energy. It can't stay there for long.`);await sleep(RM?50:1500);
+    sfx.glow();const fall=e.animate([{transform:`translateY(${-z.gap}px)`},{transform:'translateY(0)'}],{duration:RM?10:450,easing:'ease-in',fill:'forwards'});
+    const st=$('#zstage'),w=st.clientWidth,p=$('#zph');p.querySelector('path').setAttribute('stroke',z.c);p.style.filter=`drop-shadow(0 0 8px ${z.c})`;
+    const y=LO-z.gap/2-13;p.animate([{transform:`translate(${w*.44}px,${y}px)`,opacity:0},{opacity:1,offset:.15},{transform:`translate(${w+20}px,${y}px)`,opacity:1}],{duration:RM?10:1100,easing:'ease-in'});
+    $('#zglow').style.background=`radial-gradient(circle at 44% 60%,${z.c},transparent 65%)`;$('#zglow').animate([{opacity:0},{opacity:.55},{opacity:0}],{duration:1200});
+    await fall.finished;$('#zcfg').innerHTML=`<small>Ground state</small>${z.g}`;
+    narr('✨',`The electron falls back to the <b>ground state</b> and releases the extra energy as <b style="color:${z.c}">${z.col} light (≈${z.nm} nm)</b>. The size of the energy gap sets the color, and each element's electron addresses give it its own gap.`);
+    busy=false;}
+  $('#zpick').onclick=e=>{const b=e.target.closest('[data-z]');if(!b||busy)return;el=b.dataset.z;$$('#zpick [data-z]').forEach(x=>x.classList.toggle('on',x===b));layout();sfx.pop();narr('🔥',`Press <b>Heat it!</b> to excite ${el==='Li'?'lithium':'sodium'}'s outermost electron.`);};
+  $('#zheat').onclick=heat;layout();})();
+
+/* ======================= ANIMATION LOOP ======================= */
+function loop(t){if(current==='phenom')sky.draw(t);if(current==='home')hero.draw(t);if(current==='orbital')bohr.draw(t);if(current==='explorer')mol.draw(t);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+
+/* ======================= CERTIFICATE / RESET ======================= */
+function showCert(){$('#certModal').classList.add('on');$('#certName').textContent=S.name||'—';$('#certInput').value=S.name||'';confetti(null,160);setTimeout(()=>confetti(null,120),500);}
+$('#certInput').oninput=e=>{S.name=e.target.value;save();$('#certName').textContent=S.name||'—';};
+$('#certClose').onclick=()=>$('#certModal').classList.remove('on');
+$('#resetBtn').onclick=()=>{if(confirm('Reset all your stars and answers?')){S={done:{},text:{},name:''};save();location.reload();}};
+
+updateProgress(false);
+const start=(location.hash||'').slice(1);go($('#v-'+start)?start:'phenom');
+})();
+</script>
+</body>
+</html>

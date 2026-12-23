@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Copy Paradox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a14; --bg2:#0b1222; --panel:rgba(17,25,46,.78); --panel2:rgba(24,35,64,.7);
+  --line:rgba(140,170,255,.14); --line2:rgba(140,170,255,.28);
+  --text:#e9eeff; --muted:#97a3c6; --dim:#66729a;
+  --cyan:#3ee6ff; --blue:#4f8cff; --violet:#a78bfa; --pink:#ff5fa2; --amber:#ffb547;
+  --green:#34d399; --teal:#2dd4bf; --gold:#facc15; --red:#ff5d6c; --orange:#ff8a3d;
+  --A:#ff6b8b; --T:#ffd166; --G:#3ddc97; --C:#4cc9f0;
+  --r:18px; --shadow:0 20px 60px -20px rgba(0,0,0,.6);
+  --head:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.6;overflow-x:hidden;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(900px 600px at 10% -10%,rgba(79,140,255,.18),transparent 60%),
+             radial-gradient(800px 600px at 110% 10%,rgba(167,139,250,.14),transparent 60%),
+             radial-gradient(700px 500px at 50% 120%,rgba(62,230,255,.10),transparent 60%),var(--bg)}
+a{color:var(--cyan)}
+h1,h2,h3,h4{font-family:var(--head);line-height:1.15;letter-spacing:-.01em}
+h2{font-size:clamp(1.6rem,3.4vw,2.4rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:600}
+p{color:#cdd5f0}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+@media(max-width:600px){.wrap{padding:0 16px}}
+button{font-family:inherit;cursor:pointer}
+textarea,input,select{font-family:inherit}
+
+/* ===== Header ===== */
+header.top{position:sticky;top:0;z-index:50;background:rgba(6,10,20,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;gap:16px;padding:12px 0}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;font-size:1.05rem;white-space:nowrap}
+.brand .logo{width:34px;height:34px;border-radius:10px;background:conic-gradient(from 200deg,var(--cyan),var(--violet),var(--pink),var(--cyan));display:grid;place-items:center;box-shadow:0 0 24px rgba(62,230,255,.35)}
+.brand small{display:block;font-family:var(--body);font-weight:500;font-size:.72rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.spacer{flex:1}
+.xp{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted)}
+.xpbar{width:120px;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .6s}
+.xp b{color:var(--text);font-family:var(--mono)}
+@media(max-width:700px){.topbar{gap:8px}.brand{font-size:.92rem}.brand small{display:none}.xpbar{width:56px}.xp>span{display:none}#teacherBtn{display:none}nav.tabs .tab{min-width:118px;padding:8px 10px}nav.tabs .tab .t small{display:none}}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);padding:9px 16px;border-radius:12px;font-weight:600;font-size:.9rem;transition:.2s}
+.btn:hover{background:rgba(255,255,255,.09);border-color:rgba(140,170,255,.5)}
+.btn.primary{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04101f;border:none;box-shadow:0 8px 24px -8px rgba(62,230,255,.6)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:6px 12px;font-size:.82rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.on{background:rgba(62,230,255,.15);border-color:var(--cyan);color:var(--cyan)}
+nav.tabs{display:flex;gap:6px;padding-bottom:10px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:150px;display:flex;align-items:center;gap:10px;background:transparent;border:1px solid transparent;color:var(--muted);padding:10px 14px;border-radius:14px;text-align:left;transition:.25s;position:relative}
+.tab .n{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:.85rem;background:rgba(255,255,255,.06);flex-shrink:0;transition:.25s}
+.tab .t{font-family:var(--head);font-weight:600;font-size:.95rem;color:inherit;line-height:1.1}
+.tab .t small{display:block;font-family:var(--body);font-weight:500;font-size:.72rem;color:var(--dim);margin-top:2px}
+.tab:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.tab.active{color:var(--text);background:linear-gradient(135deg,rgba(62,230,255,.12),rgba(167,139,250,.1));border-color:rgba(62,230,255,.35)}
+.tab.active .n{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#05101e}
+.tab.done .n::after{content:"✓";position:absolute;margin:-26px 0 0 26px;font-size:.7rem;background:var(--green);color:#03140c;width:16px;height:16px;border-radius:50%;display:grid;place-items:center}
+
+/* ===== Panels ===== */
+.panel{display:none;animation:fade .5s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+section.block{padding:56px 0 8px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:10px}
+.eyebrow::before{content:"";width:18px;height:2px;background:currentColor;border-radius:2px}
+.lead{font-size:1.12rem;color:#c6cfee;max-width:760px;margin-top:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted)}
+.mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}.mt32{margin-top:32px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}
+figure{margin:0}
+figcaption{font-size:.78rem;color:var(--dim);margin-top:8px;line-height:1.45}
+figcaption a{color:var(--muted)}
+.photo{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.specimen{background:radial-gradient(circle at 50% 40%,#fff,#eef2fb);border-radius:14px;overflow:hidden;display:grid;place-items:center}
+.specimen img{width:100%;aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply}
+
+/* ===== Hero ===== */
+.hero{position:relative;border-radius:26px;overflow:hidden;margin-top:28px;min-height:520px;display:flex;align-items:flex-end;border:1px solid var(--line)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.05);animation:kenburns 30s ease-in-out infinite alternate}
+@keyframes kenburns{to{transform:scale(1.16) translate(-2%,1%)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,20,.1) 0%,rgba(6,10,20,.55) 45%,rgba(6,10,20,.96) 100%)}
+.hero .inner{position:relative;z-index:2;padding:40px;max-width:820px}
+.hero h1{font-size:clamp(2.2rem,5.6vw,4.2rem);font-weight:700;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .credit{position:absolute;top:14px;right:16px;z-index:2;font-size:.7rem;color:rgba(255,255,255,.6);background:rgba(0,0,0,.4);padding:3px 8px;border-radius:6px}
+.hero .credit a{color:inherit}
+.counter{font-family:var(--mono);font-size:clamp(1.6rem,4vw,2.6rem);font-weight:700;color:var(--cyan);text-shadow:0 0 24px rgba(62,230,255,.5)}
+@media(max-width:600px){.hero .inner{padding:72px 24px 24px}.hero .credit{left:16px;right:auto;font-size:.62rem}.hero{min-height:560px}}
+.stat{padding:20px}
+.stat .big{font-family:var(--head);font-size:2.1rem;font-weight:700;background:linear-gradient(135deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .lbl{font-size:.88rem;color:var(--muted);margin-top:4px}
+.dq{position:relative;padding:28px 30px;border-radius:22px;background:linear-gradient(135deg,rgba(62,230,255,.12),rgba(167,139,250,.12),rgba(255,95,162,.08));border:1px solid rgba(62,230,255,.3)}
+.dq h3{font-size:clamp(1.3rem,2.6vw,1.8rem)}
+.dq .tag{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--pink)}
+
+/* ===== Form controls ===== */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.1);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 4px rgba(62,230,255,.2),0 0 18px rgba(62,230,255,.6);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-radius:50%;background:var(--cyan);cursor:pointer}
+label.ctl{display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px}
+label.ctl b{color:var(--text);font-family:var(--mono)}
+textarea{width:100%;min-height:110px;background:rgba(0,0,0,.28);border:1px solid var(--line2);border-radius:12px;color:var(--text);padding:12px 14px;font-size:.95rem;line-height:1.55;resize:vertical;transition:.2s}
+textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(62,230,255,.15)}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:.9rem;color:var(--muted);user-select:none}
+.switch input{display:none}
+.switch .sl{font-style:normal}
+.switch span{width:42px;height:24px;border-radius:99px;background:rgba(255,255,255,.12);position:relative;transition:.25s}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.25s}
+.switch input:checked+span{background:var(--cyan)}
+.switch input:checked+span::after{left:21px}
+
+/* ===== Calculator ===== */
+.calc-out{font-family:var(--head);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700}
+.verdict{padding:12px 14px;border-radius:12px;font-size:.92rem;margin-top:12px;border:1px solid}
+.verdict.bad{background:rgba(255,93,108,.1);border-color:rgba(255,93,108,.35);color:#ffc2c8}
+.verdict.good{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.35);color:#b8f5dc}
+canvas{display:block;width:100%}
+.chromo{border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+
+/* ===== Typing game ===== */
+.tseq{display:flex;flex-wrap:wrap;gap:5px;font-family:var(--mono);font-weight:700}
+.nt{width:30px;height:34px;border-radius:8px;display:grid;place-items:center;font-size:.95rem;border:1px solid var(--line);background:rgba(255,255,255,.03);transition:.15s}
+.nt.A{color:var(--A)}.nt.T{color:var(--T)}.nt.G{color:var(--G)}.nt.C{color:var(--C)}
+.nt.cur{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(62,230,255,.35);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(62,230,255,.1)}}
+.nt.ok{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.5)}
+.nt.bad{background:rgba(255,93,108,.22);border-color:var(--red);color:#fff!important}
+.end{font-family:var(--mono);color:var(--dim);font-size:.8rem;width:22px;display:grid;place-items:center}
+.keys{display:flex;gap:10px;flex-wrap:wrap}
+.key{width:64px;height:64px;border-radius:16px;font-family:var(--mono);font-size:1.5rem;font-weight:700;border:1px solid var(--line2);background:rgba(255,255,255,.04);transition:.12s}
+.key:active{transform:scale(.94)}
+.key.A{color:var(--A)}.key.T{color:var(--T)}.key.G{color:var(--G)}.key.C{color:var(--C)}
+.key:hover{background:rgba(255,255,255,.1)}
+
+/* ===== Sub-navigation ===== */
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.subnav a{text-decoration:none;font-size:.82rem;font-weight:600;color:var(--muted);padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.subnav a:hover{color:var(--text);border-color:var(--line2)}
+
+/* ===== Concept ===== */
+.viewer{position:relative;height:420px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#13213f,#060a14);border:1px solid var(--line)}
+.viewer .hint{position:absolute;left:12px;bottom:10px;font-size:.75rem;color:var(--muted);pointer-events:none;z-index:2}
+.viewer .vlabel{position:absolute;left:12px;top:10px;z-index:2;font-size:.8rem;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:8px}
+.viewer .fallback{position:absolute;inset:0;display:none;place-items:center;padding:20px;text-align:center}
+.crew{perspective:1200px;height:380px;cursor:pointer}
+.crew .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.crew.flip .in{transform:rotateY(180deg)}
+.crew .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);padding:16px;display:flex;flex-direction:column;overflow:hidden}
+.crew .back{transform:rotateY(180deg);background:linear-gradient(160deg,rgba(24,35,64,.95),rgba(12,18,34,.95));overflow-y:auto}
+.crew .specimen{height:190px}
+.crew .specimen img{height:190px;width:190px;max-width:100%;object-fit:contain}
+.crew h4{font-size:1.1rem;margin-top:12px;display:flex;align-items:center;gap:8px}
+.crew .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;box-shadow:0 0 10px currentColor}
+.crew .job{font-size:.88rem;color:var(--muted);margin-top:4px}
+.crew .meta{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--dim)}
+.crew .back p{font-size:.86rem;margin-bottom:8px}
+.crew .back b{color:var(--text)}
+.crew .miss{color:#ffb3bb}
+.sim-wrap{background:linear-gradient(180deg,rgba(10,16,32,.9),rgba(6,10,20,.95));border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.sim-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
+.sim-stats{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line);font-size:.8rem}
+.sim-stats .pill b{color:var(--text);font-family:var(--mono)}
+.narr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+@media(max-width:820px){.narr{grid-template-columns:1fr}}
+.narr .now{padding:18px 20px;min-height:150px;border-right:1px solid var(--line)}
+.narr .now h4{font-size:1.1rem;display:flex;gap:10px;align-items:center}
+.narr .now p{font-size:.95rem;margin-top:6px}
+.narr .log{padding:14px 16px;max-height:220px;overflow-y:auto;font-size:.8rem}
+.narr .log h5{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.log ol{list-style:none;counter-reset:c}
+.log li{counter-increment:c;padding:6px 0 6px 28px;position:relative;border-bottom:1px dashed var(--line);color:#c7cff0}
+.log li::before{content:counter(c);position:absolute;left:0;top:6px;width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.07);display:grid;place-items:center;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.log li .arrow{color:var(--cyan)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;padding:12px 16px;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:6px;border-radius:3px;display:inline-block}
+.legend i.c{width:12px;height:12px;border-radius:50%}
+.sel{background:rgba(0,0,0,.3);border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:7px 10px;font-size:.85rem}
+
+.bp-stage{display:grid;place-items:center;min-height:240px}
+.bases-row{display:flex;gap:8px}
+.basebtn{flex:1;border-radius:12px;padding:10px 0;font-family:var(--mono);font-weight:700;font-size:1.1rem;border:1px solid var(--line2);background:rgba(255,255,255,.04)}
+.basebtn.on{background:rgba(255,255,255,.12);border-color:#fff}
+
+.stack{display:flex;flex-direction:column;gap:10px}
+.layer{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;transition:.2s}
+.layer.on{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.08)}
+.layer .chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--line2);display:grid;place-items:center;flex-shrink:0;font-size:.8rem}
+.layer.on .chk{background:var(--green);border-color:var(--green);color:#04140c}
+.layer.locked{opacity:.55;cursor:default}
+.errnum{font-family:var(--head);font-size:2.6rem;font-weight:700}
+
+/* build strand */
+.bs-row{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;padding:6px 0}
+.slot{width:34px;height:38px;border-radius:9px;border:1px dashed var(--line2);display:grid;place-items:center;font-family:var(--mono);font-weight:700;flex-shrink:0;transition:.2s}
+.slot.f{border-style:solid;background:rgba(62,230,255,.1)}
+.slot.next{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(62,230,255,.3)}
+.choice{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ===== Example tab ===== */
+.chip{border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--muted);padding:7px 13px;border-radius:99px;font-size:.84rem;font-weight:600;transition:.2s}
+.chip.on{color:#05101e;border-color:transparent}
+.chip:hover{color:var(--text)}
+.exemplar{font-size:1.03rem;line-height:1.95;color:#d6ddf6}
+.exemplar span{border-radius:5px;padding:1px 3px;transition:.25s}
+.hl-e .e{background:rgba(79,140,255,.28);box-shadow:inset 0 -2px 0 var(--blue)}
+.hl-a .a{background:rgba(52,211,153,.24);box-shadow:inset 0 -2px 0 var(--green)}
+.hl-c .c{background:rgba(255,95,162,.26);box-shadow:inset 0 -2px 0 var(--pink)}
+.hl-s .s{background:rgba(250,204,21,.22);box-shadow:inset 0 -2px 0 var(--gold)}
+.hl-v .v{background:rgba(167,139,250,.28);box-shadow:inset 0 -2px 0 var(--violet)}
+.hl-q .q{background:rgba(255,138,61,.26);box-shadow:inset 0 -2px 0 var(--orange)}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:780px){.ladder{grid-template-columns:1fr 1fr}}
+.rung{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;transition:.25s}
+.rung.on{border-color:var(--cyan);background:rgba(62,230,255,.08);transform:translateY(-3px)}
+.rung .lv{font-family:var(--mono);font-size:.72rem;color:var(--cyan);font-weight:700}
+.rung h4{font-size:.98rem;margin-top:2px}
+.sample{margin-top:14px;padding:18px 20px;border-left:3px solid var(--cyan);background:rgba(0,0,0,.22);border-radius:0 14px 14px 0;font-size:1rem;min-height:120px}
+.order-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+.order-list li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:grab;user-select:none;transition:background .2s,border-color .2s}
+.order-list li.drag{opacity:.4}
+.order-list li.right{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.1)}
+.order-list li.wrong{border-color:rgba(255,93,108,.6);background:rgba(255,93,108,.08)}
+.order-list .hnd{color:var(--dim);font-size:1.1rem}
+.order-list .mv{margin-left:auto;display:flex;gap:4px}
+.order-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+
+/* ===== Application ===== */
+.ko-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:860px){.ko-grid{grid-template-columns:repeat(2,1fr)}}
+.ko{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-align:left;color:var(--text);transition:.2s}
+.ko:hover{border-color:var(--line2)}
+.ko.on{border-color:var(--red);background:rgba(255,93,108,.1);box-shadow:0 0 0 1px var(--red) inset}
+.ko .x{font-size:.7rem;font-weight:700;letter-spacing:.1em;color:var(--red);text-transform:uppercase}
+.ko b{display:block;font-family:var(--head);font-size:1rem}
+.ko small{color:var(--muted);font-size:.78rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#d8def5;font-size:.92rem;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--line2);background:rgba(255,255,255,.06)}
+.opt.picked{border-color:var(--cyan);background:rgba(62,230,255,.1)}
+.opt.correct{border-color:var(--green);background:rgba(52,211,153,.14)}
+.opt.wrong{border-color:var(--red);background:rgba(255,93,108,.12)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;padding:12px 14px;border-radius:12px;font-size:.9rem;display:none}
+.fb.show{display:block;animation:fade .35s}
+.fb.good{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35)}
+.fb.bad{background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.35)}
+.case-tabs{display:flex;gap:10px;flex-wrap:wrap}
+.case-tab{flex:1;min-width:200px;display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);text-align:left;transition:.2s}
+.case-tab img{width:56px;height:56px;border-radius:12px;object-fit:cover}
+.case-tab.on{border-color:var(--cyan);background:rgba(62,230,255,.08)}
+.case-tab small{display:block;color:var(--muted);font-size:.75rem}
+.case-tab b{font-family:var(--head)}
+.case{display:none}
+.case.on{display:block;animation:fade .4s}
+.case-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:stretch}
+@media(max-width:820px){.case-hero{grid-template-columns:1fr}}
+.case-hero .photo{min-height:280px}
+.q{margin-top:22px}
+.q h4{font-size:1rem;margin-bottom:10px;font-family:var(--body);font-weight:600;color:var(--text)}
+.q h4 .qn{font-family:var(--mono);color:var(--cyan);margin-right:6px}
+.meter{margin-top:12px;padding:16px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.meter .bars{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media(max-width:640px){.meter .bars{grid-template-columns:repeat(2,1fr)}}
+.meter .bar{font-size:.72rem;color:var(--muted)}
+.meter .bar .tr{height:7px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}
+.meter .bar .tr i{display:block;height:100%;width:0;border-radius:99px;transition:width .5s}
+.meter .lvl{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.meter .lvl .badge{font-family:var(--head);font-weight:700;padding:6px 12px;border-radius:10px;font-size:.9rem}
+.meter ul{margin:10px 0 0 18px;font-size:.86rem;color:#cdd5f0}
+.meter ul li{margin:3px 0}
+.frames{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.frames button{font-size:.76rem;padding:5px 10px;border-radius:99px;border:1px dashed var(--line2);background:transparent;color:var(--muted)}
+.frames button:hover{color:var(--text);border-color:var(--cyan)}
+.cycler{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:center}
+@media(max-width:720px){.cycler{grid-template-columns:1fr}}
+.copies{font-family:var(--mono);font-size:1.9rem;font-weight:700;color:var(--green)}
+.azt-row{display:flex;align-items:flex-end;gap:2px;min-height:110px;overflow-x:auto;padding:8px 2px}
+.dataviz{width:100%}
+
+/* ===== Toast, drawer, modal ===== */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:linear-gradient(135deg,#132447,#1d1a46);border:1px solid rgba(62,230,255,.4);padding:12px 18px;border-radius:14px;font-weight:600;font-size:.9rem;z-index:100;transition:transform .45s cubic-bezier(.2,.9,.2,1.2);box-shadow:0 20px 40px -10px rgba(0,0,0,.7);display:flex;gap:10px;align-items:center;max-width:92vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;background:rgba(3,6,14,.7);backdrop-filter:blur(6px);z-index:90;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+.overlay.show{display:flex}
+.modal{max-width:880px;width:100%;background:#0d1528;border:1px solid var(--line2);border-radius:22px;padding:28px;position:relative;animation:fade .3s}
+.modal .close{position:absolute;top:14px;right:14px}
+.modal h3{margin:20px 0 6px}
+.modal ul{margin:6px 0 0 20px;color:#cdd5f0;font-size:.93rem}
+.modal li{margin:4px 0}
+pre.export{white-space:pre-wrap;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:.82rem;max-height:50vh;overflow:auto;font-family:var(--mono);color:#cdd5f0}
+footer{padding:50px 0 60px;color:var(--dim);font-size:.8rem}
+.nextbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:48px 0 20px;padding:20px 24px;border-radius:18px;border:1px solid var(--line);background:var(--panel)}
+.term{border-bottom:1px dotted var(--cyan);cursor:help}
+.tip{position:fixed;z-index:120;max-width:280px;background:#101b33;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:.82rem;color:#d8def5;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:var(--shadow)}
+.tip.show{opacity:1}
+.kbd{font-family:var(--mono);font-size:.75rem;padding:1px 6px;border-radius:5px;border:1px solid var(--line2);background:rgba(255,255,255,.05)}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .7s,transform .7s}
+.reveal.vis{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#04101f" stroke-width="2.4" stroke-linecap="round"><path d="M6 2c0 6 12 6 12 12s-12 6-12 8"/><path d="M18 2c0 6-12 6-12 12s12 6 12 8"/><path d="M8 6h8M8 18h8M10 12h4"/></svg></div>
+        <div>The Copy Paradox<small>DNA Replication · Honors Biology</small></div></div>
+      <div class="spacer"></div>
+      <div class="xp" title="Earn XP by exploring, predicting, and explaining"><span>XP</span><div class="xpbar"><i id="xpFill"></i></div><b id="xpNum">0</b></div>
+      <button class="btn small" id="workBtn" title="See and copy all of your written responses">📋 My Work</button>
+      <button class="btn small" id="teacherBtn">Teacher Guide</button>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="phen" role="tab"><span class="n">1</span><span class="t">Phenomenon<small>The copy paradox</small></span></button>
+      <button class="tab" data-tab="concept" role="tab"><span class="n">2</span><span class="t">Concept<small>How the machine works</small></span></button>
+      <button class="tab" data-tab="example" role="tab"><span class="n">3</span><span class="t">Example<small>Model explanation</small></span></button>
+      <button class="tab" data-tab="apply" role="tab"><span class="n">4</span><span class="t">Application<small>Novel cases</small></span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- =========================================================
+     TAB 1 — PHENOMENON
+========================================================== -->
+<div class="panel active" id="phen">
+  <div class="wrap">
+    <div class="hero">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Mitotic_LLC-PK1_cells%2C_fluorescence_microscopy_%2823700644352%29.jpg/960px-Mitotic_LLC-PK1_cells%2C_fluorescence_microscopy_%2823700644352%29.jpg" alt="Fluorescence micrograph: red nuclei and green microtubules; one cell in the center is dividing, its chromosomes lined up on a spindle">
+      <div class="credit">Real micrograph · kidney cells, one dividing · <a href="https://commons.wikimedia.org/wiki/File:Mitotic_LLC-PK1_cells,_fluorescence_microscopy_(23700644352).jpg" target="_blank" rel="noopener">NIH / Wikimedia Commons</a></div>
+      <div class="inner">
+        <span class="eyebrow">Phenomenon · Look closely</span>
+        <h1>One cell in this picture is <em>splitting in two.</em></h1>
+        <p class="lead">The red ovals are nuclei, each packed with DNA. The bright cell in the center has lined up its chromosomes to divide. Before it could do that, it had to <b>copy every letter of its DNA, about 6.4 billion base pairs</b>, almost perfectly.</p>
+        <div class="mt24">
+          <div class="muted" style="font-size:.85rem">New cells your body has made since you opened this page:</div>
+          <div class="counter" id="cellCounter">0</div>
+          <div class="muted" style="font-size:.78rem">≈ 3.8 million per second (about 330 billion per day; Sender &amp; Milo, 2021)</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="block reveal">
+      <span class="eyebrow">The numbers don't add up</span>
+      <h2>Four facts that seem impossible together</h2>
+      <div class="grid g4 mt24">
+        <div class="card stat"><div class="big">6.4 billion</div><div class="lbl">base pairs in one human cell (2 copies of the genome) that must <b>all</b> be copied before it divides</div></div>
+        <div class="card stat"><div class="big">~50 / sec</div><div class="lbl">nucleotides a single human DNA polymerase adds per second. That's fast, but is it fast enough?</div></div>
+        <div class="card stat"><div class="big">~8 hours</div><div class="lbl">how long the copying stage of the cell cycle (S phase) usually lasts in human cells</div></div>
+        <div class="card stat"><div class="big">~1 in 10⁹</div><div class="lbl">final error rate: only a handful of mistakes per complete copy of your genome</div></div>
+      </div>
+    </section>
+
+    <section class="block reveal">
+      <div class="dq">
+        <div class="tag">Driving question</div>
+        <h3 class="mt8">How can a cell copy 6.4 billion base pairs in just hours, and make almost no mistakes?</h3>
+        <p class="mt8">You'll come back to this question at the end and explain it <b>mechanistically</b>: which parts do what, and how each step causes the next.</p>
+      </div>
+    </section>
+
+    <!-- Paradox calculator -->
+    <section class="block reveal" id="calcSec">
+      <span class="eyebrow">Investigation 1 · Speed</span>
+      <h2>Can one polymerase do the job?</h2>
+      <p class="lead">You control the copying machinery. Change the settings until a human cell can finish copying its DNA within an 8-hour S phase.</p>
+      <div class="grid g2 mt24">
+        <div class="card">
+          <label class="ctl">Polymerase speed: <b id="vOut">50</b> nucleotides / second</label>
+          <input type="range" id="vIn" min="10" max="1000" step="10" value="50">
+          <div class="mt24"></div>
+          <label class="ctl">Number of starting points (origins of replication): <b id="oOut">1</b></label>
+          <input type="range" id="oIn" min="0" max="5" step="0.01" value="0">
+          <div class="row mt8" style="justify-content:space-between;font-size:.72rem;color:var(--dim)"><span>1</span><span>10</span><span>100</span><span>1k</span><span>10k</span><span>100k</span></div>
+          <div class="mt16"><label class="switch"><input type="checkbox" id="biIn"><span></span><i class="sl">Copy in <b>both directions</b> from each origin (2 forks per origin)</i></label></div>
+          <div class="mt16 muted" style="font-size:.82rem">⚠️ Real human polymerases can't go much faster than ~50 nt/s. Set the speed slider to 1000 and you're thinking like a bacterium (<i>E. coli</i> copies at ~1000 nt/s).</div>
+        </div>
+        <div class="card">
+          <div class="muted" style="font-size:.85rem">Time to copy all 6.4 billion base pairs:</div>
+          <div class="calc-out" id="tOut">4.1 years</div>
+          <canvas id="timeBar" height="70" class="mt8"></canvas>
+          <div class="verdict bad" id="verdict">Way too slow. The cell would never divide.</div>
+        </div>
+      </div>
+      <div class="card mt16">
+        <div class="row" style="justify-content:space-between"><h3>Time-lapse: one chromosome during an 8-hour S phase</h3><button class="btn small primary" id="chromoPlay">▶ Run S phase</button></div>
+        <p class="muted mt8" style="font-size:.88rem">Each glowing dot is an origin. Copied DNA spreads out from each origin as replication bubbles. Your settings above control the top chromosome. The two below it use the same settings with fewer origins, so you can compare.</p>
+        <div class="mt16 mono" style="font-size:.95rem;color:var(--amber)" id="chromoClock">0:00 h of 8:00 h</div>
+        <div class="mt16"><div class="row" style="justify-content:space-between;font-size:.85rem"><b>Your settings · <span class="mono" id="chromoLbl1"></span></b><span id="chromoPct" class="mono">0% copied</span></div>
+          <canvas id="chromo" class="chromo mt8" height="120"></canvas></div>
+        <div class="mt16"><div class="row" style="justify-content:space-between;font-size:.85rem"><b>Half as many origins · <span class="mono" id="chromoLbl2"></span></b><span id="chromoPct2" class="mono">0% copied</span></div>
+          <canvas id="chromo2" class="chromo mt8" height="120"></canvas></div>
+        <div class="mt16"><div class="row" style="justify-content:space-between;font-size:.85rem"><b>Just 1 origin</b><span id="chromoPct3" class="mono">0% copied</span></div>
+          <canvas id="chromo3" class="chromo mt8" height="120"></canvas></div>
+        <p class="mt16 muted" style="font-size:.85rem">All three chromosomes use the same polymerase speed and the same one-way or two-way setting. Only the number of origins changes.</p>
+      </div>
+    </section>
+
+    <!-- Be the polymerase -->
+    <section class="block reveal">
+      <span class="eyebrow">Investigation 2 · Accuracy</span>
+      <h2>Be the polymerase</h2>
+      <p class="lead">Build the new strand by matching each base on the template: <b class="mono" style="color:var(--A)">A</b>↔<b class="mono" style="color:var(--T)">T</b>, <b class="mono" style="color:var(--G)">G</b>↔<b class="mono" style="color:var(--C)">C</b>. Go as fast as you can. Use the buttons or your keyboard. The clock starts on your first key.</p>
+      <div class="card mt24">
+        <div class="row" style="justify-content:space-between"><span class="pill">Template strand</span><span class="mono" id="tgTimer" style="font-size:1.3rem;color:var(--amber)">20.0 s</span></div>
+        <div class="row mt8" style="gap:4px;flex-wrap:nowrap"><span class="end">3′</span><div class="tseq" id="tgTemplate"></div><span class="end">5′</span></div>
+        <div class="row mt8" style="gap:4px;flex-wrap:nowrap"><span class="end">5′</span><div class="tseq" id="tgNew"></div><span class="end">3′</span></div>
+        <div class="row mt16" style="justify-content:space-between">
+          <div class="keys" id="tgKeys"></div>
+          <button class="btn" id="tgReset">↺ Restart</button>
+        </div>
+        <div id="tgResult" class="mt16"></div>
+      </div>
+    </section>
+
+    <!-- Notice & wonder -->
+    <section class="block reveal">
+      <span class="eyebrow">Your initial model</span>
+      <h2>Notice, wonder, predict</h2>
+      <p class="lead">Scientists start with their best current thinking. Your ideas don't need to be right yet. These answers are saved on this device and appear in <b>📋 My Work</b> so you can paste them into GoFormative.</p>
+      <div class="grid g3 mt24">
+        <div class="card"><h3>👀 I notice…</h3><p class="muted" style="font-size:.85rem">What surprised you in the investigations?</p><textarea class="mt8" data-save="notice" data-label="I notice" placeholder="I noticed that with only one origin…"></textarea></div>
+        <div class="card"><h3>❓ I wonder…</h3><p class="muted" style="font-size:.85rem">What questions do you have about how copying works?</p><textarea class="mt8" data-save="wonder" data-label="I wonder" placeholder="I wonder how the cell knows…"></textarea></div>
+        <div class="card"><h3>🧠 My initial explanation</h3><p class="muted" style="font-size:.85rem">How do you think cells copy DNA so fast <i>and</i> so accurately?</p><textarea class="mt8" data-save="initial" data-label="Initial explanation" placeholder="I think cells are fast because… and accurate because…"></textarea></div>
+      </div>
+    </section>
+
+    <div class="nextbar"><div><b>Next: Concept.</b> <span class="muted">Meet the molecules and watch the machine work.</span></div><button class="btn primary" data-go="concept">Continue →</button></div>
+  </div>
+</div>
+
+<!-- =========================================================
+     TAB 2 — CONCEPT
+========================================================== -->
+<div class="panel" id="concept">
+  <div class="wrap">
+    <section class="block" style="padding-top:40px">
+      <span class="eyebrow">Concept</span>
+      <h2>How the copying machine works</h2>
+      <p class="lead">To explain the paradox mechanistically, you need three things: the <b>structure</b> of DNA, the <b>parts</b> (enzymes) that act on it, and the <b>cause-and-effect sequence</b> that connects them.</p>
+      <div class="subnav"><a href="#c-molecule">2.1 The molecule</a><a href="#c-crew">2.2 The crew</a><a href="#c-fork">2.3 The fork simulator</a><a href="#c-build">2.4 Build a strand</a><a href="#c-accuracy">2.5 Accuracy</a></div>
+    </section>
+
+    <!-- 2.1 Molecule -->
+    <section class="block reveal" id="c-molecule">
+      <span class="eyebrow">2.1 · The molecule</span>
+      <h2>The real structure of DNA</h2>
+      <div class="grid g2 mt24">
+        <div class="card">
+          <div class="row" style="justify-content:space-between"><h3>Explore real atomic coordinates in 3D</h3><span class="pill" id="pdbTag">PDB 1BNA</span></div>
+          <p class="muted" style="font-size:.85rem;margin-top:4px">These are real atom positions measured by X-ray crystallography, loaded live from the Protein Data Bank. Drag to rotate and scroll to zoom.</p>
+          <div class="viewer mt16" id="viewer3d"><div class="vlabel" id="vLabel">B-DNA double helix</div><div class="hint">drag · scroll · pinch</div>
+            <div class="fallback" id="vFallback"><div><img src="https://cdn.rcsb.org/images/structures/1bna_assembly-1.jpeg" alt="B-DNA structure" style="max-width:300px;width:100%;border-radius:12px;background:#fff"><p class="muted mt8" style="font-size:.8rem">3D viewer unavailable here. This is the real structure image from RCSB PDB.</p></div></div>
+          </div>
+          <div class="row mt16">
+            <select class="sel" id="molSel">
+              <option value="1BNA">DNA double helix (1BNA)</option>
+              <option value="1E0J">Helicase ring (1E0J)</option>
+              <option value="3KTQ">DNA polymerase on DNA (3KTQ)</option>
+              <option value="1X9N">DNA ligase on nicked DNA (1X9N)</option>
+            </select>
+            <button class="btn small on" data-style="cartoon">Ribbon</button>
+            <button class="btn small" data-style="stick">Sticks</button>
+            <button class="btn small" data-style="sphere">Space-filling</button>
+            <button class="btn small on" id="spinBtn">⟳ Spin</button>
+          </div>
+          <div class="legend" style="padding:10px 0 0;border:none"><span><i class="c" style="background:var(--A)"></i>Adenine</span><span><i class="c" style="background:var(--T)"></i>Thymine</span><span><i class="c" style="background:var(--G)"></i>Guanine</span><span><i class="c" style="background:var(--C)"></i>Cytosine</span><span><i class="c" style="background:#c9d3f5"></i>Protein (rainbow)</span></div>
+        </div>
+        <div class="card">
+          <h3>The photo that revealed the helix</h3>
+          <figure class="mt16"><div class="photo" style="background:#fff"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/60251254_photo-51-print-qp867-a4_2.jpg/960px-60251254_photo-51-print-qp867-a4_2.jpg" alt="Annotated diagram of Photo 51: X-rays scatter off a double helix producing an X-shaped diffraction pattern, with distance between base pairs 3.4 angstroms and helix diameter 20 angstroms"></div>
+            <figcaption>Photo 51 (right), taken in 1952 by <b>Rosalind Franklin</b> and Raymond Gosling, with annotations. The X pattern means a helix. The constant 20 Å width means every rung is the same size. · <a href="https://commons.wikimedia.org/wiki/File:60251254_photo-51-print-qp867-a4_2.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>
+          <div class="row mt16" style="flex-wrap:nowrap;align-items:flex-start;gap:14px">
+            <div class="photo" style="width:84px;height:100px;flex-shrink:0"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Rosalind_Franklin.jpg/500px-Rosalind_Franklin.jpg" alt="Portrait of Rosalind Franklin"></div>
+            <p style="font-size:.88rem">Franklin's X-ray data showed that DNA's sugar-phosphate backbone is on the <b>outside</b> and the bases point <b>inward</b>. That's the clue to replication: to copy the bases, the cell first has to get <i>inside</i> the helix.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g3 mt16">
+        <div class="card">
+          <h3>Rule 1 · Complementary pairing</h3>
+          <p class="muted" style="font-size:.86rem;margin-top:4px">Tap a base to see its partner and the hydrogen bonds holding them together.</p>
+          <div class="bases-row mt16" id="bpBtns"></div>
+          <div class="bp-stage"><svg id="bpSvg" viewBox="0 0 300 200" width="100%" style="max-width:320px"></svg></div>
+          <p id="bpTxt" style="font-size:.86rem"></p>
+        </div>
+        <div class="card">
+          <h3>Rule 2 · Strands are antiparallel</h3>
+          <p class="muted" style="font-size:.86rem;margin-top:4px">Each strand has a 5′ end (phosphate) and a 3′ end (–OH). The two strands run in <b>opposite</b> directions.</p>
+          <svg viewBox="0 0 300 210" width="100%" class="mt16" id="antiSvg"></svg>
+        </div>
+        <div class="card">
+          <h3>Rule 3 · Only add to the 3′ end</h3>
+          <p class="muted" style="font-size:.86rem;margin-top:4px">DNA polymerase can only attach a new nucleotide to an existing <b>3′–OH</b> group. So new DNA always grows <b>5′ → 3′</b>. Hover over the parts of the nucleotide below.</p>
+          <svg viewBox="0 0 300 210" width="100%" class="mt16" id="ntSvg"></svg>
+          <p id="ntTxt" style="font-size:.84rem;min-height:44px" class="muted">Hover over or tap a part.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.2 Crew -->
+    <section class="block reveal" id="c-crew">
+      <span class="eyebrow">2.2 · The crew</span>
+      <h2>Meet the replication enzymes</h2>
+      <p class="lead">Each image shows the <b>real molecular structure</b> of that protein, solved by scientists and stored in the Protein Data Bank. <b>Tap a card</b> to flip it and see its mechanism, plus what goes wrong without it.</p>
+      <div class="grid mt24" id="crewGrid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>
+    </section>
+
+    <!-- 2.3 Fork simulator -->
+    <section class="block reveal" id="c-fork">
+      <span class="eyebrow">2.3 · The fork simulator</span>
+      <h2>Watch a replication fork in action</h2>
+      <p class="lead">Press <b>Next event</b> to move one step at a time and read the cause-and-effect explanation, or press <b>Play</b> to watch it all. Hover over any enzyme to identify it. The <b>Causal chain</b> log builds a step-by-step outline you can use when you write your own explanation.</p>
+      <div class="sim-wrap mt24" id="mainSim">
+        <div class="sim-head">
+          <button class="btn primary small" data-act="step">⏭ Next event</button>
+          <button class="btn small" data-act="play">▶ Play</button>
+          <button class="btn small" data-act="reset">↺ Reset</button>
+          <span class="spacer"></span>
+          <label class="ctl" style="margin:0;display:flex;gap:8px;align-items:center">Speed <input type="range" min="0.25" max="3" step="0.25" value="1" data-act="speed" style="width:100px"></label>
+          <label class="switch"><input type="checkbox" data-act="labels" checked><span></span>Labels</label>
+        </div>
+        <canvas></canvas>
+        <div class="sim-stats"></div>
+        <div class="legend">
+          <span><i style="background:#9fb0e0"></i>Parent (template) strand</span><span><i style="background:var(--cyan)"></i>New DNA</span><span><i style="background:var(--orange)"></i>RNA primer</span><span><i style="background:var(--red)"></i>Mismatch</span>
+          <span><i class="c" style="background:var(--violet)"></i>Helicase</span><span><i class="c" style="background:var(--pink)"></i>Primase</span><span><i class="c" style="background:var(--blue)"></i>DNA polymerase</span><span><i class="c" style="background:var(--gold)"></i>Ligase</span>
+        </div>
+        <div class="narr">
+          <div class="now"><h4 data-role="nowTitle">Ready at the origin</h4><p data-role="nowText">An origin of replication is a specific DNA sequence where initiator proteins bind and pry the helix open. Press <b>Next event</b> to begin.</p></div>
+          <div class="log"><h5>Causal chain</h5><ol data-role="log"></ol></div>
+        </div>
+      </div>
+      <div class="card mt16">
+        <h3>Check your understanding</h3>
+        <div id="forkQs"></div>
+      </div>
+    </section>
+
+    <!-- 2.4 Build -->
+    <section class="block reveal" id="c-build">
+      <span class="eyebrow">2.4 · Build a strand</span>
+      <h2>You are DNA polymerase. Which end can you build from?</h2>
+      <p class="lead">A primer is already in place. First choose where polymerase can add nucleotides, then add the correct bases. Round 2 uses the other template strand.</p>
+      <div class="card mt24" id="buildCard"></div>
+    </section>
+
+    <!-- 2.5 Accuracy -->
+    <section class="block reveal" id="c-accuracy">
+      <span class="eyebrow">2.5 · Accuracy</span>
+      <h2>Three layers of quality control</h2>
+      <p class="lead">You were probably less accurate than a cell in the challenge on the Phenomenon tab. Cells reach their accuracy by stacking three checks. Turn each layer on to see how many mistakes remain in one copy of your genome.</p>
+      <div class="grid g2 mt24">
+        <div class="stack" id="accStack"></div>
+        <div class="card" style="display:flex;flex-direction:column;justify-content:center">
+          <div class="muted" style="font-size:.85rem">Errors left after copying 6.4 billion base pairs:</div>
+          <div class="errnum" id="accNum">~64,000</div>
+          <div class="muted mono" id="accRate" style="font-size:.85rem">1 error per 100,000 bases</div>
+          <canvas id="accCanvas" height="90" class="mt16"></canvas>
+          <p class="mt16" id="accTxt" style="font-size:.9rem"></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nextbar"><div><b>Next: Example.</b> <span class="muted">See what a strong mechanistic explanation looks like.</span></div><button class="btn primary" data-go="example">Continue →</button></div>
+  </div>
+</div>
+
+<!-- =========================================================
+     TAB 3 — EXAMPLE
+========================================================== -->
+<div class="panel" id="example">
+  <div class="wrap">
+    <section class="block" style="padding-top:40px">
+      <span class="eyebrow">Worked example</span>
+      <h2>What a strong explanation looks like</h2>
+      <p class="lead">Part A breaks down what makes an explanation <i>mechanistic</i>. Part B checks that you can put the mechanism in order.</p>
+      <div class="subnav"><a href="#e-anatomy">A · Anatomy of an explanation</a><a href="#e-order">B · Causal chain</a></div>
+    </section>
+
+    <section class="block reveal" id="e-anatomy">
+      <span class="eyebrow">Part A · Writing like a scientist</span>
+      <h2>Anatomy of a mechanistic explanation</h2>
+      <p class="lead">A <b>description</b> says <i>what</i> happens. A <b>mechanistic explanation</b> says <i>how</i>: which parts (entities) do what (activities), and how each step causes the next. It is supported by evidence and uses the structure of the molecules. Turn on the highlighters to see each ingredient.</p>
+      <div class="card mt24">
+        <div class="row" id="hlChips">
+          <button class="chip" data-hl="e" style="--c:var(--blue)">Entities (parts)</button>
+          <button class="chip" data-hl="a" style="--c:var(--green)">Activities (what parts do)</button>
+          <button class="chip" data-hl="c" style="--c:var(--pink)">Causal links</button>
+          <button class="chip" data-hl="s" style="--c:var(--gold)">Structure / direction</button>
+          <button class="chip" data-hl="v" style="--c:var(--violet)">Evidence</button>
+          <button class="chip" data-hl="q" style="--c:var(--orange)">Consequence</button>
+          <button class="btn small" id="hlAll">Highlight all</button>
+        </div>
+        <div class="pill mt16">Phenomenon: Why is the lagging strand made in pieces?</div>
+        <p class="exemplar mt16" id="exemplar">
+          <span class="e">DNA polymerase</span> can only <span class="a">add nucleotides</span> to the <span class="s">3′ end</span> of a growing strand, <span class="c">so</span> new DNA always <span class="a">grows</span> in the <span class="s">5′ → 3′ direction</span>. <span class="c">Because</span> the two <span class="e">template strands</span> are <span class="s">antiparallel</span>, building 5′ → 3′ on one template means moving <i>toward</i> the fork (the <span class="e">leading strand</span>), but on the other template it means moving <i>away</i> from the fork (the <span class="e">lagging strand</span>). <span class="c">As</span> <span class="e">helicase</span> <span class="a">unwinds</span> more DNA, new template is exposed behind the lagging polymerase, <span class="c">so</span> <span class="e">primase</span> must <span class="a">lay down</span> a new <span class="e">RNA primer</span> near the fork, and polymerase <span class="a">builds</span> a short <span class="e">Okazaki fragment</span> until it reaches the previous one. <span class="e">DNA polymerase</span> then <span class="a">replaces</span> each primer with DNA, and <span class="e">ligase</span> <span class="a">seals</span> the gaps in the <span class="s">sugar-phosphate backbone</span>. <span class="v">Evidence: in 1968, Reiji and Tsuneko Okazaki briefly fed <i>E. coli</i> radioactive nucleotides and found that newly made DNA first appears in short pieces, which later join into long strands.</span> <span class="q">If ligase failed, the lagging strand would stay broken, and the daughter chromosome could fall apart when the cell divides.</span>
+        </p>
+      </div>
+
+      <div class="card mt16">
+        <h3>The explanation ladder</h3>
+        <p class="muted" style="font-size:.88rem;margin-top:4px">The same question answered at four levels of sophistication. Click each rung, then decide which level your own initial explanation reached.</p>
+        <div class="ladder mt16" id="ladder"></div>
+        <div class="sample" id="ladderSample"></div>
+        <div class="mt16" id="ladderLook"></div>
+      </div>
+    </section>
+
+    <section class="block reveal" id="e-order">
+      <span class="eyebrow">Part B · Causal chain</span>
+      <h2>Put the mechanism in order</h2>
+      <p class="lead">A mechanistic explanation is a chain of causes. Drag the steps (or use the arrows) into the order they happen at a replication fork. Then check your order.</p>
+      <div class="card mt24">
+        <ul class="order-list" id="orderList"></ul>
+        <div class="row mt16"><button class="btn primary" id="orderCheck">Check order</button><button class="btn" id="orderShuffle">Shuffle</button><span id="orderMsg" style="font-size:.9rem"></span></div>
+      </div>
+    </section>
+
+    <div class="nextbar"><div><b>Next: Application.</b> <span class="muted">Use the mechanism in situations you haven't seen before.</span></div><button class="btn primary" data-go="apply">Continue →</button></div>
+  </div>
+</div>
+
+<!-- =========================================================
+     TAB 4 — APPLICATION
+========================================================== -->
+<div class="panel" id="apply">
+  <div class="wrap">
+    <section class="block" style="padding-top:40px">
+      <span class="eyebrow">Application</span>
+      <h2>Apply the mechanism to new situations</h2>
+      <p class="lead">Experts can use a mechanism to predict what happens in situations they have never seen. Break the machine on purpose, solve two real-world cases, and then answer the driving question.</p>
+      <div class="subnav"><a href="#a-ko">A · Knockout lab</a><a href="#a-cases">B · Case files</a><a href="#a-final">C · Solve the paradox</a></div>
+    </section>
+
+    <section class="block reveal" id="a-ko">
+      <span class="eyebrow">Part A · Knockout lab</span>
+      <h2>What if one part were missing?</h2>
+      <p class="lead">Mutations can disable an enzyme. <b>1</b> Pick an enzyme to knock out. <b>2</b> Predict what will happen. <b>3</b> Run the simulation. <b>4</b> Explain the result as a causal chain.</p>
+      <div class="ko-grid mt24" id="koGrid"></div>
+      <div class="grid g2 mt16" id="koPredictWrap">
+        <div class="card"><h3>Step 2 · Predict</h3><p class="muted" style="font-size:.86rem" id="koPrompt">Choose an enzyme above first.</p><div class="opts mt16" id="koOpts"></div></div>
+        <div class="card"><h3>Step 4 · Explain</h3><p class="muted" style="font-size:.86rem">Use this frame: <i>"Without ___, ___ cannot ___. Because of this, ___. As a result, ___."</i></p><textarea class="mt8" id="koExplain" data-save="ko" data-label="Knockout lab explanation" placeholder="Without ligase, …"></textarea><div class="meter" data-meter="koExplain" data-ctx="ko"></div></div>
+      </div>
+      <div class="sim-wrap mt16" id="koSim">
+        <div class="sim-head">
+          <span class="pill" id="koTag" style="color:var(--red)">No knockout selected</span>
+          <span class="spacer"></span>
+          <button class="btn primary small" data-act="play" disabled id="koRun">▶ Step 3 · Run</button>
+          <button class="btn small" data-act="reset">↺ Reset</button>
+          <label class="ctl" style="margin:0;display:flex;gap:8px;align-items:center">Speed <input type="range" min="0.25" max="3" step="0.25" value="1.5" data-act="speed" style="width:100px"></label>
+        </div>
+        <canvas></canvas>
+        <div class="sim-stats"></div>
+        <div class="narr">
+          <div class="now"><h4 data-role="nowTitle">Waiting for your prediction</h4><p data-role="nowText">Choose an enzyme and make a prediction before running the simulation.</p></div>
+          <div class="log"><h5>Causal chain</h5><ol data-role="log"></ol></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block reveal" id="a-cases">
+      <span class="eyebrow">Part B · Case files</span>
+      <h2>Two real cases. Same mechanism.</h2>
+      <p class="lead">Each case is a real situation in medicine or biotechnology. Read the case, analyze the data, answer the questions, and then write a mechanistic explanation. The <b>Mechanism Meter</b> gives you feedback as you write.</p>
+      <div class="case-tabs mt24" id="caseTabs">
+        <button class="case-tab on" data-case="pcr"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Aerial_image_of_Grand_Prismatic_Spring_%28view_from_the_south%29.jpg/960px-Aerial_image_of_Grand_Prismatic_Spring_%28view_from_the_south%29.jpg" alt=""><span><small>Case 1 · Biotechnology</small><b>The Hot Spring Enzyme</b></span></button>
+        <button class="case-tab" data-case="azt"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/HIV-budding-Color.jpg/960px-HIV-budding-Color.jpg" alt=""><span><small>Case 2 · Medicine</small><b>The Drug That Stops a Virus</b></span></button>
+      </div>
+
+      <!-- CASE 1 -->
+      <div class="case on" id="case-pcr">
+        <div class="case-hero mt24">
+          <figure class="photo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Aerial_image_of_Grand_Prismatic_Spring_%28view_from_the_south%29.jpg/960px-Aerial_image_of_Grand_Prismatic_Spring_%28view_from_the_south%29.jpg" alt="Aerial photo of Grand Prismatic Spring in Yellowstone, a blue hot spring ringed with orange and yellow microbial mats"></figure>
+          <div class="card">
+            <span class="pill">Yellowstone National Park</span>
+            <h3 class="mt8">The Hot Spring Enzyme</h3>
+            <p class="mt8" style="font-size:.93rem">In 1966, microbiologist Thomas Brock sampled bacteria living in Yellowstone's hot springs at about 70 °C, hot enough to cook most life. One species, <i>Thermus aquaticus</i>, had a DNA polymerase now called <b>Taq polymerase</b>. Two decades later, scientists used Taq to power <b>PCR</b> (the polymerase chain reaction), which makes billions of copies of a DNA sequence in a test tube. PCR is the core technology behind COVID tests, forensic DNA, and paternity testing.</p>
+            <p class="mt8" style="font-size:.93rem">A PCR tube contains no helicase, no primase, and no ligase. It contains template DNA, two short DNA <b>primers</b>, free nucleotides, and Taq polymerase. The machine just changes the temperature, over and over.</p>
+            <figcaption>Photo: Grand Prismatic Spring · <a href="https://commons.wikimedia.org/wiki/File:Aerial_image_of_Grand_Prismatic_Spring_(view_from_the_south).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption>
+          </div>
+        </div>
+        <div class="card mt16">
+          <div class="cycler">
+            <div>
+              <div class="row" style="justify-content:space-between"><h3>Run the thermal cycler</h3><div class="row"><button class="btn small primary" id="pcrRun">▶ Run 1 cycle</button><button class="btn small" id="pcrRun10">⏩ 10 cycles</button><button class="btn small" id="pcrReset">↺</button></div></div>
+              <canvas id="pcrCanvas" height="200" class="mt16"></canvas>
+            </div>
+            <div>
+              <div class="muted" style="font-size:.85rem">Cycle <b id="pcrCycle" class="mono">0</b> of 30</div>
+              <div class="copies" id="pcrCopies">1 copy</div>
+              <div id="pcrStep" class="mt8" style="font-size:.92rem;min-height:120px"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card mt16"><div id="pcrQs"></div>
+          <div class="q"><h4><span class="qn">Explain.</span>Explain mechanistically how heating, cooling, primers, and Taq polymerase together let DNA be copied without helicase or primase. Include why a human polymerase would fail in PCR.</h4>
+            <div class="frames" data-for="pcrExplain"></div>
+            <textarea id="pcrExplain" data-save="pcr" data-label="Case 1 (PCR) explanation"></textarea>
+            <div class="meter" data-meter="pcrExplain" data-ctx="pcr"></div></div>
+        </div>
+      </div>
+
+      <!-- CASE 2 -->
+      <div class="case" id="case-azt">
+        <div class="case-hero mt24">
+          <figure class="photo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/HIV-budding-Color.jpg/960px-HIV-budding-Color.jpg" alt="Colorized scanning electron micrograph showing small green HIV particles budding from a human immune cell"></figure>
+          <div class="card">
+            <span class="pill">Scanning electron micrograph · CDC</span>
+            <h3 class="mt8">The Drug That Stops a Virus</h3>
+            <p class="mt8" style="font-size:.93rem">The green dots are <b>HIV</b> particles leaving an infected human immune cell. HIV stores its genes as RNA. To take over a cell, the virus uses an enzyme called <b>reverse transcriptase</b> to build a DNA copy of its genes, one nucleotide at a time. Like every DNA polymerase, it adds each new nucleotide to the <b>3′–OH</b> of the growing strand.</p>
+            <p class="mt8" style="font-size:.93rem">In 1987, <b>AZT</b> (zidovudine) became the first approved HIV drug. AZT looks almost exactly like the nucleotide <b>thymidine (T)</b>. There is one difference: where the sugar should have a <b>3′–OH</b> group, AZT has an <b>azido group (–N₃)</b>.</p>
+            <figcaption>Photo: C. Goldsmith / CDC · <a href="https://commons.wikimedia.org/wiki/File:HIV-budding-Color.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption>
+          </div>
+        </div>
+        <div class="card mt16">
+          <div class="row" style="justify-content:space-between"><h3>Model it: reverse transcriptase builds DNA</h3><div class="row"><label class="switch"><input type="checkbox" id="aztOn"><span></span>Add AZT to the cell</label><button class="btn small primary" id="aztRun">▶ Build strand</button></div></div>
+          <p class="muted mt8" style="font-size:.85rem">The template (top row) is viral RNA. Watch the new DNA strand grow 5′→3′. With AZT present, some of the T's that get added will be AZT.</p>
+          <div class="azt-row mt16" id="aztRow"></div>
+          <p id="aztMsg" class="mt8" style="font-size:.92rem;min-height:26px"></p>
+        </div>
+        <div class="card mt16"><div id="aztQs"></div>
+          <div class="q"><h4><span class="qn">Explain.</span>Explain mechanistically how AZT stops HIV from making DNA. Connect the structure of AZT (the missing 3′–OH) to what reverse transcriptase can and can't do.</h4>
+            <div class="frames" data-for="aztExplain"></div>
+            <textarea id="aztExplain" data-save="azt" data-label="Case 2 (AZT) explanation"></textarea>
+            <div class="meter" data-meter="aztExplain" data-ctx="azt"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block reveal" id="a-final">
+      <span class="eyebrow">Part C · Return to the phenomenon</span>
+      <h2>Solve the copy paradox</h2>
+      <div class="dq mt16"><div class="tag">Driving question</div><h3 class="mt8">How can a cell copy 6.4 billion base pairs in just hours, and make almost no mistakes?</h3></div>
+      <div class="grid g2 mt16">
+        <div class="card"><h3>Your initial explanation (Tab 1)</h3><p id="finalInitial" class="mt8 muted" style="font-size:.93rem;white-space:pre-wrap">You haven't written one yet. Go back to the Phenomenon tab to add it.</p>
+          <h3 class="mt24">Checklist for a strong explanation</h3>
+          <ul style="margin:8px 0 0 18px;font-size:.9rem;color:#cdd5f0">
+            <li><b>Speed:</b> origins, forks moving in both directions, and many polymerases working at once</li>
+            <li><b>Structure:</b> complementary base pairing, antiparallel strands, 5′→3′ synthesis</li>
+            <li><b>Parts and actions:</b> helicase, primase, polymerase, ligase (and more)</li>
+            <li><b>Accuracy:</b> base-pair fit, proofreading, mismatch repair</li>
+            <li><b>Evidence:</b> numbers, data, or the Okazaki experiment</li>
+          </ul></div>
+        <div class="card"><h3>Your final mechanistic explanation</h3>
+          <div class="frames" data-for="finalExplain"></div>
+          <textarea id="finalExplain" data-save="final" data-label="FINAL explanation" style="min-height:220px" placeholder="Cells copy DNA quickly because… This works because… Cells stay accurate because…"></textarea>
+          <div class="meter" data-meter="finalExplain" data-ctx="final"></div>
+          <div class="row mt16"><button class="btn primary" id="finalExport">📋 Copy all my work for GoFormative</button></div></div>
+      </div>
+    </section>
+    <footer>
+      <p>Image credits: fluorescence micrograph (NIH via Wikimedia Commons); Photo 51 annotated (Wikimedia Commons); Rosalind Franklin (Wikimedia Commons); Grand Prismatic Spring, HIV SEM (CDC) via Wikimedia Commons. Molecular structures: RCSB Protein Data Bank (1BNA, 1E0J, 1DDE, 3KTQ, 1X9N), rendered live with 3Dmol.js. Further learning: <a href="https://www.biointeractive.org/classroom-resources/dna-replication-advanced-detail" target="_blank" rel="noopener">HHMI BioInteractive: DNA Replication</a>.</p>
+    </footer>
+  </div>
+</div>
+</main>
+
+<!-- Overlays -->
+<div class="overlay" id="workOv"><div class="modal"><button class="btn small close" data-close>✕</button>
+  <span class="eyebrow">My Work</span><h2>Everything you've written</h2>
+  <p class="muted mt8">Copy this and paste it into your GoFormative assignment. It's saved on this device only.</p>
+  <pre class="export mt16" id="exportTxt"></pre>
+  <div class="row mt16"><button class="btn primary" id="copyAll">Copy to clipboard</button><span id="copyMsg" class="muted"></span></div>
+</div></div>
+
+<div class="overlay" id="teachOv"><div class="modal"><button class="btn small close" data-close>✕</button>
+  <span class="eyebrow">For teachers</span><h2>Teacher guide</h2>
+  <p class="mt8">A phenomenon-driven, four-part sequence that moves students from a puzzling observation, to a mechanistic model, to transfer in novel contexts. Students practice building increasingly sophisticated mechanistic explanations throughout.</p>
+  <h3>Learning targets</h3>
+  <ul><li>I can explain how the structure of DNA (complementary, antiparallel strands) makes semiconservative replication possible.</li>
+  <li>I can describe the role of each replication enzyme and predict the consequence if one is missing.</li>
+  <li>I can explain why the leading strand is continuous and the lagging strand is made in fragments.</li>
+  <li>I can construct a mechanistic explanation (entities → activities → causal links → evidence) for replication speed and accuracy, and apply it to new cases (PCR, antiviral drugs).</li></ul>
+  <h3>Standards alignment (NGSS)</h3>
+  <ul><li><b>HS-LS1-4</b>: role of cellular division (mitosis) in producing and maintaining complex organisms</li>
+  <li><b>HS-LS3-2</b>: inheritable variation from errors during replication</li>
+  <li><b>SEP 6</b>: constructing explanations · <b>SEP 2</b>: developing and using models · <b>SEP 4</b>: analyzing data</li>
+  <li><b>CCC</b>: Structure &amp; Function, Cause &amp; Effect (mechanism), Scale/Proportion/Quantity</li></ul>
+  <h3>Suggested pacing (3 × 50 min)</h3>
+  <ul><li><b>Day 1</b>: Tab 1 (phenomenon investigations + initial model) → Tab 2 §2.1–2.2</li>
+  <li><b>Day 2</b>: Tab 2 §2.3–2.5 (fork simulator, build-a-strand, accuracy) → Tab 3 (explanation ladder, causal chain)</li>
+  <li><b>Day 3</b>: Tab 4 (knockout lab, one or more case files as a jigsaw, final explanation)</li></ul>
+  <h3>Using with GoFormative</h3>
+  <ul><li>Make a GoFormative assignment with free-response items that match: Initial explanation, Knockout explanation, Case 1–2, Final explanation.</li>
+  <li>Students click <b>📋 My Work</b> to copy all of their responses at once and paste them in. The <b>Explanation Ladder</b> (Tab 3) works as a 4-point rubric for quick feedback.</li>
+  <li>Comparing initial and final explanations provides pre/post evidence of growth in mechanistic reasoning, which is useful for PD documentation.</li></ul>
+  <h3>Assessing progression of skills</h3>
+  <ul><li><b>Level 1, Describes:</b> restates what happens</li><li><b>Level 2, Identifies:</b> names the parts, but cause and effect is missing</li><li><b>Level 3, Explains:</b> connects parts with causal links ("because… so…")</li><li><b>Level 4, Mechanistic:</b> causal chain + molecular structure + evidence + consequences</li></ul>
+  <p class="mt8 muted" style="font-size:.88rem">The Mechanism Meter is a formative coach that looks for vocabulary and causal language. It does not replace teacher judgment of scientific accuracy.</p>
+  <h3>Extend with</h3>
+  <ul><li><a href="https://www.biointeractive.org/classroom-resources/dna-replication-advanced-detail" target="_blank" rel="noopener">HHMI BioInteractive: DNA Replication (advanced detail) animation</a>: pair it with §2.3 and ask "What does the real animation show that our model leaves out?"</li>
+  <li><a href="https://www.nsta.org/case-studies" target="_blank" rel="noopener">NSTA / National Center for Case Study Teaching in Science (formerly Buffalo)</a>: the case files in Tab 4 follow this format.</li></ul>
+  <h3>Reset</h3><button class="btn small" id="resetAll">Clear all saved student work on this device</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<div class="tip" id="tip"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.0.4/3Dmol-min.js" async id="mol3d"></script>
+<script>
+(()=>{
+"use strict";
+/* ================= Utilities ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>t*t*(3-2*t);
+const BASES='ATGC', COMP={A:'T',T:'A',G:'C',C:'G'};
+const BCOL={A:'#ff6b8b',T:'#ffd166',G:'#3ddc97',C:'#4cc9f0'};
+const store={get(k,d){try{const v=localStorage.getItem('dnarep_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+             set(k,v){try{localStorage.setItem('dnarep_'+k,JSON.stringify(v))}catch(e){}}};
+const fmt=n=>n.toLocaleString('en-US');
+function fmtTime(s){
+  if(s<60) return s.toFixed(1)+' seconds';
+  if(s<3600) return (s/60).toFixed(1)+' minutes';
+  if(s<86400*2) return (s/3600).toFixed(1)+' hours';
+  if(s<86400*365*2) return (s/86400).toFixed(0)+' days';
+  return (s/86400/365).toFixed(1)+' years';
+}
+function toast(msg){const t=$('#toast');t.innerHTML=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+
+/* ================= XP / progress ================= */
+let xp=store.get('xp',0), earned=new Set(store.get('earned',[]));
+const XPMAX=400;
+function renderXP(){$('#xpNum').textContent=xp;$('#xpFill').style.width=Math.min(100,xp/XPMAX*100)+'%'}
+function award(key,pts,msg){if(earned.has(key))return;earned.add(key);xp+=pts;store.set('xp',xp);store.set('earned',[...earned]);renderXP();toast(`<span style="color:var(--cyan)">+${pts} XP</span> ${msg}`);markTabs()}
+const tabKeys={phen:['calc','typing','initial'],concept:['crew','fork','build','acc'],example:['ladder','order'],apply:['ko','case','final']};
+function markTabs(){for(const[t,ks]of Object.entries(tabKeys)){const done=ks.every(k=>[...earned].some(e=>e.startsWith(k)));$(`.tab[data-tab=${t}]`).classList.toggle('done',done)}}
+renderXP();
+
+/* ================= Tabs ================= */
+const onShow={};
+function showTab(id){
+  $$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+  store.set('tab',id);
+  requestAnimationFrame(()=>{onShow[id]&&onShow[id]();window.dispatchEvent(new Event('resize'));revealCheck()});
+}
+$$('.tab').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go)));
+$$('.subnav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const el=$(a.getAttribute('href'));const y=el.getBoundingClientRect().top+scrollY-130;scrollTo({top:y,behavior:'smooth'})}));
+
+/* reveal on scroll */
+const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}}),{threshold:.08}):null;
+$$('.reveal').forEach(el=>io?io.observe(el):el.classList.add('vis'));
+function revealCheck(){$$('.panel.active .reveal').forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight)el.classList.add('vis')})}
+
+/* ================= Saved textareas ================= */
+$$('textarea[data-save]').forEach(ta=>{
+  ta.value=store.get('txt_'+ta.dataset.save,'');
+  ta.addEventListener('input',()=>{store.set('txt_'+ta.dataset.save,ta.value);
+    if(ta.dataset.save==='initial'&&ta.value.trim().split(/\s+/).length>=15)award('initial','25','Initial model recorded');
+    if(['notice','wonder'].includes(ta.dataset.save)&&ta.value.trim().length>20)award('nw_'+ta.dataset.save,5,'Great observation');
+    if(ta.dataset.save==='initial')$('#finalInitial').textContent=ta.value||'You haven\'t written one yet.';
+  });
+});
+if(store.get('txt_initial',''))$('#finalInitial').textContent=store.get('txt_initial','');
+
+/* ================= TAB 1: live counter ================= */
+const t0=performance.now();
+function tickCounter(){const s=(performance.now()-t0)/1000;$('#cellCounter').textContent=fmt(Math.floor(s*3.82e6));requestAnimationFrame(tickCounter)}
+tickCounter();
+
+/* ================= TAB 1: calculator ================= */
+const G=6.4e9, SPHASE=8*3600;
+function calcState(){const v=+$('#vIn').value, o=Math.round(Math.pow(10,+$('#oIn').value)), bi=$('#biIn').checked;return{v,o,bi,forks:o*(bi?2:1),t:G/(v*o*(bi?2:1))}}
+function setupCanvas(cv,h){const d=devicePixelRatio||1,w=cv.parentElement.clientWidth-(cv.closest('.card')?0:0);cv.width=cv.clientWidth*d;cv.height=h*d;cv.style.height=h+'px';const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return{c,w:cv.clientWidth,h}}
+function drawTimeBar(){
+  const s=calcState(), cv=$('#timeBar'); const{c,w,h}=setupCanvas(cv,70);
+  c.clearRect(0,0,w,h);
+  const lo=Math.log10(60), hi=Math.log10(3600*24*365*10);
+  const X=t=>clamp((Math.log10(t)-lo)/(hi-lo),0,1)*(w-4)+2;
+  c.fillStyle='rgba(255,255,255,.07)';c.beginPath();c.roundRect(2,22,w-4,16,8);c.fill();
+  const good=s.t<=SPHASE;
+  const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#34d399');g.addColorStop(.5,'#ffb547');g.addColorStop(1,'#ff5d6c');
+  c.fillStyle=g;c.beginPath();c.roundRect(2,22,Math.max(10,X(s.t)-2),16,8);c.fill();
+  const xs=X(SPHASE);c.strokeStyle='#fff';c.lineWidth=2;c.setLineDash([4,3]);c.beginPath();c.moveTo(xs,14);c.lineTo(xs,46);c.stroke();c.setLineDash([]);
+  c.fillStyle='#fff';c.font='600 11px Inter';c.textAlign='center';c.fillText('8-hour S phase',xs,10);
+  c.fillStyle='#97a3c6';c.font='11px Inter';
+  [['1 min',60],['1 hr',3600],['1 day',86400],['1 yr',31536000]].forEach(([l,t])=>{c.fillText(l,clamp(X(t),18,w-18),62)});
+}
+function updateCalc(){
+  const s=calcState();
+  $('#vOut').textContent=s.v;$('#oOut').textContent=fmt(s.o);
+  $('#tOut').textContent=fmtTime(s.t);
+  const vd=$('#verdict');
+  if(s.t<=SPHASE){vd.className='verdict good';
+    vd.innerHTML= s.v>60?`⚠️ Fast enough, but human polymerases can't really go ${s.v} nt/s. Can you solve it at <b>50 nt/s</b> by changing something else?`
+      :`✅ Solved! With <b>${fmt(s.o)} origins</b> ${s.bi?'copying in both directions':''}, the copy finishes in ${fmtTime(s.t)}. Real human cells use about <b>30,000–50,000 origins</b>, with two forks moving away from each one. <b>Speed comes from many machines working at the same time</b>, not one super-fast machine.`;
+    if(s.v<=60)award('calc',30,'You cracked the speed paradox!');
+  }else{vd.className='verdict bad';
+    const need=Math.ceil(G/(s.v*SPHASE*(s.bi?2:1)));
+    vd.innerHTML=`❌ Too slow. The cell would still be copying when S phase ended. At ${s.v} nt/s you would need at least <b>${fmt(need)}</b> origins${s.bi?'':' (or fewer if each origin copied in both directions…)'}.`;}
+  drawTimeBar();drawChromo(chromoT);
+}
+['vIn','oIn','biIn'].forEach(id=>$('#'+id).addEventListener('input',()=>{chromoT=0;updateCalc()}));
+
+/* chromosome time-lapse */
+let chromoT=0, chromoAnim=null, chromoOrigins=[];
+function makeOrigins(n){const vis=Math.min(n,90);const arr=[];for(let i=0;i<vis;i++){arr.push((i+0.5)/vis+(Math.sin(i*12.9898)*0.5)*(0.6/vis))}return arr}
+function drawChromoOne(cv,n,frac,pctEl){
+  if(!cv.clientWidth)return; const{c,w,h}=setupCanvas(cv,120);
+  const s=calcState(); const orig=makeOrigins(n);
+  // fraction of the chromosome copied by time frac*SPHASE
+  const copied=Math.min(1,n*(s.bi?2:1)*s.v*SPHASE*frac/G);
+  const perOrigin=copied/orig.length; // fraction of chromosome each origin covers
+  c.clearRect(0,0,w,h);
+  const y=h/2, x0=16, x1=w-16, L=x1-x0;
+  c.lineCap='round';c.lineWidth=14;c.strokeStyle='rgba(159,176,224,.25)';c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();
+  // copied DNA highlighted in blue
+  c.lineCap='butt';c.lineWidth=14;c.strokeStyle='#4f8cff';c.shadowColor='#4f8cff';c.shadowBlur=12;
+  orig.forEach(o=>{
+    let a,b; if(s.bi){a=o-perOrigin/2;b=o+perOrigin/2}else{a=o;b=o+perOrigin}
+    a=clamp(a,0,1);b=clamp(b,0,1); if(b-a<=0)return;
+    c.beginPath();c.moveTo(x0+a*L,y);c.lineTo(Math.max(x0+b*L,x0+a*L+1.5),y);c.stroke();
+  });
+  c.shadowBlur=0;c.lineCap='round';
+  const many=orig.length>24; // with many origins, bubble outlines would hide the blue
+  if(!many)orig.forEach(o=>{
+    let a,b; if(s.bi){a=o-perOrigin/2;b=o+perOrigin/2}else{a=o;b=o+perOrigin}
+    a=clamp(a,0,1);b=clamp(b,0,1); if(b-a<=0)return;
+    const xa=x0+a*L, xb=x0+b*L, bh=Math.min(16,4+(xb-xa)*.5);
+    c.lineWidth=3;c.strokeStyle='#3ee6ff';c.shadowColor='#3ee6ff';c.shadowBlur=10;
+    c.beginPath();c.moveTo(xa,y);c.bezierCurveTo(xa+(xb-xa)*.2,y-bh,xb-(xb-xa)*.2,y-bh,xb,y);c.stroke();
+    c.beginPath();c.moveTo(xa,y);c.bezierCurveTo(xa+(xb-xa)*.2,y+bh,xb-(xb-xa)*.2,y+bh,xb,y);c.stroke();
+    c.shadowBlur=0;
+  });
+  orig.forEach(o=>{c.fillStyle='#ff5fa2';c.shadowColor='#ff5fa2';c.shadowBlur=many?4:8;c.beginPath();c.arc(x0+o*L,y,many?1.8:3.2,0,7);c.fill();c.shadowBlur=0});
+  c.fillStyle='#66729a';c.font='11px Inter';c.textAlign='left';
+  c.fillText(n>90?`showing 90 of ${fmt(n)} origins`:`${n} origin${n>1?'s':''}`,x0,h-8);
+  pctEl.textContent=(copied*100).toFixed(copied<.01?3:1)+'% copied';
+  pctEl.style.color=copied>=1?'var(--green)':(frac>=1?'var(--red)':'var(--text)');
+}
+function drawChromo(frac){
+  const s=calcState(), half=Math.max(1,Math.round(s.o/2));
+  drawChromoOne($('#chromo'),s.o,frac,$('#chromoPct'));
+  drawChromoOne($('#chromo2'),half,frac,$('#chromoPct2'));
+  drawChromoOne($('#chromo3'),1,frac,$('#chromoPct3'));
+  $('#chromoLbl1').textContent=fmt(s.o)+(s.o===1?' origin':' origins');
+  $('#chromoLbl2').textContent=fmt(half)+(half===1?' origin':' origins');
+  const hrs=frac*8; $('#chromoClock').textContent=`${Math.floor(hrs)}:${String(Math.floor((hrs%1)*60)).padStart(2,'0')} h of 8:00 h`;
+}
+$('#chromoPlay').addEventListener('click',()=>{
+  cancelAnimationFrame(chromoAnim);const st=performance.now();
+  const run=now=>{chromoT=Math.min(1,(now-st)/4500);drawChromo(chromoT);
+    if(chromoT<1)chromoAnim=requestAnimationFrame(run);
+    else{const s=calcState();const cp=Math.min(1,s.forks*s.v*SPHASE/G);toast(cp>=1?'✅ Chromosome fully copied in time!':`⏰ S phase over: only ${(cp*100).toFixed(2)}% copied`)}};
+  chromoAnim=requestAnimationFrame(run);
+});
+
+/* ================= TAB 1: typing game ================= */
+const TG_N=24, TG_TIME=20;
+let tg={};
+function tgInit(){
+  tg={tmpl:Array.from({length:TG_N},()=>BASES[Math.random()*4|0]),typed:[],start:null,done:false,timer:null};
+  $('#tgTemplate').innerHTML=tg.tmpl.map(b=>`<div class="nt ${b}">${b}</div>`).join('');
+  $('#tgResult').innerHTML='';$('#tgTimer').textContent=TG_TIME.toFixed(1)+' s';
+  tgRender();
+}
+function tgRender(){
+  $('#tgNew').innerHTML=tg.tmpl.map((b,i)=>{const t=tg.typed[i];if(t==null)return`<div class="nt ${i===tg.typed.length&&!tg.done?'cur':''}"></div>`;const ok=t===COMP[b];return`<div class="nt ${t} ${ok?'ok':'bad'}">${t}</div>`}).join('');
+}
+function tgKey(b){
+  if(tg.done)return;
+  if(!tg.start){tg.start=performance.now();tg.timer=setInterval(()=>{const el=(performance.now()-tg.start)/1000;$('#tgTimer').textContent=Math.max(0,TG_TIME-el).toFixed(1)+' s';if(el>=TG_TIME)tgFinish()},100)}
+  tg.typed.push(b);tgRender();if(tg.typed.length>=TG_N)tgFinish();
+}
+function tgFinish(){
+  if(tg.done)return;tg.done=true;clearInterval(tg.timer);tgRender();
+  const el=Math.min(TG_TIME,(performance.now()-tg.start)/1000), n=tg.typed.length;
+  const errs=tg.typed.filter((t,i)=>t!==COMP[tg.tmpl[i]]).length;
+  const rate=n/el, er=n?Math.max(errs,0)/n:1;
+  const tGen=G/rate, eGen=errs?G*er:G/(n*2);
+  $('#tgResult').innerHTML=`<div class="grid g2">
+    <div class="card" style="background:rgba(255,93,108,.06)"><div class="pill">🧑 You</div>
+      <p class="mt8"><b class="mono">${rate.toFixed(1)} nt/s</b> · <b class="mono">${errs} error${errs===1?'':'s'}</b> in ${n} bases</p>
+      <p class="mt8">At this rate, copying one cell's DNA would take <b style="color:var(--amber)">${fmtTime(tGen)}</b> and leave about <b style="color:var(--red)">${errs?fmt(Math.round(eGen)):'< '+fmt(Math.round(eGen))}</b> mistakes.</p></div>
+    <div class="card" style="background:rgba(52,211,153,.06)"><div class="pill">🧬 Your cells</div>
+      <p class="mt8"><b class="mono">~50 nt/s per polymerase</b> · thousands of polymerases at once</p>
+      <p class="mt8">Copying takes about <b style="color:var(--green)">8 hours</b> and leaves only about <b style="color:var(--green)">6</b> mistakes. That's <b>${errs?fmt(Math.round(eGen/6)):'many'}×</b> more accurate than you.</p></div></div>
+    <p class="mt16 muted">🤔 So what <i>mechanism</i> makes cells so accurate? You'll find out in the Concept tab (§2.5).</p>`;
+  award('typing',20,'Polymerase challenge complete');
+}
+$('#tgKeys').innerHTML=BASES.split('').map(b=>`<button class="key ${b}" data-b="${b}">${b}</button>`).join('');
+$$('#tgKeys .key').forEach(k=>k.addEventListener('click',()=>tgKey(k.dataset.b)));
+$('#tgReset').addEventListener('click',()=>{clearInterval(tg.timer);tgInit()});
+document.addEventListener('keydown',e=>{
+  if(!$('#phen').classList.contains('active'))return;
+  if(/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName))return;
+  const k=e.key.toUpperCase(); if(BASES.includes(k)&&k.length===1){tgKey(k);e.preventDefault()}
+});
+tgInit();
+
+/* ================= TAB 2: 3D viewer ================= */
+let viewer=null, curStyle='cartoon', spinning=true, curPdb='1BNA', molTried=false;
+const molNames={'1BNA':'B-DNA double helix','1E0J':'T7 helicase (hexamer ring)','3KTQ':'DNA polymerase (Taq) bound to DNA','1X9N':'Human DNA ligase on nicked DNA','1DDE':'DnaG primase core'};
+function applyStyle(){
+  if(!viewer)return;
+  viewer.setStyle({},{});
+  const dna={resn:['DA','DT','DG','DC']};
+  const colorBase=a=>({DA:0xff6b8b,DT:0xffd166,DG:0x3ddc97,DC:0x4cc9f0})[a.resn]||0xc9d3f5;
+  if(curStyle==='cartoon'){
+    viewer.setStyle({},{cartoon:{color:'spectrum',opacity:.95}});
+    viewer.setStyle(dna,{cartoon:{colorfunc:colorBase,ribbon:false},stick:{colorfunc:colorBase,radius:.22}});
+  }else if(curStyle==='stick'){
+    viewer.setStyle({},{stick:{radius:.18,colorscheme:'Jmol'}});
+    viewer.setStyle(dna,{stick:{colorfunc:colorBase,radius:.22}});
+  }else{
+    viewer.setStyle({},{sphere:{colorscheme:'Jmol',scale:.95}});
+    viewer.setStyle(dna,{sphere:{colorfunc:colorBase}});
+  }
+  viewer.setStyle({resn:'HOH'},{});
+  viewer.render();
+}
+function loadMol(id){
+  curPdb=id;$('#pdbTag').textContent='PDB '+id;$('#vLabel').textContent=molNames[id]||id;
+  if(!window.$3Dmol){$('#vFallback').style.display='grid';$('#vFallback img').src=`https://cdn.rcsb.org/images/structures/${id.toLowerCase()}_assembly-1.jpeg`;return}
+  $('#vFallback').style.display='none';
+  if(!viewer){viewer=$3Dmol.createViewer($('#viewer3d'),{backgroundColor:'#08101f',antialias:true});viewer.getCanvas&&(viewer.getCanvas().style.borderRadius='16px')}
+  viewer.clear();
+  $3Dmol.download('pdb:'+id,viewer,{},()=>{applyStyle();viewer.zoomTo();if(id==='1BNA')viewer.rotate(90,'x');viewer.zoom(1.1);viewer.spin(spinning?'y':false);viewer.render()});
+}
+function initViewer(){
+  if(molTried)return;molTried=true;
+  const go=()=>{try{loadMol(curPdb)}catch(e){$('#vFallback').style.display='grid'}};
+  if(window.$3Dmol)go();else{const s=$('#mol3d');s.addEventListener('load',go);s.addEventListener('error',()=>{$('#vFallback').style.display='grid'});setTimeout(()=>{if(!window.$3Dmol)$('#vFallback').style.display='grid'},8000)}
+}
+$('#molSel').addEventListener('change',e=>loadMol(e.target.value));
+$$('[data-style]').forEach(b=>b.addEventListener('click',()=>{curStyle=b.dataset.style;$$('[data-style]').forEach(x=>x.classList.toggle('on',x===b));applyStyle()}));
+$('#spinBtn').addEventListener('click',e=>{spinning=!spinning;e.currentTarget.classList.toggle('on',spinning);viewer&&viewer.spin(spinning?'y':false)});
+
+/* ================= TAB 2: base pairing ================= */
+const PUR={A:1,G:1};
+const bpInfo={A:'Adenine is a <b>purine</b> (two rings). It pairs with thymine through <b>2 hydrogen bonds</b>.',T:'Thymine is a <b>pyrimidine</b> (one ring). It pairs with adenine through <b>2 hydrogen bonds</b>.',G:'Guanine is a <b>purine</b> (two rings). It pairs with cytosine through <b>3 hydrogen bonds</b>, so G–C pairs are a bit stronger.',C:'Cytosine is a <b>pyrimidine</b> (one ring). It pairs with guanine through <b>3 hydrogen bonds</b>.'};
+function ring(cx,cy,r,n,rot){return Array.from({length:n},(_,i)=>{const a=rot+i*2*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]})}
+function baseShape(b,x,y,dir){ // dir 1 = rings extend right
+  const col=BCOL[b];let s='';
+  const hex=ring(x+dir*22,y,20,6,Math.PI/6);
+  s+=`<polygon points="${hex.map(p=>p.join(',')).join(' ')}" fill="${col}33" stroke="${col}" stroke-width="2.5"/>`;
+  if(PUR[b]){const pen=ring(x-dir*12,y,16,5,dir>0?Math.PI:0);s+=`<polygon points="${pen.map(p=>p.join(',')).join(' ')}" fill="${col}33" stroke="${col}" stroke-width="2.5"/>`}
+  s+=`<text x="${x+dir*22}" y="${y+6}" text-anchor="middle" fill="${col}" font-family="JetBrains Mono" font-weight="700" font-size="17">${b}</text>`;
+  return s;
+}
+function drawBP(b){
+  const p=COMP[b], n=(b==='G'||b==='C')?3:2;
+  // left base anchored at left backbone, right base anchored at right backbone
+  const L=PUR[b]?{x:58,w:2}:{x:58,w:1}, R=PUR[p]?{x:242}:{x:242};
+  let s=`<rect x="10" y="20" width="16" height="160" rx="8" fill="#9fb0e033"/><rect x="274" y="20" width="16" height="160" rx="8" fill="#9fb0e033"/>
+  <text x="18" y="196" text-anchor="middle" fill="#97a3c6" font-size="10">backbone</text><text x="282" y="196" text-anchor="middle" fill="#97a3c6" font-size="10">backbone</text>
+  <line x1="26" y1="100" x2="${PUR[b]?46:62}" y2="100" stroke="#9fb0e0" stroke-width="3"/><line x1="274" y1="100" x2="${PUR[p]?254:238}" y2="100" stroke="#9fb0e0" stroke-width="3"/>`;
+  s+=baseShape(b,PUR[b]?62:62,100,1).replace(/(\d+\.?\d*),(\d+\.?\d*)/g,(m,x,y)=>`${+x+(PUR[b]?10:0)},${y}`).replace(/x="(\d+\.?\d*)"/,(m,x)=>`x="${+x+(PUR[b]?10:0)}"`);
+  s+=baseShape(p,238,100,-1).replace(/(\d+\.?\d*),(\d+\.?\d*)/g,(m,x,y)=>`${+x-(PUR[p]?10:0)},${y}`).replace(/x="(\d+\.?\d*)"/,(m,x)=>`x="${+x-(PUR[p]?10:0)}"`);
+  const lx=PUR[b]?114:104, rx=PUR[p]?186:196;
+  const ys=n===3?[82,100,118]:[88,112];
+  ys.forEach((yy,i)=>{s+=`<line x1="${lx}" y1="${yy}" x2="${rx}" y2="${yy}" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".85"><animate attributeName="stroke-dashoffset" from="16" to="0" dur="${1+i*.2}s" repeatCount="indefinite"/></line>`});
+  s+=`<text x="150" y="${n===3?66:72}" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">${n} hydrogen bonds</text>`;
+  s+=`<text x="150" y="160" text-anchor="middle" fill="#97a3c6" font-size="11">purine + pyrimidine = same width every time</text>`;
+  $('#bpSvg').innerHTML=s;
+  $('#bpTxt').innerHTML=bpInfo[b]+` A purine always pairs with a pyrimidine, so every rung is the same width. That's the constant 20 Å diameter seen in Photo 51. <b>Because each base has only one possible partner, each strand works as a template for building the other.</b>`;
+  $$('.basebtn').forEach(x=>x.classList.toggle('on',x.dataset.b===b));
+}
+$('#bpBtns').innerHTML=BASES.split('').map(b=>`<button class="basebtn" data-b="${b}" style="color:${BCOL[b]}">${b}</button>`).join('');
+$$('.basebtn').forEach(x=>x.addEventListener('click',()=>drawBP(x.dataset.b)));
+drawBP('G');
+
+/* antiparallel svg */
+(function(){
+  let s='<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#3ee6ff"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#a78bfa"/></marker></defs>';
+  const seq='ATGCGTAC';
+  seq.split('').forEach((b,i)=>{const x=50+i*28;s+=`<line x1="${x}" y1="62" x2="${x}" y2="100" stroke="${BCOL[b]}" stroke-width="5" stroke-linecap="round"/><line x1="${x}" y1="110" x2="${x}" y2="148" stroke="${BCOL[COMP[b]]}" stroke-width="5" stroke-linecap="round"/>
+  <text x="${x}" y="54" text-anchor="middle" fill="${BCOL[b]}" font-size="11" font-family="JetBrains Mono" font-weight="700">${b}</text><text x="${x}" y="166" text-anchor="middle" fill="${BCOL[COMP[b]]}" font-size="11" font-family="JetBrains Mono" font-weight="700">${COMP[b]}</text>`});
+  s+=`<rect x="36" y="56" width="226" height="6" rx="3" fill="#3ee6ff"/><rect x="36" y="148" width="226" height="6" rx="3" fill="#a78bfa"/>`;
+  s+=`<text x="22" y="64" fill="#fff" font-family="JetBrains Mono" font-weight="700" font-size="13">5′</text><text x="268" y="64" fill="#fff" font-family="JetBrains Mono" font-weight="700" font-size="13">3′</text>`;
+  s+=`<text x="22" y="156" fill="#fff" font-family="JetBrains Mono" font-weight="700" font-size="13">3′</text><text x="268" y="156" fill="#fff" font-family="JetBrains Mono" font-weight="700" font-size="13">5′</text>`;
+  s+=`<line x1="80" y1="24" x2="220" y2="24" stroke="#3ee6ff" stroke-width="2.5" marker-end="url(#ah)"/><text x="150" y="16" text-anchor="middle" fill="#3ee6ff" font-size="11">5′ → 3′</text>`;
+  s+=`<line x1="220" y1="186" x2="80" y2="186" stroke="#a78bfa" stroke-width="2.5" marker-end="url(#ah2)"/><text x="150" y="204" text-anchor="middle" fill="#a78bfa" font-size="11">5′ → 3′ (opposite way)</text>`;
+  $('#antiSvg').innerHTML=s;
+})();
+
+/* nucleotide anatomy svg */
+(function(){
+  const parts={
+    P:{t:'<b>Phosphate group</b> (5′ end). When a new nucleotide is added, its phosphate bonds to the 3′–OH of the growing strand. Each incoming nucleotide brings <b>three</b> phosphates. Breaking two of them off releases the energy that powers the bond.'},
+    S:{t:'<b>Deoxyribose sugar</b>. Its carbons are numbered 1′ to 5′. The phosphate is attached at 5′ and the –OH at 3′. Those numbers are where the names "5′ end" and "3′ end" come from.'},
+    B:{t:'<b>Nitrogenous base</b> (A, T, G, or C). It is attached at the 1′ carbon. This is the "letter" that pairs with the template.'},
+    O:{t:'<b>3′–OH (hydroxyl)</b>. This is the <b>only</b> place DNA polymerase can attach the next nucleotide. No 3′–OH means no new nucleotides can be added. Remember this for Case 2!'}
+  };
+  const s=`
+   <g data-p="P" style="cursor:pointer"><circle cx="50" cy="60" r="26" fill="#ffb54722" stroke="#ffb547" stroke-width="2.5"/><text x="50" y="66" text-anchor="middle" fill="#ffb547" font-weight="700" font-size="18" font-family="Space Grotesk">P</text></g>
+   <line x1="74" y1="70" x2="106" y2="88" stroke="#9fb0e0" stroke-width="3"/>
+   <g data-p="S" style="cursor:pointer"><polygon points="140,72 175,96 162,138 118,138 105,96" fill="#a78bfa22" stroke="#a78bfa" stroke-width="2.5"/>
+   <text x="140" y="116" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="600">sugar</text>
+   <text x="100" y="86" fill="#c9d3f5" font-size="10">5′</text><text x="178" y="92" fill="#c9d3f5" font-size="10">1′</text><text x="108" y="154" fill="#c9d3f5" font-size="10">3′</text><text x="165" y="154" fill="#c9d3f5" font-size="10">2′</text><text x="136" y="66" fill="#c9d3f5" font-size="10">O</text></g>
+   <line x1="175" y1="96" x2="206" y2="84" stroke="#9fb0e0" stroke-width="3"/>
+   <g data-p="B" style="cursor:pointer"><rect x="206" y="58" width="76" height="52" rx="12" fill="#3ddc9722" stroke="#3ddc97" stroke-width="2.5"/><text x="244" y="90" text-anchor="middle" fill="#3ddc97" font-weight="700" font-size="14">Base</text></g>
+   <line x1="118" y1="138" x2="104" y2="168" stroke="#9fb0e0" stroke-width="3"/>
+   <g data-p="O" style="cursor:pointer"><rect x="62" y="166" width="72" height="32" rx="10" fill="#3ee6ff22" stroke="#3ee6ff" stroke-width="2.5"><animate attributeName="stroke-opacity" values="1;.3;1" dur="1.6s" repeatCount="indefinite"/></rect><text x="98" y="187" text-anchor="middle" fill="#3ee6ff" font-weight="700" font-size="13" font-family="JetBrains Mono">3′–OH</text></g>
+   <text x="200" y="185" fill="#97a3c6" font-size="11">← next nucleotide</text><text x="200" y="199" fill="#97a3c6" font-size="11">   attaches here only</text>`;
+  $('#ntSvg').innerHTML=s;
+  $$('#ntSvg [data-p]').forEach(g=>{const f=()=>{$('#ntTxt').innerHTML=parts[g.dataset.p].t;$('#ntTxt').classList.remove('muted')};g.addEventListener('mouseenter',f);g.addEventListener('click',f)});
+})();
+
+/* ================= TAB 2: crew ================= */
+const CREW=[
+ {k:'helicase',name:'Helicase',col:'#a78bfa',pdb:'1E0J',cap:'T7 phage helicase: 6 subunits form a ring',job:'Unzips the double helix',
+  how:'A ring of six proteins slides along one strand. It uses energy from <b>ATP</b> to break the <b>hydrogen bonds</b> between base pairs, which separates the strands at the replication fork.',an:'A zipper pull opening a jacket.',ko:'The strands never separate, so the bases inside stay hidden. Polymerase has nothing to read, and copying never starts.'},
+ {k:'primase',name:'Primase',col:'#ff5fa2',pdb:'1DDE',cap:'E. coli DnaG primase catalytic core',job:'Builds RNA primers',
+  how:'DNA polymerase cannot start a new strand. It can only <b>extend</b> one. Primase builds a short <b>RNA primer</b> (about 10 nucleotides) that pairs with the template and supplies a free <b>3′–OH</b>.',an:'The first domino someone has to place before the chain can start.',ko:'No primers means no 3′–OH. The strands open, but no new DNA is ever made.'},
+ {k:'pol',name:'DNA Polymerase',col:'#4f8cff',pdb:'3KTQ',cap:'DNA polymerase gripping DNA (from the hot-spring bacterium Thermus aquaticus)',job:'Builds the new strand',
+  how:'Reads the template <b>3′→5′</b> and adds complementary nucleotides to the 3′ end, so the new strand grows <b>5′→3′</b>. It <b>proofreads</b>, removing wrong bases right after they are added. It also <b>replaces the RNA primers</b> with DNA, which leaves one small break (a <b>nick</b>) for ligase to seal.',an:'A copy machine that also checks every page.',ko:'No new DNA is made at all. If only its proofreading is broken, it still copies, but with roughly 100× more errors (mutations).'},
+ {k:'ligase',name:'DNA Ligase',col:'#facc15',pdb:'1X9N',cap:'Human DNA ligase wrapped around nicked DNA',job:'Seals the gaps',
+  how:'Forms the final <b>covalent (phosphodiester) bond</b> in the sugar-phosphate backbone between neighboring fragments. Okazaki fragments become one continuous strand.',an:'Glue that joins two pieces of track.',ko:'Okazaki fragments are made but never joined. The lagging strand stays in pieces, and chromosomes break.'}
+];
+$('#crewGrid').innerHTML=CREW.map(c=>`<div class="crew" data-k="${c.k}"><div class="in">
+  <div class="face"><div class="specimen"><img loading="lazy" src="https://cdn.rcsb.org/images/structures/${c.pdb.toLowerCase()}_assembly-1.jpeg" alt="Real 3D molecular structure of ${c.name}, PDB ${c.pdb}"></div>
+    <h4><span class="dot" style="background:${c.col};color:${c.col}"></span>${c.name}</h4><div class="job">${c.job}</div>
+    <div class="meta"><span>PDB ${c.pdb}</span><span>tap to flip ↻</span></div></div>
+  <div class="face back"><h4 style="margin-top:0"><span class="dot" style="background:${c.col};color:${c.col}"></span>${c.name}</h4>
+    <p class="mt8"><b>Mechanism:</b> ${c.how}</p><p><b>Analogy:</b> ${c.an}</p><p class="miss"><b>If it's missing:</b> ${c.ko}</p>
+    <p style="font-size:.74rem;color:var(--dim)">Image: ${c.cap} (RCSB PDB ${c.pdb})</p>
+    <button class="btn small" data-view="${c.pdb}">🧊 View in 3D</button></div></div></div>`).join('');
+const flipped=new Set();
+$$('.crew').forEach(el=>el.addEventListener('click',e=>{
+  if(e.target.closest('[data-view]')){e.stopPropagation();const id=e.target.closest('[data-view]').dataset.view;
+    const sel=$('#molSel');if(![...sel.options].some(o=>o.value===id)){const o=document.createElement('option');o.value=id;o.textContent=molNames[id]+` (${id})`;sel.appendChild(o)}
+    sel.value=id;loadMol(id);const y=$('#c-molecule').getBoundingClientRect().top+scrollY-120;scrollTo({top:y,behavior:'smooth'});return}
+  el.classList.toggle('flip');flipped.add(el.dataset.k);if(flipped.size>=CREW.length)award('crew',25,'You met the whole crew')}));
+
+/* ================= Fork simulation engine ================= */
+const ENZ={
+  helicase:{n:'Helicase',c:'#a78bfa',d:'Breaks the hydrogen bonds between bases to unzip the helix'},
+  primase:{n:'Primase',c:'#ff5fa2',d:'Builds a short RNA primer that provides a 3′–OH'},
+  pol3:{n:'DNA polymerase',c:'#4f8cff',d:'Adds nucleotides to the 3′ end and proofreads'},
+  pol1:{n:'DNA polymerase',c:'#4f8cff',d:'Replaces RNA primer nucleotides with DNA'},
+  ligase:{n:'DNA Ligase',c:'#facc15',d:'Seals the nick in the sugar-phosphate backbone'}
+};
+const NARR={
+  helicase:['Helicase unzips the helix','Helicase uses energy from ATP to <b>break the hydrogen bonds</b> between base pairs. <b>Because</b> those bonds break, the two parent strands separate into a Y-shaped <b>replication fork</b>, and the bases are exposed so they can be read.'],
+  primer:['Primase lays down a starter','DNA polymerase <b>can\'t start a strand from nothing</b>. It can only add to an existing <b>3′–OH</b>. <b>So</b> primase builds a short <span style="color:var(--orange)">RNA primer</span> that gives polymerase a place to begin.'],
+  leading:['Leading strand: continuous','The top template runs 3′→5′ toward the fork. <b>Because</b> polymerase builds 5′→3′, it can move in the <b>same direction as the fork</b> and copy <b>continuously</b> right behind helicase.'],
+  okazaki:['Lagging strand: start, stop, restart','The bottom template is <b>antiparallel</b>. Building 5′→3′ here means moving <b>away</b> from the fork. <b>So</b> each time the fork opens more template, primase lays a <b>new primer near the fork</b> and polymerase builds backward.'],
+  fragdone:['An Okazaki fragment is finished','Polymerase extends the fragment until it runs into the previous fragment\'s primer. <b>Then</b> it releases and jumps back toward the fork to start the next fragment. The lagging strand is built in pieces <b>because</b> of the 5′→3′ rule.'],
+  pol1:['DNA polymerase swaps RNA for DNA','RNA doesn\'t belong in a chromosome. DNA polymerase <b>removes</b> the primer\'s RNA nucleotides and <b>replaces</b> them with DNA, which leaves one break (a <b>nick</b>) in the backbone.'],
+  ligase:['Ligase seals the nick','DNA ligase forms the final <b>covalent bond</b> in the sugar-phosphate backbone. <b>As a result</b>, separate Okazaki fragments become <b>one continuous strand</b>.'],
+  mismatch:['Oops: a mismatch!','A wrong nucleotide was added <span style="color:var(--red)">(red)</span>. <b>Because</b> it doesn\'t fit the template\'s hydrogen-bonding pattern, the helix bulges. Polymerase <b>senses</b> the distortion and <b>backs up</b>…'],
+  proof:['Proofreading fixed it','…and its <b>3′→5′ exonuclease</b> clips out the wrong nucleotide, then inserts the correct one. This one step makes copying about <b>100× more accurate</b>.'],
+  done:['Replication complete','Result: <b>two DNA molecules</b>, each with <b>one parent strand</b> (silver) and <b>one new strand</b> (cyan). This is <b>semiconservative</b> replication. Because of complementary base pairing, the two molecules are identical.'],
+  // knockouts
+  k_helicase:['No helicase: the fork can\'t open','The hydrogen bonds between bases stay intact, <b>so</b> the strands never separate. Polymerase can\'t reach bases that are locked inside the helix. <b>Nothing is copied.</b>'],
+  k_primase:['No primase: polymerase can\'t start','Helicase opens the strands, <b>but</b> with no primer there is no <b>3′–OH</b>. DNA polymerase can only <i>extend</i> a strand, never <i>start</i> one, <b>so no new DNA forms</b> on either template.'],
+  k_ligase:['Nicks never sealed','Fragments are made and primers are replaced, <b>but</b> without ligase the last backbone bond is never formed. The lagging strand stays in <b>pieces</b> <span style="color:var(--red)">(red gaps)</span>, so the chromosome would break apart.'],
+  k_proof:['Mutation locked in!','Without proofreading, the mismatch <b>stays</b> in the new strand. <b>When this DNA is copied again</b>, the wrong base will be used as a template, which makes the change a <b>permanent mutation</b>.']
+};
+class ForkSim{
+  constructor(root,opts={}){
+    this.root=root;this.cv=$('canvas',root);this.ctx=this.cv.getContext('2d');this.opts=opts;
+    this.ko=null;this.N=92;this.speed=+($('[data-act=speed]',root)||{value:1}).value;this.labels=true;this.playing=false;this.stepMode=false;
+    this.mx=null;
+    this.cv.addEventListener('mousemove',e=>{const r=this.cv.getBoundingClientRect();this.mx=e.clientX-r.left;this.my=e.clientY-r.top});
+    this.cv.addEventListener('mouseleave',()=>this.mx=null);
+    this.cv.addEventListener('touchstart',e=>{const r=this.cv.getBoundingClientRect(),t=e.touches[0];this.mx=t.clientX-r.left;this.my=t.clientY-r.top},{passive:true});
+    $$('[data-act]',root).forEach(el=>{const a=el.dataset.act;
+      if(a==='play')el.addEventListener('click',()=>{if(this.done)this.reset();this.stepMode=false;this.playing=!this.playing;this.syncBtns();opts.onPlay&&opts.onPlay()});
+      if(a==='step')el.addEventListener('click',()=>{if(this.done)this.reset();this.stepMode=true;this.playing=true;this.syncBtns()});
+      if(a==='reset')el.addEventListener('click',()=>{this.reset();opts.onReset&&opts.onReset()});
+      if(a==='speed')el.addEventListener('input',()=>this.speed=+el.value);
+      if(a==='labels')el.addEventListener('change',()=>this.labels=el.checked);
+    });
+    this.resize();new ResizeObserver(()=>this.resize()).observe(root);
+    this.reset();
+  }
+  syncBtns(){const b=$('[data-act=play]',this.root);if(b&&!b.disabled)b.innerHTML=this.playing&&!this.stepMode?'⏸ Pause':(this.opts.playLabel||'▶ Play')}
+  resize(){const w=this.root.clientWidth;if(!w)return;const h=w<640?340:430,d=devicePixelRatio||1;this.cv.width=w*d;this.cv.height=h*d;this.cv.style.height=h+'px';this.W=w;this.H=h;this.d=d}
+  reset(){
+    this.N=(this.W&&this.W<640)?60:92;const N=this.N;
+    this.seq=Array.from({length:N},()=>BASES[Math.random()*4|0]);
+    Object.assign(this,{f:4,t:0,lead:new Uint8Array(N),lag:new Uint8Array(N),leadPos:-1,leadPrimed:false,leadPT:0,leadAcc:0,
+      frags:[],tasks:[],nicks:[],tension:0,phase:0,fired:{},done:false,doneT:0,sparks:[],pause:{lead:0,lag:0},pend:{lead:null,lag:null},
+      stats:{frags:0,fixed:0,mut:0},stallT:0,playing:false,stepMode:false,logN:0,cutFlash:0});
+    $('[data-role=log]',this.root).innerHTML='';
+    this.syncBtns();this.updateStats();
+  }
+  ev(key,force){
+    if(this.fired[key]&&!force)return false;const first=!this.fired[key];this.fired[key]=(this.fired[key]||0)+1;
+    const n=NARR[key];if(!n)return;
+    if(first){$('[data-role=nowTitle]',this.root).innerHTML=n[0];$('[data-role=nowText]',this.root).innerHTML=n[1];
+      const li=document.createElement('li');const plain=n[1].replace(/<[^>]+>/g,'');li.innerHTML=`<b>${n[0]}</b> <span class="arrow">→</span> ${plain.split(/(?<=\.)\s/)[0]}`;
+      const ol=$('[data-role=log]',this.root);ol.appendChild(li);ol.parentElement.scrollTop=1e6;
+      if(this.stepMode){this.playing=false;this.syncBtns()}
+      this.opts.onEvent&&this.opts.onEvent(key);}
+    return first;
+  }
+  addNt(s,i){
+    const arr=this[s];arr[i]=2;
+    const pErr=this.ko==='proof'?0.09:0.03;
+    if(i>5&&Math.random()<pErr){arr[i]=3;
+      if(this.ko==='proof'){this.stats.mut++;this.ev('mismatch');this.ev('k_proof')}
+      else{this.pause[s]=0.9;this.pend[s]=i;this.ev('mismatch')}
+      return true}
+    return false;
+  }
+  spark(i,y,col){for(let k=0;k<14;k++)this.sparks.push({i,y,a:Math.random()*6.28,v:20+Math.random()*50,life:1,col})}
+  step(dt){
+    if(this.done)return;this.t+=dt;const N=this.N,ko=this.ko,P=4,FR=13;
+    // fork
+    let v=3.0;
+    if(ko==='helicase'){v=0;if(this.t>0.6)this.ev('k_helicase');if(this.t>3.5)this.finish()}
+    if(this.f<N-1&&v>0){this.f=Math.min(N-1,this.f+v*dt);this.phase+=v*dt*.55;
+      if(this.f>5)this.ev('helicase');}
+    // proofreading pauses
+    for(const s of['lead','lag']){if(this.pause[s]>0){this.pause[s]-=dt;if(this.pause[s]<=0&&this.pend[s]!=null){this[s][this.pend[s]]=2;this.stats.fixed++;this.spark(this.pend[s],s,'#34d399');this.pend[s]=null;this.ev('proof')}}}
+    // leading strand
+    if(!this.leadPrimed){
+      if(ko==='primase'){if(this.f>8)this.ev('k_primase')}
+      else if(this.f>6){this.leadPT+=dt;const k=Math.min(P,Math.floor(this.leadPT/.22)+1);for(let j=0;j<k;j++)this.lead[j]=1;this.priming='lead';if(k>=P&&this.leadPT>P*.22){this.leadPrimed=true;this.leadPos=P-1;this.priming=null;this.ev('primer')}}
+    }else if(this.pause.lead<=0){
+      const target=this.f>=N-1?N-1:Math.floor(this.f)-6;this.leadAcc+=dt*6;
+      while(this.leadAcc>=1&&this.leadPos<target){this.leadAcc--;this.leadPos++;if(this.addNt('lead',this.leadPos))break}
+      if(this.leadPos>=target)this.leadAcc=Math.min(this.leadAcc,1);
+      if(this.leadPos>9)this.ev('leading');
+      if(this.leadPos>26&&!this.leadPrimerDone&&!this.leadPolI){if(ko==='pol1'){}else this.tasks.push(this.leadPolI={type:'pol1',strand:'lead',idx:P-1,end:0,acc:0})}
+    }
+    // lagging strand
+    if(ko!=='primase'){
+      let cur=this.frags[this.frags.length-1];const lastR=cur?cur.R:1;
+      const atEnd=this.f>=N-1&&Math.floor(this.f)-2-lastR>=P+2;
+      if((!cur||cur.state==='done')&&(Math.floor(this.f)-2-lastR>=FR||atEnd)){
+        const R=Math.floor(this.f)-2;this.frags.push(cur={R,L:cur?cur.R+1:0,pos:R-P+1,state:'priming',pt:0,acc:0,id:this.frags.length});
+      }
+      if(cur&&cur.state==='priming'){cur.pt+=dt;const k=Math.min(P,Math.floor(cur.pt/.22)+1);for(let j=0;j<k;j++)this.lag[cur.R-j]=1;
+        if(cur.pt>P*.22){cur.state='ext';cur.pos=cur.R-P+1;this.ev('okazaki')}}
+      else if(cur&&cur.state==='ext'&&this.pause.lag<=0){
+        let rate=7.5;cur.acc+=dt*rate;
+        while(cur.acc>=1&&cur.pos>cur.L){cur.acc--;cur.pos--;if(this.addNt('lag',cur.pos))break}
+        if(cur.pos<=cur.L){cur.state='done';this.stats.frags++;if(cur.id>0)this.ev('fragdone');
+          if(cur.id>0){const prev=this.frags[cur.id-1];const nick={b:prev.R+1,sealed:false,t:0};this.nicks.push(nick);
+            this.tasks.push({type:'pol1',strand:'lag',idx:prev.R,end:prev.R-P+1,acc:0,nick})}
+          if(this.f>=N-1&&ko!=='pol1')this.tasks.push({type:'pol1',strand:'lag',idx:cur.R,end:cur.R-P+1,acc:0})}
+      }
+    }
+    // tasks (primer replacement and ligase)
+    for(const tk of this.tasks){if(tk.fin)continue;
+      if(tk.type==='pol1'){tk.acc+=dt*3.2;while(tk.acc>=1&&!tk.fin){tk.acc--;this[tk.strand][tk.idx]=2;if(tk.nick)tk.nick.b=tk.idx;
+          if(tk.idx<=tk.end){tk.fin=true;if(tk.strand==='lag'&&tk.nick){this.ev('pol1');if(ko==='ligase'){tk.nick.dead=true;this.ev('k_ligase')}else this.tasks.push({type:'lig',nick:tk.nick,t:0})}else this.leadPrimerDone=true}else tk.idx--}}
+      else if(tk.type==='lig'){tk.t+=dt;if(tk.t>.9){tk.fin=true;tk.nick.sealed=true;this.spark(tk.nick.b,'lag','#facc15');this.ev('ligase')}}
+    }
+    this.tasks=this.tasks.filter(t=>!t.fin);
+    // sparks
+    this.sparks.forEach(s=>s.life-=dt*1.5);this.sparks=this.sparks.filter(s=>s.life>0);
+    // completion
+    const lastF=this.frags[this.frags.length-1];
+    const fin=this.f>=N-1&&(ko==="primase"||this.leadPos>=N-1)&&!this.tasks.length&&(!lastF||lastF.state==='done');
+    if(fin){this.doneT+=dt;if(this.doneT>1)this.finish()}
+    this.updateStats();
+  }
+  finish(){if(this.done)return;this.done=true;this.playing=false;this.syncBtns();if(!this.ko)this.ev('done');this.opts.onDone&&this.opts.onDone(this)}
+  updateStats(){
+    const el=$('.sim-stats',this.root);if(!el)return;
+    const copied=Math.max(0,this.leadPos+1)+[...this.lag].filter(x=>x>0).length;
+    el.innerHTML=`<span class="pill">Fork position <b>${Math.floor(this.f)}/${this.N-1} bp</b></span><span class="pill">Nucleotides added <b>${copied}</b></span><span class="pill">Okazaki fragments <b>${this.stats.frags}</b></span><span class="pill" style="color:var(--green)">Errors caught by proofreading <b>${this.stats.fixed}</b></span>${this.stats.mut?`<span class="pill" style="color:var(--red)">Mutations <b>${this.stats.mut}</b></span>`:''}`;
+  }
+  draw(){
+    if(!this.W)this.resize();if(!this.W)return;
+    const c=this.ctx,W=this.W,H=this.H,N=this.N,ko=this.ko;c.setTransform(this.d,0,0,this.d,0,0);c.clearRect(0,0,W,H);
+    const m=W<640?26:40,dx=(W-2*m)/(N-1),cy=H/2+8,amp=13,spread=Math.min(H*.31,128),inset=Math.min(24,spread*.26);
+    const X=i=>m+i*dx;const now=performance.now()/1000;
+    const geo=[];
+    for(let i=0;i<N;i++){
+      const dd=this.f-i,open=smooth(clamp(dd/7,0,1));
+      let k=.62;let extra=0;
+      const phi=i*k-this.phase*2+extra;
+      const ct=cy-amp*Math.cos(phi),cb=cy+amp*Math.cos(phi);
+      let top=lerp(ct,cy-spread,open),bot=lerp(cb,cy+spread,open);
+      geo.push({x:X(i),top,bot,nt:top+inset*open,nb:bot-inset*open,open,depth:Math.sin(phi)});
+    }
+    this.geo=geo;
+    // background region labels
+    c.font='600 11px Inter';c.fillStyle='rgba(151,163,198,.55)';c.textAlign='center';
+    const fx=X(this.f);
+    if(this.f<N-8)c.fillText('PARENT DNA (not yet copied)',(fx+X(N-1))/2,cy+spread+40>H?H-8:cy+spread*.62);
+    if(this.f>16){c.fillText('DAUGHTER DNA',X(this.f/2),cy+4)}
+    // rungs
+    const rw=Math.max(1.6,Math.min(dx*.42,4.2));c.lineCap='round';
+    for(let i=0;i<N;i++){const g=geo[i],b=this.seq[i],cb=COMP[b];
+      if(g.open<.45){const mid=(g.top+g.bot)/2,al=.55+.45*Math.abs(g.depth);c.globalAlpha=al;c.lineWidth=rw;
+        c.strokeStyle=BCOL[b];c.beginPath();c.moveTo(g.x,g.top);c.lineTo(g.x,mid);c.stroke();
+        c.strokeStyle=BCOL[cb];c.beginPath();c.moveTo(g.x,mid);c.lineTo(g.x,g.bot);c.stroke();c.globalAlpha=1}
+      else{
+        // top template + leading
+        const lt=this.lead[i];c.lineWidth=rw;
+        if(lt){const mid=(g.top+g.nt)/2;c.strokeStyle=BCOL[b];c.beginPath();c.moveTo(g.x,g.top);c.lineTo(g.x,mid);c.stroke();
+          c.strokeStyle=lt===3?'#ff5d6c':BCOL[cb];c.beginPath();c.moveTo(g.x,mid+(lt===3?3:0));c.lineTo(g.x,g.nt);c.stroke()}
+        else{c.strokeStyle=BCOL[b];c.globalAlpha=.85;c.beginPath();c.moveTo(g.x,g.top);c.lineTo(g.x,g.top+inset*.42);c.stroke();c.globalAlpha=1}
+        const gt=this.lag[i];
+        if(gt){const mid=(g.bot+g.nb)/2;c.strokeStyle=BCOL[cb];c.beginPath();c.moveTo(g.x,g.bot);c.lineTo(g.x,mid);c.stroke();
+          c.strokeStyle=gt===3?'#ff5d6c':BCOL[b];c.beginPath();c.moveTo(g.x,mid-(gt===3?3:0));c.lineTo(g.x,g.nb);c.stroke()}
+        else{c.strokeStyle=BCOL[cb];c.globalAlpha=.85;c.beginPath();c.moveTo(g.x,g.bot);c.lineTo(g.x,g.bot-inset*.42);c.stroke();c.globalAlpha=1}
+      }}
+    // backbones
+    const line=(ys,col,w,glow,from=0,to=N-1)=>{c.strokeStyle=col;c.lineWidth=w;c.shadowColor=col;c.shadowBlur=glow;c.beginPath();for(let i=from;i<=to;i++){const g=geo[i];i===from?c.moveTo(g.x,g[ys]):c.lineTo(g.x,g[ys])}c.stroke();c.shadowBlur=0};
+    line('top','#9fb0e0',3.2,6);line('bot','#9fb0e0',3.2,6);
+    // new strands, segment by type
+    const TCOL={1:'#ff8a3d',2:'#3ee6ff',3:'#ff5d6c'};
+    const seg=(arr,ys,breaks)=>{let i=0;while(i<N){if(!arr[i]){i++;continue}let j=i;while(j+1<N&&arr[j+1]&&!(breaks&&breaks.has(j+1)))j++;
+        // color sub-segments
+        for(let k=i;k<=j;k++){const g=geo[k],gn=geo[Math.min(k+1,j)];c.strokeStyle=TCOL[arr[k]===3?3:arr[k]];c.lineWidth=3.4;c.shadowColor=c.strokeStyle;c.shadowBlur=8;c.beginPath();c.moveTo(g.x-(k===i?0:dx/2),g[ys]);c.lineTo(k===j?g.x:(g.x+gn.x)/2,k===j?g[ys]:(g[ys]+gn[ys])/2);c.stroke()}
+        c.shadowBlur=0;i=j+1}};
+    seg(this.lead,'nt');
+    const br=new Set(this.nicks.filter(n=>!n.sealed).map(n=>n.b));
+    seg(this.lag,'nb',br);
+    // nick markers
+    this.nicks.forEach(n=>{if(n.sealed)return;const g=geo[n.b];if(!g)return;const x=g.x-dx/2;
+      if(n.dead||n.stuck){c.strokeStyle='#ff5d6c';c.lineWidth=2;c.beginPath();c.moveTo(x-4,g.nb-7);c.lineTo(x+4,g.nb+7);c.moveTo(x+4,g.nb-7);c.lineTo(x-4,g.nb+7);c.stroke()}});
+    // 5'/3' end labels
+    c.font='700 12px JetBrains Mono';c.fillStyle='#e9eeff';
+    const lab=(t,x,y)=>{c.fillText(t,x,y+4)};
+    c.textAlign='right';lab("3′",X(0)-8,geo[0].top);lab("5′",X(0)-8,geo[0].bot);
+    c.textAlign='left';lab("5′",X(N-1)+8,geo[N-1].top);lab("3′",X(N-1)+8,geo[N-1].bot);
+    if(this.lead[0]){c.fillStyle='#3ee6ff';c.textAlign='right';lab("5′",X(0)-8,geo[0].nt)}
+    if(this.lag[0]){c.fillStyle='#3ee6ff';c.textAlign='right';lab("3′",X(0)-8,geo[0].nb)}
+    // direction arrows
+    if(this.labels&&this.f>18&&W>=640){c.font="600 11px Inter";c.fillStyle="rgba(62,230,255,.85)";c.textAlign='center';
+      const ly=geo[3].nt+22;c.fillText('leading strand · continuous  →',X(Math.min(this.leadPos,this.f)/2+2),Math.min(ly,cy-6));
+      const gy=geo[3].nb-40;c.fillText('←  lagging strand · Okazaki fragments',X(this.f/2),Math.max(gy,cy+16))}
+    // sparks
+    this.sparks.forEach(s=>{const g=geo[s.i];if(!g)return;const y=s.y==='lead'?g.nt:g.nb;const r=(1-s.life)*s.v;c.globalAlpha=s.life;c.fillStyle=s.col;c.beginPath();c.arc(g.x+Math.cos(s.a)*r,y+Math.sin(s.a)*r,2.2,0,7);c.fill()});c.globalAlpha=1;
+    // enzymes
+    this.hits=[];
+    const blob=(x,y,r,key,label,lp='up')=>{const e=ENZ[key];const g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.25,e.c);g.addColorStop(1,e.c+'88');
+      c.shadowColor=e.c;c.shadowBlur=18;c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.shadowBlur=0;
+      if(this.labels&&label){c.font='600 11px Inter';c.textAlign='center';c.fillStyle=e.c;c.fillText(label,x,lp==='up'?y-r-7:y+r+14)}
+      this.hits.push({x,y,r:r+4,key})};
+    const gf=geo[Math.min(N-1,Math.floor(this.f))];
+    // helicase ring at fork
+    if(this.f<N-1||ko==='helicase'){const hx=fx+dx*.6,hy=cy,R=ko==='helicase'?14:16;const rot=ko==='helicase'?0:now*4;
+      for(let k=0;k<6;k++){const a=rot+k*Math.PI/3;c.fillStyle=k%2?'#a78bfa':'#c4b5fd';c.shadowColor='#a78bfa';c.shadowBlur=14;c.beginPath();c.arc(hx+Math.cos(a)*R*.72,hy+Math.sin(a)*R*.72,R*.42,0,7);c.fill()}c.shadowBlur=0;
+      if(this.labels){c.font='600 11px Inter';c.textAlign='center';c.fillStyle='#a78bfa';c.fillText('Helicase',hx,hy-R-10)}
+      this.hits.push({x:hx,y:hy,r:R+4,key:'helicase'});
+      if(ko==='helicase'){c.strokeStyle='#ff5d6c';c.lineWidth=3;c.beginPath();c.moveTo(hx-14,hy-14);c.lineTo(hx+14,hy+14);c.moveTo(hx+14,hy-14);c.lineTo(hx-14,hy+14);c.stroke()}}
+    // primase
+    if(this.priming==='lead'&&!this.leadPrimed){const g=geo[1];blob(g.x,g.nt+12,11,'primase','Primase','down')}
+    const cur=this.frags[this.frags.length-1];
+    if(cur&&cur.state==='priming'){const g=geo[cur.R-1];blob(g.x,g.nb-12,11,'primase','Primase','up')}
+    // polymerase, leading strand
+    if(this.leadPrimed){const i=clamp(this.leadPos,0,N-1),g=geo[i];const px=g.x+dx*.4,py=g.nt+3;
+      blob(px+2,py+10,14,'pol3','DNA polymerase','down');
+      if(this.pause.lead>0){c.font='700 10px Inter';c.fillStyle='#34d399';c.textAlign='center';c.fillText('proofreading…',px,py+42)}}
+    // polymerase, lagging strand
+    if(cur&&cur.state==='ext'){const g=geo[clamp(cur.pos,0,N-1)];const px=g.x-dx*.4;
+      blob(px-2,g.nb-12,14,'pol3','DNA polymerase','up');
+      if(this.pause.lag>0){c.font='700 10px Inter';c.fillStyle='#34d399';c.textAlign='center';c.fillText('proofreading…',px,g.nb-44)}
+      if(this.labels){c.font='700 11px JetBrains Mono';c.fillStyle='#3ee6ff';c.textAlign='left';const gr=geo[cur.R];c.fillText("5′",gr.x+6,gr.nb+4)}}
+    // primer replacement + ligase
+    for(const tk of this.tasks){if(tk.type==='pol1'){const g=geo[clamp(tk.idx,0,N-1)];if(tk.strand==='lag')blob(g.x,g.nb-12,11,'pol1','DNA polymerase','up');else blob(g.x,g.nt+12,11,'pol1','DNA polymerase','down')}
+      if(tk.type==='lig'){const g=geo[tk.nick.b];const pul=1+Math.sin(now*12)*.12;blob(g.x-dx/2,g.nb-12,11*pul,'ligase','Ligase','up')}}
+    // stuck markers text
+    if(ko==='helicase'&&this.done){c.font='700 14px Space Grotesk';c.fillStyle='#ff5d6c';c.textAlign='center';c.fillText('Fork cannot open',W/2,40)}
+    // tooltip
+    if(this.mx!=null){let best=null,bd=1e9;for(const h of this.hits){const d=Math.hypot(h.x-this.mx,h.y-this.my);if(d<h.r+6&&d<bd){bd=d;best=h}}
+      if(best){const e=ENZ[best.key];c.font='600 12px Inter';const t1=e.n,t2=e.d;c.font='12px Inter';const w=Math.max(c.measureText(t2).width,c.measureText(t1).width)+20;
+        let tx=clamp(this.mx+14,6,W-w-6),ty=clamp(this.my-50,6,H-50);c.fillStyle='rgba(13,21,40,.95)';c.strokeStyle=e.c;c.lineWidth=1.5;c.beginPath();c.roundRect(tx,ty,w,42,8);c.fill();c.stroke();
+        c.textAlign='left';c.fillStyle=e.c;c.font='700 12px Inter';c.fillText(t1,tx+10,ty+17);c.fillStyle='#d8def5';c.font='12px Inter';c.fillText(t2,tx+10,ty+33);this.cv.style.cursor='help'}else this.cv.style.cursor='default'}
+  }
+}
+const sims=[];
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  for(const s of sims){if(!s.root.offsetParent)continue;if(s.playing)s.step(dt*s.speed);s.draw()}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+const mainSim=new ForkSim($('#mainSim'),{onDone:()=>award('fork',30,'You watched a full replication fork!')});
+sims.push(mainSim);
+
+/* ================= Quiz helper ================= */
+function quiz(container,items,keyPrefix){
+  const el=typeof container==='string'?$(container):container;
+  el.innerHTML=items.map((q,qi)=>`<div class="q" data-qi="${qi}"><h4><span class="qn">Q${qi+1}.</span>${q.q}</h4><div class="opts">${q.o.map((o,oi)=>`<button class="opt" data-oi="${oi}">${o[0]}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+  $$('.q',el).forEach(qd=>{const q=items[+qd.dataset.qi];
+    $$('.opt',qd).forEach(b=>b.addEventListener('click',()=>{const oi=+b.dataset.oi,o=q.o[oi],ok=!!o[2];
+      $$('.opt',qd).forEach(x=>x.classList.remove('wrong'));b.classList.add(ok?'correct':'wrong');
+      const fb=$('.fb',qd);fb.className='fb show '+(ok?'good':'bad');fb.innerHTML=(ok?'✅ ':'🤔 ')+o[1];
+      if(ok){$$('.opt',qd).forEach(x=>x.disabled=true);award(keyPrefix+'_'+qd.dataset.qi,10,'Correct reasoning')}}))});
+}
+quiz('#forkQs',[
+  {q:'Why does the lagging strand have to be made in short fragments instead of one continuous piece?',o:[
+    ['Because the lagging strand is longer than the leading strand.','Both strands are the same length. Think about <b>direction</b>: which way does polymerase build, and which way does the fork move?'],
+    ['Because polymerase can only build 5′→3′, and on the antiparallel lagging template that direction points away from the fork.','Exactly. The 5′→3′ rule combined with antiparallel strands means polymerase must keep restarting near the fork as more template is exposed.',1],
+    ['Because helicase cuts the lagging strand into pieces.','Helicase breaks <b>hydrogen bonds</b> between bases. It doesn\'t cut the backbone. The fragments come from how polymerase has to build, not from cutting.'],
+    ['Because there isn\'t enough primase to make one long primer.','Primers are always short. The real issue is that polymerase can\'t build toward the fork on that strand.']]},
+  {q:'In the simulator, every new fragment starts with an orange segment. What would happen if primase stopped working?',o:[
+    ['Polymerase would start new strands by itself, but more slowly.','DNA polymerase can <b>never</b> start a strand. It can only add to an existing 3′–OH.'],
+    ['The strands would still separate, but no new DNA would be made, because polymerase needs a 3′–OH to add to.','Correct. Primers supply the starting 3′–OH. Test this prediction in the Application tab\'s Knockout Lab.',1],
+    ['Only the lagging strand would be affected.','The leading strand needs a primer too, once at the origin. Without primase, neither strand can start.']]}
+],'forkq');
+
+/* ================= TAB 2: build a strand ================= */
+const BUILD=[
+  {tmpl:'TACGGATCAAGC',tL:"3′",tR:"5′",primerSide:'L',correct:'L',note:'This template runs 3′→5′ from left to right, so the new strand runs 5′→3′ from left to right. Its <b>3′–OH is on the right end of the primer</b>, so nucleotides are added moving left → right.'},
+  {tmpl:'GCTTAGCCATGA',tL:"5′",tR:"3′",primerSide:'R',correct:'R',note:'This template runs 5′→3′ from left to right, so the new strand is antiparallel. The primer is on the right, and its <b>3′–OH faces left</b>. Polymerase must build right → left. That\'s the lagging-strand situation!'}
+];
+let bs={round:0,stage:'choose',filled:[]};
+function renderBuild(){
+  const R=BUILD[bs.round],n=R.tmpl.length,P=3;const card=$('#buildCard');
+  const primerIdx=R.primerSide==='L'?[0,1,2]:[n-3,n-2,n-1];
+  const order=R.correct==='L'?Array.from({length:n-P},(_,i)=>i+P):Array.from({length:n-P},(_,i)=>n-P-1-i);
+  const nextIdx=order[bs.filled.length];
+  const newL=R.tL==="3′"?"5′":"3′",newR=R.tR==="5′"?"3′":"5′";
+  const tRow=R.tmpl.split('').map(b=>`<div class="slot f" style="color:${BCOL[b]};background:rgba(159,176,224,.12)">${b}</div>`).join('');
+  const nRow=R.tmpl.split('').map((b,i)=>{if(primerIdx.includes(i))return`<div class="slot f" style="color:#ff8a3d;border-color:#ff8a3d;background:rgba(255,138,61,.12)">${COMP[b]==='T'?'U':COMP[b]}</div>`;
+    const k=order.indexOf(i);if(k>-1&&k<bs.filled.length)return`<div class="slot f" style="color:${BCOL[bs.filled[k]]}">${bs.filled[k]}</div>`;
+    return`<div class="slot ${bs.stage==='build'&&i===nextIdx?'next':''}"></div>`}).join('');
+  card.innerHTML=`<div class="row" style="justify-content:space-between"><span class="pill">Round ${bs.round+1} of 2</span><span class="muted" style="font-size:.82rem">Orange = RNA primer (uses U instead of T)</span></div>
+   <div class="mt16" style="overflow-x:auto"><div class="bs-row"><span class="end">${R.tL}</span>${tRow}<span class="end">${R.tR}</span><span class="muted" style="font-size:.78rem;margin-left:8px">template</span></div>
+   <div class="bs-row"><span class="end">${newL}</span>${nRow}<span class="end">${newR}</span><span class="muted" style="font-size:.78rem;margin-left:8px">new strand</span></div></div>
+   <div id="bsBody" class="mt16"></div>`;
+  const body=$('#bsBody');
+  if(bs.stage==='choose'){body.innerHTML=`<h4 style="font-family:var(--body);font-weight:600">Where can DNA polymerase add the next nucleotide?</h4><div class="choice mt8"><button class="btn" data-c="L">◀ Extend toward the left</button><button class="btn" data-c="R">Extend toward the right ▶</button></div><div class="fb" id="bsFb"></div>`;
+    $$('[data-c]',body).forEach(b=>b.addEventListener('click',()=>{const fb=$('#bsFb');
+      const dir=b.dataset.c, ok=(R.correct==='L'&&dir==='R'&&R.primerSide==='L')||(R.correct==='R'&&dir==='L'&&R.primerSide==='R');
+      if(ok){fb.className='fb show good';fb.innerHTML='✅ '+R.note;bs.stage='build';setTimeout(renderBuild,1600)}
+      else{fb.className='fb show bad';fb.innerHTML='🤔 Look at the labels on the new strand. Polymerase can only add to the <b>3′ end</b> (the free –OH). Which side of the primer has the 3′ end?'}}))}
+  else if(bs.stage==='build'){body.innerHTML=`<h4 style="font-family:var(--body);font-weight:600">Add the complementary base for the glowing slot:</h4><div class="keys mt8">${BASES.split('').map(b=>`<button class="key ${b}" data-b="${b}">${b}</button>`).join('')}</div><div class="fb" id="bsFb"></div>`;
+    $$('.key',body).forEach(k=>k.addEventListener('click',()=>{const need=COMP[R.tmpl[nextIdx]],fb=$('#bsFb');
+      if(k.dataset.b===need){bs.filled.push(need);if(bs.filled.length===order.length){bs.stage='done'};renderBuild()}
+      else{fb.className='fb show bad';fb.innerHTML=`❌ ${k.dataset.b} can't pair with ${R.tmpl[nextIdx]}. Its hydrogen bonds wouldn't line up. Real polymerase would catch this with proofreading!`}}))}
+  else{body.innerHTML=`<div class="fb show good">🎉 Strand complete. ${bs.round===0?'Now try the other template strand.':'You built both strands. Notice that on the second template you had to build <b>away</b> from where a fork would be, which is why real cells use Okazaki fragments.'}</div><div class="row mt16">${bs.round===0?'<button class="btn primary" id="bsNext">Round 2 →</button>':'<button class="btn" id="bsAgain">↺ Play again</button>'}</div>`;
+    if(bs.round===1)award('build',25,'Strand builder: both directions!');
+    $('#bsNext')&&$('#bsNext').addEventListener('click',()=>{bs={round:1,stage:'choose',filled:[]};renderBuild()});
+    $('#bsAgain')&&$('#bsAgain').addEventListener('click',()=>{bs={round:0,stage:'choose',filled:[]};renderBuild()})}
+}
+renderBuild();
+
+/* ================= TAB 2: accuracy stack ================= */
+const LAYERS=[
+  {n:'Base-pair selection',d:'Polymerase\'s active site fits correct A–T and G–C pairs best. Wrong pairs have the wrong shape and wrong hydrogen bonds.',f:1e5,lock:true},
+  {n:'Proofreading (3′→5′ exonuclease)',d:'Polymerase senses a mismatch, backs up, removes the wrong nucleotide, and tries again.',f:100},
+  {n:'Mismatch repair',d:'After replication, repair proteins scan the new strand, cut out mismatches that were missed, and fill the gap correctly.',f:100}
+];
+let accOn=[true,false,false];
+function renderAcc(){
+  $('#accStack').innerHTML=LAYERS.map((L,i)=>`<div class="layer ${accOn[i]?'on':''} ${L.lock?'locked':''}" data-i="${i}"><div class="chk">${accOn[i]?'✓':''}</div><div><b>${i+1}. ${L.n}</b><div class="muted" style="font-size:.85rem">${L.d}</div></div><span class="pill" style="margin-left:auto">${i===0?'1 in 10⁵':'×'+L.f}</span></div>`).join('');
+  $$('#accStack .layer').forEach(el=>el.addEventListener('click',()=>{const i=+el.dataset.i;if(LAYERS[i].lock)return;accOn[i]=!accOn[i];renderAcc();if(accOn[1]&&accOn[2])award('acc',20,'Accuracy unlocked')}));
+  let rate=1e5;if(accOn[1])rate*=100;if(accOn[2])rate*=100;
+  const errs=G/rate;
+  $('#accNum').textContent='~'+fmt(Math.round(errs));$('#accNum').style.color=errs<10?'var(--green)':errs<1000?'var(--amber)':'var(--red)';
+  $('#accRate').textContent=`1 error per ${fmt(rate)} bases`;
+  $('#accTxt').innerHTML=errs<10?'<b>That\'s the real number:</b> each layer catches most of the errors the layer before it missed, so the effects <b>multiply</b>. Errors that still slip through become new <b>mutations</b>, one source of genetic variation.':errs<1000?'Better. Each layer multiplies the accuracy. Add the remaining layer.':'Without the later layers, every cell division would add tens of thousands of mutations, enough to cause disease quickly.';
+  const cv=$('#accCanvas');if(!cv.clientWidth)return;const{c,w,h}=setupCanvas(cv,90);c.clearRect(0,0,w,h);
+  const dots=Math.min(400,Math.round(errs/160)+(errs<160?Math.round(errs):0));
+  for(let i=0;i<400;i++){const x=(i%50)/50*w+5,y=Math.floor(i/50)*10+8;c.fillStyle=i<dots?'#ff5d6c':'rgba(255,255,255,.07)';c.beginPath();c.arc(x,y,3,0,7);c.fill()}
+}
+renderAcc();
+
+
+/* ================= TAB 3: highlighter + ladder ================= */
+const HLC={e:'var(--blue)',a:'var(--green)',c:'var(--pink)',s:'var(--gold)',v:'var(--violet)',q:'var(--orange)'};
+$$('#hlChips .chip').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.hl,ex=$('#exemplar');ex.classList.toggle('hl-'+k);const on=ex.classList.contains('hl-'+k);b.classList.toggle('on',on);b.style.background=on?HLC[k]:'';award('ladder_hl',10,'Highlighter used')}));
+$('#hlAll').addEventListener('click',()=>{const ex=$('#exemplar');const all=Object.keys(HLC).every(k=>ex.classList.contains('hl-'+k));Object.keys(HLC).forEach(k=>{ex.classList.toggle('hl-'+k,!all);const b=$(`#hlChips [data-hl=${k}]`);b.classList.toggle('on',!all);b.style.background=!all?HLC[k]:''})});
+const LADDER=[
+  {lv:'Level 1',h:'Describes',t:'"The lagging strand is made in pieces called Okazaki fragments."',look:['Restates what happens','No parts or causes','Could be memorized without understanding']},
+  {lv:'Level 2',h:'Identifies',t:'"DNA polymerase makes the lagging strand in Okazaki fragments. Primase and ligase also help with this."',look:['Names the parts (entities)','Doesn\'t say what each part <i>does</i>','No cause → effect connections']},
+  {lv:'Level 3',h:'Explains',t:'"DNA polymerase can only add nucleotides to the 3′ end, <b>so</b> it builds 5′→3′. <b>Because</b> the strands are antiparallel, on the lagging template this means moving away from the fork. <b>So</b> primase keeps adding new primers near the fork and polymerase builds short fragments backward."',look:['Parts + what they do','Causal links ("because," "so")','Uses molecular structure (3′ end, antiparallel)']},
+  {lv:'Level 4',h:'Mechanistic',t:'Level 3 <b>+</b> "…DNA polymerase then replaces each RNA primer and ligase seals the sugar-phosphate backbone, joining the fragments. The Okazakis\' 1968 pulse-labeling experiment supports this: new DNA first appeared in short pieces that later joined. If ligase failed, the lagging strand would stay broken and the chromosome could fragment during division."',look:['Complete causal chain from start to finish','Evidence cited','Predicts consequences (what if a part fails)','Links molecules → cell']}
+];
+function renderLadder(i){
+  $('#ladder').innerHTML=LADDER.map((L,k)=>`<div class="rung ${k===i?'on':''}" data-k="${k}"><div class="lv">${L.lv}</div><h4>${L.h}</h4><div style="height:5px;border-radius:3px;margin-top:8px;background:linear-gradient(90deg,var(--cyan) ${(k+1)*25}%,rgba(255,255,255,.08) 0)"></div></div>`).join('');
+  $('#ladderSample').innerHTML=LADDER[i].t;
+  $('#ladderLook').innerHTML=`<span class="muted" style="font-size:.8rem;text-transform:uppercase;letter-spacing:.1em">Look-fors</span><div class="row mt8">${LADDER[i].look.map(x=>`<span class="pill">${x}</span>`).join('')}</div>`;
+  $$('#ladder .rung').forEach(r=>r.addEventListener('click',()=>{renderLadder(+r.dataset.k);if(+r.dataset.k===3)award('ladder',15,'You reached Level 4')}));
+}
+renderLadder(0);
+
+/* ================= TAB 3: ordering ================= */
+const STEPS=['Initiator proteins bind an origin of replication and open a small bubble in the helix.','Helicase breaks hydrogen bonds between bases, unzipping the strands and forming a fork.','Primase builds a short RNA primer, providing a free 3′–OH.','DNA polymerase adds complementary nucleotides to the 3′ end, building 5′→3′.','DNA polymerase removes the RNA primers and replaces them with DNA.','DNA ligase seals the nicks in the sugar-phosphate backbone.'];
+let order=[];
+function shuffleOrder(){order=STEPS.map((_,i)=>i);do{for(let i=order.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}}while(order.every((v,i)=>v===i));renderOrder()}
+function renderOrder(states){
+  const ul=$('#orderList');ul.innerHTML=order.map((s,i)=>`<li draggable="true" data-i="${i}" class="${states?states[i]:''}"><span class="hnd">⋮⋮</span><span class="mono" style="color:var(--dim)">${i+1}</span><span>${STEPS[s]}</span><span class="mv"><button data-up="${i}" aria-label="Move up">↑</button><button data-dn="${i}" aria-label="Move down">↓</button></span></li>`).join('');
+  let from=null;
+  $$('li',ul).forEach(li=>{
+    li.addEventListener('dragstart',()=>{from=+li.dataset.i;li.classList.add('drag')});
+    li.addEventListener('dragend',()=>li.classList.remove('drag'));
+    li.addEventListener('dragover',e=>e.preventDefault());
+    li.addEventListener('drop',e=>{e.preventDefault();const to=+li.dataset.i;if(from==null||from===to)return;const[x]=order.splice(from,1);order.splice(to,0,x);renderOrder()});
+  });
+  $$('[data-up]',ul).forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.up;if(i>0){[order[i-1],order[i]]=[order[i],order[i-1]];renderOrder()}}));
+  $$('[data-dn]',ul).forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.dn;if(i<order.length-1){[order[i+1],order[i]]=[order[i],order[i+1]];renderOrder()}}));
+}
+$('#orderCheck').addEventListener('click',()=>{const st=order.map((s,i)=>s===i?'right':'wrong');renderOrder(st);const n=st.filter(x=>x==='right').length;
+  $('#orderMsg').innerHTML=n===STEPS.length?'<span style="color:var(--green)">🎉 Perfect causal chain! Each step makes the next one possible.</span>':`<span style="color:var(--amber)">${n}/${STEPS.length} in the right spot. Ask yourself: what does each step need before it can happen?</span>`;
+  if(n===STEPS.length)award('order',25,'Causal chain mastered')});
+$('#orderShuffle').addEventListener('click',()=>{$('#orderMsg').textContent='';shuffleOrder()});
+shuffleOrder();
+
+/* ================= TAB 4: Knockout lab ================= */
+const KO=[
+  {k:'helicase',n:'Helicase',d:'the unzipper',ans:0},
+  {k:'primase',n:'Primase',d:'the starter',ans:1},
+  {k:'ligase',n:'DNA Ligase',d:'the sealer',ans:2},
+  {k:'proof',n:'Proofreading',d:'DNA polymerase\'s error check',ans:4}
+];
+const KOOPTS=['The strands never separate, so nothing is copied.','The strands separate, but no new DNA is made on either strand.','The leading strand is fine, but the lagging strand stays in disconnected pieces.','RNA stays embedded in the new strands between fragments.','Copying finishes, but the new DNA contains many mistakes (mutations).'];
+const koSim=new ForkSim($('#koSim'),{playLabel:'▶ Run',onDone:()=>koReveal()});sims.push(koSim);
+let koSel=null,koPred=null;
+$('#koGrid').innerHTML=KO.map(k=>`<button class="ko" data-k="${k.k}"><span class="x">✕ knock out</span><b>${k.n}</b><small>${k.d}</small></button>`).join('');
+$$('#koGrid .ko').forEach(b=>b.addEventListener('click',()=>{
+  koSel=KO.find(k=>k.k===b.dataset.k);koPred=null;$$('#koGrid .ko').forEach(x=>x.classList.toggle('on',x===b));
+  koSim.ko=koSel.k;koSim.reset();$('#koTag').textContent='Knocked out: '+koSel.n;
+  $('[data-role=nowTitle]',$('#koSim')).textContent='Make your prediction';$('[data-role=nowText]',$('#koSim')).textContent='Pick a prediction in Step 2. Then run the simulation.';
+  $('#koPrompt').innerHTML=`<b>${koSel.n}</b> is missing. What do you predict will happen? Think about what job it normally does.`;
+  $('#koOpts').innerHTML=KOOPTS.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('');
+  $('#koRun').disabled=true;$('#koRun').innerHTML='▶ Step 3 · Run';
+  $$('#koOpts .opt').forEach(o=>o.addEventListener('click',()=>{koPred=+o.dataset.i;$$('#koOpts .opt').forEach(x=>x.classList.toggle('picked',x===o));$('#koRun').disabled=false;$('#koRun').innerHTML='▶ Step 3 · Run';
+    const y=$('#koSim').getBoundingClientRect().top+scrollY-140;scrollTo({top:y,behavior:'smooth'})}));
+}));
+function koReveal(){
+  if(!koSel||koPred==null)return;const ok=koPred===koSel.ans;
+  $$('#koOpts .opt').forEach((o,i)=>{o.disabled=true;o.classList.remove('picked');if(i===koSel.ans)o.classList.add('correct');else if(i===koPred)o.classList.add('wrong')});
+  toast(ok?'🎯 Your prediction was correct!':'🔁 Not quite. Compare your prediction with the result.');
+  award('ko_'+koSel.k,ok?20:10,ok?'Accurate prediction':'Prediction tested');
+}
+
+/* ================= TAB 4: Mechanism meter ================= */
+const LEX={
+  ent:['helicase','primase','primer','polymerase','ligase','okazaki','fragment','nucleotide','base','template','strand','origin','fork','hydrogen bond','backbone','phosphate','sugar','enzyme','taq','reverse transcriptase','azt','thymidine','rna','dna','exonuclease','mismatch repair'],
+  act:['unwind','unzip','break','separat','add','attach','bond','pair','bind','join','seal','synthesi','build','read','copy','copies','remove','replace','proofread','extend','elongat','denatur','anneal','block','stop','terminat','prevent','incorporat','slide','fix','correct','repair'],
+  cause:['because','so ','so,','therefore','which causes','causes','caused','as a result','this allows','allows','leads to','led to','results in','since','enables','consequently','thus','which means','this means','in order to','due to','without','then','which makes','making it','so that'],
+  struct:["3'","5'",'3′','5′','3 prime','5 prime','antiparallel','complementary','a-t','g-c','a–t','g–c','adenine','thymine','guanine','cytosine','hydroxyl','-oh','–oh','oh group','direction','shape','active site','double helix','covalent','phosphodiester'],
+  ev:['evidence','data','experiment','observed','shows','showed','graph','measured','okazaki','percent','%','study','according']
+};
+const CTX={
+  ko:{need:[['without','missing','knock'],['because','so','therefore','as a result','cannot',"can't"]],label:'knockout'},
+  pcr:{need:[['heat','95','temperature','hot'],['hydrogen bond'],['primer'],['taq'],['3′','3\'','3 prime'],['denatur','shape','unfold','lose']],tips:['How does <b>heat</b> replace helicase? (What bonds break?)','Why are <b>primers</b> needed? (Think about the 3′ end.)','Why does Taq work when a human polymerase would <b>denature</b>?']},
+  azt:{need:[['azt'],['3′','3\'','3 prime','oh','hydroxyl'],['reverse transcriptase','polymerase'],['terminat','stop','cannot','can\'t','no more','next nucleotide'],['thymidine','t ','thymine','analog','looks like']],tips:['Why does reverse transcriptase add AZT? (What does it <b>look like</b>?)','What is missing from AZT, and why does that stop the <b>next nucleotide</b> from being added?']},
+  final:{need:[['origin'],['both directions','bidirectional','two forks','many','thousands','at the same time','simultaneous'],['complementary','pair'],['proofread','exonuclease'],['mismatch repair','repair'],['helicase'],['polymerase']],tips:['Explain <b>speed</b>: why do many origins and two forks per origin help?','Explain <b>accuracy</b>: how do pairing, proofreading, and repair stack up?','Add <b>evidence</b>: use a number or an experiment.']}
+};
+function countHits(t,list){const found=new Set();list.forEach(w=>{if(t.includes(w))found.add(w)});return found.size}
+function analyze(text,ctx){
+  const t=' '+text.toLowerCase().replace(/\s+/g,' ')+' ';const words=text.trim().split(/\s+/).filter(Boolean).length;
+  const s={ent:countHits(t,LEX.ent),act:countHits(t,LEX.act),cause:countHits(t,LEX.cause),struct:countHits(t,LEX.struct),ev:countHits(t,LEX.ev)+(/\d/.test(t)?1:0)};
+  const c=CTX[ctx];let cov=0,missing=[];if(c){c.need.forEach((grp,i)=>{if(grp.some(w=>t.includes(w)))cov++;else missing.push(i)});cov=cov/c.need.length}
+  let lvl=1;
+  if(words>=12&&s.ent>=2)lvl=2;
+  if(lvl>=2&&s.act>=2&&s.cause>=2&&s.ent>=3)lvl=3;
+  if(lvl>=3&&s.struct>=1&&s.cause>=3&&(s.ev>=1||/ if |would|without/.test(t))&&cov>=.6&&words>=50)lvl=4;
+  const tips=[];
+  if(words<12)tips.push('Write more. Aim for at least 3–5 sentences.');
+  if(s.ent<3)tips.push('Name the specific <b>parts</b> (enzymes, molecules, structures) involved.');
+  if(s.act<2)tips.push('Say what each part <b>does</b>, using action verbs like <i>breaks, adds, seals, binds</i>.');
+  if(s.cause<2)tips.push('Connect steps with <b>causal links</b>: "because…", "so…", "as a result…", "which causes…".');
+  if(s.struct<1)tips.push('Use molecular <b>structure</b>: 3′ end, 5′→3′, complementary, antiparallel, shape.');
+  if(s.ev<1)tips.push('Support your claim with <b>evidence</b>: a number, an observation, or data.');
+  if(c&&c.tips&&cov<.8)tips.push(...c.tips.slice(0,2));
+  return{s,lvl,tips:tips.slice(0,4),cov,words};
+}
+const LVLC=['','#ff5d6c','#ffb547','#4cc9f0','#34d399'],LVLN=['','Level 1 · Describes','Level 2 · Identifies','Level 3 · Explains','Level 4 · Mechanistic'];
+function renderMeter(el){
+  const ta=$('#'+el.dataset.meter),ctx=el.dataset.ctx;
+  const r=analyze(ta.value,ctx);
+  const bar=(n,v,max,col)=>`<div class="bar">${n}<div class="tr"><i style="width:${Math.min(100,v/max*100)}%;background:${col}"></i></div></div>`;
+  el.innerHTML=`<div class="lvl"><span class="badge" style="background:${LVLC[r.lvl]}22;color:${LVLC[r.lvl]};border:1px solid ${LVLC[r.lvl]}66">${ta.value.trim()?LVLN[r.lvl]:'Start writing…'}</span><span class="muted" style="font-size:.8rem">Mechanism Meter · ${r.words} words</span></div>
+   <div class="bars">${bar('Parts',r.s.ent,6,'var(--blue)')}${bar('Actions',r.s.act,5,'var(--green)')}${bar('Causal links',r.s.cause,4,'var(--pink)')}${bar('Structure',r.s.struct,3,'var(--gold)')}${bar('Evidence',r.s.ev,2,'var(--violet)')}</div>
+   ${ta.value.trim()&&r.tips.length?`<ul>${r.tips.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${r.lvl===4?'<p class="mt8" style="color:var(--green);font-size:.88rem">🌟 Strong mechanistic explanation. Reread it once for scientific accuracy.</p>':''}`;
+  if(r.lvl>=3)award(ctx==='final'?'final':(ctx==='ko'?'ko_write':'case_'+ctx),r.lvl===4?30:15,r.lvl===4?'Level 4 mechanistic explanation!':'Level 3 explanation: causal links found');
+}
+$$('.meter[data-meter]').forEach(el=>{const ta=$('#'+el.dataset.meter);let h;ta.addEventListener('input',()=>{clearTimeout(h);h=setTimeout(()=>renderMeter(el),350)});renderMeter(el)});
+const FRAMES={
+  pcrExplain:['Heating to 95 °C breaks…','Because primers provide a 3′ end…','Taq polymerase keeps its shape because…','A human polymerase would fail because…'],
+  aztExplain:['AZT looks like thymidine, so…','Because AZT has no 3′–OH…','As a result, reverse transcriptase cannot…'],
+  finalExplain:['Cells copy DNA quickly because…','Each origin has two forks, so…','Cells stay accurate because…','Evidence that supports this is…']
+};
+$$('.frames[data-for]').forEach(f=>{const ta=$('#'+f.dataset.for);f.innerHTML=(FRAMES[f.dataset.for]||[]).map(x=>`<button>${x}</button>`).join('');
+  $$('button',f).forEach(b=>b.addEventListener('click',()=>{ta.value+=(ta.value&&!/\s$/.test(ta.value)?' ':'')+b.textContent.replace('…',' ');ta.focus();ta.dispatchEvent(new Event('input'))}))});
+
+/* ================= TAB 4: case tabs ================= */
+$$('#caseTabs .case-tab').forEach(b=>b.addEventListener('click',()=>{$$('#caseTabs .case-tab').forEach(x=>x.classList.toggle('on',x===b));$$('.case').forEach(c=>c.classList.toggle('on',c.id==='case-'+b.dataset.case));window.dispatchEvent(new Event('resize'));drawPCR()}));
+
+/* PCR cycler */
+let pcr={cycle:0,anim:null,phase:-1,t:0};
+const PCRSTEPS=[
+  {T:95,n:'Denature · 95 °C',d:'Heat makes the molecules vibrate so strongly that the <b>hydrogen bonds</b> between bases break, and the strands separate. Heat does the job of <b>helicase</b>.',c:'#ff5d6c'},
+  {T:55,n:'Anneal · 55 °C',d:'Cooling lets the short <b>primers</b> base-pair with their complementary sequences. They provide the <b>3′–OH</b> starting points that polymerase requires.',c:'#4cc9f0'},
+  {T:72,n:'Extend · 72 °C',d:'<b>Taq polymerase</b> adds nucleotides 5′→3′ from each primer. Because Taq evolved in hot springs, its 3D shape <b>doesn\'t denature</b> at 95 °C, so it survives every cycle.',c:'#34d399'}
+];
+function drawPCR(prog){
+  const cv=$('#pcrCanvas');if(!cv.clientWidth)return;const{c,w,h}=setupCanvas(cv,200);c.clearRect(0,0,w,h);
+  const T2Y=T=>h-24-(T-40)/(100-40)*(h-44);
+  c.strokeStyle='rgba(255,255,255,.08)';c.fillStyle='#66729a';c.font='10px Inter';c.textAlign='right';
+  [55,72,95].forEach(T=>{const y=T2Y(T);c.beginPath();c.moveTo(34,y);c.lineTo(w,y);c.stroke();c.fillText(T+'°',30,y+3)});
+  // draw temperature trace for cycles shown (last 3 cycles + current)
+  const cyc=Math.min(pcr.cycle,3)+(prog!=null?1:0);const segW=(w-40)/Math.max(3,cyc)/3;
+  c.lineWidth=3;c.lineJoin='round';let x=38;c.beginPath();c.moveTo(x,T2Y(25<40?40:25));
+  const totalSeg=cyc*3;const doneSeg=prog!=null?(cyc-1)*3+prog:totalSeg;
+  for(let k=0;k<totalSeg;k++){if(k>=doneSeg)break;const st=PCRSTEPS[k%3];const y=T2Y(st.T);c.lineTo(x+segW*.15,y);const fr=Math.min(1,doneSeg-k);c.lineTo(x+segW*fr,y);x+=segW}
+  const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#ff5d6c');g.addColorStop(.5,'#4cc9f0');g.addColorStop(1,'#34d399');c.strokeStyle=g;c.shadowColor='#3ee6ff';c.shadowBlur=8;c.stroke();c.shadowBlur=0;
+  c.fillStyle='#97a3c6';c.textAlign='left';c.fillText('temperature over time',40,14);
+}
+function pcrCopies(){const n=2**pcr.cycle;$('#pcrCopies').textContent=(n>=1e6?n.toExponential(2).replace('e+',' × 10^'):fmt(n))+(n===1?' copy':' copies');$('#pcrCycle').textContent=pcr.cycle}
+function runPCR(times){
+  if(pcr.anim)return;let left=times;
+  const one=()=>{const st=performance.now(),dur=times>1?700:3600;
+    const f=now=>{const p=Math.min(1,(now-st)/dur);const k=Math.min(2,Math.floor(p*3));drawPCR(p*3);
+      if(times===1){const S=PCRSTEPS[k];$('#pcrStep').innerHTML=`<b style="color:${S.c}">${S.n}</b><br>${S.d}`}
+      if(p<1)pcr.anim=requestAnimationFrame(f);else{pcr.cycle=Math.min(30,pcr.cycle+1);pcrCopies();drawPCR();pcr.anim=null;left--;
+        if(pcr.cycle>=30){$('#pcrStep').innerHTML='<b style="color:var(--green)">30 cycles: over 1 billion copies</b> from a single starting molecule, in about 2 hours. That\'s why PCR can detect a few virus particles in a nasal swab.';award('case_pcr_run',10,'Billion-copy club')}
+        else if(left>0)one();else if(times>1)$('#pcrStep').innerHTML='Each cycle <b>doubles</b> the number of copies, because every new strand becomes a template in the next cycle. That is exponential growth (2ⁿ).'}};
+    pcr.anim=requestAnimationFrame(f)};one();
+}
+$('#pcrRun').addEventListener('click',()=>runPCR(1));$('#pcrRun10').addEventListener('click',()=>runPCR(Math.min(10,30-pcr.cycle)));
+$('#pcrReset').addEventListener('click',()=>{cancelAnimationFrame(pcr.anim);pcr={cycle:0,anim:null};pcrCopies();drawPCR();$('#pcrStep').innerHTML='Press <b>Run 1 cycle</b> to watch one cycle of heating and cooling.'});
+$('#pcrStep').innerHTML='Press <b>Run 1 cycle</b> to watch one cycle of heating and cooling.';
+quiz('#pcrQs',[
+  {q:'In PCR, heating the tube to 95 °C does the job of which replication enzyme?',o:[
+    ['Helicase, because heat breaks the hydrogen bonds between base pairs and separates the strands.','Right. Heat supplies the energy to break the weak hydrogen bonds, which is helicase\'s job in a cell. The strong covalent backbone bonds stay intact.',1],
+    ['Ligase, because heat joins the DNA fragments together.','Ligase <i>forms</i> backbone bonds. Heat does the opposite here: it pulls the strands apart.'],
+    ['Primase, because heat creates a starting point.','The starting points are the primers added to the tube. Heat separates strands.'],
+    ['DNA polymerase, because heat makes the new strand.','Heat alone can\'t build anything. Polymerase still has to add the nucleotides.']]},
+  {q:'Why did PCR become practical only after scientists switched to Taq polymerase?',o:[
+    ['Taq is better at unwinding DNA than human polymerase.','Polymerases don\'t unwind DNA. Think about what happens to <b>proteins</b> at 95 °C.'],
+    ['Taq doesn\'t need primers, so the process is simpler.','<b>All</b> DNA polymerases need a primer with a 3′–OH, Taq included. That\'s why primers are in the tube.'],
+    ['Other polymerases denature (lose their 3D shape) at 95 °C, but Taq\'s shape is stable at high temperatures, so it keeps working cycle after cycle.','Yes. This is a structure → function link: an enzyme only works if it keeps its 3D shape. Taq evolved in hot springs, so its shape is stable at high temperatures.',1],
+    ['Heat makes human polymerase work faster, so it finishes too quickly.','High heat <i>destroys</i> most enzymes\' shape. It doesn\'t just speed them up.']]},
+  {q:'A student forgets to add primers to the PCR tube. Predict the result.',o:[
+    ['No DNA is copied, because polymerase has no 3′–OH to add nucleotides to.','Correct. This is the same mechanism as the primase knockout. Applying a mechanism to a new situation is what experts do.',1],
+    ['DNA is copied, just more slowly.','Polymerase can\'t start a new strand at all without a primer, so the result is zero copies, not slower copying.'],
+    ['The strands won\'t separate.','Heat still separates them. The problem comes in the next step.']]}
+],'case_pcrq');
+
+/* AZT */
+const AZT_T='AUGGCAUACUGAAUCGUAACG';let aztTimer=null;
+function aztRender(n,stopAt){
+  const row=$('#aztRow');let h='';
+  for(let i=0;i<AZT_T.length;i++){const b=AZT_T[i],nb={A:'T',U:'A',G:'C',C:'G'}[b];const built=i<n;const isAzt=stopAt===i;
+    h+=`<div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+      <div class="nt" style="color:${BCOL[b==='U'?'T':b]};width:28px;height:30px">${b}</div>
+      <div style="width:2px;height:12px;background:${built?'#fff6':'transparent'}"></div>
+      <div class="nt" style="width:28px;height:30px;${built?`color:${isAzt?'#fff':BCOL[nb]};background:${isAzt?'#ff5d6c':'rgba(62,230,255,.12)'};border-color:${isAzt?'#ff5d6c':'rgba(62,230,255,.4)'}`:'opacity:.35'}">${built?(isAzt?'AZT':nb):''}</div></div>`;
+    if(isAzt)break;}
+  row.innerHTML=`<div style="display:flex;flex-direction:column;justify-content:space-between;font-family:var(--mono);font-size:.75rem;color:var(--dim);padding:8px 6px 8px 0;height:96px"><span>RNA 3′</span><span>DNA 5′</span></div>`+h;
+}
+$('#aztRun').addEventListener('click',()=>{
+  clearInterval(aztTimer);let n=0;const on=$('#aztOn').checked;$('#aztMsg').innerHTML='';
+  // find first A in template (where T analog is added) after a few bases
+  const As=[...AZT_T].map((b,i)=>b==='A'?i:-1).filter(i=>i>4);const stop=on?As[Math.random()*Math.min(2,As.length)|0]:-1;
+  aztTimer=setInterval(()=>{n++;
+    if(on&&n-1===stop){aztRender(n,stop);clearInterval(aztTimer);$('#aztMsg').innerHTML=`<span style="color:var(--red)">⛔ Chain terminated at position ${stop+1}.</span> Reverse transcriptase added AZT opposite an <b>A</b> because AZT looks like T. AZT has no 3′–OH, so the next nucleotide has nothing to bond to. The viral DNA is never finished.`;award('case_azt_run',10,'Chain terminator observed');return}
+    aztRender(n,-1);if(n>=AZT_T.length){clearInterval(aztTimer);$('#aztMsg').innerHTML='<span style="color:var(--green)">✓ Full DNA copy made.</span> HIV can now insert this DNA into the host\'s chromosome. Turn on AZT and try again.'}},180);
+});
+aztRender(0,-1);
+quiz('#aztQs',[
+  {q:'Why does adding a single AZT molecule stop the DNA strand from growing?',o:[
+    ['AZT breaks the hydrogen bonds between the RNA template and the new DNA.','AZT pairs normally, just like T. The problem is at the <b>end</b> of the strand, not between the strands.'],
+    ['AZT has no 3′–OH group, so reverse transcriptase cannot attach the next nucleotide.','Exactly. Polymerases can only add to a 3′–OH. Remove it and the chain is permanently terminated. This is the same rule that makes primers necessary.',1],
+    ['AZT destroys the reverse transcriptase enzyme.','The enzyme isn\'t destroyed. The <i>strand</i> it is building becomes impossible to extend.'],
+    ['AZT pairs with the wrong base, causing a mutation.','AZT pairs correctly with A. It\'s a chain terminator, not a mutation-causer.']]},
+  {q:'AZT gets built into the new strand opposite which base in the template?',o:[
+    ['A (adenine), because AZT mimics thymidine, and T pairs with A.','Correct. Reverse transcriptase "thinks" AZT is a T. A nucleotide that looks the same but works differently is called an <b>analog</b>.',1],
+    ['G (guanine)','G pairs with C. AZT mimics thymidine (T).'],
+    ['Any base, at random','Base-pairing rules still apply. AZT only fits where a T would.']]},
+  {q:'HIV reverse transcriptase builds AZT into DNA much more readily than most human DNA polymerases do. Why does this make AZT useful as a medicine?',o:[
+    ['It harms viral DNA synthesis much more than the patient\'s own DNA replication, because the enzymes\' active sites have different shapes.','Yes. Different shapes mean different binding. Drug selectivity is a structure → function idea. (Some human enzymes, like mitochondrial DNA polymerase, do use AZT a little, which causes side effects.)',1],
+    ['Human cells don\'t replicate their DNA, so it doesn\'t matter.','Human cells divide constantly. Remember the 3.8 million per second counter.'],
+    ['Human polymerases don\'t need a 3′–OH.','Every DNA polymerase needs a 3′–OH.']]}
+],'case_aztq');
+
+
+/* ================= Final + export ================= */
+function compileWork(){
+  let out='DNA REPLICATION · THE COPY PARADOX\n'+'='.repeat(36)+'\n\n';
+  $$('textarea[data-save]').forEach(ta=>{const v=(ta.value||'').trim();out+=`▸ ${ta.dataset.label.toUpperCase()}\n${v||'(not answered yet)'}\n`;const m=$(`.meter[data-meter="${ta.id}"]`);if(m&&v){out+=`  [Mechanism Meter: ${LVLN[analyze(v,m.dataset.ctx).lvl]}]\n`}out+='\n'});
+  out+=`XP earned: ${xp}\n`;return out;
+}
+function openWork(){$('#exportTxt').textContent=compileWork();$('#workOv').classList.add('show');$('#copyMsg').textContent=''}
+$('#workBtn').addEventListener('click',openWork);$('#finalExport').addEventListener('click',openWork);
+$('#copyAll').addEventListener('click',async()=>{const t=compileWork();
+  try{await navigator.clipboard.writeText(t);$('#copyMsg').textContent='✓ Copied! Paste it into GoFormative.'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('#exportTxt'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+    try{document.execCommand('copy');$('#copyMsg').textContent='✓ Copied!'}catch(_){$('#copyMsg').textContent='Text selected. Press Ctrl/Cmd + C to copy.'}}});
+$('#teacherBtn').addEventListener('click',()=>$('#teachOv').classList.add('show'));
+$$('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))o.classList.remove('show')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.overlay').forEach(o=>o.classList.remove('show'))});
+$('#resetAll').addEventListener('click',()=>{if(!confirm('Clear all saved responses and XP on this device?'))return;try{Object.keys(localStorage).filter(k=>k.startsWith('dnarep_')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()});
+
+/* ================= Tab show hooks ================= */
+onShow.phen=()=>{drawTimeBar();drawChromo(chromoT)};
+onShow.concept=()=>{initViewer();renderAcc();if(viewer){viewer.resize();viewer.render()}};
+onShow.example=()=>{};
+onShow.apply=()=>{drawPCR()};
+window.addEventListener('resize',()=>{const a=$('.panel.active').id;if(a==='phen'){drawTimeBar();drawChromo(chromoT)}if(a==='apply'){drawPCR()}if(a==='concept')renderAcc()});
+
+updateCalc();pcrCopies();markTabs();
+const saved=store.get('tab','phen');if(saved!=='phen')showTab(saved);else onShow.phen();
+})();
+</script>
+</body>
+</html>

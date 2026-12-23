@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lava Mice Mystery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d12; --bg2:#10131a; --card:#161a23; --card2:#1d2230; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.15);
+  --text:#eef1f7; --muted:#a0a8b9; --dim:#6b7488;
+  --D:#8b7dff; --d:#f5b04a; --het:#38d2c4;
+  --good:#4ade80; --bad:#fb7185; --warn:#fbbf24;
+  --radius:20px;
+  --display:'Fraunces', Georgia, serif; --font:'Inter', system-ui, -apple-system, sans-serif; --mono:'JetBrains Mono', ui-monospace, Menlo, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:
+  radial-gradient(900px 520px at 8% -10%, rgba(139,125,255,.20), transparent 60%),
+  radial-gradient(800px 520px at 100% 0%, rgba(245,176,74,.13), transparent 60%),
+  radial-gradient(700px 600px at 50% 120%, rgba(56,210,196,.08), transparent 60%)}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px 16px 70px}
+a{color:var(--het)}
+b,strong{font-weight:700}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:6px 0 16px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,#2b2545,#1a1e2a);display:grid;place-items:center;border:1px solid var(--line2);box-shadow:0 10px 30px rgba(139,125,255,.28);flex:none}
+.brand h1{font-family:var(--display);font-size:clamp(21px,3vw,29px);margin:0;letter-spacing:-.015em;line-height:1.1;font-weight:800}
+.brand h1 em{font-style:italic;color:var(--d);font-weight:600}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.stamps{display:flex;align-items:center;gap:7px;background:rgba(22,26,35,.8);border:1px solid var(--line);padding:7px 12px;border-radius:999px}
+.stamps .lbl{font-size:11px;color:var(--muted);margin-right:4px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.stamps .lbl span{color:var(--d);font-family:var(--mono)}
+.stamp{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:1.5px dashed var(--line2);filter:grayscale(1);opacity:.4;transition:.4s;position:relative;cursor:default}
+.stamp.on{filter:none;opacity:1;border:1.5px solid var(--d);background:rgba(245,176,74,.13);box-shadow:0 0 18px rgba(245,176,74,.35)}
+.stamp.pop{animation:pop .8s}
+@keyframes pop{0%{transform:scale(.3) rotate(-40deg)}60%{transform:scale(1.4) rotate(10deg)}100%{transform:scale(1)}}
+.stamp:hover::after{content:attr(data-tip);position:absolute;top:118%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#000;color:#fff;font-size:11px;padding:4px 8px;border-radius:6px;z-index:40;filter:none;opacity:1}
+
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;border-radius:22px;position:sticky;top:8px;z-index:30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(20,24,33,.86);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.tab{appearance:none;border:0;background:transparent;color:var(--muted);padding:10px 12px;border-radius:16px;cursor:pointer;text-align:left;display:flex;gap:11px;align-items:center;font:inherit;transition:.25s}
+.tab .num{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--card2);font-size:17px;flex:none;transition:.25s}
+.tab b{display:block;color:var(--text);font-size:14px;line-height:1.2}
+.tab small{display:block;font-size:11.5px;line-height:1.3;margin-top:2px}
+.tab:hover{background:rgba(255,255,255,.045)}
+.tab[aria-selected=true]{background:linear-gradient(135deg,rgba(139,125,255,.25),rgba(56,210,196,.10));box-shadow:inset 0 0 0 1px rgba(139,125,255,.4)}
+.tab[aria-selected=true] .num{background:linear-gradient(135deg,#8b7dff,#6a5cf0);box-shadow:0 4px 14px rgba(139,125,255,.5)}
+.tab:focus-visible,.btn:focus-visible,.opt:focus-visible{outline:2px solid var(--het);outline-offset:2px}
+@media(max-width:780px){.tab small{display:none}.tab{flex-direction:column;text-align:center;gap:4px;padding:8px 2px}.tab b{font-size:11.5px}.tab .num{width:30px;height:30px;font-size:15px}}
+
+/* panels & cards */
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.008)),var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;margin-top:18px;position:relative}
+@media(max-width:600px){.card{padding:18px}}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--d);font-weight:700;display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:18px;height:2px;background:currentColor;border-radius:2px}
+h2{font-family:var(--display);font-size:clamp(30px,4.6vw,50px);line-height:1.03;margin:10px 0 14px;letter-spacing:-.025em;font-weight:800}
+h2 em{font-style:italic;font-weight:600;color:var(--d)}
+h3{font-family:var(--display);font-size:clamp(21px,2.4vw,26px);margin:6px 0 6px;letter-spacing:-.015em;font-weight:700;line-height:1.15}
+h4{margin:0 0 6px;font-size:15px}
+p{margin:.5em 0}
+.lead{font-size:clamp(16px,1.6vw,18.5px);color:#d2d7e2;max-width:72ch}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.mono{font-family:var(--mono)}
+.tD{color:var(--D);font-weight:700}.td{color:var(--d);font-weight:700}.tH{color:var(--het);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.grid3,.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+@media(max-width:520px){.grid3,.grid4{grid-template-columns:1fr}}
+.grid2>*,.grid3>*,.grid4>*,.simgrid>*,.lab>*{min-width:0}
+@media(max-width:480px){.stamps{padding:7px 10px;gap:5px}.stamps .lbl{font-size:0;margin:0}.stamps .lbl span{font-size:12px}.stamp{width:27px;height:27px;font-size:13px}#stampRow{gap:4px!important}}
+.sub{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.labhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(56,210,196,.12);color:var(--het);border:1px solid rgba(56,210,196,.3)}
+.badge.amber{background:rgba(245,176,74,.12);color:var(--d);border-color:rgba(245,176,74,.3)}
+.badge.violet{background:rgba(139,125,255,.14);color:#b3a9ff;border-color:rgba(139,125,255,.35)}
+
+/* buttons */
+.btn{appearance:none;border:1px solid var(--line2);background:var(--card2);color:var(--text);font:600 14px var(--font);padding:10px 16px;border-radius:12px;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:8px;line-height:1.2}
+.btn:hover{border-color:rgba(255,255,255,.32);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary{background:linear-gradient(135deg,#8b7dff,#6a5cf0);border-color:transparent;box-shadow:0 6px 22px rgba(139,125,255,.38)}
+.btn.amber{background:linear-gradient(135deg,#f8c56b,#ea962f);color:#1d1305;border-color:transparent;box-shadow:0 6px 22px rgba(245,176,74,.3)}
+.btn.teal{background:linear-gradient(135deg,#46dccd,#22a99d);color:#04201d;border-color:transparent}
+.btn.ghost{background:transparent}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--muted);font:600 13px var(--font);padding:7px 13px;border-radius:9px;cursor:pointer;transition:.2s}
+.seg button.on{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+
+/* sliders */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:8px;outline:none;background:linear-gradient(90deg,var(--het) var(--pct,50%),#2a3142 var(--pct,50%));cursor:pointer}
+input[type=range].pq{background:linear-gradient(90deg,var(--D) var(--pct,50%),var(--d) var(--pct,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5),0 0 0 4px rgba(255,255,255,.12);border:0}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5);border:0}
+.ctl{margin:14px 0}
+.ctl label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;margin-bottom:8px;gap:8px}
+.ctl label .v{font-family:var(--mono);color:var(--het)}
+.ctl .note{font-size:11.5px;color:var(--dim);margin-top:5px}
+
+/* inputs */
+.ans{background:var(--bg);border:1.5px solid var(--line2);color:var(--text);font:600 16px var(--mono);padding:9px 12px;border-radius:10px;width:130px;transition:.2s}
+.ans:focus{outline:none;border-color:var(--D);box-shadow:0 0 0 3px rgba(139,125,255,.2)}
+.ans.ok{border-color:var(--good);box-shadow:0 0 0 3px rgba(74,222,128,.15)}
+.ans.no{border-color:var(--bad);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+textarea{width:100%;min-height:110px;background:var(--bg);border:1.5px solid var(--line2);color:var(--text);font:15px var(--font);padding:12px;border-radius:12px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--D)}
+
+/* equations */
+.eqcard{background:radial-gradient(500px 200px at 50% 0%,rgba(139,125,255,.16),transparent),var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
+.eq{font-family:var(--display);font-size:clamp(30px,4.5vw,46px);font-weight:700;letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
+.eq sup{font-size:.55em}
+.eqlegend{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:12.5px;padding:5px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+.chip b{color:var(--text)}
+
+/* vocab */
+.vocab{padding:16px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);transition:.25s}
+.vocab:hover{transform:translateY(-3px);border-color:rgba(139,125,255,.4)}
+.vocab .ic{font-size:24px}
+.vocab h4{font-family:var(--display);font-size:18px;margin:6px 0 4px}
+.vocab p{margin:0;font-size:13.5px;color:var(--muted)}
+
+/* gene pool lab */
+.lab{display:grid;grid-template-columns:1fr 1.05fr .95fr;gap:18px;align-items:start}
+@media(max-width:980px){.lab{grid-template-columns:1fr 1fr}.lab .readout{grid-column:1/-1}}
+@media(max-width:620px){.lab{grid-template-columns:1fr}}
+.jarbox{text-align:center}
+.jarbox svg{width:100%;max-width:280px}
+#jar circle{transition:fill .35s}
+#jar circle.pick{stroke:#fff;stroke-width:3.5}
+.area svg{width:100%;max-width:330px;display:block;margin:0 auto}
+.area rect{transition:all .35s cubic-bezier(.2,.8,.2,1)}
+.area text{transition:all .35s;font-family:var(--mono);font-weight:700;pointer-events:none}
+.readout .r{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px dashed var(--line)}
+.readout .r:last-child{border:0}
+.readout .r span:first-child{font-size:14px;color:var(--muted)}
+.readout .r span:last-child{font:700 20px var(--mono)}
+.bigpq{display:flex;gap:10px;margin-bottom:6px}
+.bigpq div{flex:1;border-radius:14px;padding:12px;text-align:center;background:var(--bg2);border:1px solid var(--line)}
+.bigpq small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.bigpq b{font:700 28px var(--mono)}
+
+/* bars */
+.bars .br{display:grid;grid-template-columns:42px 1fr 88px;align-items:center;gap:10px;margin:9px 0}
+.bars .g{font:700 14px var(--mono)}
+.track{height:16px;background:var(--bg);border-radius:9px;position:relative;overflow:visible;border:1px solid var(--line)}
+.fill{height:100%;border-radius:9px;transition:width .35s cubic-bezier(.2,.8,.2,1);width:0}
+.emark{position:absolute;top:-5px;bottom:-5px;width:3px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.4);transition:left .35s;transform:translateX(-1.5px)}
+.bars .val{font:600 12.5px var(--mono);color:var(--muted);text-align:right}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.baby{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);min-height:72px}
+.baby svg{width:62px;height:38px;flex:none}
+.baby .gt{font:800 30px var(--mono);letter-spacing:.04em}
+.baby.bump{animation:bump .45s}
+@keyframes bump{40%{transform:scale(1.05)}}
+
+/* flip cards */
+.conds{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:1000px){.conds{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.conds{grid-template-columns:1fr 1fr}}
+@media(max-width:400px){.conds{grid-template-columns:1fr}}
+.flip{perspective:1000px;height:210px;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:16px;border:1px solid var(--line);display:flex;flex-direction:column}
+.front{background:linear-gradient(160deg,#222840,#181c27)}
+.front .ic{font-size:34px}
+.front h4{font-family:var(--display);font-size:19px;margin:10px 0 4px;line-height:1.15}
+.front p{font-size:12.5px;color:var(--muted);margin:0}
+.front .hint{margin-top:auto;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.back{background:linear-gradient(160deg,#3a2333,#21192a);transform:rotateY(180deg);border-color:rgba(251,113,133,.35)}
+.back .tagline{font-size:11px;color:var(--bad);text-transform:uppercase;letter-spacing:.1em;font-weight:800}
+.back h4{font-family:var(--display);font-size:18px;margin:6px 0}
+.back p{font-size:13px;margin:0;color:#e5dbe2}
+
+/* quiz */
+.q{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--bg2);margin-top:12px}
+.q .qt{font-weight:600;font-size:15.5px}
+.q .qn{font:700 12px var(--mono);color:var(--D);margin-right:6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{text-align:left;appearance:none;border:1.5px solid var(--line2);background:var(--card);color:var(--text);font:500 14px var(--font);padding:11px 14px;border-radius:12px;cursor:pointer;transition:.18s}
+.opt:hover:not(:disabled){border-color:var(--D);background:#1f2336}
+.opt.correct{border-color:var(--good);background:rgba(74,222,128,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(251,113,133,.1);opacity:.8}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;font-size:14px;padding:10px 12px;border-radius:10px;display:none}
+.fb.show{display:block;animation:fadeUp .35s}
+.fb.ok{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3)}
+.fb.no{background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.3)}
+
+/* scene */
+.hero-scene{border-radius:22px;overflow:hidden;border:1px solid var(--line2);position:relative;margin-top:18px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.hero-scene svg{display:block;width:100%;height:auto}
+.scene-cap{position:absolute;left:0;right:0;top:0;padding:24px 28px 40px;background:linear-gradient(180deg,rgba(8,8,20,.7),rgba(8,8,20,0));}
+.scene-cap h2{margin:4px 0 0;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+@media(max-width:640px){.scene-cap{position:static;background:var(--card)}}
+.twinkle{animation:tw 3s infinite ease-in-out}
+@keyframes tw{50%{opacity:.25}}
+.gaze{stroke-dasharray:6 9;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-30}}
+.blink{animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+
+/* field report */
+.report{border-radius:18px;padding:20px;border:1px solid var(--line);position:relative;overflow:hidden}
+.report.sand{background:linear-gradient(160deg,rgba(216,190,140,.18),rgba(216,190,140,.04)),var(--bg2)}
+.report.lava{background:linear-gradient(160deg,rgba(90,80,85,.25),rgba(20,18,20,.4)),var(--bg2)}
+.report .stat{font:800 54px var(--display);line-height:1}
+.micegrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:14px 0 6px}
+.micegrid span{aspect-ratio:1.4;border-radius:7px;background:rgba(255,255,255,.07);display:grid;place-items:center}
+.micegrid svg{width:82%;height:auto}
+.m-dark{color:#3b3134;filter:drop-shadow(0 0 1.3px rgba(255,255,255,.7))}
+.m-light{color:#dcc18f}
+.genos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.geno{text-align:center;padding:16px 10px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+.geno .gt{font:800 26px var(--mono)}
+.geno svg{width:70px;height:42px;display:block;margin:6px auto}
+.geno small{color:var(--muted)}
+
+/* game stage */
+.stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line2);background:#000;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.stage canvas{display:block;width:100%}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,9,13,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);text-align:center;padding:20px;transition:opacity .3s}
+.overlay.hide{opacity:0;pointer-events:none}
+.overlay .inner{max-width:480px}
+.overlay .big{font:800 clamp(24px,3.4vw,34px) var(--display);margin-bottom:6px}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;flex-wrap:wrap}
+.pill{background:rgba(0,0,0,.6);border:1px solid var(--line2);padding:6px 12px;border-radius:999px;font:700 13px var(--mono);backdrop-filter:blur(6px)}
+.restable{width:100%;border-collapse:collapse;font-size:14px}
+.restable th,.restable td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:center}
+.restable th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.restable td:first-child,.restable th:first-child{text-align:left}
+
+.driving{border-radius:22px;padding:28px;margin-top:18px;background:linear-gradient(135deg,rgba(139,125,255,.25),rgba(245,176,74,.15));border:1px solid rgba(139,125,255,.4);text-align:center}
+.driving .q2{font:800 clamp(22px,3.2vw,34px)/1.15 var(--display);letter-spacing:-.015em;max-width:30ch;margin:8px auto 0}
+.wonder li{margin:6px 0}
+.reveal-box{display:none;margin-top:14px}
+.reveal-box.show{display:block;animation:fadeUp .4s}
+
+/* stepper */
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--bg2);margin-top:10px;transition:.3s}
+.step.locked{opacity:.38;pointer-events:none;filter:saturate(.3)}
+.step.done{border-color:rgba(74,222,128,.35)}
+.step .n{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:800 18px var(--mono);background:var(--card2)}
+.step.done .n{background:var(--good);color:#06210f}
+.step.active .n{background:var(--D);color:#fff;box-shadow:0 0 0 6px rgba(139,125,255,.18)}
+.step .qt{font-weight:600}
+.step .hintbox{font-size:13.5px;color:var(--warn);margin-top:6px;display:none}
+.step .hintbox.show{display:block}
+.step .exp{display:none;margin-top:8px;font-size:14.5px;color:#d9dfe8}
+.step.done .exp{display:block;animation:fadeUp .4s}
+.stack{display:flex;height:44px;border-radius:12px;overflow:hidden;margin:14px 0 8px;border:1px solid var(--line)}
+.stack div{display:grid;place-items:center;font:700 13px var(--mono);color:#0b0d12;transition:width .8s cubic-bezier(.2,.8,.2,1);white-space:nowrap;overflow:hidden}
+.scenario{display:flex;gap:18px;align-items:center}
+.scenario .emoji{font-size:58px;line-height:1;filter:drop-shadow(0 8px 20px rgba(0,0,0,.4))}
+@media(max-width:600px){.scenario{flex-direction:column;align-items:flex-start}}
+.practice .fields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media(max-width:640px){.practice .fields{grid-template-columns:1fr}}
+.practice label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px;font-weight:600}
+.practice .ans{width:100%}
+.streak{font:700 14px var(--mono);color:var(--d)}
+
+/* sim */
+.simgrid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;align-items:start}
+@media(max-width:940px){.simgrid{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+@media(max-width:520px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.kpi small{display:block;font-size:12px;color:var(--muted);letter-spacing:.02em;font-weight:700}
+.kpi b{font:700 22px var(--mono)}
+.chartbox canvas{width:100%;display:block}
+.tblwrap{overflow-x:auto}
+.gtab{width:100%;border-collapse:collapse;font-size:14px;min-width:380px}
+.gtab th,.gtab td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line)}
+.gtab th{font:700 13px var(--mono)}
+.gtab td{font-family:var(--mono)}
+.gtab td:first-child,.gtab th:first-child{text-align:left;font-family:var(--font);font-size:13px;color:var(--muted)}
+.gtab tr.obs td{color:var(--text);font-weight:700}
+.gtab tr.sep td{border-bottom:1px solid var(--line2)}
+.verdict{display:inline-flex;align-items:center;gap:6px;font:700 12px var(--font);padding:4px 10px;border-radius:999px}
+.verdict.ok{background:rgba(74,222,128,.13);color:var(--good)}
+.verdict.bad{background:rgba(251,113,133,.13);color:var(--bad)}
+.mission{padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column}
+.mission .mn{font:800 12px var(--mono);color:var(--d);letter-spacing:.08em}
+.mission h4{font-family:var(--display);font-size:17px;margin:6px 0}
+.mission p{font-size:13px;color:var(--muted);margin:0 0 10px}
+.mission .btn{margin-top:auto;align-self:flex-start}
+.mission .ans-box{font-size:13px;margin-top:10px;display:none;padding:10px;border-radius:10px;background:rgba(56,210,196,.08);border:1px solid rgba(56,210,196,.25)}
+.mission .ans-box.show{display:block;animation:fadeUp .35s}
+
+/* detective */
+.dsets{display:flex;gap:8px;flex-wrap:wrap}
+.dset{appearance:none;border:1.5px solid var(--line2);background:var(--bg2);color:var(--text);padding:10px 14px;border-radius:14px;cursor:pointer;font:600 13.5px var(--font);text-align:left;transition:.2s}
+.dset small{display:block;color:var(--muted);font-weight:500;font-size:11.5px}
+.dset.on{border-color:var(--d);background:rgba(245,176,74,.1)}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.counts .cbox{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.counts .cbox label{display:block;font:800 18px var(--mono)}
+.counts .cbox small{color:var(--muted);font-size:11.5px;display:block;margin-bottom:6px}
+.counts .ans{width:100%;text-align:center;font-size:20px}
+.anal{display:none;margin-top:16px}
+.anal.show{display:block}
+.astep{opacity:0;transform:translateY(10px);animation:fadeUp .5s forwards;margin-top:12px;padding:16px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.astep h4{display:flex;align-items:center;gap:8px}
+.astep h4 .k{font:800 12px var(--mono);background:var(--card2);padding:3px 8px;border-radius:7px;color:var(--d)}
+.calc{font-family:var(--mono);font-size:14.5px;line-height:1.9}
+.ovsx{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:10px;align-items:end;height:170px;padding:0 6px}
+.ovsx .col{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.ovsx .pair{display:flex;gap:6px;align-items:flex-end;height:130px;width:100%;justify-content:center}
+.ovsx .bar{width:34%;max-width:46px;border-radius:8px 8px 3px 3px;transition:height .9s cubic-bezier(.2,.8,.2,1);height:0;position:relative}
+.ovsx .bar span{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font:700 11px var(--mono);white-space:nowrap}
+.ovsx .bar.exp{background:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 4px,rgba(255,255,255,.12) 4px 8px);border:1px dashed rgba(255,255,255,.5)}
+.ovsx .lab2{font:800 14px var(--mono);margin-top:8px}
+.verdict-big{padding:18px;border-radius:16px;font-size:15px}
+.verdict-big.ok{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.35)}
+.verdict-big.bad{background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.4)}
+.verdict-big .vt{font:800 22px var(--display);margin-bottom:4px}
+.meter{height:12px;border-radius:8px;background:var(--bg);position:relative;margin:10px 0 22px;border:1px solid var(--line)}
+.meter .zone{position:absolute;top:0;bottom:0;border-radius:8px}
+.meter .needle{position:absolute;top:-6px;width:4px;height:24px;background:#fff;border-radius:3px;transition:left 1s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 10px rgba(255,255,255,.7)}
+.meter .cut{position:absolute;top:16px;font:700 11px var(--mono);color:var(--muted);transform:translateX(-50%)}
+
+/* CER */
+.cer-sec{margin-top:16px}
+.cer-sec h4{font-family:var(--display);font-size:19px;display:flex;align-items:center;gap:10px}
+.cer-sec h4 .L{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:800 15px var(--mono);background:var(--D);color:#fff}
+.choice{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line2);background:var(--bg2);margin-top:8px;cursor:pointer;transition:.18s;font-size:14.5px}
+.choice:hover{border-color:var(--D)}
+.choice input{margin-top:4px;accent-color:var(--D);width:17px;height:17px;flex:none}
+.choice.sel{border-color:var(--D);background:rgba(139,125,255,.1)}
+.choice.good{border-color:var(--good);background:rgba(74,222,128,.1)}
+.choice.badc{border-color:var(--bad);background:rgba(251,113,133,.08)}
+.essay{margin-top:16px;padding:20px;border-radius:16px;background:linear-gradient(160deg,#20263a,#171b26);border:1px solid rgba(139,125,255,.35);font-size:15.5px;line-height:1.7;display:none}
+.essay.show{display:block;animation:fadeUp .5s}
+.bigideas li{margin:10px 0}
+
+.navnext{display:flex;justify-content:space-between;margin-top:24px;gap:10px;flex-wrap:wrap}
+.foot{margin-top:30px;text-align:center;color:var(--dim);font-size:12px}
+
+/* toasts & confetti */
+#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,480px)}
+.toast{background:#1f2436;border:1px solid rgba(245,176,74,.45);color:var(--text);padding:12px 18px;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.5);font-size:14.5px;opacity:0;transform:translateY(20px) scale(.96);transition:.35s cubic-bezier(.2,.8,.2,1);text-align:center}
+.toast.in{opacity:1;transform:none}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99;width:100%;height:100%}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- Shared SVG symbols -->
+<svg class="sprite" aria-hidden="true">
+  <symbol id="mouse" viewBox="0 0 44 26">
+    <path d="M8 17 Q-1 17 1.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="20" cy="16" rx="13" ry="8.6" fill="currentColor"/>
+    <circle cx="32" cy="12.6" r="6.6" fill="currentColor"/>
+    <circle cx="29.4" cy="6.2" r="3.7" fill="currentColor"/>
+    <circle cx="29.4" cy="6.2" r="1.9" fill="#000" opacity=".2"/>
+    <circle cx="35.2" cy="11.4" r="1.15" fill="#111"/>
+    <circle cx="38.6" cy="13.8" r="1.05" fill="#e08b8b"/>
+  </symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><svg width="38" height="23"><use href="#mouse" style="color:#f5b04a"/></svg></div>
+      <div>
+        <h1>The <em>Lava Mice</em> Mystery</h1>
+        <p>An interactive investigation of Hardy–Weinberg equilibrium</p>
+      </div>
+    </div>
+    <div class="stamps" aria-label="Field notebook stamps">
+      <span class="lbl">Field Notebook <span id="stampCount">0/6</span></span>
+      <div id="stampRow" style="display:flex;gap:6px"></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-tab="concept" aria-selected="true"><span class="num">🧠</span><span><b>1 · The Concept</b><small>The rules of “no change”</small></span></button>
+    <button class="tab" role="tab" data-tab="phenom" aria-selected="false"><span class="num">🌋</span><span><b>2 · The Phenomenon</b><small>Mystery of the dark mice</small></span></button>
+    <button class="tab" role="tab" data-tab="example" aria-selected="false"><span class="num">🧮</span><span><b>3 · Basic Example</b><small>Do the math step by step</small></span></button>
+    <button class="tab" role="tab" data-tab="apply" aria-selected="false"><span class="num">🔬</span><span><b>4 · Solve the Mystery</b><small>Apply HW to the lava mice</small></span></button>
+  </nav>
+
+  <!-- =============================== TAB 1: CONCEPT =============================== -->
+  <section class="panel active" id="tab-concept" role="tabpanel">
+    <div class="card">
+      <div class="grid2" style="align-items:center">
+        <div>
+          <div class="eyebrow">Part 1 · The Concept</div>
+          <h2>A population that <em>refuses</em> to evolve</h2>
+          <p class="lead"><b>Hardy–Weinberg equilibrium</b> describes a population that is <b>not evolving</b>: its allele and genotype frequencies stay exactly the same, generation after generation.</p>
+          <p class="muted">Real populations almost never meet every condition, and that's what makes the idea useful. Hardy–Weinberg is the <b style="color:var(--text)">“control group” of evolution</b>. If real data <i>don't</i> match its predictions, something is making the population evolve.</p>
+        </div>
+        <div class="eqcard">
+          <div class="small muted" style="margin-bottom:8px">Allele frequencies</div>
+          <div class="eq"><span class="tD">p</span> + <span class="td">q</span> = 1</div>
+          <div class="eqlegend"><span class="chip"><b class="tD">p</b> = frequency of <b>D</b> (dark allele)</span><span class="chip"><b class="td">q</b> = frequency of <b>d</b> (light allele)</span></div>
+          <div style="height:1px;background:var(--line);margin:18px 0"></div>
+          <div class="small muted" style="margin-bottom:8px">Genotype frequencies</div>
+          <div class="eq"><span class="tD">p<sup>2</sup></span> + <span class="tH">2pq</span> + <span class="td">q<sup>2</sup></span> = 1</div>
+          <div class="eqlegend"><span class="chip"><b class="tD">p²</b> = DD</span><span class="chip"><b class="tH">2pq</b> = Dd</span><span class="chip"><b class="td">q²</b> = dd</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Key vocabulary</div>
+      <h3>Four words you need to speak “population genetics”</h3>
+      <div class="grid4" style="margin-top:14px">
+        <div class="vocab"><div class="ic">🧬</div><h4>Allele</h4><p>One version of a gene. In this investigation: <b class="tD">D</b> = dark fur and <b class="td">d</b> = light fur.</p></div>
+        <div class="vocab"><div class="ic">🫙</div><h4>Gene pool</h4><p>Every allele in a whole population. Picture all of them tossed into one giant jar.</p></div>
+        <div class="vocab"><div class="ic">📊</div><h4>Allele frequency</h4><p>How common an allele is in the gene pool, written as a decimal. <b class="tD">p</b> + <b class="td">q</b> always add to 1.</p></div>
+        <div class="vocab"><div class="ic">🧑‍🤝‍🧑</div><h4>Evolution</h4><p>A <b style="color:var(--text)">change in allele frequencies</b> in a population over generations. Individuals don't evolve. Populations do.</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="labhead">
+        <div>
+          <span class="badge">🧪 Interactive Lab 1</span>
+          <h3 style="margin-top:10px">The Gene Pool Mixer</h3>
+          <p class="muted" style="max-width:70ch">Drag the slider to change how common the dark allele <b class="tD">D</b> is. Watch how the gene pool and the genotype square respond. The square is a Punnett square for a <i>whole population</i>: each side is split by allele frequency.</p>
+        </div>
+      </div>
+      <div class="ctl" style="max-width:560px">
+        <label for="pSlider"><span>Frequency of <span class="tD">D</span> (p)</span><span class="v" id="pSliderV">0.60</span></label>
+        <input type="range" class="pq" id="pSlider" min="0" max="1" step="0.01" value="0.6">
+      </div>
+      <div class="lab">
+        <div class="jarbox sub">
+          <h4>🫙 Gene pool <span class="muted small">(100 alleles)</span></h4>
+          <svg id="jar" viewBox="0 0 230 250" aria-label="Gene pool jar"></svg>
+          <div class="legend" style="justify-content:center"><span><i style="background:var(--D)"></i>D allele</span><span><i style="background:var(--d)"></i>d allele</span></div>
+        </div>
+        <div class="area sub">
+          <h4>🟪 Population Punnett square</h4>
+          <svg id="areaSvg" viewBox="0 0 300 300" aria-label="Area model of genotype frequencies">
+            <rect id="aDD" fill="#8b7dff" rx="4"/>
+            <rect id="aDd1" fill="#38d2c4" rx="4"/>
+            <rect id="aDd2" fill="#38d2c4" rx="4"/>
+            <rect id="add" fill="#f5b04a" rx="4"/>
+            <text id="tDD" text-anchor="middle" fill="#0b0d12" font-size="15"></text>
+            <text id="tDd1" text-anchor="middle" fill="#0b0d12" font-size="15"></text>
+            <text id="tDd2" text-anchor="middle" fill="#0b0d12" font-size="15"></text>
+            <text id="tdd" text-anchor="middle" fill="#0b0d12" font-size="15"></text>
+            <text id="axD" text-anchor="middle" fill="#b3a9ff" font-size="13" y="30"></text>
+            <text id="axd" text-anchor="middle" fill="#f5b04a" font-size="13" y="30"></text>
+            <text id="ayD" text-anchor="middle" fill="#b3a9ff" font-size="13"></text>
+            <text id="ayd" text-anchor="middle" fill="#f5b04a" font-size="13"></text>
+          </svg>
+        </div>
+        <div class="readout sub">
+          <div class="bigpq"><div><small>p (D)</small><b class="tD" id="rp">0.60</b></div><div><small>q (d)</small><b class="td" id="rq">0.40</b></div></div>
+          <div class="r"><span>p² · <b class="tD">DD</b></span><span class="tD" id="rDD">0.36</span></div>
+          <div class="r"><span>2pq · <b class="tH">Dd</b></span><span class="tH" id="rDd">0.48</span></div>
+          <div class="r"><span>q² · <b class="td">dd</b></span><span class="td" id="rdd">0.16</span></div>
+          <div class="r"><span>Sum</span><span id="rsum">1.00</span></div>
+          <p class="small muted" style="margin-top:10px">🐭 Dark mice (DD + Dd): <b style="color:var(--text)" id="rdark">84%</b><br>🐭 Light mice (dd): <b style="color:var(--text)" id="rlight">16%</b></p>
+        </div>
+      </div>
+
+      <div class="sub" style="margin-top:18px">
+        <div class="grid2" style="align-items:center">
+          <div>
+            <h4>🎲 Random mating: make some babies!</h4>
+            <p class="small muted">Each baby gets <b>one random allele from each parent</b>, like pulling two marbles from the jar. Do the babies match the Hardy–Weinberg prediction? <b style="color:var(--text)">Make more babies and watch the bars land on the white lines.</b></p>
+            <div class="row" style="margin-top:10px">
+              <button class="btn primary" id="baby1">👶 Make 1 baby</button>
+              <button class="btn" id="baby100">⚡ Make 100</button>
+              <button class="btn ghost sm" id="babyReset">↺ Reset</button>
+            </div>
+            <div class="baby" id="babyCard" style="margin-top:12px">
+              <svg><use href="#mouse" id="babyMouse" class="m-light"/></svg>
+              <div><div class="gt" id="babyGt">??</div><div class="small muted" id="babyTxt">Click “Make 1 baby” to draw two alleles.</div></div>
+            </div>
+          </div>
+          <div>
+            <div class="row" style="justify-content:space-between"><b>Babies made: <span class="mono" id="babyN">0</span></b><div class="legend"><span><i style="background:var(--het)"></i>observed</span><span><i style="background:#fff;width:4px"></i>HW prediction</span></div></div>
+            <div class="bars" id="babyBars"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="badge amber">⚖️ The five conditions</span>
+      <h3 style="margin-top:10px">Hardy–Weinberg only holds if ALL five are true</h3>
+      <p class="muted">Tap each card to flip it. The back shows <b style="color:var(--bad)">what happens when the condition is broken</b>. Each broken condition is a way evolution happens.</p>
+      <div class="conds" id="conds" style="margin-top:14px"></div>
+      <p class="small muted" style="margin-top:12px">💡 <b>Memory trick:</b> “<b>M</b>y <b>G</b>reat <b>B</b>ig <b>R</b>andom <b>S</b>andwich”: no <b>M</b>utation, no <b>G</b>ene flow, <b>B</b>ig population, <b>R</b>andom mating, no <b>S</b>election.</p>
+    </div>
+
+    <div class="card">
+      <span class="badge violet">🧠 Concept Check</span>
+      <h3 style="margin-top:10px">Earn your first stamp</h3>
+      <p class="muted">Answer all four correctly. You can try again if you miss one.</p>
+      <div id="quiz1"></div>
+    </div>
+
+    <div class="navnext"><span></span><button class="btn amber" data-goto="phenom">Next: The Phenomenon 🌋 →</button></div>
+  </section>
+
+  <!-- =============================== TAB 2: PHENOMENON =============================== -->
+  <section class="panel" id="tab-phenom" role="tabpanel">
+    <div class="hero-scene">
+      <svg viewBox="0 0 1200 520" id="scene" aria-label="Desert scene with a dark lava flow, light and dark mice, and an owl">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10123a"/><stop offset=".5" stop-color="#3d2a5c"/><stop offset=".78" stop-color="#b5607a"/><stop offset="1" stop-color="#f2a66e"/></linearGradient>
+          <linearGradient id="sandG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a5c"/><stop offset="1" stop-color="#e0bf8b"/></linearGradient>
+          <linearGradient id="lavaEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2426"/><stop offset="1" stop-color="#151314"/></linearGradient>
+          <pattern id="lavaP" width="46" height="46" patternUnits="userSpaceOnUse"><rect width="46" height="46" fill="#1d1a1c"/><circle cx="6" cy="8" r="2.4" fill="#2d2729"/><circle cx="27" cy="18" r="3.4" fill="#141213"/><circle cx="14" cy="33" r="1.8" fill="#38302e"/><circle cx="38" cy="37" r="2.6" fill="#29232a"/><circle cx="35" cy="5" r="1.3" fill="#3c3435"/><path d="M0 24 L12 20 L20 26" stroke="#0c0b0c" stroke-width="1" fill="none"/></pattern>
+          <pattern id="sandP" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="5" cy="6" r="1.2" fill="#c49a66" opacity=".6"/><circle cx="20" cy="16" r="1" fill="#f0d8a8" opacity=".6"/><circle cx="12" cy="25" r="1.4" fill="#b08458" opacity=".5"/></pattern>
+          <radialGradient id="moonGlow"><stop offset="0" stop-color="#fff3d2" stop-opacity=".5"/><stop offset="1" stop-color="#fff3d2" stop-opacity="0"/></radialGradient>
+          <radialGradient id="eyeGlow"><stop offset="0" stop-color="#ffd36b" stop-opacity=".9"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="1200" height="520" fill="url(#sky)"/>
+        <g id="stars"></g>
+        <circle cx="985" cy="92" r="110" fill="url(#moonGlow)"/>
+        <circle cx="985" cy="92" r="32" fill="#fff4d6"/>
+        <circle cx="975" cy="84" r="6" fill="#efe1bd"/><circle cx="996" cy="102" r="4" fill="#efe1bd"/>
+        <path d="M0 330 L90 290 L190 306 L300 240 L370 205 L420 186 L470 200 L540 262 L640 278 L760 250 L860 276 L980 236 L1100 268 L1200 252 L1200 360 L0 360Z" fill="#3a2747" opacity=".85"/>
+        <path d="M230 360 L355 262 Q 400 232 445 262 L585 360Z" fill="#2a1d2e"/>
+        <path d="M372 250 Q 400 238 428 250 L 420 258 Q 400 250 380 258Z" fill="#160f18"/>
+        <path d="M0 350 Q 300 330 600 348 T 1200 340 L1200 520 L0 520Z" fill="url(#sandG)"/>
+        <path d="M0 350 Q 300 330 600 348 T 1200 340 L1200 520 L0 520Z" fill="url(#sandP)"/>
+        <path d="M372 345 Q 410 336 452 346 C 540 366 610 395 690 420 C 800 452 900 480 1040 520 L 250 520 C 300 470 330 420 345 385 Q 356 356 372 345Z" fill="url(#lavaP)" stroke="#0b0a0b" stroke-width="3"/>
+        <path d="M372 345 Q 410 336 452 346 C 540 366 610 395 690 420 C 800 452 900 480 1040 520" fill="none" stroke="#4a3b37" stroke-width="1.5" opacity=".6"/>
+        <!-- rocks on sand -->
+        <g fill="#a87e53"><ellipse cx="120" cy="470" rx="26" ry="10"/><ellipse cx="200" cy="420" rx="14" ry="6"/><ellipse cx="1110" cy="440" rx="22" ry="8"/><ellipse cx="1150" cy="495" rx="30" ry="10"/><ellipse cx="60" cy="400" rx="12" ry="5"/></g>
+        <!-- saguaro left -->
+        <g fill="#25222a">
+          <rect x="140" y="240" width="24" height="135" rx="12"/>
+          <path d="M140 305 h-16 a12 12 0 0 1 -12 -12 v-34 a10 10 0 0 1 20 0 v26 h8z"/>
+          <path d="M164 290 h14 a10 10 0 0 0 10 -10 v-24 a9 9 0 0 0 -18 0 v16 h-6z"/>
+        </g>
+        <!-- saguaro right with owl -->
+        <g fill="#25222a">
+          <rect x="1058" y="250" width="26" height="130" rx="13"/>
+          <path d="M1058 318 h-18 a12 12 0 0 1 -12 -12 v-32 a10 10 0 0 1 20 0 v24 h10z"/>
+        </g>
+        <g transform="translate(1071 222)">
+          <path d="M-15 -14 L-9 -30 L-3 -16 Z M15 -14 L9 -30 L3 -16 Z" fill="#4d3c35"/>
+          <ellipse cx="0" cy="4" rx="19" ry="26" fill="#57443b"/>
+          <ellipse cx="0" cy="12" rx="12" ry="16" fill="#7a6352"/>
+          <circle cx="-7" cy="-8" r="14" fill="url(#eyeGlow)"/><circle cx="7" cy="-8" r="14" fill="url(#eyeGlow)"/>
+          <g class="blink" style="transform-origin:0 -8px"><circle cx="-7" cy="-8" r="6" fill="#ffcf5a"/><circle cx="7" cy="-8" r="6" fill="#ffcf5a"/><circle cx="-7" cy="-8" r="2.6" fill="#111"/><circle cx="7" cy="-8" r="2.6" fill="#111"/></g>
+          <path d="M-3 -1 L0 5 L3 -1Z" fill="#e3a43c"/>
+        </g>
+        <line class="gaze" x1="1060" y1="220" x2="688" y2="452" stroke="#ffcf5a" stroke-width="2" opacity=".55"/>
+        <circle cx="684" cy="458" r="26" fill="none" stroke="#ffcf5a" stroke-width="2" opacity=".6"><animate attributeName="r" values="20;30;20" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;.2;.7" dur="2s" repeatCount="indefinite"/></circle>
+        <!-- mice -->
+        <use href="#mouse" x="90" y="430" width="50" height="30" style="color:#d9bd8a"/>
+        <use href="#mouse" x="232" y="455" width="44" height="26" style="color:#d4b784"/>
+        <use href="#mouse" x="1120" y="400" width="44" height="26" style="color:#d6ba87" transform="translate(2284 0) scale(-1 1)"/>
+        <use href="#mouse" x="480" y="420" width="46" height="28" style="color:#2a2426"/>
+        <use href="#mouse" x="800" y="482" width="46" height="28" style="color:#282224"/>
+        <use href="#mouse" x="560" y="470" width="44" height="26" style="color:#2c2628"/>
+        <use href="#mouse" x="662" y="446" width="46" height="28" style="color:#dcc08c"/>
+        <g font-family="Inter, sans-serif" font-weight="700" font-size="14">
+          <rect x="40" y="370" rx="12" width="150" height="26" fill="rgba(0,0,0,.45)"/><text x="115" y="388" fill="#f5deb0" text-anchor="middle">☀ Light sand &amp; rock</text>
+          <rect x="420" y="372" rx="12" width="150" height="26" fill="rgba(0,0,0,.55)"/><text x="495" y="390" fill="#d8d0d4" text-anchor="middle">🌋 Dark lava flow</text>
+        </g>
+      </svg>
+      <div class="scene-cap">
+        <div class="eyebrow">Part 2 · The Phenomenon</div>
+        <h2>The Mystery of the <em>Dark Mice</em></h2>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid2">
+        <div>
+          <h3>Meet the rock pocket mouse 🐭</h3>
+          <p class="lead">Rock pocket mice (<i>Chaetodipus intermedius</i>) live among the rocks of the Sonoran Desert in Arizona and Mexico. Most have <b style="color:#e8cc98">sandy, light-colored fur</b> that blends in with pale rocks.</p>
+          <p>Long ago, volcanoes erupted and covered parts of the desert with <b>black basalt lava</b>. When scientists trapped mice living on those dark lava flows, they found something surprising: <b style="color:var(--text)">nearly all of the mice were black.</b></p>
+          <p class="muted">Their biggest threat? <b style="color:var(--text)">Owls</b> and other predators that hunt by sight, especially on moonlit nights.</p>
+        </div>
+        <div>
+          <h3>The gene behind the color 🧬</h3>
+          <p class="muted">Dark fur in the lava mice comes from mutations in a pigment gene called <b class="mono" style="color:var(--text)">Mc1r</b>. The dark allele is <b style="color:var(--text)">dominant</b>.</p>
+          <div class="genos" style="margin-top:12px">
+            <div class="geno"><div class="gt tD">DD</div><svg><use href="#mouse" class="m-dark"/></svg><small>Dark fur</small></div>
+            <div class="geno"><div class="gt tH">Dd</div><svg><use href="#mouse" class="m-dark"/></svg><small>Dark fur<br><i>(carries d)</i></small></div>
+            <div class="geno"><div class="gt td">dd</div><svg><use href="#mouse" class="m-light"/></svg><small>Light fur</small></div>
+          </div>
+          <p class="small muted" style="margin-top:10px">⚠️ Notice: you <b>can't tell DD from Dd</b> just by looking. Only light mice (dd) reveal their genotype.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="badge amber">📋 Field reports</span>
+      <h3 style="margin-top:10px">Two habitats, two very different populations</h3>
+      <p class="muted">Researchers trapped 200 adult mice in each habitat. Each icon represents 10 mice.</p>
+      <div class="grid2" style="margin-top:14px">
+        <div class="report sand">
+          <div class="row" style="justify-content:space-between"><b>☀️ Light sand &amp; rock outcrop</b><span class="badge amber">200 mice</span></div>
+          <div class="micegrid" id="gridSand"></div>
+          <div class="row" style="align-items:baseline;gap:12px"><span class="stat" style="color:#ead1a2">18%</span><span class="muted">dark mice</span></div>
+        </div>
+        <div class="report lava">
+          <div class="row" style="justify-content:space-between"><b>🌋 Black lava flow</b><span class="badge violet">200 mice</span></div>
+          <div class="micegrid" id="gridLava"></div>
+          <div class="row" style="align-items:baseline;gap:12px"><span class="stat" style="color:#c9bfff">95%</span><span class="muted">dark mice</span></div>
+        </div>
+      </div>
+      <p class="small muted" style="margin-top:12px">Classroom data simplified from research by Michael Nachman, Hopi Hoekstra and colleagues (2003) on pocket mice of the Pinacate lava flows.</p>
+    </div>
+
+    <div class="card">
+      <div class="labhead">
+        <div>
+          <span class="badge">🦉 Simulation · Be the Owl</span>
+          <h3 style="margin-top:10px">You are a hungry owl. Catch as many mice as you can!</h3>
+          <p class="muted">There are <b style="color:var(--text)">12 dark and 12 light mice</b> hiding in the field. You have <b style="color:var(--text)">15 seconds</b>. Click (or tap) a mouse to catch it. Play on <b>both</b> habitats and compare.</p>
+        </div>
+        <div class="seg" id="owlHab"><button data-h="lava" class="on">🌋 Lava</button><button data-h="sand">☀️ Sand</button></div>
+      </div>
+      <div class="stage" id="owlStage" style="margin-top:14px">
+        <canvas id="owlCanvas"></canvas>
+        <div class="hud"><span class="pill" id="owlTime">⏱ 15.0s</span><span class="pill" id="owlScore">Caught: 0</span></div>
+        <div class="overlay" id="owlOverlay"><div class="inner">
+          <div class="big">🦉 Ready to hunt?</div>
+          <p class="muted">Scan the ground carefully. Some mice are much harder to see than others…</p>
+          <button class="btn amber" id="owlStart">Start hunting (15s)</button>
+        </div></div>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="sub">
+          <h4>📒 Your hunting log</h4>
+          <table class="restable"><thead><tr><th>Habitat</th><th>Light caught</th><th>Dark caught</th></tr></thead><tbody id="owlLog"><tr><td colspan="3" class="muted" style="text-align:center">No hunts yet</td></tr></tbody></table>
+        </div>
+        <div class="sub">
+          <h4>🤔 Think about it</h4>
+          <p class="small muted">If owls catch mostly the mice that <b style="color:var(--text)">stand out</b>, which mice survive long enough to have babies? And which <b style="color:var(--text)">alleles</b> get passed on to the next generation?</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="badge violet">👀 Notice &amp; Wonder</span>
+      <h3 style="margin-top:10px">What do you notice? What do you wonder?</h3>
+      <div class="grid2" style="margin-top:10px">
+        <div><label class="small muted" for="notice"><b>I notice…</b></label><textarea id="notice" placeholder="e.g., Most mice on the lava are dark…"></textarea></div>
+        <div><label class="small muted" for="wonder"><b>I wonder…</b></label><textarea id="wonder" placeholder="e.g., Were the lava mice always dark?"></textarea></div>
+      </div>
+      <button class="btn" id="compareSci" style="margin-top:12px">🔭 Compare with scientists' questions</button>
+      <div class="reveal-box sub" id="sciQs">
+        <ul class="wonder" style="margin:0;padding-left:20px">
+          <li>Did the mice <b>change color on purpose</b>, or were dark mice already being born before the lava flows?</li>
+          <li>Is the population on the lava <b>evolving right now</b>, or has it reached a stable balance?</li>
+          <li>Why are there still <b>a few light mice</b> on the lava? Where do the <b>d</b> alleles come from?</li>
+          <li>How many dark mice are secretly <b>carrying the light allele</b> (Dd)?</li>
+          <li>Could we use <b>math</b> to prove that evolution is happening?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="driving">
+      <div class="eyebrow" style="justify-content:center">Our driving question</div>
+      <div class="q2">Is the lava-flow mouse population evolving, and can Hardy–Weinberg <em style="color:var(--d)">prove</em> it?</div>
+      <p class="muted" style="margin-top:10px">To answer it, you first need to learn the math. Let's do a basic example.</p>
+    </div>
+
+    <div class="navnext"><button class="btn ghost" data-goto="concept">← The Concept</button><button class="btn amber" data-goto="example">Next: Basic Example 🧮 →</button></div>
+  </section>
+
+  <!-- =============================== TAB 3: EXAMPLE =============================== -->
+  <section class="panel" id="tab-example" role="tabpanel">
+    <div class="card">
+      <div class="eyebrow">Part 3 · A Basic Example</div>
+      <h2>Do the math in a population that <em>isn't</em> evolving</h2>
+      <div class="scenario sub" style="margin-top:12px">
+        <div class="emoji">🐍</div>
+        <div>
+          <h4 style="font-family:var(--display);font-size:20px">Thought experiment: the snake-only desert</h4>
+          <p class="muted" style="margin:0">Imagine <b style="color:var(--text)">1,000 rock pocket mice</b> living in a huge desert where the only predators are rattlesnakes that hunt by <b style="color:var(--text)">smell and body heat</b>. Fur color makes <b style="color:var(--text)">no difference</b> to survival. The population is huge, mating is random, and no mice move in or out. All five Hardy–Weinberg conditions are met.</p>
+          <p style="margin:8px 0 0">You count <b class="td">160 light-colored mice (dd)</b>. The other 840 are dark.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="badge">🧮 Worked example · Try each step</span>
+      <h3 style="margin-top:10px">Find every allele and genotype frequency</h3>
+      <p class="muted">Type your answer and press <b>Check</b>. Stuck? Use a hint, or ask to be shown the answer.</p>
+      <div id="stepper"></div>
+      <div class="reveal-box" id="stepDone">
+        <div class="sub" style="margin-top:14px">
+          <h4>🎉 The complete Hardy–Weinberg picture for 1,000 mice</h4>
+          <div class="stack" id="stackBar"><div style="background:var(--D);width:0">DD 360</div><div style="background:var(--het);width:0">Dd 480</div><div style="background:var(--d);width:0">dd 160</div></div>
+          <p class="small muted">Of the 840 dark mice, <b class="tH">480 are secret carriers (Dd)</b> of the light allele. If nothing changes, the next generation will have <b style="color:var(--text)">the same</b> p = 0.6 and q = 0.4. That's <b style="color:var(--text)">equilibrium</b>. Want proof? Run the Generation Machine below.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="labhead">
+        <div>
+          <span class="badge violet">⚙️ Simulation · The Generation Machine</span>
+          <h3 style="margin-top:10px">Does p really stay the same?</h3>
+          <p class="muted" style="max-width:70ch">Each line is a separate population of mice that mate randomly for 100 generations, with no selection. Try a <b style="color:var(--text)">huge</b> population, then a <b style="color:var(--text)">tiny</b> one. What happens to the “very large population” condition?</p>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;justify-content:space-between">
+        <div class="row"><span class="small muted"><b>Population size:</b></span><div class="seg" id="driftN"><button data-n="10">10</button><button data-n="50">50</button><button data-n="500">500</button><button data-n="5000" class="on">5,000</button></div></div>
+        <div class="row"><button class="btn primary" id="driftRun">▶ Run 100 generations</button></div>
+      </div>
+      <div class="ctl" style="max-width:420px">
+        <label for="driftP"><span>Starting frequency of <span class="tD">D</span> (p)</span><span class="v" id="driftPV">0.60</span></label>
+        <input type="range" class="pq" id="driftP" min="0.05" max="0.95" step="0.05" value="0.6">
+      </div>
+      <div class="sub chartbox"><canvas id="driftCanvas"></canvas></div>
+      <p id="driftMsg" class="muted" style="margin-top:10px">Press <b>Run</b> to start.</p>
+    </div>
+
+    <div class="card practice">
+      <div class="labhead">
+        <div>
+          <span class="badge amber">🎯 Your turn · Practice</span>
+          <h3 style="margin-top:10px">Solve a new population</h3>
+        </div>
+        <div class="streak" id="streak">Correct: 0 · Streak 🔥 0</div>
+      </div>
+      <p class="lead" id="pracQ" style="font-size:17px"></p>
+      <div class="fields">
+        <div><label for="pr_q">q (frequency of d)</label><input class="ans" id="pr_q" inputmode="decimal" placeholder="0.00"></div>
+        <div><label for="pr_p">p (frequency of D)</label><input class="ans" id="pr_p" inputmode="decimal" placeholder="0.00"></div>
+        <div><label for="pr_h">Number of Dd mice</label><input class="ans" id="pr_h" inputmode="numeric" placeholder="0"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="prCheck">Check</button>
+        <button class="btn" id="prShow">Show solution</button>
+        <button class="btn ghost" id="prNew">🔄 New problem</button>
+      </div>
+      <div class="fb" id="prFb"></div>
+      <p class="small muted" style="margin-top:8px">Get 2 correct to earn the 🎯 stamp. Round decimals to two places.</p>
+    </div>
+
+    <div class="navnext"><button class="btn ghost" data-goto="phenom">← The Phenomenon</button><button class="btn amber" data-goto="apply">Next: Solve the Mystery 🔬 →</button></div>
+  </section>
+
+  <!-- =============================== TAB 4: APPLY =============================== -->
+  <section class="panel" id="tab-apply" role="tabpanel">
+    <div class="card">
+      <div class="eyebrow">Part 4 · Apply it to the phenomenon</div>
+      <h2>Solve the Mystery of the <em>Lava Mice</em></h2>
+      <p class="lead">Now owls can see fur color. Hardy–Weinberg says nothing should change <i>if all five conditions are met</i>. On the lava flow, are they? Run the experiment yourself, then test real field data.</p>
+    </div>
+
+    <div class="card">
+      <div class="labhead">
+        <div>
+          <span class="badge">🌋 Simulation · Lava Flow Lab</span>
+          <h3 style="margin-top:10px">Watch natural selection, one generation at a time</h3>
+          <p class="muted small" style="max-width:70ch">Each generation: <b style="color:var(--text)">① babies are born</b> by random mating → <b style="color:var(--text)">② the owl hunts</b> (it spots mice that stand out) → <b style="color:var(--text)">③ survivors mate</b> and pass on their alleles.</p>
+        </div>
+      </div>
+      <div class="simgrid" style="margin-top:12px">
+        <div>
+          <div class="stage" id="simStage">
+            <canvas id="simCanvas"></canvas>
+            <div class="hud"><span class="pill" id="simPhase">Generation 0 · ready</span><span class="pill" id="simPop">🐭 0</span></div>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><small>Generation</small><b id="kGen">0</b></div>
+            <div class="kpi"><small>p (D)</small><b class="tD" id="kP">0.00</b></div>
+            <div class="kpi"><small>q (d)</small><b class="td" id="kQ">0.00</b></div>
+            <div class="kpi"><small>Dark mice</small><b class="tH" id="kDark">0%</b></div>
+          </div>
+        </div>
+        <div class="sub">
+          <div class="row" style="justify-content:space-between"><b>Habitat</b><div class="seg" id="simHab"><button data-h="lava" class="on">🌋 Lava</button><button data-h="sand">☀️ Sand</button></div></div>
+          <div class="ctl"><label for="sS"><span>🦉 Owl hunting pressure</span><span class="v" id="sSV">50%</span></label><input type="range" id="sS" min="0" max="90" step="5" value="50"><div class="note">Chance an easy-to-see mouse is caught each generation. Camouflaged mice are caught far less often.</div></div>
+          <div class="ctl"><label for="sM"><span>🚶 Gene flow (migrants)</span><span class="v" id="sMV">0%</span></label><input type="range" id="sM" min="0" max="30" step="1" value="0"><div class="note" id="sMnote">Share of each new generation's alleles that come from the nearby sand population (mostly d).</div></div>
+          <div class="ctl"><label for="sP"><span>🧬 Starting p (dark allele)</span><span class="v" id="sPV">0.05</span></label><input type="range" class="pq" id="sP" min="0.01" max="0.99" step="0.01" value="0.05"><div class="note">A new dark mutation starts out rare. Applies when you reset.</div></div>
+          <div class="ctl"><label for="sN"><span>👥 Population size</span><span class="v" id="sNV">150</span></label><input type="range" id="sN" min="20" max="400" step="10" value="150"><div class="note">Applies when you reset. Small populations also drift by chance.</div></div>
+          <div class="row" style="margin-top:6px">
+            <button class="btn primary" id="simRun">▶ Run</button>
+            <button class="btn" id="simStep">⏭ 1 gen</button>
+            <button class="btn" id="simFF">⏩ +10</button>
+            <button class="btn ghost" id="simReset">↺ Reset</button>
+          </div>
+          <div class="row" style="margin-top:10px"><span class="small muted">Speed</span><div class="seg" id="simSpeed"><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></div></div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:18px">
+        <div class="sub chartbox">
+          <div class="row" style="justify-content:space-between"><h4>📈 Allele frequency over time</h4><div class="legend"><span><i style="background:var(--D)"></i>p (D allele)</span><span><i style="background:var(--het)"></i>% dark mice</span></div></div>
+          <canvas id="simChart"></canvas>
+        </div>
+        <div class="sub">
+          <h4>🧮 Hardy–Weinberg check for this generation</h4>
+          <div class="tblwrap" id="simTable"></div>
+          <p class="small muted" style="margin-top:8px">χ² compares observed and expected counts. Below <b class="mono" style="color:var(--text)">3.84</b>, the genotypes fit Hardy–Weinberg. Above it, they don't.</p>
+          <button class="btn teal sm" id="toDetective">🔬 Test these survivors in the Data Detective ↓</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="badge amber">🚀 Lab missions</span>
+      <h3 style="margin-top:10px">Use the simulator to test each Hardy–Weinberg condition</h3>
+      <div class="grid4" style="margin-top:14px" id="missions"></div>
+    </div>
+
+    <div class="card" id="detective">
+      <span class="badge violet">🔬 Data Detective</span>
+      <h3 style="margin-top:10px">Is this population in Hardy–Weinberg equilibrium?</h3>
+      <p class="muted">Scientists used DNA tests to count every genotype in samples of mice. Pick a dataset, <b style="color:var(--text)">make a prediction</b>, then run the chi-square (χ²) test.</p>
+      <div class="dsets" id="dsets" style="margin-top:12px"></div>
+      <p class="small" id="dsetStory" style="margin-top:12px;color:#d4dae5"></p>
+      <div class="counts">
+        <div class="cbox"><small>Homozygous dark</small><label class="tD">DD</label><input class="ans" id="cDD" inputmode="numeric"></div>
+        <div class="cbox"><small>Heterozygous dark</small><label class="tH">Dd</label><input class="ans" id="cDd" inputmode="numeric"></div>
+        <div class="cbox"><small>Light</small><label class="td">dd</label><input class="ans" id="cdd" inputmode="numeric"></div>
+      </div>
+      <div class="sub" style="margin-top:14px">
+        <b>🔮 Your prediction:</b> <span class="muted small">Is this population in Hardy–Weinberg equilibrium?</span>
+        <div class="row" style="margin-top:10px" id="predict">
+          <button class="btn sm" data-p="yes">✅ Yes: no evolution detected</button>
+          <button class="btn sm" data-p="no">🚨 No: something is changing it</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn amber" id="analyze">🔬 Run the analysis</button></div>
+      <div class="anal" id="anal"></div>
+    </div>
+
+    <div class="card">
+      <span class="badge">📝 Explain the phenomenon</span>
+      <h3 style="margin-top:10px">Claim · Evidence · Reasoning</h3>
+      <p class="muted">Build a scientific explanation that answers our driving question: <i style="color:var(--text)">Is the lava-flow mouse population evolving, and how do we know?</i></p>
+      <div class="cer-sec"><h4><span class="L">C</span> Choose your claim</h4><div id="cerClaim"></div></div>
+      <div class="cer-sec"><h4><span class="L" style="background:var(--het);color:#04201d">E</span> Select ALL evidence that supports a correct claim</h4><div id="cerEv"></div></div>
+      <div class="cer-sec"><h4><span class="L" style="background:var(--d);color:#1d1305">R</span> Choose the best reasoning</h4><div id="cerRe"></div></div>
+      <div class="row" style="margin-top:16px"><button class="btn primary" id="cerCheck">Check my explanation</button></div>
+      <div class="fb" id="cerFb"></div>
+      <div class="essay" id="essay"></div>
+    </div>
+
+    <div class="card">
+      <span class="badge amber">💡 Big ideas</span>
+      <h3 style="margin-top:10px">What the lava mice teach us</h3>
+      <ul class="bigideas">
+        <li><b>Hardy–Weinberg is a baseline.</b> It predicts what a population looks like when it is <i>not</i> evolving.</li>
+        <li><b>Differences from Hardy–Weinberg are evidence of evolution.</b> On the lava, owls (natural selection) remove light mice, so adults have fewer dd than predicted, and p rises over generations.</li>
+        <li><b>Mice didn't “decide” to turn dark.</b> The dark allele came from a random mutation. Selection made it common because dark mice survived and reproduced more.</li>
+        <li><b>Dominant ≠ common.</b> On light sand, the dominant D allele stays rare because there, dark mice are the ones that stand out.</li>
+        <li><b>Gene flow and drift matter too.</b> Migrants keep bringing d alleles into the lava population, and small populations change by chance.</li>
+      </ul>
+    </div>
+
+    <div class="navnext"><button class="btn ghost" data-goto="example">← Basic Example</button><button class="btn ghost" data-goto="concept">↺ Back to the start</button></div>
+  </section>
+
+  <div class="foot">The Lava Mice Mystery · An interactive Hardy–Weinberg investigation · Data are simplified for classroom use.</div>
+</div>
+
+<div id="toasts"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f2=n=>(Math.round(n*100)/100).toFixed(2);
+const DPR=()=>Math.min(window.devicePixelRatio||1,2);
+const LIGHT='#d4b987', DARK='#2a2426';
+const DD_C='#8b7dff', DH_C='#38d2c4', dd_C='#f5b04a';
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+
+/* ---------- storage (safe) ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('hw-lava-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('hw-lava-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- toasts ---------- */
+function toast(html,ms=3400){const t=document.createElement('div');t.className='toast';t.innerHTML=html;$('#toasts').appendChild(t);requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('in')));setTimeout(()=>{t.classList.remove('in');setTimeout(()=>t.remove(),400)},ms)}
+
+/* ---------- confetti ---------- */
+const cf={c:$('#confetti'),ps:[],on:false};
+function confetti(n=180){const c=cf.c;c.width=innerWidth;c.height=innerHeight;const cols=[DD_C,DH_C,dd_C,'#fb7185','#4ade80','#ffffff'];
+  for(let i=0;i<n;i++)cf.ps.push({x:innerWidth*(.3+Math.random()*.4),y:innerHeight*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*13-4,w:Math.random()*7+4,h:Math.random()*4+3,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.35,life:0});
+  if(!cf.on){cf.on=true;requestAnimationFrame(cfLoop)}}
+function cfLoop(){const ctx=cf.c.getContext('2d');ctx.clearRect(0,0,cf.c.width,cf.c.height);
+  cf.ps.forEach(p=>{p.vy+=.33;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.life++;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.globalAlpha=Math.max(0,1-p.life/220);ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()});
+  cf.ps=cf.ps.filter(p=>p.y<cf.c.height+30&&p.life<220);
+  if(cf.ps.length)requestAnimationFrame(cfLoop);else{cf.on=false;ctx.clearRect(0,0,cf.c.width,cf.c.height)}}
+
+/* ---------- stamps ---------- */
+const STAMPS=[{k:'concept',i:'🧠',t:'Concept Check'},{k:'owl',i:'🦉',t:'Be the Owl'},{k:'example',i:'🧮',t:'Worked Example'},{k:'practice',i:'🎯',t:'Practice'},{k:'chi',i:'🔬',t:'Data Detective'},{k:'cer',i:'📝',t:'Mystery Solved'}];
+let earned=store.get('stamps',{});
+function renderStamps(){const box=$('#stampRow');box.innerHTML='';STAMPS.forEach(s=>{const d=document.createElement('div');d.className='stamp'+(earned[s.k]?' on':'');d.dataset.k=s.k;d.dataset.tip=s.t+(earned[s.k]?' ✓':' (not yet)');d.textContent=s.i;box.appendChild(d)});$('#stampCount').textContent=Object.keys(earned).length+'/6'}
+function award(k){if(earned[k])return;earned[k]=true;store.set('stamps',earned);renderStamps();const el=$(`.stamp[data-k="${k}"]`);if(el)el.classList.add('pop');const s=STAMPS.find(x=>x.k===k);toast(`${s.i} Stamp earned: <b>${s.t}</b>`);
+  if(Object.keys(earned).length===STAMPS.length){setTimeout(()=>{confetti(320);toast('🏆 <b>Field notebook complete!</b> You solved the Lava Mice Mystery.',6000)},900)}else confetti(70)}
+renderStamps();
+
+/* ---------- tabs ---------- */
+const onShow={};
+function showTab(id,scroll=true){$$('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===id)));$$('.panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+id));store.set('tab',id);if(scroll)window.scrollTo({top:0,behavior:'smooth'});requestAnimationFrame(()=>{(onShow[id]||(()=>{}))()})}
+$$('.tab').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
+$$('[data-goto]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.goto)));
+document.querySelector('.tabs').addEventListener('keydown',e=>{const tabs=$$('.tab');const i=tabs.indexOf(document.activeElement);if(i<0)return;let j=null;if(e.key==='ArrowRight')j=(i+1)%4;if(e.key==='ArrowLeft')j=(i+3)%4;if(j!==null){tabs[j].focus();showTab(tabs[j].dataset.tab,false)}});
+
+/* ---------- helpers ---------- */
+function setPct(r){const min=+r.min,max=+r.max;r.style.setProperty('--pct',((r.value-min)/(max-min)*100)+'%')}
+$$('input[type=range]').forEach(r=>{setPct(r);r.addEventListener('input',()=>setPct(r))});
+function prepCanvas(c,h){const w=c.parentElement.clientWidth-(parseFloat(getComputedStyle(c.parentElement).paddingLeft)||0)-(parseFloat(getComputedStyle(c.parentElement).paddingRight)||0);const d=DPR();c.width=Math.max(1,Math.round(w*d));c.height=Math.round(h*d);c.style.height=h+'px';const ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return{ctx,w,h}}
+function lineChart(c,h,o){const {ctx,w}=prepCanvas(c,h);const P={l:44,r:12,t:12,b:34};const W=w-P.l-P.r,H=h-P.t-P.b;ctx.clearRect(0,0,w,h);
+  ctx.font='11px "JetBrains Mono", monospace';ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let i=0;i<=4;i++){const y=P.t+H-H*i/4;ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P.l,y);ctx.lineTo(P.l+W,y);ctx.stroke();ctx.fillStyle='#7d869a';ctx.fillText((i/4).toFixed(2),P.l-8,y)}
+  const xMax=o.xMax;const step=xMax<=20?2:xMax<=50?5:xMax<=100?10:xMax<=200?20:50;ctx.textAlign='center';ctx.textBaseline='top';
+  for(let x=0;x<=xMax;x+=step){const px=P.l+W*x/xMax;ctx.fillStyle='#7d869a';ctx.fillText(x,px,P.t+H+6)}
+  ctx.fillStyle='#9aa3b5';ctx.font='600 11px Inter, sans-serif';ctx.fillText(o.xLabel||'Generation',P.l+W/2,P.t+H+20);
+  if(o.hLine!=null){const y=P.t+H-H*o.hLine;ctx.setLineDash([4,5]);ctx.strokeStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.moveTo(P.l,y);ctx.lineTo(P.l+W,y);ctx.stroke();ctx.setLineDash([])}
+  o.series.forEach(s=>{if(!s.data.length)return;ctx.strokeStyle=s.color;ctx.lineWidth=s.width||2.5;ctx.lineJoin='round';ctx.setLineDash(s.dash||[]);ctx.globalAlpha=s.alpha||1;ctx.beginPath();s.data.forEach((d,i)=>{const px=P.l+W*d[0]/xMax,py=P.t+H-H*clamp(d[1],0,1);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();ctx.setLineDash([]);
+    const last=s.data[s.data.length-1];if(s.dot!==false){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(P.l+W*last[0]/xMax,P.t+H-H*clamp(last[1],0,1),3.5,0,7);ctx.fill()}ctx.globalAlpha=1});
+}
+function counts(arr){const c={DD:0,Dd:0,dd:0};arr.forEach(m=>{c[m.g===2?'DD':m.g===1?'Dd':'dd']++});return c}
+function hw(c){const n=c.DD+c.Dd+c.dd;const p=n?(2*c.DD+c.Dd)/(2*n):0,q=1-p;const e={DD:p*p*n,Dd:2*p*q*n,dd:q*q*n};let chi=0;const parts={};['DD','Dd','dd'].forEach(k=>{parts[k]=e[k]>0?(c[k]-e[k])**2/e[k]:0;chi+=parts[k]});return{o:c,n,p,q,e,chi,parts}}
+function parseNum(s){s=String(s).trim().replace(',','.');if(!s)return NaN;if(s.includes('/')){const [a,b]=s.split('/').map(Number);return a/b}if(s.endsWith('%'))return parseFloat(s)/100;return parseFloat(s)}
+function mouseSVG(cls){return `<svg viewBox="0 0 44 26"><use href="#mouse" class="${cls}"/></svg>`}
+
+/* ---------- textures & mouse drawing ---------- */
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function makeTexture(w,h,hab,seed){const d=DPR(),c=document.createElement('canvas');c.width=Math.round(w*d);c.height=Math.round(h*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);const R=rng((seed||7)+(hab==='lava'?1:99));
+  const lava=hab==='lava';
+  x.fillStyle=lava?'#1c1a1c':'#d4bb8a';x.fillRect(0,0,w,h);
+  for(let i=0;i<45;i++){const cx=R()*w,cy=R()*h,r=30+R()*130;const g=x.createRadialGradient(cx,cy,0,cx,cy,r);const col=lava?(R()<.5?'rgba(44,40,42,.6)':'rgba(8,8,9,.55)'):(R()<.5?'rgba(196,166,118,.55)':'rgba(236,216,172,.5)');g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r)}
+  const rocks=lava?['#242123','#181617','#2c2729','#141213','#2f2a2b']:['#c2a26f','#b39264','#dcc699','#a88a5f','#cdb07e'];
+  const nR=Math.round(w*h/2300);
+  for(let i=0;i<nR;i++){const cx=R()*w,cy=R()*h,rx=3+R()*15,ry=rx*(.45+R()*.4),rot=R()*3;
+    x.fillStyle=lava?'rgba(0,0,0,.35)':'rgba(120,90,50,.25)';x.beginPath();x.ellipse(cx+1.5,cy+2,rx,ry,rot,0,7);x.fill();
+    x.fillStyle=rocks[(R()*rocks.length)|0];x.beginPath();x.ellipse(cx,cy,rx,ry,rot,0,7);x.fill();
+    x.strokeStyle=lava?'rgba(255,255,255,.045)':'rgba(255,255,255,.12)';x.lineWidth=1;x.stroke()}
+  const sp=lava?['#2f2b2d','#0f0e0f','#362d29','#3e383a','#262224','#45403f']:['#c8ab78','#e5d1a5','#b4956a','#efdfb9','#a98a61','#d9c08f'];
+  const nS=Math.round(w*h/13);
+  for(let i=0;i<nS;i++){x.fillStyle=sp[(R()*sp.length)|0];const r=R()*1.8+.4;x.fillRect(R()*w,R()*h,r,r)}
+  if(lava){x.strokeStyle='rgba(0,0,0,.6)';for(let i=0;i<16;i++){x.lineWidth=.6+R()*1.5;x.beginPath();let px=R()*w,py=R()*h;x.moveTo(px,py);for(let j=0;j<7;j++){px+=(R()-.5)*70;py+=(R()-.5)*70;x.lineTo(px,py)}x.stroke()}}
+  const v=x.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.8);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.38)');x.fillStyle=v;x.fillRect(0,0,w,h);
+  return c}
+function drawMouse(ctx,x,y,s,col,ang,alpha=1,sc=1){ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(ang);ctx.scale(sc,sc);
+  ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(s*.05,s*.14,s*.6,s*.3,0,0,7);ctx.fill();
+  ctx.strokeStyle=col;ctx.lineWidth=Math.max(1,s*.075);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-s*.5,0);ctx.quadraticCurveTo(-s*.95,s*.38,-s*1.15,-s*.08);ctx.stroke();
+  ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(0,0,s*.56,s*.36,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(s*.5,-s*.02,s*.26,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(s*.38,-s*.26,s*.14,0,7);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.7)';ctx.beginPath();ctx.arc(s*.62,-s*.08,s*.045+.3,0,7);ctx.fill();
+  ctx.restore()}
+
+/* =================================================================
+   TAB 1 · CONCEPT
+   ================================================================= */
+const concept={p:.6,order:[],tally:{DD:0,Dd:0,dd:0},n:0};
+(function buildJar(){const svg=$('#jar');let h='<rect x="6" y="18" width="218" height="226" rx="26" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.18)" stroke-width="2"/><rect x="50" y="6" width="130" height="16" rx="6" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.18)"/>';
+  for(let i=0;i<100;i++){const r=Math.floor(i/10),c=i%10;h+=`<circle id="al${i}" cx="${25+c*20+(r%2?5:0)}" cy="${44+r*20}" r="8"/>`}svg.innerHTML=h;
+  const o=[...Array(100).keys()];for(let i=99;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}concept.order=o})();
+function isD(i){return concept.order.indexOf(i)<Math.round(concept.p*100)}
+function updateConcept(){const p=concept.p,q=1-p;$('#pSliderV').textContent=f2(p);
+  $('#rp').textContent=f2(p);$('#rq').textContent=f2(q);$('#rDD').textContent=f2(p*p);$('#rDd').textContent=f2(2*p*q);$('#rdd').textContent=f2(q*q);$('#rsum').textContent=f2(p*p+2*p*q+q*q);
+  $('#rdark').textContent=Math.round((p*p+2*p*q)*100)+'%';$('#rlight').textContent=Math.round(q*q*100)+'%';
+  const nD=Math.round(p*100);concept.order.forEach((idx,k)=>{$('#al'+idx).setAttribute('fill',k<nD?DD_C:dd_C)});
+  const X=44,Y=44,S=240,a=S*p,b=S-a;
+  const set=(id,x,y,w,h)=>{const r=$('#'+id);r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',Math.max(0,w));r.setAttribute('height',Math.max(0,h))};
+  set('aDD',X,Y,a,a);set('aDd1',X+a,Y,b,a);set('aDd2',X,Y+a,a,b);set('add',X+a,Y+a,b,b);
+  const lab=(id,cx,cy,w,h,name,val)=>{const t=$('#'+id);t.setAttribute('x',cx);t.setAttribute('y',cy+5);t.textContent=(w>46&&h>24)?`${name} ${Math.round(val*100)}%`:(w>26&&h>18?name:'');t.setAttribute('font-size',w>90?15:12)};
+  lab('tDD',X+a/2,Y+a/2,a,a,'DD',p*p);lab('tDd1',X+a+b/2,Y+a/2,b,a,'Dd',p*q);lab('tDd2',X+a/2,Y+a+b/2,a,b,'Dd',p*q);lab('tdd',X+a+b/2,Y+a+b/2,b,b,'dd',q*q);
+  const ax=(id,x,txt,show)=>{const t=$('#'+id);t.setAttribute('x',x);t.textContent=show?txt:''};
+  ax('axD',X+a/2,`D · ${f2(p)}`,a>50);ax('axd',X+a+b/2,`d · ${f2(q)}`,b>50);
+  const ay=(id,y,txt,show)=>{const t=$('#'+id);t.setAttribute('x',22);t.setAttribute('y',y);t.setAttribute('transform',`rotate(-90 22 ${y})`);t.textContent=show?txt:''};
+  ay('ayD',Y+a/2,`D · ${f2(p)}`,a>50);ay('ayd',Y+a+b/2,`d · ${f2(q)}`,b>50);
+  resetBabies()}
+function renderBabyBars(){const p=concept.p,q=1-p,exp={DD:p*p,Dd:2*p*q,dd:q*q},n=concept.n;const cols={DD:DD_C,Dd:DH_C,dd:dd_C};
+  $('#babyBars').innerHTML=['DD','Dd','dd'].map(k=>{const o=n?concept.tally[k]/n:0;return `<div class="br"><span class="g" style="color:${cols[k]}">${k}</span><div class="track"><div class="fill" style="width:${o*100}%;background:${cols[k]}"></div><div class="emark" style="left:${exp[k]*100}%"></div></div><span class="val">${n?Math.round(o*100):0}% <span style="opacity:.6">/ ${Math.round(exp[k]*100)}%</span></span></div>`}).join('');
+  $('#babyN').textContent=n}
+function resetBabies(){concept.tally={DD:0,Dd:0,dd:0};concept.n=0;renderBabyBars();$('#babyGt').textContent='??';$('#babyTxt').textContent='Click “Make 1 baby” to draw two alleles.'}
+function makeBaby(show){const i=Math.floor(Math.random()*100),j=Math.floor(Math.random()*100);const a=isD(i),b=isD(j);const g=(a?1:0)+(b?1:0);const k=g===2?'DD':g===1?'Dd':'dd';concept.tally[k]++;concept.n++;
+  if(show){[i,j].forEach(x=>{const el=$('#al'+x);el.classList.add('pick');setTimeout(()=>el.classList.remove('pick'),700)});
+    const gt=$('#babyGt');gt.innerHTML=`<span style="color:${a?DD_C:dd_C}">${a?'D':'d'}</span><span style="color:${b?DD_C:dd_C}">${b?'D':'d'}</span>`;
+    if(!a&&b)gt.innerHTML=`<span style="color:${DD_C}">D</span><span style="color:${dd_C}">d</span>`;
+    $('#babyMouse').setAttribute('class',g>0?'m-dark':'m-light');$('#babyTxt').innerHTML=g>0?(g===2?'Homozygous dominant: <b>dark fur</b>':'Heterozygous: <b>dark fur</b>, secretly carries d'):'Homozygous recessive: <b>light fur</b>';
+    const card=$('#babyCard');card.classList.remove('bump');void card.offsetWidth;card.classList.add('bump')}}
+$('#pSlider').addEventListener('input',e=>{concept.p=+e.target.value;updateConcept()});
+$('#baby1').addEventListener('click',()=>{makeBaby(true);renderBabyBars()});
+$('#baby100').addEventListener('click',()=>{for(let i=0;i<99;i++)makeBaby(false);makeBaby(true);renderBabyBars()});
+$('#babyReset').addEventListener('click',resetBabies);
+updateConcept();
+
+/* five conditions */
+const CONDS=[
+ {ic:'🧬',t:'No mutations',d:'Alleles are copied perfectly. No new alleles appear.',bt:'Mutation',bd:'New alleles appear. The dark Mc1r allele first arose as a random mutation.'},
+ {ic:'🚶',t:'No gene flow',d:'No individuals move into or out of the population.',bt:'Gene flow',bd:'Migrating mice carry alleles in or out, e.g., light mice wandering from sand onto lava.'},
+ {ic:'👥',t:'Very large population',d:'So random chance can’t shift frequencies.',bt:'Genetic drift',bd:'In small populations, chance events (who happens to survive or mate) shift allele frequencies.'},
+ {ic:'💞',t:'Random mating',d:'Individuals don’t choose mates based on the trait.',bt:'Non-random mating',bd:'If mice prefer mates of the same color, genotype frequencies shift away from HW.'},
+ {ic:'🦉',t:'No natural selection',d:'Every genotype survives and reproduces equally well.',bt:'Natural selection',bd:'If owls catch light mice on dark rock more often, D alleles get passed on more often.'}];
+$('#conds').innerHTML=CONDS.map((c,i)=>`<button class="flip" aria-label="${c.t}: flip card"><div class="inner"><div class="face front"><div class="ic">${c.ic}</div><h4>${c.t}</h4><p>${c.d}</p><div class="hint">Tap to break it ↻</div></div><div class="face back"><div class="tagline">✖ Broken → ${c.bt}</div><h4>Evolution happens!</h4><p>${c.bd}</p></div></div></button>`).join('');
+$$('.flip').forEach(f=>f.addEventListener('click',()=>f.classList.toggle('on')));
+
+/* quiz builder */
+function makeQuiz(el,qs,onDone){const solved=new Set();el.innerHTML=qs.map((q,i)=>`<div class="q" data-i="${i}"><div class="qt"><span class="qn">Q${i+1}</span>${q.q}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+  $$('.q',el).forEach(box=>{const i=+box.dataset.i,q=qs[i];$$('.opt',box).forEach(b=>b.addEventListener('click',()=>{const j=+b.dataset.j;const fb=$('.fb',box);
+    if(j===q.a){b.classList.add('correct');$$('.opt',box).forEach(x=>x.disabled=true);fb.className='fb show ok';fb.innerHTML='✅ <b>Correct!</b> '+q.e;solved.add(i);if(solved.size===qs.length)onDone()}
+    else{b.classList.add('wrong');b.disabled=true;fb.className='fb show no';fb.innerHTML='❌ <b>Not quite.</b> '+(q.w&&q.w[j]?q.w[j]:'Try another answer.')}}))})}
+makeQuiz($('#quiz1'),[
+ {q:'In a mouse population, the frequency of the light allele (d) is 0.3. What is the frequency of the dark allele (D)?',o:['0.3','0.7','0.09','0.49'],a:1,e:'p + q = 1, so p = 1 − 0.3 = 0.7.',w:{0:'That is q. Remember p + q = 1.',2:'0.09 is q², the frequency of dd mice, not an allele frequency.',3:'0.49 is p². The question asks for p.'}},
+ {q:'In the equation p² + 2pq + q² = 1, what does 2pq represent?',o:['The frequency of homozygous dominant (DD)','The frequency of heterozygotes (Dd)','The frequency of the recessive allele','The total number of alleles'],a:1,e:'2pq is the heterozygote frequency. It’s doubled because a baby can be Dd two ways: D from mom and d from dad, or the reverse.'},
+ {q:'Which population is MOST likely to stay in Hardy–Weinberg equilibrium?',o:['Owls catch mostly light-colored mice','A huge population with random mating, no migration, and no selection','A storm wipes out 90% of the mice','New mice keep moving in from another area'],a:1,e:'That population meets the conditions. Every other choice breaks one: selection, drift, or gene flow.',w:{0:'That’s natural selection, a broken condition.',2:'A disaster shrinks the population, so genetic drift takes over.',3:'That’s gene flow, a broken condition.'}},
+ {q:'Why do biologists care about a population that ISN’T evolving?',o:['Most real populations are in equilibrium','It proves dominant alleles always become common','It’s a baseline: if real data don’t match it, evolution is happening','It only applies to plants'],a:2,e:'Hardy–Weinberg is a null hypothesis. Differences from it are evidence that a population is evolving.',w:{0:'Actually, real populations rarely meet all five conditions.',1:'Dominant does NOT mean common. HW shows dominance alone doesn’t change allele frequencies.'}}
+],()=>award('concept'));
+
+/* =================================================================
+   TAB 2 · PHENOMENON
+   ================================================================= */
+(function stars(){const R=rng(42);let h='';for(let i=0;i<70;i++){const x=R()*1200,y=R()*230,r=R()*1.4+.3;h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(.4+R()*.6).toFixed(2)}" ${i%4===0?`class="twinkle" style="animation-delay:${(R()*3).toFixed(2)}s"`:''}/>`}$('#stars').innerHTML=h})();
+function fillGrid(el,nDark,total){const arr=[];for(let i=0;i<total;i++)arr.push(i<nDark);const R=rng(nDark*13+5);for(let i=arr.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}el.innerHTML=arr.map(d=>`<span>${mouseSVG(d?'m-dark':'m-light')}</span>`).join('')}
+fillGrid($('#gridSand'),4,20);fillGrid($('#gridLava'),19,20);
+$('#compareSci').addEventListener('click',()=>{$('#sciQs').classList.add('show');store.set('notice',[$('#notice').value,$('#wonder').value])});
+(function(){const nw=store.get('notice',null);if(nw){$('#notice').value=nw[0]||'';$('#wonder').value=nw[1]||''}['notice','wonder'].forEach(id=>$('#'+id).addEventListener('input',()=>store.set('notice',[$('#notice').value,$('#wonder').value])))})();
+
+/* --- Be the Owl game --- */
+const game={hab:'lava',mice:[],running:false,caught:{dark:0,light:0},res:{},parts:[],ptr:{x:-999,y:-999,in:false},tex:{},w:0,h:0,end:0,last:0,showMissed:false};
+game.c=$('#owlCanvas');
+game.getTex=function(h){return this.tex[h]||(this.tex[h]=makeTexture(this.w,this.h,h,11))};
+game.size=function(){return clamp(this.w/34,15,26)};
+game.resize=function(){const st=$('#owlStage');const w=st.clientWidth;if(!w)return;const h=clamp(Math.round(w*.56),260,520);if(w!==this.w||h!==this.h){this.w=w;this.h=h;this.tex={}}const d=DPR();this.c.width=Math.round(w*d);this.c.height=Math.round(h*d);this.c.style.height=h+'px';this.ctx=this.c.getContext('2d');this.ctx.setTransform(d,0,0,d,0,0);if(!this.mice.length)this.spawn();this.draw()};
+game.spawn=function(){this.mice=[];for(let i=0;i<24;i++)this.mice.push({x:.05+Math.random()*.9,y:.1+Math.random()*.82,a:Math.random()*6.283,sp:18+Math.random()*30,pause:Math.random()*1500,dark:i%2===0})};
+game.draw=function(){const ctx=this.ctx,w=this.w,h=this.h,s=this.size();if(!ctx)return;ctx.drawImage(this.getTex(this.hab),0,0,w,h);
+  this.mice.forEach(m=>{drawMouse(ctx,m.x*w,m.y*h,s,m.dark?DARK:LIGHT,m.a);if(this.showMissed){ctx.strokeStyle='rgba(255,207,90,.9)';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(m.x*w,m.y*h,s*1.1,0,7);ctx.stroke();ctx.setLineDash([])}});
+  this.parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);if(p.txt){ctx.fillStyle='#ffcf5a';ctx.font='800 18px Inter, sans-serif';ctx.textAlign='center';ctx.fillText(p.txt,p.x,p.y)}else{ctx.fillStyle=p.col;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.45,p.rot,0,7);ctx.fill()}ctx.globalAlpha=1});
+  if(this.running&&this.ptr.in){const {x,y}=this.ptr;ctx.strokeStyle='rgba(255,207,90,.95)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,s*.95,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(x-s*1.4,y);ctx.lineTo(x-s*.5,y);ctx.moveTo(x+s*.5,y);ctx.lineTo(x+s*1.4,y);ctx.moveTo(x,y-s*1.4);ctx.lineTo(x,y-s*.5);ctx.moveTo(x,y+s*.5);ctx.lineTo(x,y+s*1.4);ctx.stroke()}};
+game.loop=function(ts){if(!game.running)return;const dt=Math.min(50,ts-game.last);game.last=ts;const w=game.w,h=game.h;
+  game.mice.forEach(m=>{if(m.pause>0){m.pause-=dt}else{m.x+=Math.cos(m.a)*m.sp*dt/1000/w;m.y+=Math.sin(m.a)*m.sp*dt/1000/h;if(Math.random()<dt/1400){m.pause=400+Math.random()*1800;m.a+=(Math.random()-.5)*2.4}}
+    if(m.x<.04||m.x>.96){m.a=Math.PI-m.a;m.x=clamp(m.x,.04,.96)}if(m.y<.07||m.y>.95){m.a=-m.a;m.y=clamp(m.y,.07,.95)}});
+  game.parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.txt?-.02:.06;p.rot+=.1;p.life-=dt/900});game.parts=game.parts.filter(p=>p.life>0);
+  const left=Math.max(0,game.end-ts);$('#owlTime').textContent='⏱ '+(left/1000).toFixed(1)+'s';game.draw();
+  if(left<=0)game.finish();else requestAnimationFrame(game.loop)};
+game.start=function(){this.resize();this.spawn();this.caught={dark:0,light:0};this.parts=[];this.showMissed=false;this.running=true;this.last=performance.now();this.end=this.last+15000;$('#owlOverlay').classList.add('hide');$('#owlScore').textContent='Caught: 0';this.c.style.cursor='none';requestAnimationFrame(this.loop)};
+game.finish=function(){this.running=false;this.c.style.cursor='default';this.showMissed=true;this.draw();const L=this.caught.light,D=this.caught.dark,hab=this.hab;this.res[hab]={L,D};
+  const consp=hab==='lava'?'light':'dark',camo=hab==='lava'?'dark':'light';const cC=this.caught[consp],cM=this.caught[camo];
+  let insight=cC>cM?`The <b>${consp}</b> mice stood out against the ${hab==='lava'?'black lava':'pale sand'}, so you caught them more easily. Real owls see the same thing.`:cC===cM?'A tie. Did one color still feel easier to spot? Try again!':`Interesting: you found more camouflaged mice. Try again. Which color felt easier to spot?`;
+  const other=hab==='lava'?'sand':'lava';
+  $('#owlOverlay').innerHTML=`<div class="inner"><div class="big">⏱ Time's up!</div><p>On the <b>${hab==='lava'?'🌋 lava':'☀️ sand'}</b> you caught <b class="td">${L} light</b> and <b style="color:#c9bfff">${D} dark</b> mice.</p><p class="muted small">${insight}<br>🟡 Dashed rings show the mice you missed.</p><div class="row" style="justify-content:center"><button class="btn amber" id="owlAgain">Hunt again</button><button class="btn" id="owlSwap">Try the ${other==='sand'?'☀️ sand':'🌋 lava'}</button><button class="btn ghost" id="owlPeek">👀 Peek at field</button></div></div>`;
+  $('#owlOverlay').classList.remove('hide');$('#owlAgain').onclick=()=>game.start();$('#owlSwap').onclick=()=>{setOwlHab(other);game.start()};$('#owlPeek').onclick=()=>{$('#owlOverlay').classList.add('hide');setTimeout(()=>{if(!game.running)$('#owlOverlay').classList.remove('hide')},2500)};
+  renderOwlLog();award('owl')};
+function renderOwlLog(){const rows=Object.entries(game.res).map(([h,r])=>`<tr><td>${h==='lava'?'🌋 Lava':'☀️ Sand'}</td><td class="mono td">${r.L}</td><td class="mono" style="color:#c9bfff">${r.D}</td></tr>`).join('');$('#owlLog').innerHTML=rows||'<tr><td colspan="3" class="muted" style="text-align:center">No hunts yet</td></tr>'}
+function setOwlHab(h){game.hab=h;$$('#owlHab button').forEach(b=>b.classList.toggle('on',b.dataset.h===h));if(!game.running){game.spawn();game.showMissed=false;game.draw()}}
+$$('#owlHab button').forEach(b=>b.addEventListener('click',()=>{if(game.running)return;setOwlHab(b.dataset.h)}));
+$('#owlStart').addEventListener('click',()=>game.start());
+function canvasPt(e,c){const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+game.c.addEventListener('pointermove',e=>{const p=canvasPt(e,game.c);game.ptr={x:p.x,y:p.y,in:true}});
+game.c.addEventListener('pointerleave',()=>{game.ptr.in=false});
+game.c.addEventListener('pointerdown',e=>{if(!game.running)return;const p=canvasPt(e,game.c);game.ptr={x:p.x,y:p.y,in:true};const s=game.size();let best=-1,bd=s*1.05;
+  game.mice.forEach((m,i)=>{const d=Math.hypot(m.x*game.w-p.x,m.y*game.h-p.y);if(d<bd){bd=d;best=i}});
+  if(best>=0){const m=game.mice.splice(best,1)[0];game.caught[m.dark?'dark':'light']++;$('#owlScore').textContent='Caught: '+(game.caught.dark+game.caught.light);
+    for(let i=0;i<12;i++)game.parts.push({x:m.x*game.w,y:m.y*game.h,vx:(Math.random()-.5)*4,vy:(Math.random()-.8)*3,r:3+Math.random()*4,rot:Math.random()*6,col:i%2?'#8a6f5c':'#c9b29c',life:1});
+    game.parts.push({x:m.x*game.w,y:m.y*game.h-16,vx:0,vy:-.6,txt:'+1',life:1,rot:0});
+    if(!game.mice.length)game.end=performance.now()}});
+onShow.phenom=()=>game.resize();
+
+/* =================================================================
+   TAB 3 · EXAMPLE
+   ================================================================= */
+const STEPS=[
+ {q:'Find <b class="td">q²</b>. 160 of the 1,000 mice are light (dd). What fraction of the population is dd?',a:.16,tol:.006,hint:'q² = (number of dd mice) ÷ (total mice) = 160 ÷ 1000',exp:'q² = 160 ÷ 1000 = <b>0.16</b>. We always start with the <b>recessive</b> phenotype, because light mice are the only ones whose genotype we know just by looking!'},
+ {q:'Find <b class="td">q</b>, the frequency of the light allele (d).',a:.4,tol:.006,hint:'q = √q² = √0.16',exp:'q = √0.16 = <b>0.40</b>. So 40% of all fur-color alleles in the gene pool are d.'},
+ {q:'Find <b class="tD">p</b>, the frequency of the dark allele (D).',a:.6,tol:.006,hint:'p + q = 1, so p = 1 − q',exp:'p = 1 − 0.40 = <b>0.60</b>.'},
+ {q:'How many mice should be <b class="tH">heterozygous (Dd)</b>?',a:480,tol:2,hint:'Number of Dd = 2pq × 1000 = 2 × 0.6 × 0.4 × 1000',exp:'2pq = 2(0.6)(0.4) = 0.48, and 0.48 × 1000 = <b>480 Dd mice</b>. They look dark but secretly carry the light allele!'},
+ {q:'How many mice should be <b class="tD">homozygous dark (DD)</b>?',a:360,tol:2,hint:'Number of DD = p² × 1000 = 0.6² × 1000',exp:'p² = 0.36, so <b>360 DD mice</b>. Check: 360 + 480 + 160 = 1,000 ✓'}];
+let stepAt=0;
+$('#stepper').innerHTML=STEPS.map((s,i)=>`<div class="step ${i?'locked':'active'}" data-i="${i}"><div class="n">${i+1}</div><div><div class="qt">${s.q}</div><div class="row" style="margin-top:10px"><input class="ans" inputmode="decimal" placeholder="${s.a>1?'0':'0.00'}"><button class="btn primary sm chk">Check</button><button class="btn sm hnt">💡 Hint</button><button class="btn ghost sm shw">Show me</button></div><div class="hintbox">💡 ${s.hint}</div><div class="exp">✅ ${s.exp}</div></div></div>`).join('');
+$$('#stepper .step').forEach(st=>{const i=+st.dataset.i,s=STEPS[i],inp=$('.ans',st);
+  const ok=()=>{inp.classList.remove('no');inp.classList.add('ok');inp.disabled=true;$$('button',st).forEach(b=>b.disabled=true);st.classList.remove('active');st.classList.add('done');
+    if(i+1<STEPS.length){const nx=$(`#stepper .step[data-i="${i+1}"]`);nx.classList.remove('locked');nx.classList.add('active');setTimeout(()=>$('.ans',nx).focus({preventScroll:true}),250)}else finishSteps()};
+  const check=()=>{const v=parseNum(inp.value);if(Math.abs(v-s.a)<=s.tol){ok()}else{inp.classList.remove('no');void inp.offsetWidth;inp.classList.add('no');$('.hintbox',st).classList.add('show')}};
+  $('.chk',st).onclick=check;inp.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+  $('.hnt',st).onclick=()=>$('.hintbox',st).classList.add('show');
+  $('.shw',st).onclick=()=>{inp.value=s.a>1?s.a:s.a.toFixed(2);ok()}});
+function finishSteps(){$('#stepDone').classList.add('show');setTimeout(()=>{const d=$$('#stackBar div');d[0].style.width='36%';d[1].style.width='48%';d[2].style.width='16%'},80);award('example')}
+
+/* --- drift machine --- */
+const drift={N:5000,p0:.6,lines:[],gen:0,running:false};
+const LCOL=['#8b7dff','#38d2c4','#f5b04a','#fb7185','#4ade80','#60a5fa','#f472b6','#facc15'];
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function binom(n,p){if(p<=0)return 0;if(p>=1)return n;if(n<=1200){let k=0;for(let i=0;i<n;i++)if(Math.random()<p)k++;return k}return clamp(Math.round(n*p+Math.sqrt(n*p*(1-p))*gauss()),0,n)}
+function drawDrift(){lineChart($('#driftCanvas'),260,{xMax:100,hLine:drift.p0,series:drift.lines.map((l,i)=>({data:l.map((p,g)=>[g,p]),color:LCOL[i],width:2.2,alpha:.95}))})}
+function driftTick(){if(!drift.running)return;for(let k=0;k<2&&drift.gen<100;k++){drift.gen++;drift.lines.forEach(l=>{const p=l[l.length-1];l.push(binom(2*drift.N,p)/(2*drift.N))})}drawDrift();
+  if(drift.gen<100)requestAnimationFrame(driftTick);else{drift.running=false;$('#driftRun').disabled=false;const f=drift.lines.map(l=>l[l.length-1]);const mn=Math.min(...f),mx=Math.max(...f);const lost=f.filter(x=>x<=0||x>=1).length;
+    $('#driftMsg').innerHTML=mx-mn<.08?`✅ <b style="color:var(--good)">Rock steady.</b> With ${drift.N.toLocaleString()} mice, p stayed between <b class="mono">${f2(mn)}</b> and <b class="mono">${f2(mx)}</b>. That's Hardy–Weinberg equilibrium: random mating alone doesn't change allele frequencies.`:`🎲 <b style="color:var(--warn)">Genetic drift!</b> With only ${drift.N} mice, chance alone pushed p anywhere from <b class="mono">${f2(mn)}</b> to <b class="mono">${f2(mx)}</b>.${lost?` In ${lost} population${lost>1?'s':''}, an allele was lost completely!`:''} The “very large population” condition is broken, so these populations evolved.`}}
+$('#driftRun').addEventListener('click',()=>{drift.lines=Array.from({length:8},()=>[drift.p0]);drift.gen=0;drift.running=true;$('#driftRun').disabled=true;$('#driftMsg').textContent='Running… each line is one population.';requestAnimationFrame(driftTick)});
+$$('#driftN button').forEach(b=>b.addEventListener('click',()=>{if(drift.running)return;drift.N=+b.dataset.n;$$('#driftN button').forEach(x=>x.classList.toggle('on',x===b))}));
+$('#driftP').addEventListener('input',e=>{drift.p0=+e.target.value;$('#driftPV').textContent=f2(drift.p0);if(!drift.running){drift.lines=[];drawDrift()}});
+onShow.example=()=>drawDrift();
+
+/* --- practice --- */
+const prac={cur:null,correct:0,streak:0,revealed:false};
+function newProblem(){const Ns=[200,400,500,800,1000],qs=[.1,.2,.3,.4,.5,.6,.7,.8];let N,q;do{N=Ns[Math.floor(Math.random()*Ns.length)];q=qs[Math.floor(Math.random()*qs.length)]}while(prac.cur&&prac.cur.q===q&&prac.cur.N===N);
+  const rec=Math.round(q*q*N),p=1-q,het=Math.round(2*p*q*N);const places=['a lava field in Sonora','a canyon in Arizona','a rocky hillside','a desert research station','a volcanic crater'];const place=places[Math.floor(Math.random()*places.length)];
+  prac.cur={N,q,p,rec,het};prac.revealed=false;$('#pracQ').innerHTML=`A population of <b>${N.toLocaleString()}</b> pocket mice in ${place} is in Hardy–Weinberg equilibrium. <b class="td">${rec}</b> of them are light-colored (dd). Find q, p, and the number of heterozygous (Dd) mice.`;
+  ['pr_q','pr_p','pr_h'].forEach(id=>{const e=$('#'+id);e.value='';e.classList.remove('ok','no')});$('#prFb').className='fb'}
+function updStreak(){$('#streak').textContent=`Correct: ${prac.correct} · Streak 🔥 ${prac.streak}`}
+$('#prCheck').addEventListener('click',()=>{const c=prac.cur;const vq=parseNum($('#pr_q').value),vp=parseNum($('#pr_p').value),vh=parseNum($('#pr_h').value);
+  const okq=Math.abs(vq-c.q)<=.011,okp=Math.abs(vp-c.p)<=.011,okh=Math.abs(vh-c.het)<=Math.max(2,c.N*.01);
+  [['pr_q',okq],['pr_p',okp],['pr_h',okh]].forEach(([id,ok])=>{const e=$('#'+id);e.classList.remove('ok','no');void e.offsetWidth;e.classList.add(ok?'ok':'no')});
+  const fb=$('#prFb');if(okq&&okp&&okh){if(!prac.revealed){prac.correct++;prac.streak++}fb.className='fb show ok';fb.innerHTML=`🎉 <b>All correct!</b> q = √(${c.rec}/${c.N}) = ${f2(c.q)}, p = ${f2(c.p)}, Dd = 2(${f2(c.p)})(${f2(c.q)})(${c.N}) = ${c.het}. <button class="btn sm amber" id="prNext" style="margin-left:6px">Next problem →</button>`;$('#prNext').onclick=newProblem;if(prac.correct>=2)award('practice')}
+  else{prac.streak=0;fb.className='fb show no';fb.innerHTML=!okq?'Start with q² = (light mice) ÷ (total). Then take the square root to get q.':!okp?'q looks good! Now use p + q = 1.':'Almost! Number of Dd = 2 × p × q × total population.'}
+  updStreak()});
+$('#prShow').addEventListener('click',()=>{const c=prac.cur;prac.revealed=true;prac.streak=0;updStreak();$('#pr_q').value=f2(c.q);$('#pr_p').value=f2(c.p);$('#pr_h').value=c.het;const fb=$('#prFb');fb.className='fb show ok';fb.innerHTML=`<b>Solution:</b> q² = ${c.rec} ÷ ${c.N} = ${(c.q*c.q).toFixed(2)} → q = √${(c.q*c.q).toFixed(2)} = <b>${f2(c.q)}</b> → p = 1 − ${f2(c.q)} = <b>${f2(c.p)}</b> → Dd = 2 × ${f2(c.p)} × ${f2(c.q)} × ${c.N} = <b>${c.het}</b>. <button class="btn sm" id="prNext2" style="margin-left:6px">Try a new one →</button>`;$('#prNext2').onclick=newProblem});
+$('#prNew').addEventListener('click',newProblem);
+newProblem();
+
+/* =================================================================
+   TAB 4 · APPLY: LAVA FLOW LAB
+   ================================================================= */
+const sim={hab:'lava',s:.5,m:0,p0:.05,N:150,speed:1,running:false,pending:0,gen:0,mice:[],hist:[],phase:'idle',pt:0,dur:0,path:[],victims:[],owl:null,parts:[],off:null,surv:null,w:0,h:0,tex:{},looping:false,last:0,night:0};
+sim.c=$('#simCanvas');
+const migP=()=>sim.hab==='lava'?.1:.7;
+sim.risk=g=>{const dark=g>0;const consp=sim.hab==='lava'?!dark:dark;return consp?sim.s:sim.s*.12};
+sim.newMouse=g=>({g,x:.04+Math.random()*.92,y:.07+Math.random()*.87,a:Math.random()*6.283,sp:5+Math.random()*12,pause:Math.random()*2500,dead:false});
+sim.breed=p=>{const a=[];for(let i=0;i<sim.N;i++)a.push(sim.newMouse((Math.random()<p?1:0)+(Math.random()<p?1:0)));return a};
+const darkFrac=arr=>arr.length?arr.filter(m=>m.g>0).length/arr.length:0;
+sim.size=()=>clamp(sim.w/48,8,15)*(sim.mice.length>260?.85:1);
+sim.getTex=h=>sim.tex[h]||(sim.tex[h]=makeTexture(sim.w,sim.h,h,23));
+sim.resize=function(){const st=$('#simStage');const w=st.clientWidth;if(!w)return;const h=clamp(Math.round(w*.62),260,460);if(w!==sim.w||h!==sim.h){sim.w=w;sim.h=h;sim.tex={}}const d=DPR();sim.c.width=Math.round(w*d);sim.c.height=Math.round(h*d);sim.c.style.height=h+'px';sim.ctx=sim.c.getContext('2d');sim.ctx.setTransform(d,0,0,d,0,0);sim.ui();if(!sim.looping){sim.looping=true;sim.last=performance.now();requestAnimationFrame(sim.loop)}};
+sim.reset=function(){sim.running=false;sim.pending=0;sim.gen=0;sim.mice=sim.breed(sim.p0);sim.off=hw(counts(sim.mice));sim.surv=null;sim.hist=[{g:0,p:sim.off.p,dark:darkFrac(sim.mice)}];sim.phase='born';sim.pt=0;sim.dur=700;sim.parts=[];updRun();sim.ui()};
+sim.startHunt=function(){const alive=sim.mice;let vic=alive.filter(m=>Math.random()<sim.risk(m.g));if(alive.length-vic.length<2)vic=vic.slice(0,Math.max(0,alive.length-2));
+  vic.sort((a,b)=>a.x-b.x);sim.victims=vic;const W=sim.w,H=sim.h;sim.path=[{x:-50,y:H*.18},...vic.map(m=>({x:m.x*W,y:m.y*H,m})),{x:W+50,y:H*.14}];
+  sim.phase='hunt';sim.pt=0;sim.dur=clamp(1000+vic.length*40,1100,3600)/sim.speed;sim.owl={x:-50,y:H*.18};sim.ui()};
+sim.endHunt=function(){sim.mice=sim.mice.filter(m=>!m.dead);sim.surv=hw(counts(sim.mice));sim.phase='mate';sim.pt=0;sim.dur=700/sim.speed;
+  const n=Math.min(14,sim.mice.length);for(let i=0;i<n;i++){const m=sim.mice[Math.floor(Math.random()*sim.mice.length)];sim.parts.push({x:m.x*sim.w,y:m.y*sim.h-8,vx:(Math.random()-.5)*.4,vy:-.6-Math.random()*.5,heart:true,life:1})}sim.ui()};
+sim.breedNext=function(){const pS=sim.surv?sim.surv.p:sim.off.p;const pm=(1-sim.m)*pS+sim.m*migP();sim.mice=sim.breed(pm);sim.gen++;sim.off=hw(counts(sim.mice));sim.hist.push({g:sim.gen,p:sim.off.p,dark:darkFrac(sim.mice)})};
+sim.endMate=function(){sim.breedNext();sim.phase='born';sim.pt=0;sim.dur=650/sim.speed;sim.ui()};
+sim.endBorn=function(){if(sim.running)sim.startHunt();else if(sim.pending>0){sim.pending--;sim.startHunt()}else sim.phase='idle';sim.ui()};
+sim.fastForward=function(n){for(let i=0;i<n;i++){let surv=sim.mice.filter(m=>Math.random()>=sim.risk(m.g));if(surv.length<2)surv=sim.mice.slice(0,2);sim.mice=surv;sim.surv=hw(counts(surv));sim.breedNext()}sim.phase='born';sim.pt=0;sim.dur=500;sim.ui()};
+sim.loop=function(ts){if(!$('#tab-apply').classList.contains('active')){sim.looping=false;return}const dt=Math.min(50,ts-sim.last);sim.last=ts;const W=sim.w,H=sim.h;
+  if(sim.phase!=='idle'){sim.pt+=dt}
+  if(sim.phase!=='hunt'){sim.mice.forEach(m=>{if(m.pause>0)m.pause-=dt;else{m.x+=Math.cos(m.a)*m.sp*dt/1000/W;m.y+=Math.sin(m.a)*m.sp*dt/1000/H;if(Math.random()<dt/1600){m.pause=500+Math.random()*2500;m.a+=(Math.random()-.5)*2.5}}if(m.x<.03||m.x>.97){m.a=Math.PI-m.a;m.x=clamp(m.x,.03,.97)}if(m.y<.06||m.y>.96){m.a=-m.a;m.y=clamp(m.y,.06,.96)}})}
+  sim.night+=((sim.phase==='hunt'?1:0)-sim.night)*Math.min(1,dt/250);
+  if(sim.phase==='hunt'){const t=clamp(sim.pt/sim.dur,0,1),segs=sim.path.length-1,pos=t*segs;const i=Math.min(segs-1,Math.floor(pos)),f=pos-i;const A=sim.path[i],B=sim.path[i+1],e=ease(f);sim.owl={x:A.x+(B.x-A.x)*e,y:A.y+(B.y-A.y)*e-Math.sin(f*Math.PI)*18};
+    for(let j=0;j<sim.victims.length;j++){if(j+1<=pos){const m=sim.victims[j];if(!m.dead){m.dead=true;for(let k=0;k<7;k++)sim.parts.push({x:m.x*W,y:m.y*H,vx:(Math.random()-.5)*3,vy:(Math.random()-.7)*2.4,r:2+Math.random()*3,rot:Math.random()*6,col:k%2?'#8a6f5c':'#d8c3ab',life:1})}}}
+    if(t>=1)sim.endHunt()}
+  else if(sim.phase==='mate'&&sim.pt>=sim.dur)sim.endMate();
+  else if(sim.phase==='born'&&sim.pt>=sim.dur)sim.endBorn();
+  sim.parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(!p.heart)p.vy+=.05;p.rot=(p.rot||0)+.1;p.life-=dt/(p.heart?1100:800)});sim.parts=sim.parts.filter(p=>p.life>0);
+  sim.draw();requestAnimationFrame(sim.loop)};
+sim.draw=function(){const ctx=sim.ctx;if(!ctx)return;const W=sim.w,H=sim.h,s=sim.size();ctx.drawImage(sim.getTex(sim.hab),0,0,W,H);
+  const bornA=sim.phase==='born'?ease(clamp(sim.pt/sim.dur,0,1)):1;
+  sim.mice.forEach(m=>{if(m.dead)return;drawMouse(ctx,m.x*W,m.y*H,s,m.g>0?DARK:LIGHT,m.a,bornA,sim.phase==='born'?.6+.4*bornA:1)});
+  if(sim.night>.01){ctx.fillStyle=`rgba(8,10,40,${.32*sim.night})`;ctx.fillRect(0,0,W,H)}
+  sim.parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);if(p.heart){const r=4.5;ctx.fillStyle='#ff6fa8';ctx.beginPath();ctx.moveTo(p.x,p.y+r*1.2);ctx.bezierCurveTo(p.x-r*2,p.y-r*.2,p.x-r*.9,p.y-r*1.8,p.x,p.y-r*.6);ctx.bezierCurveTo(p.x+r*.9,p.y-r*1.8,p.x+r*2,p.y-r*.2,p.x,p.y+r*1.2);ctx.fill()}else{ctx.fillStyle=p.col;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.45,p.rot,0,7);ctx.fill()}ctx.globalAlpha=1});
+  if(sim.phase==='hunt'&&sim.owl){const o=sim.owl,sz=clamp(W/22,26,40);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(o.x,o.y+sz*.9,sz*.5,sz*.16,0,0,7);ctx.fill();drawOwl(ctx,o.x,o.y,sz,performance.now()/90)}};
+function drawOwl(ctx,x,y,sz,t){const s=sz/40,fl=Math.sin(t)*.5;ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  ctx.fillStyle='#4a382f';[-1,1].forEach(d=>{ctx.save();ctx.scale(d,1);ctx.rotate(-.5+fl);ctx.beginPath();ctx.ellipse(22,4,22,9,.2,0,7);ctx.fill();ctx.restore()});
+  ctx.fillStyle='#5b463a';ctx.beginPath();ctx.ellipse(0,4,15,20,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-12,-10);ctx.lineTo(-9,-24);ctx.lineTo(-3,-13);ctx.moveTo(12,-10);ctx.lineTo(9,-24);ctx.lineTo(3,-13);ctx.fill();
+  ctx.fillStyle='#8a705c';ctx.beginPath();ctx.ellipse(0,10,9,11,0,0,7);ctx.fill();
+  ctx.fillStyle='#c9ad8e';ctx.beginPath();ctx.arc(-6,-7,7,0,7);ctx.arc(6,-7,7,0,7);ctx.fill();
+  ctx.shadowColor='#ffcf5a';ctx.shadowBlur=10;ctx.fillStyle='#ffcf5a';ctx.beginPath();ctx.arc(-6,-7,4.6,0,7);ctx.arc(6,-7,4.6,0,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(-6,-7,2.2,0,7);ctx.arc(6,-7,2.2,0,7);ctx.fill();
+  ctx.fillStyle='#e3a43c';ctx.beginPath();ctx.moveTo(-2.5,-2);ctx.lineTo(0,3);ctx.lineTo(2.5,-2);ctx.fill();ctx.restore()}
+sim.ui=function(){const last=sim.hist[sim.hist.length-1]||{p:0,dark:0};$('#kGen').textContent=sim.gen;$('#kP').textContent=f2(last.p);$('#kQ').textContent=f2(1-last.p);$('#kDark').textContent=Math.round(darkFrac(sim.mice)*100)+'%';
+  const ph={idle:'ready',born:'① babies born',hunt:'② owl hunting…',mate:'③ survivors mate'}[sim.phase];$('#simPhase').textContent=`Generation ${sim.gen} · ${ph}`;$('#simPop').textContent='🐭 '+sim.mice.filter(m=>!m.dead).length;
+  if(sim.w)lineChart($('#simChart'),230,{xMax:Math.max(20,Math.ceil(sim.gen/10)*10),series:[{data:sim.hist.map(h=>[h.g,h.dark]),color:DH_C,dash:[6,5],width:2,dot:false},{data:sim.hist.map(h=>[h.g,h.p]),color:DD_C,width:3}]});
+  const row=(label,cls,v,fmt)=>`<tr class="${cls}"><td>${label}</td>${['DD','Dd','dd'].map(k=>`<td>${fmt(v[k])}</td>`).join('')}<td></td></tr>`;
+  const block=(title,st)=>{if(!st)return `<tr class="sep"><td>${title}</td><td colspan="4" style="text-align:left;color:var(--dim)">Run a generation to see survivors</td></tr>`;const ok=st.chi<3.84;
+    return `<tr class="obs"><td><b style="color:var(--text)">${title}</b> · observed</td>${['DD','Dd','dd'].map(k=>`<td>${st.o[k]}</td>`).join('')}<td rowspan="2"><span class="verdict ${ok?'ok':'bad'}">χ² ${st.chi.toFixed(2)}<br>${ok?'fits HW':'NOT HW'}</span></td></tr>`+`<tr class="sep"><td>HW expected (p = ${f2(st.p)})</td>${['DD','Dd','dd'].map(k=>`<td>${st.e[k].toFixed(1)}</td>`).join('')}</tr>`};
+  $('#simTable').innerHTML=`<table class="gtab"><thead><tr><th></th><th class="tD">DD</th><th class="tH">Dd</th><th class="td">dd</th><th>Test</th></tr></thead><tbody>${block('Newborns',sim.off)}${block('Survivors',sim.surv)}</tbody></table>`};
+function updRun(){$('#simRun').innerHTML=sim.running?'⏸ Pause':'▶ Run';$('#simRun').classList.toggle('amber',sim.running);$('#simRun').classList.toggle('primary',!sim.running)}
+$('#simRun').addEventListener('click',()=>{sim.running=!sim.running;updRun();if(sim.running&&sim.phase==='idle')sim.startHunt()});
+$('#simStep').addEventListener('click',()=>{if(sim.running)return;if(sim.phase==='idle')sim.startHunt();else sim.pending++});
+$('#simFF').addEventListener('click',()=>{if(sim.running||sim.phase!=='idle'){toast('⏳ Pause and let the current generation finish first.');return}sim.fastForward(10)});
+$('#simReset').addEventListener('click',()=>sim.reset());
+$$('#simHab button').forEach(b=>b.addEventListener('click',()=>{sim.hab=b.dataset.h;$$('#simHab button').forEach(x=>x.classList.toggle('on',x===b));$('#sMnote').textContent=sim.hab==='lava'?'Share of each new generation’s alleles that come from the nearby sand population (mostly d).':'Share of each new generation’s alleles that come from the nearby lava population (mostly D).'}));
+$$('#simSpeed button').forEach(b=>b.addEventListener('click',()=>{sim.speed=+b.dataset.s;$$('#simSpeed button').forEach(x=>x.classList.toggle('on',x===b))}));
+$('#sS').addEventListener('input',e=>{sim.s=e.target.value/100;$('#sSV').textContent=e.target.value+'%'});
+$('#sM').addEventListener('input',e=>{sim.m=e.target.value/100;$('#sMV').textContent=e.target.value+'%'});
+$('#sP').addEventListener('input',e=>{sim.p0=+e.target.value;$('#sPV').textContent=f2(sim.p0);if(sim.gen===0&&sim.phase==='idle')sim.reset()});
+$('#sN').addEventListener('input',e=>{sim.N=+e.target.value;$('#sNV').textContent=sim.N;if(sim.gen===0&&sim.phase==='idle')sim.reset()});
+function applySettings(o){if(o.hab){$(`#simHab button[data-h="${o.hab}"]`).click()}[['sS',o.s],['sM',o.m],['sP',o.p0],['sN',o.N]].forEach(([id,v])=>{if(v==null)return;const r=$('#'+id);r.value=v;r.dispatchEvent(new Event('input'))});sim.reset()}
+onShow.apply=()=>{sim.resize()};
+sim.reset();
+
+/* missions */
+const MISSIONS=[
+ {t:'Turn the owls off',d:'Set owl pressure to 0% and run 20+ generations. Does p change?',set:{hab:'lava',s:0,m:0,p0:.5,N:400},a:'p stays close to its starting value, wobbling only slightly by chance. With no selection (and a big population), the mice stay near Hardy–Weinberg equilibrium.'},
+ {t:'A new mutation',d:'Start p at 0.05 on lava with 60% owl pressure. How many generations until most mice are dark?',set:{hab:'lava',s:60,m:0,p0:.05,N:200},a:'The rare D allele rises in an S-shaped curve. Slow at first, because most D alleles start out in only a few mice. Then it shoots up and levels off near 1. That’s natural selection!'},
+ {t:'Migrants from the sand',d:'Keep owls at 50% and add 15% gene flow. Why do light mice never disappear?',set:{hab:'lava',s:50,m:15,p0:.6,N:200},a:'Migrants keep bringing d alleles from the sand. Selection removes them and gene flow adds them back, so they reach a balance. That explains the few light mice on real lava flows!'},
+ {t:'Flip the habitat',d:'Switch to sand with p = 0.9. Is the dominant allele always favored?',set:{hab:'sand',s:50,m:0,p0:.9,N:200},a:'No! On sand, dark mice stand out, so D decreases. Being dominant has nothing to do with being favored. The environment decides which allele is helpful.'}];
+$('#missions').innerHTML=MISSIONS.map((m,i)=>`<div class="mission"><span class="mn">MISSION ${i+1}</span><h4>${m.t}</h4><p>${m.d}</p><div class="row"><button class="btn sm teal" data-m="${i}">⚙️ Load settings</button><button class="btn sm ghost" data-r="${i}">Reveal</button></div><div class="ans-box" id="mans${i}">💡 ${m.a}</div></div>`).join('');
+$$('#missions [data-m]').forEach(b=>b.addEventListener('click',()=>{applySettings(MISSIONS[+b.dataset.m].set);$('#simStage').scrollIntoView({behavior:'smooth',block:'center'});toast('⚙️ Mission settings loaded. Press ▶ Run!')}));
+$$('#missions [data-r]').forEach(b=>b.addEventListener('click',()=>$('#mans'+b.dataset.r).classList.toggle('show')));
+
+/* =================================================================
+   DATA DETECTIVE (chi-square)
+   ================================================================= */
+const DSETS={
+ juv:{name:'🌱 Lava · Young mice',sub:'Spring, before owl season',DD:98,Dd:84,dd:18,story:'Young mice trapped on the lava flow in <b>spring</b>, soon after birth and before most owl hunting. They are the offspring of random mating.'},
+ adult:{name:'🍂 Lava · Adults',sub:'Fall, after owl season',DD:90,Dd:100,dd:10,story:'Adult mice trapped on the lava flow in <b>late fall</b>, after a whole season of owls hunting on moonlit nights.'},
+ sand:{name:'☀️ Sand · Adults',sub:'Light rocks nearby',DD:4,Dd:32,dd:164,story:'Adult mice from light-colored rocks a few kilometers away. Owls hunt here too.'},
+ sim:{name:'🖥️ My simulation',sub:'Survivors from the lab',DD:0,Dd:0,dd:0,story:'Genotype counts from the survivors in your Lava Flow Lab simulation.'}};
+let dsKey='adult',prediction=null;const analyzed=new Set();
+function renderDsets(){$('#dsets').innerHTML=Object.entries(DSETS).map(([k,d])=>`<button class="dset ${k===dsKey?'on':''}" data-k="${k}">${d.name}<small>${d.sub}</small></button>`).join('')+`<button class="dset ${dsKey==='custom'?'on':''}" data-k="custom">✏️ Custom<small>Enter your own counts</small></button>`;
+  $$('#dsets .dset').forEach(b=>b.addEventListener('click',()=>selectDset(b.dataset.k)))}
+function selectDset(k){dsKey=k;if(k==='sim'){const st=sim.surv||sim.off;DSETS.sim.DD=st.o.DD;DSETS.sim.Dd=st.o.Dd;DSETS.sim.dd=st.o.dd}
+  if(k!=='custom'){const d=DSETS[k];$('#cDD').value=d.DD;$('#cDd').value=d.Dd;$('#cdd').value=d.dd;$('#dsetStory').innerHTML='📍 '+d.story}else $('#dsetStory').innerHTML='✏️ Enter any genotype counts you like. Try making a population that is NOT in equilibrium!';
+  prediction=null;$$('#predict button').forEach(b=>b.classList.remove('primary'));$('#anal').classList.remove('show');$('#anal').innerHTML='';renderDsets()}
+['cDD','cDd','cdd'].forEach(id=>$('#'+id).addEventListener('input',()=>{if(dsKey!=='custom'){dsKey='custom';renderDsets();$('#dsetStory').innerHTML='✏️ Custom counts.'}}));
+$$('#predict button').forEach(b=>b.addEventListener('click',()=>{prediction=b.dataset.p;$$('#predict button').forEach(x=>x.classList.toggle('primary',x===b))}));
+$('#toDetective').addEventListener('click',()=>{selectDset('sim');$('#detective').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#analyze').addEventListener('click',()=>{
+  const c={DD:Math.max(0,Math.round(+$('#cDD').value||0)),Dd:Math.max(0,Math.round(+$('#cDd').value||0)),dd:Math.max(0,Math.round(+$('#cdd').value||0))};
+  const st=hw(c);if(st.n<1){toast('Enter at least one mouse!');return}
+  if(!prediction){toast('🔮 Make a prediction first. Scientists always do!');$('#predict').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const ok=st.chi<3.84;const cols={DD:DD_C,Dd:DH_C,dd:dd_C};const p=st.p,q=st.q,n=st.n;
+  const maxV=Math.max(...['DD','Dd','dd'].map(k=>Math.max(st.o[k],st.e[k])))||1;
+  const devs=['DD','Dd','dd'].map(k=>({k,diff:st.o[k]-st.e[k],part:st.parts[k]})).sort((a,b)=>b.part-a.part);const big=devs[0];
+  let interp='';
+  if(ok){interp=`The observed genotypes are close to what random mating predicts. There is <b>no evidence of evolution</b> in this sample.`;
+    if(dsKey==='juv')interp+=` That makes sense: babies come from <b>random mating</b>, so they start out in HW proportions. Selection hasn't acted on them yet. Compare this to the <b>adults</b> from the same lava flow!`;
+    if(dsKey==='sand')interp+=` On light rock, the dark allele stays rare and the genotypes fit HW in this sample.`}
+  else{interp=`The biggest mismatch is <b style="color:${cols[big.k]}">${big.k}</b>: observed <b>${st.o[big.k]}</b> vs. expected <b>${st.e[big.k].toFixed(1)}</b> (${big.diff>0?'more':'fewer'} than predicted). Something is breaking a Hardy–Weinberg condition.`;
+    if(dsKey==='adult')interp+=` There are <b>far fewer light (dd) mice</b> than predicted. Owls removed light mice that stood out on the black rock during the season. This is <b>natural selection</b> in action!`;
+    if(dsKey==='sim')interp+=` In your simulation, the owl removed the mice that stood out, so survivors don't match HW.`}
+  const predRight=(prediction==='yes')===ok;
+  const meterMax=Math.max(10,Math.ceil(st.chi*1.15));const needle=clamp(st.chi/meterMax*100,0,100);const cut=3.84/meterMax*100;
+  $('#anal').innerHTML=`
+   <div class="astep" style="animation-delay:.05s"><h4><span class="k">STEP 1</span> Allele frequencies (count every allele)</h4>
+     <div class="calc">N = ${c.DD} + ${c.Dd} + ${c.dd} = <b>${n}</b> mice → ${2*n} alleles<br>
+     <span class="tD">p</span> = (2 × ${c.DD} + ${c.Dd}) ÷ ${2*n} = <b class="tD">${p.toFixed(3)}</b><br>
+     <span class="td">q</span> = 1 − p = <b class="td">${q.toFixed(3)}</b></div>
+     <p class="small muted">💡 Here we can count alleles directly because DNA tests revealed every genotype. We don't need to use q².</p></div>
+   <div class="astep" style="animation-delay:.6s"><h4><span class="k">STEP 2</span> What Hardy–Weinberg predicts</h4>
+     <div class="calc">DD: p² × N = ${(p*p).toFixed(3)} × ${n} = <b class="tD">${st.e.DD.toFixed(1)}</b><br>Dd: 2pq × N = ${(2*p*q).toFixed(3)} × ${n} = <b class="tH">${st.e.Dd.toFixed(1)}</b><br>dd: q² × N = ${(q*q).toFixed(3)} × ${n} = <b class="td">${st.e.dd.toFixed(1)}</b></div>
+     <div class="ovsx">${['DD','Dd','dd'].map(k=>`<div class="col"><div class="pair"><div class="bar" data-h="${st.o[k]/maxV*100}" style="background:${cols[k]}"><span>${st.o[k]}</span></div><div class="bar exp" data-h="${st.e[k]/maxV*100}"><span>${st.e[k].toFixed(0)}</span></div></div><div class="lab2" style="color:${cols[k]}">${k}</div></div>`).join('')}</div>
+     <div class="legend" style="justify-content:center;margin-top:8px"><span><i style="background:linear-gradient(90deg,var(--D),var(--het),var(--d))"></i>solid = observed</span><span><i style="background:repeating-linear-gradient(45deg,#aaa 0 3px,#555 3px 6px)"></i>striped = expected (HW)</span></div></div>
+   <div class="astep" style="animation-delay:1.2s"><h4><span class="k">STEP 3</span> Chi-square test: χ² = Σ (observed − expected)² ÷ expected</h4>
+     <div class="tblwrap"><table class="gtab"><thead><tr><th></th><th class="tD">DD</th><th class="tH">Dd</th><th class="td">dd</th><th>Total</th></tr></thead><tbody>
+     <tr class="obs"><td>Observed (o)</td><td>${c.DD}</td><td>${c.Dd}</td><td>${c.dd}</td><td>${n}</td></tr>
+     <tr><td>Expected (e)</td><td>${st.e.DD.toFixed(1)}</td><td>${st.e.Dd.toFixed(1)}</td><td>${st.e.dd.toFixed(1)}</td><td>${n}</td></tr>
+     <tr class="obs"><td>(o − e)² ÷ e</td><td>${st.parts.DD.toFixed(2)}</td><td>${st.parts.Dd.toFixed(2)}</td><td>${st.parts.dd.toFixed(2)}</td><td style="color:var(--d)">χ² = ${st.chi.toFixed(2)}</td></tr></tbody></table></div>
+     <div class="meter"><div class="zone" style="left:0;width:${cut}%;background:rgba(74,222,128,.25)"></div><div class="zone" style="left:${cut}%;right:0;background:rgba(251,113,133,.22)"></div><div class="needle" style="left:0%" data-l="${needle}"></div><div class="cut" style="left:${cut}%">3.84</div></div>
+     <p class="small muted">Critical value = <b class="mono">3.84</b> (1 degree of freedom, p = 0.05). Green zone: differences are small enough to be chance. Red zone: too big to be chance.</p></div>
+   <div class="astep" style="animation-delay:1.8s"><div class="verdict-big ${ok?'ok':'bad'}"><div class="vt">${ok?'✅ Consistent with Hardy–Weinberg':'🚨 NOT in Hardy–Weinberg equilibrium'}</div>
+     <div>χ² = <b class="mono">${st.chi.toFixed(2)}</b> ${ok?'<':'>'} 3.84. ${interp}</div>
+     <p style="margin-top:10px">🔮 Your prediction was <b>${prediction==='yes'?'“in equilibrium”':'“something is changing it”'}</b>: ${predRight?'<b style="color:var(--good)">you were right!</b>':'<b style="color:var(--bad)">the data surprised you</b>. That is how science works!'}</p></div></div>`;
+  $('#anal').classList.add('show');
+  setTimeout(()=>{$$('#anal .bar').forEach(b=>b.style.height=b.dataset.h+'%')},800);
+  setTimeout(()=>{const nd=$('#anal .needle');if(nd)nd.style.left=nd.dataset.l+'%'},1500);
+  analyzed.add(dsKey);
+  if(analyzed.size>=2)setTimeout(()=>award('chi'),2000);else setTimeout(()=>toast('🔬 Nice! Now analyze a <b>different</b> dataset and compare.'),2200)});
+renderDsets();selectDset('adult');
+
+/* =================================================================
+   CER
+   ================================================================= */
+const CLAIMS=[
+ {t:'The mice turned dark because they <i>needed</i> to hide from owls, so their bodies changed color.',ok:false,fb:'This is a common misconception. Individual mice can’t change their genes because they “need” to. The dark allele came from a <b>random mutation</b>, and owls selected which mice survived.'},
+ {t:'The lava-flow population is <b>evolving by natural selection</b>: the dark allele (D) is becoming more common because dark mice survive and reproduce more on black rock.',ok:true},
+ {t:'The lava-flow population is in Hardy–Weinberg equilibrium, so it is not evolving.',ok:false,fb:'Check the adult data again. Its χ² was larger than 3.84, so it is <b>not</b> in equilibrium.'}];
+const EVID=[
+ {t:'Adults on the lava had only <b>10 light (dd) mice</b> when Hardy–Weinberg predicted about <b>18</b> (χ² = 7.26 > 3.84).',ok:true},
+ {t:'<b>95%</b> of adult mice on the lava are dark, compared with <b>18%</b> on light sand.',ok:true},
+ {t:'In “Be the Owl,” light mice on dark lava were <b>easier to spot and catch</b>.',ok:true},
+ {t:'Young lava mice (before owl season) <b>matched</b> Hardy–Weinberg, so the mismatch appears <b>after</b> predators act.',ok:true},
+ {t:'Mice can <b>change their fur color</b> to match the rocks they live on.',ok:false},
+ {t:'Dark fur is caused by a <b>dominant</b> allele, so it automatically spreads.',ok:false}];
+const REAS=[
+ {t:'Because the dark allele is dominant, it will always increase in any population.',ok:false,fb:'Dominance doesn’t make an allele increase. On light sand, D stays rare! Hardy–Weinberg shows that dominance alone never changes allele frequencies.'},
+ {t:'Hardy–Weinberg is the “no evolution” baseline. The adult genotypes don’t match it: there are fewer light mice than predicted. So a condition is broken. Owls select against light mice that stand out on black rock, so dark mice pass on more D alleles and p rises each generation.',ok:true},
+ {t:'Because p + q = 1, allele frequencies can never change.',ok:false,fb:'p + q = 1 is always true, but the <i>values</i> of p and q can change. When p goes up, q goes down.'}];
+function choiceHTML(list,name,type){return list.map((c,i)=>`<label class="choice"><input type="${type}" name="${name}" value="${i}"><span>${c.t}</span></label>`).join('')}
+$('#cerClaim').innerHTML=choiceHTML(CLAIMS,'claim','radio');$('#cerEv').innerHTML=choiceHTML(EVID,'ev','checkbox');$('#cerRe').innerHTML=choiceHTML(REAS,'re','radio');
+$$('.choice input').forEach(inp=>inp.addEventListener('change',()=>{$$(`input[name="${inp.name}"]`).forEach(x=>x.closest('.choice').classList.toggle('sel',x.checked));$$('.choice').forEach(c=>c.classList.remove('good','badc'))}));
+$('#cerCheck').addEventListener('click',()=>{const cl=$('input[name=claim]:checked'),re=$('input[name=re]:checked'),ev=$$('input[name=ev]:checked').map(x=>+x.value);const fb=$('#cerFb');
+  if(!cl||!re||!ev.length){fb.className='fb show no';fb.innerHTML='Choose a claim, at least one piece of evidence, and your reasoning.';return}
+  const msgs=[];const C=CLAIMS[+cl.value],R=REAS[+re.value];
+  cl.closest('.choice').classList.add(C.ok?'good':'badc');re.closest('.choice').classList.add(R.ok?'good':'badc');
+  ev.forEach(i=>$$('input[name=ev]')[i].closest('.choice').classList.add(EVID[i].ok?'good':'badc'));
+  if(!C.ok)msgs.push('<b>Claim:</b> '+C.fb);
+  const badEv=ev.filter(i=>!EVID[i].ok),goodEv=ev.filter(i=>EVID[i].ok);
+  if(badEv.length)msgs.push('<b>Evidence:</b> One or more choices are not true or do not support the claim. Mice can’t change their fur color, and dominance doesn’t make an allele spread.');
+  else if(goodEv.length<2)msgs.push('<b>Evidence:</b> Strong explanations use more than one piece of evidence. Pick at least two.');
+  if(!R.ok)msgs.push('<b>Reasoning:</b> '+R.fb);
+  if(msgs.length){fb.className='fb show no';fb.innerHTML='🧐 Almost there. Revise and try again:<br>'+msgs.join('<br>');$('#essay').classList.remove('show');return}
+  fb.className='fb show ok';fb.innerHTML='🏆 <b>Outstanding scientific explanation!</b> Here it is written out. Copy it into your notebook.';
+  const evTxt=goodEv.map(i=>EVID[i].t.replace(/<[^>]+>/g,'')).map((t,j)=>j&&!/^\d/.test(t)?t[0].toLowerCase()+t.slice(1):t).join(' Also, ');
+  const text=`Claim: The rock pocket mouse population on the lava flow is evolving by natural selection. The dark allele (D) is becoming more common because dark mice survive and reproduce more on black rock.\n\nEvidence: ${evTxt}\n\nReasoning: ${R.t}`;
+  $('#essay').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font-family:var(--display);font-size:20px">📝 My explanation</b><button class="btn sm" id="copyEssay">📋 Copy</button></div>${text.split('\n\n').map(p=>`<p>${p.replace(/^(Claim|Evidence|Reasoning):/,'<b style="color:var(--d)">$1:</b>')}</p>`).join('')}`;
+  $('#essay').classList.add('show');
+  $('#copyEssay').onclick=()=>{const done=()=>toast('📋 Copied!');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,()=>fallbackCopy(text,done));else fallbackCopy(text,done)};
+  award('cer')});
+function fallbackCopy(t,cb){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb()}catch(e){toast('Select the text and copy it manually.')}ta.remove()}
+
+/* ---------- init ---------- */
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const a=$('.panel.active').id.replace('tab-','');(onShow[a]||(()=>{}))()},150)});
+const startTab=store.get('tab','concept');if(startTab!=='concept')showTab(startTab,false);
+document.fonts&&document.fonts.ready.then(()=>{const a=$('.panel.active').id.replace('tab-','');(onShow[a]||(()=>{}))()});
+})();
+</script>
+</body>
+</html>

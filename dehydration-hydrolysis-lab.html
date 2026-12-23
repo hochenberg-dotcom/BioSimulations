@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bond Lab · Build &amp; Break Molecules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a18;--bg2:#0b1226;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.18);
+  --text:#eef1ff;--muted:#a3adcf;--dim:#6f7aa0;
+  --teal:#2dd4bf;--sky:#38bdf8;--amber:#fbbf24;--coral:#fb7185;--violet:#a78bfa;--green:#34d399;--red:#f43f5e;
+  --r:18px;
+  --fh:'Space Grotesk',system-ui,-apple-system,Segoe UI,sans-serif;
+  --fb:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+  --fm:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--fb);font-size:16px;line-height:1.6;min-height:100vh;overflow-x:hidden;
+  background-image:
+    radial-gradient(900px 600px at 8% -5%,rgba(45,212,191,.13),transparent 60%),
+    radial-gradient(800px 600px at 105% 10%,rgba(167,139,250,.14),transparent 60%),
+    radial-gradient(900px 700px at 50% 120%,rgba(251,113,133,.10),transparent 60%);
+  background-attachment:fixed;
+}
+.bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%)}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 18px 70px}
+h1,h2,h3,h4{font-family:var(--fh);margin:0;letter-spacing:-.01em;line-height:1.15}
+p{margin:0 0 .8em}
+b,strong{color:#fff}
+.grad{background:linear-gradient(92deg,var(--teal),var(--sky) 45%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.muted{color:var(--muted)}.small{font-size:13.5px}
+
+/* header */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:52px;height:52px;flex:none;filter:drop-shadow(0 0 14px rgba(45,212,191,.45))}
+.brand h1{font-size:24px;letter-spacing:.03em}
+.brand h1 span{color:var(--teal)}
+.brand small{display:block;color:var(--muted);font-size:13px;font-weight:500}
+.progress{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.xp{min-width:220px}
+.xp-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px;gap:10px}
+.xp-top b{font-family:var(--fm);color:var(--teal)}
+.xpbar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid var(--line)}
+.xpfill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--violet));box-shadow:0 0 14px var(--teal);transition:width .7s cubic-bezier(.2,.9,.3,1)}
+.badgebtn{background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:9px 14px;font:600 14px var(--fb);cursor:pointer;transition:.2s}
+.badgebtn:hover{border-color:var(--amber);transform:translateY(-1px)}
+.badgebtn b{font-family:var(--fm);color:var(--amber)}
+
+.driving{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 18px;margin-bottom:14px;border-color:rgba(45,212,191,.3);background:linear-gradient(135deg,rgba(45,212,191,.10),rgba(167,139,250,.08))}
+.driving p{margin:0;font-family:var(--fh);font-size:18px;font-weight:600;color:#fff}
+
+/* tabs */
+nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 24px;position:sticky;top:0;z-index:40;padding:10px 0;background:linear-gradient(180deg,rgba(6,10,24,.97),rgba(6,10,24,.88) 80%,transparent)}
+.tab{position:relative;display:flex;gap:12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:12px 14px;cursor:pointer;font-family:var(--fb);transition:.2s;overflow:hidden}
+.tab:hover{background:var(--panel2);transform:translateY(-2px)}
+.tab .num{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;font:700 15px var(--fm);background:rgba(255,255,255,.06);color:var(--muted);transition:.25s}
+.tab .tt{font:700 15px var(--fh);display:block}
+.tab .ts{font-size:12px;color:var(--muted);display:block;line-height:1.3}
+.tab.active{border-color:rgba(45,212,191,.55);background:linear-gradient(135deg,rgba(45,212,191,.14),rgba(167,139,250,.12));box-shadow:0 8px 30px -10px rgba(45,212,191,.5)}
+.tab.active .num{background:linear-gradient(135deg,var(--teal),var(--violet));color:#06101f}
+.tab::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,var(--teal),var(--violet));transition:.35s}
+.tab.active::after{width:100%}
+@media(max-width:860px){nav.tabs{grid-template-columns:repeat(2,1fr);position:static}.tab .ts{display:none}}
+
+section.panel{display:none;animation:fadeUp .5s ease}
+section.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* generic */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:var(--r);padding:24px;position:relative;margin-bottom:20px}
+.card.tight{padding:18px}
+.kicker{font:700 11px/1.2 var(--fm);letter-spacing:.18em;text-transform:uppercase;color:var(--teal);display:inline-flex;align-items:center;gap:8px}
+.kicker.orange{color:var(--amber)}.kicker.violet{color:var(--violet)}.kicker.coral{color:var(--coral)}.kicker.sky{color:var(--sky)}
+h2.big{font-size:clamp(28px,4vw,44px);margin:10px 0 12px}
+h3{font-size:22px;margin:6px 0 10px}
+h4{font-size:16px;margin-bottom:6px}
+.lead{font-size:17px;color:#cfd5ef;max-width:760px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:960px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+@media(max-width:560px){.grid4{grid-template-columns:1fr 1fr}}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:none;cursor:pointer;font:700 15px var(--fb);padding:12px 18px;border-radius:12px;color:#06101f;background:linear-gradient(135deg,var(--teal),#38bdf8);box-shadow:0 8px 24px -10px rgba(45,212,191,.8);transition:.2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.amber{background:linear-gradient(135deg,var(--amber),#fb923c);box-shadow:0 8px 24px -10px rgba(251,191,36,.8)}
+.btn.violet{background:linear-gradient(135deg,var(--violet),#8b5cf6);color:#fff;box-shadow:0 8px 24px -10px rgba(139,92,246,.9)}
+.btn.coral{background:linear-gradient(135deg,var(--coral),#f43f5e);color:#fff;box-shadow:0 8px 24px -10px rgba(244,63,94,.8)}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line2);box-shadow:none}
+.btn.ghost:hover{border-color:var(--teal)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.callout{border-radius:14px;padding:14px 16px;background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.25);font-size:14.5px}
+.callout.case{background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.35)}
+.callout.ok{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.45)}
+.callout.bad{background:rgba(244,63,94,.08);border-color:rgba(244,63,94,.35)}
+.callout p:last-child{margin-bottom:0}
+.seg{display:inline-flex;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{background:none;border:none;color:var(--muted);font:600 13px var(--fb);padding:7px 11px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--panel2);color:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:rgba(255,255,255,.1);outline:none;margin:8px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--teal);box-shadow:0 0 14px rgba(45,212,191,.7);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--teal);cursor:pointer}
+textarea,input[type=text]{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line2);border-radius:12px;color:var(--text);font:15px var(--fb);padding:11px 13px;outline:none;transition:.2s;resize:vertical}
+textarea:focus,input[type=text]:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.15)}
+.kbd{font:700 11px var(--fm);padding:3px 7px;border-radius:6px;border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:13px;color:#d5dbf5}
+
+/* ===== molecule gallery (concept) ===== */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:26px;align-items:center}
+@media(max-width:960px){.hero{grid-template-columns:1fr}}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;background:radial-gradient(circle at 50% 40%,rgba(45,212,191,.12),transparent 65%),rgba(0,0,0,.25);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tile canvas{width:100%;height:190px;display:block;cursor:grab;touch-action:pan-y}
+.tile .cap{position:absolute;left:10px;bottom:8px;right:10px;font-size:12.5px;color:#d5dbf5;pointer-events:none}
+.tile .cap b{display:block;font:700 13px var(--fh);color:#fff}
+.tile .hint{position:absolute;top:8px;right:10px;font:600 10px var(--fm);color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+.move-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+@media(max-width:560px){.move-cards{grid-template-columns:1fr}}
+.mv{border-radius:16px;padding:16px;border:1px solid var(--line);background:rgba(0,0,0,.22)}
+.mv.build{border-color:rgba(45,212,191,.4)}
+.mv.break{border-color:rgba(167,139,250,.45)}
+.mv h4{font-size:17px;margin-bottom:4px}
+.mv .tag{font:700 11px var(--fm);letter-spacing:.14em;text-transform:uppercase}
+.mv.build .tag{color:var(--teal)}.mv.break .tag{color:var(--violet)}
+code.eqn{display:block;font:600 13.5px/1.5 var(--fm);color:#e7ecff;background:rgba(0,0,0,.3);border-radius:10px;padding:9px 11px;margin-top:8px}
+.water{color:var(--sky);font-weight:700}
+
+.poly{border-top:3px solid var(--c,var(--teal))}
+.poly.carb{--c:var(--amber)}.poly.prot{--c:var(--sky)}.poly.lipid{--c:var(--coral)}
+.poly .eqline{font:600 14px/1.5 var(--fm);color:#fff;background:rgba(0,0,0,.28);border-radius:10px;padding:10px 12px;margin:10px 0}
+.poly .bond{font-size:13.5px;color:var(--muted)}
+
+/* ===== simulator ===== */
+.rxbar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:700px){.rxbar{grid-template-columns:1fr}}
+.rx{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left;font:700 15px var(--fh);transition:.2s;display:flex;flex-direction:column;gap:2px}
+.rx span{font-size:20px}
+.rx small{font:500 12px var(--fb);color:var(--muted)}
+.rx:hover{background:var(--panel2);transform:translateY(-2px)}
+.rx.on{border-color:var(--accent,var(--teal));background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:0 10px 30px -14px var(--accent,var(--teal))}
+.eq{font:600 15px/1.5 var(--fm);color:#fff;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px;text-align:center}
+.eq .water{color:var(--sky)}
+.sim-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}
+@media(max-width:960px){.sim-grid{grid-template-columns:1fr}}
+.stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 50% 42%,rgba(45,212,191,.09),transparent 62%),radial-gradient(circle at 50% 100%,rgba(167,139,250,.08),transparent 60%),#070d1f}
+.stage canvas{width:100%;height:370px;display:block;cursor:grab;touch-action:pan-y}
+@media(max-width:560px){.stage canvas{height:300px}}
+.pill{position:absolute;padding:6px 12px;border-radius:99px;background:rgba(5,9,22,.78);border:1px solid var(--line2);font:600 12px var(--fm);color:#e8edff;pointer-events:none}
+.pill.tl{top:12px;left:12px}.pill.tr{bottom:12px;left:12px;color:var(--accent,var(--teal))}
+.ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 2px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.step-chip{padding:6px 12px;border-radius:10px;border:1px solid var(--line);font:600 12px var(--fm);color:var(--muted);transition:.25s;background:rgba(0,0,0,.2)}
+.step-chip.done{color:#dfe6ff;border-color:var(--line2)}
+.step-chip.on{color:#06101f;background:var(--accent,var(--teal));border-color:transparent;box-shadow:0 0 16px -2px var(--accent,var(--teal))}
+.narr{font-size:16.5px;color:#eef1ff;min-height:110px;line-height:1.55}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dot.c{background:#8b97ad}.dot.h{background:#f1f5ff}.dot.o{background:#ef4444}.dot.n{background:#3b82f6}
+
+/* ===== apply ===== */
+.pred-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+@media(max-width:560px){.pred-opts{grid-template-columns:1fr 1fr}}
+.opt{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:12px;font:700 18px var(--fm);cursor:pointer;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--violet);transform:translateY(-2px)}
+.opt.on{border-color:var(--violet);background:rgba(167,139,250,.16);box-shadow:0 0 0 3px rgba(167,139,250,.15)}
+.opt:disabled{cursor:not-allowed;opacity:.7}
+.chain-stage{min-height:120px;margin-top:14px;border-radius:14px;background:rgba(0,0,0,.25);border:1px dashed var(--line2);padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center}
+.chain{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:0}
+.mono-u{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--fm);background:radial-gradient(circle at 35% 30%,#fbbf24,#b45309);color:#1f1300;box-shadow:0 6px 16px -6px #f59e0b;transform:scale(.6);opacity:.2;transition:.4s cubic-bezier(.2,.9,.3,1)}
+.mono-u.on{transform:scale(1);opacity:1}
+.lk{width:30px;height:8px;border-radius:6px;background:rgba(255,255,255,.12);transition:.4s}
+.lk.on{background:linear-gradient(90deg,#fbbf24,#38bdf8);box-shadow:0 0 12px rgba(56,189,248,.6)}
+.water-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:30px}
+.drop{font:700 12px var(--fm);color:#06101f;background:linear-gradient(135deg,#7dd3fc,#38bdf8);padding:5px 10px;border-radius:99px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.bars{display:grid;gap:8px;margin-top:12px}
+.bar{height:34px;border-radius:10px;display:flex;align-items:center;padding:0 12px;font:700 13px var(--fm);color:#06101f;white-space:nowrap;transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.bar.ghost{background:rgba(255,255,255,.14);color:#cbd5e1;border:1px dashed var(--line2)}
+.bar.act{background:linear-gradient(90deg,var(--teal),var(--sky))}
+table.metrics{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:10px}
+table.metrics th,table.metrics td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+table.metrics td:last-child{font-family:var(--fm);color:var(--teal);font-weight:700}
+
+.sort-item{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:rgba(0,0,0,.2)}
+.sort-item p{margin:0 0 10px;font-size:15px}
+.sort-item .btns{display:flex;gap:8px;flex-wrap:wrap}
+.sort-item .fb{margin-top:10px;font-size:14px;display:none}
+.sort-item .fb.show{display:block}
+.sort-item.right{border-color:rgba(52,211,153,.5)}
+.sort-item.wrong{border-color:rgba(244,63,94,.5)}
+
+.qopt{display:block;width:100%;text-align:left;margin:8px 0;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 14px;font:500 15px var(--fb);cursor:pointer;transition:.2s}
+.qopt:hover:not(:disabled){border-color:var(--sky)}
+.qopt.right{border-color:var(--green);background:rgba(52,211,153,.12)}
+.qopt.wrong{border-color:var(--red);background:rgba(244,63,94,.10)}
+.qopt:disabled{cursor:default}
+
+.rub{display:grid;gap:8px;margin:12px 0}
+.rub div{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;padding:9px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.rub div.ok{border-color:rgba(52,211,153,.45)}
+.rub div.no{border-color:rgba(244,63,94,.35)}
+.rub i{font-style:normal;font-weight:800;width:20px;flex:none}
+.rub small{display:block;color:var(--muted);font-size:13px}
+
+/* ===== footer ===== */
+footer.foot{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--dim);font-size:13px}
+
+/* ===== modal / toast / confetti ===== */
+.modal{position:fixed;inset:0;background:rgba(3,6,16,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:18px}
+.modal.open{display:flex;animation:fadeUp .3s ease}
+.modal-card{width:min(680px,100%);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#101a36,#0b1226);border:1px solid var(--line2);border-radius:22px;padding:24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.7)}
+.mrow{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid var(--line);margin-bottom:8px;background:rgba(0,0,0,.2)}
+.mrow.done{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.07)}
+.mrow .ic{font-size:24px;width:40px;text-align:center;flex:none}
+.mrow.locked .ic{filter:grayscale(1);opacity:.5}
+.mrow .tx{flex:1;min-width:0}
+.mrow .tx b{display:block;font-family:var(--fh);font-size:15px}
+.mrow .tx span{font-size:13px;color:var(--muted)}
+.mrow .xp2{font:700 12px var(--fm);color:var(--amber);white-space:nowrap}
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:10px;z-index:120;pointer-events:none}
+.toast{background:linear-gradient(135deg,#1b2a52,#141e3d);border:1px solid var(--line2);border-radius:14px;padding:12px 16px;font-size:14.5px;box-shadow:0 14px 40px -12px rgba(0,0,0,.6);animation:toastIn .4s cubic-bezier(.2,.9,.3,1);max-width:340px}
+.toast.out{opacity:0;transform:translateY(8px);transition:.5s}
+@keyframes toastIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:110}
+.reveal{opacity:0;transform:translateY(14px);transition:.7s cubic-bezier(.2,.9,.3,1)}
+.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<canvas id="confetti"></canvas>
+<div id="toasts"></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 60 60" aria-hidden="true">
+        <circle cx="17" cy="30" r="10" fill="#2dd4bf"/>
+        <circle cx="43" cy="30" r="10" fill="#fb7185"/>
+        <circle cx="17" cy="30" r="10" fill="url(#g)" opacity=".35"/>
+        <line x1="27" y1="30" x2="33" y2="30" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+        <defs><radialGradient id="g"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+      </svg>
+      <div>
+        <h1>BOND <span>LAB</span></h1>
+        <small>Build &amp; break molecules · dehydration synthesis and hydrolysis</small>
+      </div>
+    </div>
+    <div class="progress">
+      <div class="xp">
+        <div class="xp-top"><span id="lvName">Lv 1 · Monomer</span><b id="xpTxt">0 XP</b></div>
+        <div class="xpbar"><div class="xpfill" id="xpFill"></div></div>
+      </div>
+      <button class="badgebtn" id="openBadges">🏅 Missions &amp; badges <b id="missCount">0/10</b></button>
+    </div>
+  </header>
+
+  <div class="card driving">
+    <span class="kicker">🧭 Driving question</span>
+    <p>How do tiny molecules link into giant ones, and how does your body take them apart again?</p>
+  </div>
+
+  <nav class="tabs" aria-label="Lab sections">
+    <button class="tab active" data-go="p1"><span class="num">1</span><span><span class="tt">Concept</span><span class="ts">Monomers, polymers, and water</span></span></button>
+    <button class="tab" data-go="p2"><span class="num">2</span><span><span class="tt">Build</span><span class="ts">Dehydration synthesis</span></span></button>
+    <button class="tab" data-go="p3"><span class="num">3</span><span><span class="tt">Break</span><span class="ts">Hydrolysis</span></span></button>
+    <button class="tab" data-go="p4"><span class="num">4</span><span><span class="tt">Apply</span><span class="ts">Predict, sort, quiz, CER</span></span></button>
+  </nav>
+
+  <!-- ================= 1 CONCEPT ================= -->
+  <section class="panel active" id="p1">
+    <div class="hero">
+      <div class="reveal in">
+        <span class="kicker">Concept</span>
+        <h2 class="big">Build it up. <span class="grad">Break it down.</span></h2>
+        <p class="lead">Big molecules are chains of small repeating units called <b>monomers</b>. Joining monomers makes a <b>polymer</b>. Splitting polymers back apart is just as important, and your body does it every time you eat.</p>
+        <div class="move-cards">
+          <div class="mv build">
+            <span class="tag">🔗 Build</span>
+            <h4>Dehydration synthesis</h4>
+            <p class="small muted">Monomers join. Water is <b>removed</b>.</p>
+            <code class="eqn">monomer + monomer → polymer + H₂O</code>
+          </div>
+          <div class="mv break">
+            <span class="tag">✂️ Break</span>
+            <h4>Hydrolysis</h4>
+            <p class="small muted">Water is <b>added</b>. The bond splits.</p>
+            <code class="eqn">polymer + H₂O → monomer + monomer</code>
+          </div>
+        </div>
+        <p class="small muted" style="margin-top:14px">Tap <b>Drag any molecule</b> on the right to spin it. Spinning earns your first mission.</p>
+      </div>
+      <div class="gallery reveal in" id="gallery">
+        <div class="tile"><canvas data-viewer="glucose"></canvas><span class="hint">drag</span><div class="cap"><b>Glucose</b>monosaccharide (sugar)</div></div>
+        <div class="tile"><canvas data-viewer="alanine"></canvas><span class="hint">drag</span><div class="cap"><b>Alanine</b>amino acid</div></div>
+        <div class="tile"><canvas data-viewer="glycerol"></canvas><span class="hint">drag</span><div class="cap"><b>Glycerol</b>backbone of fats</div></div>
+        <div class="tile"><canvas data-viewer="fatty"></canvas><span class="hint">drag</span><div class="cap"><b>Fatty acid</b>chain of carbons</div></div>
+      </div>
+    </div>
+
+    <h3 style="margin:26px 0 14px" class="reveal">Meet the three polymers</h3>
+    <div class="grid3">
+      <div class="card poly carb reveal">
+        <span class="kicker orange">Carbohydrates</span>
+        <h3>Sugars</h3>
+        <p class="bond">Monosaccharide + monosaccharide → <b>disaccharide</b>. The link is a <b>glycosidic bond</b>.</p>
+        <div class="eqline">glucose + glucose → maltose + H₂O</div>
+        <button class="btn amber sm" data-go="p2" data-key="carb">Build it →</button>
+      </div>
+      <div class="card poly prot reveal">
+        <span class="kicker sky">Proteins</span>
+        <h3>Amino acid chains</h3>
+        <p class="bond">Amino acid + amino acid → <b>dipeptide</b>. The link is a <b>peptide bond</b>.</p>
+        <div class="eqline">alanine + glycine → dipeptide + H₂O</div>
+        <button class="btn sm" style="background:linear-gradient(135deg,#38bdf8,#60a5fa)" data-go="p2" data-key="prot">Build it →</button>
+      </div>
+      <div class="card poly lipid reveal">
+        <span class="kicker coral">Lipids (fats)</span>
+        <h3>Triglycerides</h3>
+        <p class="bond">One glycerol + <b>three fatty acids</b> → <b>triglyceride</b>. Three bonds form, so three waters leave.</p>
+        <div class="eqline">glycerol + 3 fatty acids → triglyceride + 3 H₂O</div>
+        <button class="btn coral sm" data-go="p2" data-key="lipid">Build it →</button>
+      </div>
+    </div>
+
+    <div class="card callout case reveal" style="margin-top:6px">
+      <span class="kicker orange">🍞 Case connection</span>
+      <p>Chew a cracker for a minute and it starts to taste sweet. Enzymes in your saliva add water to starch and split it into smaller sugars. That is hydrolysis, and it started in your mouth.</p>
+    </div>
+  </section>
+
+  <!-- ================= 2 BUILD ================= -->
+  <section class="panel" id="p2" style="--accent:var(--teal)">
+    <div class="card reveal">
+      <span class="kicker">Build · dehydration synthesis</span>
+      <h2 class="big" style="font-size:clamp(26px,3.4vw,38px)">Join the monomers. <span class="grad">Watch the water leave.</span></h2>
+      <p class="lead">Dehydration means <b>removing water</b>. The <b>–OH</b> from one monomer and the <b>–H</b> from the other leave together as H₂O, and a new bond locks the two monomers together.</p>
+    </div>
+    <div id="buildSim"></div>
+    <div class="card callout case reveal" style="margin-top:10px" id="buildCase"></div>
+  </section>
+
+  <!-- ================= 3 BREAK ================= -->
+  <section class="panel" id="p3" style="--accent:var(--violet)">
+    <div class="card reveal">
+      <span class="kicker violet">Break · hydrolysis</span>
+      <h2 class="big" style="font-size:clamp(26px,3.4vw,38px)">Add water. <span class="grad">Split the bond.</span></h2>
+      <p class="lead"><b>Hydro</b> means water and <b>lysis</b> means splitting. Water arrives, the bond breaks, and the <b>OH</b> and <b>H</b> from the water attach to the two pieces. This is how digestion works.</p>
+    </div>
+    <div id="breakSim"></div>
+    <div class="card callout case reveal" style="margin-top:10px" id="breakCase"></div>
+  </section>
+
+  <!-- ================= 4 APPLY ================= -->
+  <section class="panel" id="p4">
+    <div class="card reveal" style="border-color:rgba(167,139,250,.4)">
+      <span class="kicker violet">🔮 Predict → Run → Explain</span>
+      <h3>The Chain Challenge</h3>
+      <p class="lead">You link <b><span id="pn">5</span> monomers</b> into one long chain by dehydration synthesis. <b>How many water molecules will form?</b> Pick, lock, then run.</p>
+      <input type="range" id="predN" min="2" max="8" value="5" aria-label="Number of monomers">
+      <div class="row small muted" style="justify-content:space-between"><span>2 monomers</span><span>8 monomers</span></div>
+      <div class="pred-opts" id="predOpts"></div>
+      <div class="row">
+        <button class="btn violet" id="predLock">🔒 Lock in my prediction</button>
+        <button class="btn" id="predRun" disabled>▶ Run the chain</button>
+        <span class="small muted" id="predHint">Choose one answer first.</span>
+      </div>
+      <div class="chain-stage" id="chainStage"><span class="small muted">The chain will appear here.</span></div>
+      <div id="predResult"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card reveal">
+        <span class="kicker sky">🧩 Sorting game</span>
+        <h3>Build or Break?</h3>
+        <p class="small muted">Read each event and decide: is water removed (build) or added (break)?</p>
+        <div id="sortBox"></div>
+        <div class="row" style="margin-top:6px"><button class="btn ghost sm" id="sortReset">↺ Reset sorting</button><span class="small muted" id="sortScore"></span></div>
+      </div>
+      <div class="card reveal">
+        <span class="kicker amber">🏆 AP-style quiz</span>
+        <h3>Check your understanding</h3>
+        <p class="small muted">One question at a time. Read the explanation after each answer.</p>
+        <div id="quizBox"></div>
+      </div>
+    </div>
+
+    <div class="card reveal" style="border-color:rgba(45,212,191,.35)">
+      <span class="kicker">✍️ CER builder</span>
+      <h3>Claim · Evidence · Reasoning</h3>
+      <p class="lead" style="font-size:16px">Your body breaks a triglyceride in the small intestine into glycerol and fatty acids. <b>Explain what kind of reaction this is and why water is needed.</b></p>
+      <div class="grid3" style="grid-template-columns:1fr;gap:12px">
+        <div><label class="small muted" for="cerClaim"><b>CLAIM</b>: What type of reaction is it?</label><textarea id="cerClaim" rows="2" placeholder="The breakdown of fat is a …"></textarea></div>
+        <div><label class="small muted" for="cerEvid"><b>EVIDENCE</b>: What facts from the lab support your claim?</label><textarea id="cerEvid" rows="2" placeholder="One triglyceride has three … bonds …"></textarea></div>
+        <div><label class="small muted" for="cerReason"><b>REASONING</b>: Why does the water matter? What happens to the bonds?</label><textarea id="cerReason" rows="3" placeholder="Water is … so the bond …"></textarea></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="cerCheck">Check my CER</button>
+        <button class="btn ghost sm" id="cerCopy">📋 Copy my answer</button>
+        <span class="small muted" id="cerCopied"></span>
+      </div>
+      <div id="cerFeedback"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>Bond Lab · 9th grade biology · All molecules are drawn in 3D from atom positions in this page, so nothing has to be downloaded.</span>
+    <button class="btn ghost sm" id="resetAll">↺ Reset all progress</button>
+  </footer>
+</div>
+
+<!-- badges modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h3 id="modalTitle">🏅 Missions &amp; badges</h3>
+      <button class="btn ghost sm" id="closeModal">Close</button>
+    </div>
+    <p class="small muted">Missions unlock automatically when you do the work. Each one gives XP and a badge.</p>
+    <div id="missionList"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Vector / matrix helpers
+   ========================================================= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const es=x=>{x=clamp(x);return x*x*(3-2*x);};
+const sm=(a,b,t)=>es((t-a)/(b-a));
+const V={
+  add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
+  sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+  mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  len:a=>Math.hypot(a[0],a[1],a[2]),
+  unit:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];},
+  lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
+};
+function perpOf(d){let c=V.cross(d,[0,0,1]);if(V.len(c)<1e-3)c=V.cross(d,[0,1,0]);return V.unit(c);}
+function rotAxis(k,th){
+  const c=Math.cos(th),s=Math.sin(th),C=1-c,[x,y,z]=k;
+  return [[c+x*x*C,x*y*C-z*s,x*z*C+y*s],[y*x*C+z*s,c+y*y*C,y*z*C-x*s],[z*x*C-y*s,z*y*C+x*s,c+z*z*C]];
+}
+function rotFromTo(u,v){
+  const c=V.dot(u,v);
+  if(c>0.99999)return [[1,0,0],[0,1,0],[0,0,1]];
+  if(c<-0.99999){const ax=Math.abs(u[0])<0.9?V.unit(V.cross(u,[1,0,0])):V.unit(V.cross(u,[0,1,0]));return rotAxis(ax,Math.PI);}
+  return rotAxis(V.unit(V.cross(u,v)),Math.acos(c));
+}
+function matMul(A,B){const C=[[0,0,0],[0,0,0],[0,0,0]];for(let i=0;i<3;i++)for(let j=0;j<3;j++)C[i][j]=A[i][0]*B[0][j]+A[i][1]*B[1][j]+A[i][2]*B[2][j];return C;}
+function matVec(M,v){return [M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2],M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2],M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]];}
+
+/* =========================================================
+   Molecule builder. Atoms have ids so sites survive joins.
+   ========================================================= */
+let NID=1;
+function newMol(){return {atoms:[],bonds:[],sites:[]};}
+function addAtom(m,el,p){const id=NID++;m.atoms.push({id,el,p:p.slice()});return id;}
+function getA(m,id){return m.atoms.find(a=>a.id===id);}
+function bondA(m,a,b){m.bonds.push([a,b]);}
+function subA(m,parent,el,dir,len=1){
+  const pa=getA(m,parent).p;
+  const id=addAtom(m,el,V.add(pa,V.mul(V.unit(dir),len)));
+  bondA(m,parent,id);return id;
+}
+
+// Glucose ring (pyranose-style), sites: C1 –OH (OH type), O4 –H (H type)
+function makeGlucose(){
+  const m=newMol();const ring=[];
+  for(let k=0;k<6;k++){const a=k*Math.PI/3;const z=(k%2?0.22:-0.22);ring.push(addAtom(m,k===0?'O':'C',[Math.cos(a),Math.sin(a),z]));}
+  for(let k=0;k<6;k++)bondA(m,ring[k],ring[(k+1)%6]);
+  let o1,h1,o4,h4;
+  for(let k=1;k<6;k++){
+    const a=k*Math.PI/3,ox=Math.cos(a),oy=Math.sin(a),z=(k%2?1:-1)*0.9;
+    if(k===5){
+      const c6=subA(m,ring[k],'C',[ox,oy,0],1);
+      subA(m,c6,'H',[ox*0.3,oy*0.3,1],1);
+      subA(m,c6,'H',[ox*0.3,oy*0.3,-1],1);
+      const o6=subA(m,c6,'O',[ox,oy,0],1);
+      subA(m,o6,'H',[ox,oy,0.6],0.9);
+      subA(m,ring[k],'H',[ox*0.4,oy*0.4,z],0.9);
+    }else{
+      const o=subA(m,ring[k],'O',[ox,oy,z],1);
+      const h=subA(m,o,'H',[ox,oy,z*0.8],0.9);
+      subA(m,ring[k],'H',[ox*0.4,oy*0.4,-z],0.9);
+      if(k===1){o1=o;h1=h;}
+      if(k===4){o4=o;h4=h;}
+    }
+  }
+  m.sites=[{type:'OH',anchor:ring[1],leave:[o1,h1]},{type:'H',anchor:o4,leave:[h4]}];
+  return m;
+}
+
+// Amino acid. Sites: carboxyl –OH (OH type), amine –H (H type)
+function makeAmino(isAla){
+  const m=newMol();
+  const ca=addAtom(m,'C',[0,0,0]);
+  const n=subA(m,ca,'N',[-0.8,0.7,0.2],1);
+  const cc=subA(m,ca,'C',[0.8,0.7,-0.2],1);
+  subA(m,ca,'H',[0.1,-0.7,0.7],1);
+  if(isAla){
+    const cb=subA(m,ca,'C',[0.1,-0.7,-0.7],1);
+    subA(m,cb,'H',[0.2,-0.5,0.9],1);subA(m,cb,'H',[0.9,-0.4,-0.3],1);subA(m,cb,'H',[-0.6,-0.6,-0.4],1);
+  }else{
+    subA(m,ca,'H',[0.1,-0.7,-0.7],1);
+  }
+  const nh1=subA(m,n,'H',[-1,0.3,0.6],0.9);
+  subA(m,n,'H',[-0.6,0.9,-0.6],0.9);
+  subA(m,cc,'O',[0.3,1,0],1);
+  const oh=subA(m,cc,'O',[1,-0.5,0],1);
+  const hoh=subA(m,oh,'H',[0.5,-0.9,0.3],0.9);
+  m.sites=[{type:'OH',anchor:cc,leave:[oh,hoh]},{type:'H',anchor:n,leave:[nh1]}];
+  return m;
+}
+
+// Glycerol backbone. Sites: three –OH groups (H type)
+function makeGlycerol(){
+  const m=newMol();
+  const g0=addAtom(m,'C',[-0.82,0,0]),g1=addAtom(m,'C',[0,0.6,0]),g2=addAtom(m,'C',[0.82,0,0]);
+  bondA(m,g0,g1);bondA(m,g1,g2);
+  const o0=subA(m,g0,'O',[-0.6,-1,0],1);const h0=subA(m,o0,'H',[-0.9,-0.5,0.2],0.9);
+  const o1=subA(m,g1,'O',[0,1,0],1);const h1=subA(m,o1,'H',[0.6,0.8,0.3],0.9);
+  const o2=subA(m,g2,'O',[0.6,-1,0],1);const h2=subA(m,o2,'H',[0.9,-0.5,0.2],0.9);
+  subA(m,g0,'H',[-0.3,-0.3,1],0.9);subA(m,g0,'H',[-0.3,-0.3,-1],0.9);
+  subA(m,g2,'H',[0.3,-0.3,1],0.9);subA(m,g2,'H',[0.3,-0.3,-1],0.9);
+  subA(m,g1,'H',[0.5,0,0.9],0.9);
+  m.sites=[{type:'H',anchor:o0,leave:[h0]},{type:'H',anchor:o1,leave:[h1]},{type:'H',anchor:o2,leave:[h2]}];
+  return m;
+}
+
+// Fatty acid (9 carbons, zigzag). Site: carboxyl –OH (OH type)
+function makeFA(){
+  const m=newMol();const c=[];
+  for(let i=0;i<9;i++)c.push(addAtom(m,'C',[i*0.82,(i%2)*0.6,0]));
+  for(let i=0;i<8;i++)bondA(m,c[i],c[i+1]);
+  subA(m,c[0],'O',[-0.9,0.4,0],1);
+  const oh=subA(m,c[0],'O',[0.1,-1,0],1);
+  const hoh=subA(m,oh,'H',[0.9,-0.4,0],0.9);
+  for(let i=1;i<8;i++){
+    const p=getA(m,c[i]).p,pp=getA(m,c[i-1]).p,pn=getA(m,c[i+1]).p;
+    const b=V.unit(V.sub(V.mul(p,2),V.add(pp,pn)));
+    subA(m,c[i],'H',[b[0]*0.5,b[1]*0.5,0.85],0.9);
+    subA(m,c[i],'H',[b[0]*0.5,b[1]*0.5,-0.85],0.9);
+  }
+  const p8=getA(m,c[8]).p,p7=getA(m,c[7]).p;const b8=V.unit(V.sub(p8,p7));
+  subA(m,c[8],'H',[b8[0],b8[1],0.8],0.9);
+  subA(m,c[8],'H',[b8[0],b8[1],-0.8],0.9);
+  subA(m,c[8],'H',[b8[0]+0.2,b8[1]+0.2,0],0.9);
+  m.sites=[{type:'OH',anchor:c[0],leave:[oh,hoh]}];
+  return m;
+}
+
+/* =========================================================
+   JOIN: the core dehydration-synthesis geometry.
+   F stays fixed. M swings in so its site meets F's site.
+   The OH-type side loses O+H, the H-type side loses H.
+   Those three atoms form H2O.
+   ========================================================= */
+function join(F,sF,M,sM,spin=0){
+  const pos=(m,id)=>getA(m,id).p;
+  const ohIsF=sF.type==='OH';
+  const oh=ohIsF?sF:sM;
+  const hd=ohIsF?sM:sF;
+  const Fa=pos(F,sF.anchor);
+  const dF=V.unit(V.sub(pos(F,sF.leave[0]),Fa));
+  const Ma=pos(M,sM.anchor);
+  const uM=V.unit(V.sub(pos(M,sM.leave[0]),Ma));
+  const back=V.mul(dF,-1);
+  let R=rotFromTo(uM,back);
+  if(spin)R=matMul(rotAxis(back,spin),R);
+  const rot=p=>matVec(R,p);
+  const s=perpOf(dF),Z=[0,0,1];
+  const pre=V.sub(V.add(Fa,V.mul(dF,2.4)),rot(Ma));
+  const fin=V.sub(V.add(Fa,V.mul(dF,1.0)),rot(Ma));
+  const far=V.add(pre,V.mul(V.unit(V.add(s,V.mul(Z,0.6))),3.2));
+
+  const wO=oh.leave[0],wH1=oh.leave[1],wH2=hd.leave[0];
+  const Wc=V.add(V.add(Fa,V.mul(dF,1.0)),V.mul(s,1.1));
+  const hd1=V.unit(V.add(V.mul(s,0.9),V.mul(dF,0.45)));
+  const hd2=V.unit(V.sub(V.mul(s,0.9),V.mul(dF,0.45)));
+  const target={};
+  target[wO]=Wc;target[wH1]=V.add(Wc,V.mul(hd1,0.95));target[wH2]=V.add(Wc,V.mul(hd2,0.95));
+  const drift=V.add(V.mul(s,2.4),V.mul(dF,0.6));
+  const waterIds=new Set([wO,wH1,wH2]);
+
+  const atoms=[],idx=new Map();
+  const push=(a,role)=>{idx.set(a.id,atoms.length);atoms.push({id:a.id,el:a.el,role,p0:a.p.slice(),water:waterIds.has(a.id)});};
+  F.atoms.forEach(a=>push(a,'F'));
+  M.atoms.forEach(a=>push(a,'M'));
+  for(const at of atoms){
+    at.rp=at.role==='F'?at.p0:rot(at.p0);
+    if(at.water){
+      at.start=at.role==='F'?at.p0:V.add(at.rp,pre);
+      at.target=target[at.id];
+      at.drift=drift;
+    }
+  }
+  const isPair=(a,b,pairs)=>pairs.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+  const brkPairs=[[oh.anchor,wO],[hd.anchor,wH2]];
+  const watPairs=[[wO,wH1]];
+  const bonds=[];
+  for(const [a,b] of [...F.bonds,...M.bonds]){
+    let kind='keep';
+    if(isPair(a,b,brkPairs))kind='brk';
+    else if(isPair(a,b,watPairs))kind='wat';
+    bonds.push({a:idx.get(a),b:idx.get(b),kind});
+  }
+  bonds.push({a:idx.get(sF.anchor),b:idx.get(sM.anchor),kind:'frm'});
+  bonds.push({a:idx.get(wO),b:idx.get(wH2),kind:'wf'});
+
+  const clip={atoms,bonds,R,pre,far,fin,
+    reactive:[idx.get(sF.anchor),idx.get(sM.anchor),idx.get(wO),idx.get(wH2)],
+    labelOH:idx.get(wO),labelH:idx.get(wH2)};
+
+  // product polymer (water removed), world coordinates
+  const prod={atoms:[],bonds:[],sites:[]};
+  for(const a of F.atoms)if(!waterIds.has(a.id))prod.atoms.push({id:a.id,el:a.el,p:a.p.slice()});
+  for(const a of M.atoms)if(!waterIds.has(a.id))prod.atoms.push({id:a.id,el:a.el,p:V.add(rot(a.p),fin)});
+  prod.bonds=[...F.bonds,...M.bonds].filter(([a,b])=>!waterIds.has(a)&&!waterIds.has(b));
+  prod.bonds.push([sF.anchor,sM.anchor]);
+  prod.sites=[...F.sites,...M.sites].filter(s=>s!==sF&&s!==sM&&![s.anchor,...s.leave].some(id=>waterIds.has(id)));
+  return {clip,prod};
+}
+
+/* =========================================================
+   Reactions
+   ========================================================= */
+const RXDEF={
+  carb:{
+    name:'Carbs', bond:'glycosidic bond', accent:'#fbbf24', color:'amber',
+    eqBuild:'<b>Glucose</b> + <b>Glucose</b> → <b>Maltose</b> + <span class="water">H₂O</span>',
+    eqBreak:'<b>Maltose</b> + <span class="water">H₂O</span> → <b>Glucose</b> + <b>Glucose</b>',
+    caseBuild:'Your liver and muscles link glucose into glycogen this same way. Storing sugar as glycogen lets you save energy after a meal.',
+    caseBreak:'Enzymes in your small intestine add water to maltose and split it into two glucose molecules. Your blood then carries glucose to every cell.',
+    build(){const a=makeGlucose(),b=makeGlucose();return [join(a,a.sites[0],b,b.sites[1]).clip];}
+  },
+  prot:{
+    name:'Proteins', bond:'peptide bond', accent:'#38bdf8', color:'sky',
+    eqBuild:'<b>Alanine</b> + <b>Glycine</b> → <b>Dipeptide</b> + <span class="water">H₂O</span>',
+    eqBreak:'<b>Dipeptide</b> + <span class="water">H₂O</span> → <b>Alanine</b> + <b>Glycine</b>',
+    caseBuild:'Your ribosomes link amino acids into proteins like hemoglobin, which carries oxygen in your blood. Each new link releases one water.',
+    caseBreak:'Stomach and intestine enzymes add water to the proteins in meat or beans and split them into amino acids, which your body can absorb.',
+    build(){const g=makeAmino(false),a=makeAmino(true);return [join(g,g.sites[0],a,a.sites[1]).clip];}
+  },
+  lipid:{
+    name:'Fats', bond:'ester bond', accent:'#fb7185', color:'coral',
+    eqBuild:'<b>Glycerol</b> + 3 <b>Fatty acids</b> → <b>Triglyceride</b> + <span class="water">3 H₂O</span>',
+    eqBreak:'<b>Triglyceride</b> + <span class="water">3 H₂O</span> → <b>Glycerol</b> + 3 <b>Fatty acids</b>',
+    caseBuild:'Fat cells store energy as triglycerides. Each of the three fatty acids joins glycerol at one ester bond, so three waters leave.',
+    caseBreak:'Lipase enzymes in your small intestine add water to fats. Each triglyceride splits into glycerol and three fatty acids, which your body absorbs.',
+    build(){
+      const g=makeGlycerol(),f1=makeFA(),f2=makeFA(),f3=makeFA();
+      const j1=join(g,g.sites[0],f1,f1.sites[0],0);
+      const j2=join(j1.prod,j1.prod.sites[0],f2,f2.sites[0],2.1);
+      const j3=join(j2.prod,j2.prod.sites[0],f3,f3.sites[0],4.2);
+      return [j1.clip,j2.clip,j3.clip];
+    }
+  }
+};
+const RX_ORDER=['carb','prot','lipid'];
+
+const CACHE={};
+function getRX(key){
+  if(CACHE[key])return CACHE[key];
+  const def=RXDEF[key];
+  const clips=def.build();
+  const pts=[];
+  // frame the reaction zone (not the far-away starting poses, which may drift in from off-screen)
+  for(const c of clips)for(const t of [0.3,0.5,0.7,0.85])for(let i=0;i<c.atoms.length;i++)pts.push(atomPos(c,i,t));
+  let center=[0,0,0];
+  for(const p of pts)center=V.add(center,p);
+  center=V.mul(center,1/pts.length);
+  let ext=0;for(const p of pts)ext=Math.max(ext,V.len(V.sub(p,center)));
+  return CACHE[key]={...def,key,clips,N:clips.length,center,extent:ext+0.9};
+}
+
+/* ----- per-frame atom state ----- */
+function posM(c,t){
+  if(t<0.25)return V.lerp(c.far,c.pre,es(t/0.25));
+  if(t<0.5)return c.pre;
+  if(t<0.75)return V.lerp(c.pre,c.fin,es((t-0.5)/0.25));
+  return c.fin;
+}
+function atomPos(c,i,t){
+  const a=c.atoms[i];
+  if(!a.water||t<0.25)return a.role==='F'?a.p0:V.add(a.rp,posM(c,t));
+  if(t<0.5)return V.lerp(a.start,a.target,es((t-0.25)/0.25));
+  if(t<0.75)return a.target;
+  return V.add(a.target,V.mul(a.drift,es((t-0.75)/0.25)));
+}
+const atomAlpha=(a,t)=>a.water?1-sm(0.8,1,t):1;
+function bondAlpha(b,t){
+  switch(b.kind){
+    case 'brk':return 1-sm(0.2,0.45,t);
+    case 'wat':return 1-sm(0.8,1,t);
+    case 'wf':return sm(0.3,0.5,t)*(1-sm(0.8,1,t));
+    case 'frm':return sm(0.6,0.8,t);
+    default:return 1;
+  }
+}
+function glowOf(c,i,t,now){
+  if(c.reactive.includes(i)&&t<0.5)return 0.5+0.5*Math.sin(now/180);
+  if(c.atoms[i].water&&t>0.25&&t<0.8)return 0.8;
+  return 0;
+}
+function labelOf(c,i,t){
+  if(t<0.25){if(i===c.labelOH)return '–OH';if(i===c.labelH)return '–H';}
+  if(i===c.labelOH&&t>0.3&&t<0.85)return 'H₂O';
+  return '';
+}
+function madeAt(G,N){const k=Math.floor(G);const f=G-k;return Math.min(N,k+(f>=0.5?1:0));}
+
+function narrText(mode,key,t){
+  const R=RXDEF[key];
+  if(mode==='build'){
+    const p=t<0.25?0:t<0.5?1:t<0.75?2:3;
+    return [
+      'Monomers drift in. The reactive sites are the –OH on one piece and the –H on the other.',
+      'The –OH and the –H pull away and pair up into H₂O. Water is removed. That is why this is called dehydration.',
+      `The two monomers lock together with a new ${R.bond}.`,
+      'The H₂O drifts away. Net result: one new bond, and one water molecule removed.'
+    ][p];
+  }
+  const tt=1-t;
+  const p=tt<0.25?0:tt<0.5?1:tt<0.75?2:3;
+  return [
+    `Water (H₂O) drifts in and lines up with the ${R.bond}.`,
+    `The water is pulled into the bond, and the ${R.bond} breaks.`,
+    'The OH attaches to one piece and the H attaches to the other.',
+    'Two smaller molecules drift apart. Hydro = water, lysis = splitting.'
+  ][p];
+}
+
+/* =========================================================
+   Projection and drawing
+   ========================================================= */
+const EL={
+  C:{r:0.36,hi:'226,232,240',base:'139,151,173',dk:'42,52,76',glow:'125,211,252'},
+  H:{r:0.22,hi:'255,255,255',base:'230,236,246',dk:'120,132,160',glow:'255,255,255'},
+  O:{r:0.34,hi:'255,200,200',base:'239,68,68',dk:'120,22,22',glow:'252,165,165'},
+  N:{r:0.34,hi:'200,230,255',base:'59,130,246',dk:'22,44,120',glow:'147,197,253'}
+};
+function proj(p,v,W,H){
+  const x=p[0]-v.c[0],y=p[1]-v.c[1],z=p[2]-v.c[2];
+  const cy=Math.cos(v.ry),sy=Math.sin(v.ry);
+  const x1=x*cy+z*sy,z1=-x*sy+z*cy;
+  const cx=Math.cos(v.rx),sx=Math.sin(v.rx);
+  const y2=y*cx-z1*sx,z2=y*sx+z1*cx;
+  const D=v.extent*4.2;
+  const f=D/(D-z2);
+  return [W/2+x1*v.fit*f,H/2-y2*v.fit*f,z2,f];
+}
+function drawBond(ctx,p1,p2,c1,c2,w,al,kind){
+  const mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2;
+  const hi=kind==='frm'?'#67e8f9':kind==='wf'?'#7dd3fc':null;
+  ctx.save();
+  ctx.globalAlpha=al;ctx.lineCap='round';ctx.lineWidth=Math.max(1.6,w);
+  if(kind==='brk')ctx.setLineDash([Math.max(3,w*1.6),Math.max(3,w*1.1)]);
+  if(hi){ctx.shadowColor=hi;ctx.shadowBlur=14;}
+  ctx.strokeStyle=hi||`rgb(${c1.base})`;
+  ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(mx,my);ctx.stroke();
+  ctx.strokeStyle=hi||`rgb(${c2.base})`;
+  ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(p2[0],p2[1]);ctx.stroke();
+  ctx.restore();
+}
+function drawAtom(ctx,p,col,r,al,glow){
+  const x=p[0],y=p[1];
+  ctx.save();ctx.globalAlpha=al;
+  if(glow>0){
+    const g=ctx.createRadialGradient(x,y,r*0.9,x,y,r*2.5);
+    g.addColorStop(0,`rgba(${col.glow},${0.6*glow})`);g.addColorStop(1,`rgba(${col.glow},0)`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.5,0,6.2832);ctx.fill();
+  }
+  const g=ctx.createRadialGradient(x-r*0.35,y-r*0.4,r*0.06,x,y,r);
+  g.addColorStop(0,`rgb(${col.hi})`);g.addColorStop(0.45,`rgb(${col.base})`);g.addColorStop(1,`rgb(${col.dk})`);
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();
+  ctx.restore();
+}
+// items: {atoms:[{p,el,a,glow,label}], bonds:[{a,b,al,kind}]}
+function drawMol(ctx,W,H,v,items){
+  const P=items.atoms.map(at=>proj(at.p,v,W,H));
+  const list=[];
+  items.atoms.forEach((at,i)=>{if(at.a>0.01)list.push({z:P[i][2],k:0,i});});
+  items.bonds.forEach((b,j)=>{
+    if(b.al>0.01&&items.atoms[b.a].a>0.01&&items.atoms[b.b].a>0.01)list.push({z:(P[b.a][2]+P[b.b][2])/2,k:1,j});
+  });
+  list.sort((x,y)=>x.z-y.z);
+  for(const d of list){
+    if(d.k===1){
+      const b=items.bonds[d.j];
+      const A=items.atoms[b.a],B=items.atoms[b.b];
+      const w=v.fit*0.11*(P[b.a][3]+P[b.b][3])/2;
+      drawBond(ctx,P[b.a],P[b.b],EL[A.el],EL[B.el],w,b.al,b.kind);
+    }else{
+      const at=items.atoms[d.i],p=P[d.i];
+      drawAtom(ctx,p,EL[at.el],v.fit*EL[at.el].r*p[3],at.a,at.glow);
+    }
+  }
+  // labels on top
+  ctx.save();
+  ctx.font='700 12.5px "JetBrains Mono", ui-monospace, Menlo, monospace';
+  ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='rgba(6,10,24,.92)';
+  items.atoms.forEach((at,i)=>{
+    if(!at.label||at.a<0.3)return;
+    const p=P[i];const r=v.fit*EL[at.el].r*p[3];
+    ctx.globalAlpha=Math.min(1,at.a);
+    ctx.strokeText(at.label,p[0],p[1]-r-10);
+    ctx.fillStyle=at.label==='H₂O'?'#7dd3fc':'#ffffff';
+    ctx.fillText(at.label,p[0],p[1]-r-10);
+  });
+  ctx.restore();
+}
+function sizeCanvas(cv){
+  const dpr=window.devicePixelRatio||1;
+  const cw=cv.clientWidth,ch=cv.clientHeight;
+  if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);}
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
+  return {ctx,W:cw,H:ch};
+}
+
+/* =========================================================
+   Progress, missions, XP
+   ========================================================= */
+const MISSIONS=[
+  {id:'spin',icon:'🔄',title:'Spin a molecule',desc:'Drag any 3D molecule to turn it around.',xp:60,badge:'Spinner'},
+  {id:'watch',icon:'🧬',title:'Watch a build finish',desc:'Play a dehydration synthesis all the way to the end.',xp:100,badge:'Bonder'},
+  {id:'water',icon:'💧',title:'Catch the water forming',desc:'Watch an H₂O form during a build.',xp:80,badge:'Water Watcher'},
+  {id:'hydro',icon:'✂️',title:'Break it down',desc:'Run a hydrolysis all the way to the end.',xp:100,badge:'Hydro Hero'},
+  {id:'triple',icon:'🥇',title:'Triglyceride triple',desc:'Build a triglyceride and count three waters.',xp:120,badge:'Triple Threat'},
+  {id:'sort',icon:'🧩',title:'Sort 6 of 6',desc:'Decide Build or Break correctly for all six events.',xp:120,badge:'Sorter'},
+  {id:'predict',icon:'🔮',title:'Predict, lock, run',desc:'Lock in a prediction, then run the chain.',xp:120,badge:'Oracle'},
+  {id:'quiz',icon:'🏆',title:'AP-style ace',desc:'Get 4 or more of 5 quiz questions right.',xp:150,badge:'Quiz Ace'},
+  {id:'cer',icon:'✍️',title:'Claim-evidence-reasoning pro',desc:'Score 4 or more of 5 on the CER rubric.',xp:150,badge:'Claim Master'},
+  {id:'all',icon:'🌟',title:'Polymer pro',desc:'Run all three molecules in both Build and Break.',xp:200,badge:'Polymer Pro'}
+];
+const LEVELS=[{xp:0,name:'Monomer'},{xp:150,name:'Dimer'},{xp:400,name:'Polymer'},{xp:800,name:'Enzyme Expert'},{xp:1300,name:'Macromolecule Master'}];
+const KEY='bond-lab-progress-v1';
+let PG={done:{},xp:0,sets:{}};
+try{const raw=localStorage.getItem(KEY);if(raw)PG=Object.assign(PG,JSON.parse(raw));}catch(e){}
+function saveProg(){try{localStorage.setItem(KEY,JSON.stringify(PG));}catch(e){}}
+function levelIndex(xp){let L=0;LEVELS.forEach((l,i)=>{if(xp>=l.xp)L=i;});return L;}
+
+function toast(html){
+  const d=document.createElement('div');d.className='toast';d.innerHTML=html;
+  $('#toasts').appendChild(d);
+  setTimeout(()=>d.classList.add('out'),3200);
+  setTimeout(()=>d.remove(),3800);
+}
+const CF=$('#confetti'),CFX=CF.getContext('2d');let PARTS=[],CFRUN=false;
+function resizeCF(){CF.width=innerWidth*(window.devicePixelRatio||1);CF.height=innerHeight*(window.devicePixelRatio||1);CFX.setTransform(window.devicePixelRatio||1,0,0,window.devicePixelRatio||1,0,0);}
+resizeCF();addEventListener('resize',resizeCF);
+function burst(n=70){
+  const cols=['#2dd4bf','#38bdf8','#fbbf24','#fb7185','#a78bfa','#34d399'];
+  for(let i=0;i<n;i++)PARTS.push({x:innerWidth/2,y:innerHeight*0.3,vx:(Math.random()-0.5)*12,vy:-Math.random()*10-4,g:0.25,r:Math.random()*6+3,c:cols[i%cols.length],life:1});
+  if(!CFRUN){CFRUN=true;requestAnimationFrame(cfLoop);}
+}
+function cfLoop(){
+  CFX.clearRect(0,0,innerWidth,innerHeight);
+  PARTS=PARTS.filter(p=>p.life>0);
+  for(const p of PARTS){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.vx*=0.99;p.life-=0.012;CFX.globalAlpha=Math.max(0,p.life);CFX.fillStyle=p.c;CFX.fillRect(p.x,p.y,p.r,p.r*0.6);}
+  CFX.globalAlpha=1;
+  if(PARTS.length)requestAnimationFrame(cfLoop);else CFRUN=false;
+}
+function award(id){
+  if(PG.done[id])return;
+  const m=MISSIONS.find(x=>x.id===id);if(!m)return;
+  PG.done[id]=true;
+  const before=levelIndex(PG.xp);PG.xp+=m.xp;const after=levelIndex(PG.xp);
+  saveProg();renderHUD();renderMissions();burst(80);
+  toast(`${m.icon} <b>Badge unlocked: ${m.badge}</b><br><span class="muted">${m.title} · +${m.xp} XP</span>`);
+  if(after>before)setTimeout(()=>toast(`⬆️ <b>Level ${after+1}: ${LEVELS[after].name}</b>`),900);
+}
+function markSet(mode,key){
+  PG.sets[mode+':'+key]=true;saveProg();
+  const all=RX_ORDER.every(k=>PG.sets['build:'+k]&&PG.sets['break:'+k]);
+  if(all)award('all');
+}
+function renderHUD(){
+  const L=levelIndex(PG.xp);
+  const cur=LEVELS[L].xp,next=LEVELS[L+1]?LEVELS[L+1].xp:null;
+  const pct=next?((PG.xp-cur)/(next-cur))*100:100;
+  $('#xpFill').style.width=pct+'%';
+  $('#xpTxt').textContent=next?`${PG.xp} / ${next} XP`:`${PG.xp} XP · max`;
+  $('#lvName').textContent=`Lv ${L+1} · ${LEVELS[L].name}`;
+  $('#missCount').textContent=`${Object.keys(PG.done).length}/${MISSIONS.length}`;
+}
+function renderMissions(){
+  $('#missionList').innerHTML=MISSIONS.map(m=>{
+    const d=!!PG.done[m.id];
+    return `<div class="mrow ${d?'done':'locked'}"><div class="ic">${m.icon}</div><div class="tx"><b>${d?'✅ ':''}${m.title}</b><span>${m.desc}</span><br><span class="small">Badge: ${d?m.badge:'???'}</span></div><div class="xp2">+${m.xp} XP</div></div>`;
+  }).join('')+`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn ghost sm" id="resetModal">↺ Reset all progress</button></div>`;
+  const rb=$('#resetModal');if(rb)rb.onclick=resetAll;
+}
+function resetAll(){
+  if(!confirm('Reset all missions, XP, and badges on this device?'))return;
+  PG={done:{},xp:0,sets:{}};saveProg();renderHUD();renderMissions();
+  toast('Progress reset. Fresh start!');
+}
+
+/* =========================================================
+   Simulator
+   ========================================================= */
+const SEC_PER_STEP=3.6;
+const SIMS=[];
+function simHTML(mode){
+  const isB=mode==='build';
+  return `
+  <div class="rxbar">
+    <button class="rx" data-key="carb" style="--accent:#fbbf24"><span>🍬</span>Carbs<small>${isB?'glucose + glucose':'maltose'} · sugars</small></button>
+    <button class="rx" data-key="prot" style="--accent:#38bdf8"><span>🧬</span>Proteins<small>alanine + glycine · peptides</small></button>
+    <button class="rx" data-key="lipid" style="--accent:#fb7185"><span>🧈</span>Fats<small>glycerol + 3 fatty acids</small></button>
+  </div>
+  <div class="eq" data-role="eq"></div>
+  <div class="sim-grid">
+    <div class="card sim-card" style="margin-bottom:0">
+      <div class="stage">
+        <canvas data-role="cv" aria-label="3D molecule model"></canvas>
+        <div class="pill tl" data-role="water">H₂O: 0</div>
+        <div class="pill tr" data-role="bond"></div>
+      </div>
+      <div class="ctrl">
+        <button class="btn sm" data-role="play">▶ Play</button>
+        <button class="btn ghost sm" data-role="replay">↺ Replay</button>
+        <div class="seg" data-role="speed"><button data-s="0.5">0.5×</button><button data-s="1" class="on">1×</button><button data-s="2">2×</button></div>
+        <span class="small muted">Drag the picture to spin · <span class="kbd">Space</span> plays or pauses</span>
+      </div>
+      <input type="range" min="0" max="1" step="0.001" value="0" data-role="scrub" aria-label="Scrub the timeline">
+      <div class="steps" data-role="steps"></div>
+    </div>
+    <div class="side">
+      <div class="card tight">
+        <span class="kicker">What's happening</span>
+        <p class="narr" data-role="narr"></p>
+        <div class="legend"><span><i class="dot c"></i>Carbon</span><span><i class="dot h"></i>Hydrogen</span><span><i class="dot o"></i>Oxygen</span><span><i class="dot n"></i>Nitrogen</span></div>
+      </div>
+      <div class="card tight callout case" data-role="case"></div>
+    </div>
+  </div>`;
+}
+function makeSim(sel,mode){
+  const root=$(sel);
+  root.innerHTML=simHTML(mode);
+  const S={
+    mode,root,key:'carb',R:null,pos:0,playing:false,speed:1,completed:false,lastMade:0,
+    cv:$('[data-role=cv]',root),
+    dom:{eq:$('[data-role=eq]',root),water:$('[data-role=water]',root),bond:$('[data-role=bond]',root),
+         play:$('[data-role=play]',root),narr:$('[data-role=narr]',root),case:$('[data-role=case]',root),
+         steps:$('[data-role=steps]',root),scrub:$('[data-role=scrub]',root),speed:$('[data-role=speed]',root),
+         replay:$('[data-role=replay]',root),rx:$$('.rx',root)},
+    view:{rx:-0.35,ry:0.6,rxBase:-0.35,ryBase:0.6,c:[0,0,0],extent:3,fit:50,dragging:false}
+  };
+  S.ctx=S.cv.getContext('2d');
+  S.accentColor=mode==='build'?'#2dd4bf':'#a78bfa';
+  root.style.setProperty('--accent',S.accentColor);
+  S.dom.rx.forEach(b=>b.addEventListener('click',()=>setSimKey(S,b.dataset.key)));
+  S.dom.play.onclick=()=>{if(S.R&&S.pos>=S.R.N)S.pos=0;S.playing=!S.playing;};
+  S.dom.replay.onclick=()=>{S.pos=0;S.playing=true;S.lastMade=0;S.completed=false;};
+  S.dom.speed.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    S.speed=+b.dataset.s;
+    S.dom.speed.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  }));
+  S.dom.scrub.addEventListener('input',e=>{S.playing=false;S.pos=+e.target.value;});
+  bindDrag(S.cv,S.view,()=>award('spin'));
+  SIMS.push(S);
+  setSimKey(S,'carb');
+  return S;
+}
+function setSimKey(S,key){
+  S.key=key;S.R=getRX(key);S.pos=0;S.playing=false;S.completed=false;S.lastMade=0;S._k=-1;S._n='';S._w='';
+  const R=S.R;
+  S.view.c=R.center;S.view.extent=R.extent;
+  S.dom.rx.forEach(b=>b.classList.toggle('on',b.dataset.key===key));
+  S.dom.eq.innerHTML=S.mode==='build'?R.eqBuild:R.eqBreak;
+  S.dom.case.innerHTML=`<span class="kicker orange">🐡 Case connection</span><p style="margin:6px 0 0">${S.mode==='build'?R.caseBuild:R.caseBreak}</p>`;
+  S.dom.scrub.max=R.N;S.dom.scrub.value=0;
+  S.dom.steps.innerHTML=R.clips.map((c,i)=>`<span class="step-chip" data-i="${i}">Bond ${i+1}</span>`).join('');
+  S.chips=$$('.step-chip',S.dom.steps);
+}
+function onSimComplete(S){
+  award(S.mode==='build'?'watch':'hydro');
+  markSet(S.mode,S.key);
+  if(S.mode==='build'&&S.key==='lipid')award('triple');
+}
+function stepSim(S,dt){
+  const R=S.R;if(!R)return;
+  if(S.playing){
+    S.pos+=dt*S.speed/SEC_PER_STEP;
+    if(S.pos>=R.N){S.pos=R.N;S.playing=false;}
+  }
+  if(S.pos>=R.N-1e-6){if(!S.completed){S.completed=true;onSimComplete(S);}}
+  else S.completed=false;
+}
+function drawSim(S,now){
+  const R=S.R;if(!R)return;
+  const {ctx,W,H}=sizeCanvas(S.cv);
+  const G=S.mode==='build'?S.pos:R.N-S.pos;
+  let k=Math.floor(G);if(k>R.N-1)k=R.N-1;if(k<0)k=0;
+  const t=clamp(G-k);
+  const c=R.clips[k];
+  const items={
+    atoms:c.atoms.map((a,i)=>({p:atomPos(c,i,t),el:a.el,a:atomAlpha(a,t),glow:glowOf(c,i,t,now),label:labelOf(c,i,t)})),
+    bonds:c.bonds.map(b=>({a:b.a,b:b.b,al:bondAlpha(b,t),kind:b.kind}))
+  };
+  const v=S.view;
+  v.rx=v.rxBase;v.ry=v.ryBase;
+  v.fit=Math.min(W,H)*0.5/v.extent;
+  drawMol(ctx,W,H,v,items);
+
+  // HUD
+  const made=madeAt(G,R.N);
+  const wTxt=S.mode==='build'?`H₂O made: ${made} / ${R.N}`:`H₂O added: ${R.N-made} / ${R.N}`;
+  if(S._w!==wTxt){S.dom.water.textContent=wTxt;S._w=wTxt;}
+  const bTxt=`Bond ${k+1} of ${R.N} · ${R.bond}`;
+  if(S._b!==bTxt){S.dom.bond.textContent=bTxt;S._b=bTxt;}
+  const nTxt=narrText(S.mode,S.key,t);
+  if(S._n!==nTxt){S.dom.narr.textContent=nTxt;S._n=nTxt;}
+  if(S._k!==k){
+    S.chips.forEach((ch,i)=>{ch.classList.toggle('on',i===k);ch.classList.toggle('done',i<k);});
+    S._k=k;
+  }
+  const pTxt=S.playing?'❚❚ Pause':(S.pos>=R.N-1e-6?'↺ Replay':'▶ Play');
+  if(S._p!==pTxt){S.dom.play.textContent=pTxt;S._p=pTxt;}
+  if(document.activeElement!==S.dom.scrub)S.dom.scrub.value=S.pos;
+  if(S.mode==='build'&&made>S.lastMade&&made>=1)award('water');
+  S.lastMade=made;
+}
+
+/* drag to rotate */
+function bindDrag(cv,v,onMove){
+  let down=false,lx=0,ly=0,moved=0;
+  cv.addEventListener('pointerdown',e=>{down=true;lx=e.clientX;ly=e.clientY;moved=0;v.dragging=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+  cv.addEventListener('pointermove',e=>{
+    if(!down)return;
+    const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+    moved+=Math.abs(dx)+Math.abs(dy);
+    v.ryBase+=dx*0.01;v.rxBase=clamp(v.rxBase+dy*0.01,-1.3,1.3);
+    if(moved>25&&onMove)onMove();
+  });
+  const up=()=>{down=false;v.dragging=false;};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+}
+
+/* =========================================================
+   Gallery viewers (static monomers that gently sway)
+   ========================================================= */
+const VIEWERS=[];
+function makeViewer(cv,mol,phase){
+  const pts=mol.atoms.map(a=>a.p);
+  let c=[0,0,0];pts.forEach(p=>c=V.add(c,p));c=V.mul(c,1/pts.length);
+  let ext=0;pts.forEach(p=>ext=Math.max(ext,V.len(V.sub(p,c))));
+  const idx=new Map();mol.atoms.forEach((a,i)=>idx.set(a.id,i));
+  const items={
+    atoms:mol.atoms.map(a=>({p:a.p,el:a.el,a:1,glow:0,label:''})),
+    bonds:mol.bonds.map(([a,b])=>({a:idx.get(a),b:idx.get(b),al:1,kind:'keep'}))
+  };
+  const view={rx:-0.3,ry:0.5,rxBase:-0.3,ryBase:0.5,c,extent:ext+0.6,fit:50,dragging:false};
+  const VW={cv,items,view,phase};
+  bindDrag(cv,view,()=>award('spin'));
+  VIEWERS.push(VW);
+}
+function drawViewer(VW,now){
+  const {ctx,W,H}=sizeCanvas(VW.cv);
+  const v=VW.view;
+  v.rx=v.rxBase;
+  v.ry=v.ryBase+(v.dragging?0:0.5*Math.sin(now/2600+VW.phase));
+  v.fit=Math.min(W,H)*0.40/v.extent;
+  drawMol(ctx,W,H,v,VW.items);
+}
+
+/* =========================================================
+   Predict-run-explain chain
+   ========================================================= */
+const PRED={n:5,pick:null,locked:false,ran:false,timers:[]};
+const PRED_OPTS=[
+  {id:'n',label:'n',f:n=>n},
+  {id:'nm1',label:'n − 1',f:n=>n-1},
+  {id:'np1',label:'n + 1',f:n=>n+1},
+  {id:'2n',label:'2 × n',f:n=>2*n}
+];
+function renderPredOpts(){
+  $('#predOpts').innerHTML=PRED_OPTS.map(o=>`<button class="opt ${PRED.pick===o.id?'on':''}" data-id="${o.id}" ${PRED.locked?'disabled':''}>${o.label}</button>`).join('');
+  $$('#predOpts .opt').forEach(b=>b.onclick=()=>{if(PRED.locked)return;PRED.pick=b.dataset.id;renderPredOpts();$('#predHint').textContent='Good. Lock it in when you are ready.';$('#predLock').disabled=false;});
+  $('#predLock').disabled=!PRED.pick||PRED.locked;
+  $('#predRun').disabled=!PRED.locked||PRED.ran;
+}
+function resetChain(){
+  PRED.timers.forEach(clearTimeout);PRED.timers=[];
+  PRED.locked=false;PRED.ran=false;PRED.pick=null;
+  $('#predHint').textContent='Choose one answer first.';
+  $('#predLock').disabled=true;
+  $('#chainStage').innerHTML='<span class="small muted">The chain will appear here.</span>';
+  $('#predResult').innerHTML='';
+  renderPredOpts();
+}
+function runChain(){
+  const n=PRED.n;
+  PRED.ran=true;$('#predRun').disabled=true;$('#predLock').disabled=true;
+  PRED.locked=true;renderPredOpts();
+  let html='<div class="chain">';
+  for(let i=0;i<n;i++){
+    html+=`<div class="mono-u" id="m${i}">M</div>`;
+    if(i<n-1)html+=`<div class="lk" id="l${i}"></div>`;
+  }
+  html+='</div><div class="water-row" id="waterRow"></div><div class="small muted" id="waterCount">H₂O formed: 0</div>';
+  $('#chainStage').innerHTML=html;
+  for(let i=0;i<n;i++)PRED.timers.push(setTimeout(()=>{$('#m'+i).classList.add('on');},i*350));
+  let formed=0;
+  for(let i=0;i<n-1;i++){
+    PRED.timers.push(setTimeout(()=>{
+      $('#l'+i).classList.add('on');
+      formed++;
+      $('#waterRow').insertAdjacentHTML('beforeend','<span class="drop">H₂O</span>');
+      $('#waterCount').textContent=`H₂O formed: ${formed}`;
+    },350*(i+1)+300));
+  }
+  PRED.timers.push(setTimeout(showChainResult,350*n+700));
+}
+function showChainResult(){
+  const n=PRED.n;const actual=n-1;
+  const pick=PRED_OPTS.find(o=>o.id===PRED.pick);
+  const guess=pick.f(n);
+  const right=guess===actual;
+  const maxV=Math.max(guess,actual,1);
+  $('#predResult').innerHTML=`
+    <div class="callout ${right?'ok':'bad'}" style="margin-top:14px">
+      <b>${right?'✅ Your prediction matched!':'❌ Not quite. Your prediction was '+guess+'.'}</b>
+      <p style="margin:6px 0 0">Each new bond links two monomers and removes one water. Chaining <b>${n}</b> monomers in a line takes <b>${n-1}</b> bonds, so <b>${actual}</b> waters leave. The first monomer has nothing to link to yet, so it adds no bond.</p>
+    </div>
+    <div class="bars">
+      <div class="bar ghost" style="width:${Math.max(18,guess/maxV*100)}%">Your guess: ${guess}</div>
+      <div class="bar act" style="width:${Math.max(18,actual/maxV*100)}%">Actual H₂O: ${actual}</div>
+    </div>
+    <table class="metrics">
+      <tr><th>Monomers joined</th><td>${n}</td></tr>
+      <tr><th>New bonds formed</th><td>${actual}</td></tr>
+      <tr><th>Water removed</th><td>${actual} H₂O</td></tr>
+      <tr><th>Mass of water lost (18 g per mol)</th><td>${actual*18} g per mol</td></tr>
+    </table>`;
+  award('predict');
+}
+
+/* =========================================================
+   Sorting game
+   ========================================================= */
+const SORTS=[
+  {t:'Starch is split into many glucose molecules in your mouth and stomach.',a:'break',why:'Splitting a big molecule into smaller pieces by adding water is hydrolysis.'},
+  {t:'Two amino acids join to form a dipeptide, and water is released.',a:'build',why:'Water is removed when monomers join. That is dehydration synthesis.'},
+  {t:'Lipase in the small intestine splits a fat into glycerol and fatty acids.',a:'break',why:'Fat is split by adding water. That is hydrolysis.'},
+  {t:'Liver cells link glucose molecules into glycogen and release water.',a:'build',why:'Linking glucose units and releasing water is dehydration synthesis.'},
+  {t:'Protein in beans is digested into amino acids.',a:'break',why:'Digestion adds water to split the peptide bonds. That is hydrolysis.'},
+  {t:'Glycerol and three fatty acids join to make a stored fat, releasing three waters.',a:'build',why:'Three ester bonds form and three H₂O are removed.'}
+];
+let SORT_ANS=[];
+function renderSort(){
+  $('#sortBox').innerHTML=SORTS.map((s,i)=>{
+    const ans=SORT_ANS[i];
+    const cls=ans===undefined?'':(ans.ok?'right':'wrong');
+    const fb=ans===undefined?'':`<div class="fb show"><b>${ans.ok?'✅ Correct.':'❌ Not this time.'}</b> ${s.why}</div>`;
+    return `<div class="sort-item ${cls}"><p>${s.t}</p>
+      <div class="btns">
+        <button class="btn sm" data-i="${i}" data-a="build" ${ans?'disabled':''}>🔗 BUILD (water removed)</button>
+        <button class="btn violet sm" data-i="${i}" data-a="break" ${ans?'disabled':''}>✂️ BREAK (water added)</button>
+      </div>${fb}</div>`;
+  }).join('');
+  $$('#sortBox [data-a]').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;if(SORT_ANS[i]!==undefined)return;
+    SORT_ANS[i]={ok:b.dataset.a===SORTS[i].a,a:b.dataset.a};
+    renderSort();
+    const done=SORT_ANS.filter(Boolean).length;
+    const right=SORT_ANS.filter(x=>x&&x.ok).length;
+    $('#sortScore').textContent=`${right}/${done} correct so far`;
+    if(done===SORTS.length&&right===SORTS.length){award('sort');toast('🧩 <b>Perfect sort!</b>');}
+  });
+}
+
+/* =========================================================
+   Quiz
+   ========================================================= */
+const QUIZ=[
+  {q:'During dehydration synthesis, what is removed when two monomers join?',o:['Carbon atoms','Water (H₂O)','Oxygen gas','Nothing. The monomers just stick together'],a:1,why:'The –OH from one monomer and the –H from the other leave together as H₂O.'},
+  {q:'Which statement best describes hydrolysis?',o:['Monomers join and release water','A polymer is split apart by adding water','Heat is released to make bonds','Two monomers join with no change in atoms'],a:1,why:'Hydro = water, lysis = splitting. Water is added and the bond between monomers breaks.'},
+  {q:'One glycerol and three fatty acids join to make a triglyceride. How many water molecules form?',o:['1','2','3','6'],a:2,why:'Each of the three fatty acids forms one bond with glycerol, and each bond releases one H₂O.'},
+  {q:'Two amino acids join to form a dipeptide. Which atoms leave as water?',o:['Two –OH groups','An –OH from one amino acid and an –H from the other','Two –H atoms only','A nitrogen atom and an oxygen atom'],a:1,why:'The –OH comes off the carboxyl end of one amino acid. An –H comes off the amine end of the other.'},
+  {q:'Bread contains starch. Your enzymes break it into glucose. What must be added to break each bond?',o:['Carbon dioxide','Glycerol','Water (H₂O)','More fatty acids'],a:2,why:'Digestion is hydrolysis. Water is added to split the bonds between glucose units.'}
+];
+let QI=0,QS=0,QAnswered=false;
+function renderQuiz(){
+  const box=$('#quizBox');
+  if(QI>=QUIZ.length){
+    const ok=QS>=4;
+    box.innerHTML=`<div class="callout ${ok?'ok':'bad'}"><b>Score: ${QS} / ${QUIZ.length}</b><p style="margin:6px 0 0">${ok?'Nice work. You have the core idea: building removes water, breaking adds it.':'Review the Build and Break tabs, then try again.'}</p></div><div class="row" style="margin-top:12px"><button class="btn sm" id="quizRetry">↺ Try again</button></div>`;
+    if(ok)award('quiz');
+    $('#quizRetry').onclick=()=>{QI=0;QS=0;QAnswered=false;renderQuiz();};
+    return;
+  }
+  const Q=QUIZ[QI];
+  box.innerHTML=`<div class="small muted">Question ${QI+1} of ${QUIZ.length}</div>
+    <p style="font:700 17px var(--fh);color:#fff;margin:6px 0 4px">${Q.q}</p>
+    ${Q.o.map((o,i)=>`<button class="qopt" data-i="${i}" ${QAnswered?'disabled':''}>${'ABCD'[i]}. ${o}</button>`).join('')}
+    <div id="qfb"></div>`;
+  $$('#quizBox .qopt').forEach(b=>b.onclick=()=>{
+    if(QAnswered)return;QAnswered=true;
+    const i=+b.dataset.i;
+    if(i===Q.a){QS++;b.classList.add('right');}else{b.classList.add('wrong');$$('#quizBox .qopt')[Q.a].classList.add('right');}
+    $('#qfb').innerHTML=`<div class="callout ${i===Q.a?'ok':'bad'}" style="margin-top:10px"><b>${i===Q.a?'Correct!':'Not quite.'}</b> ${Q.why}</div>
+      <div class="row" style="margin-top:10px"><button class="btn sm" id="qnext">${QI<QUIZ.length-1?'Next →':'See my score'}</button></div>`;
+    $('#qnext').onclick=()=>{QI++;QAnswered=false;renderQuiz();};
+  });
+}
+
+/* =========================================================
+   CER builder
+   ========================================================= */
+const CER_CHECKS=[
+  {label:'Claim names the reaction type (hydrolysis, or breaking apart with water)',test:t=>/hydroly|break(s|ing)?\s*(down|apart)?|split|digest/i.test(t.claim),hint:'Start your claim with the reaction type: hydrolysis.'},
+  {label:'Evidence uses facts from the lab (three fatty acids, or the bonds)',test:t=>/\b3\b|three|bond|ester/i.test(t.evid),hint:'Cite the facts: one triglyceride has 3 ester bonds and splits into glycerol plus 3 fatty acids.'},
+  {label:'Reasoning says water is ADDED or USED up',test:t=>/(add|added|adds|adding|use|uses|used|needs?|requires?|required)[^.]*water|water[^.]*(add|added|used|needed|needs|requir|split)/i.test(t.reason),hint:'In hydrolysis, water is added and used up. Say so in your reasoning.'},
+  {label:'Reasoning explains that a bond breaks',test:t=>/bond/i.test(t.reason)&&/(break|breaks|broke|broken|split|separate)/i.test(t.reason),hint:'Explain what happens to the bonds between glycerol and each fatty acid.'},
+  {label:'No misconception: the reaction does NOT make water',test:t=>!/(water|h2o|h₂o)[^.]*(made|produced|released|formed|created|given off)|(makes?|releas\w*|form\w*|produc\w*)\s+(\w+\s+)?(water|h2o|h₂o)\b/i.test(t.claim+' '+t.reason),hint:'Water is made in dehydration synthesis (building). Hydrolysis uses water.'}
+];
+function cerFeedback(){
+  const t={claim:$('#cerClaim').value,evid:$('#cerEvid').value,reason:$('#cerReason').value};
+  if(!t.claim.trim()&&!t.evid.trim()&&!t.reason.trim()){
+    $('#cerFeedback').innerHTML='<div class="callout" style="margin-top:12px">Write something in all three boxes first, then check.</div>';
+    return;
+  }
+  const res=CER_CHECKS.map(c=>({ok:c.test(t),c}));
+  const score=res.filter(r=>r.ok).length;
+  $('#cerFeedback').innerHTML=`
+    <div class="rub">${res.map(r=>`<div class="${r.ok?'ok':'no'}"><i>${r.ok?'✓':'✗'}</i><span>${r.c.label}${r.ok?'':`<small>Hint: ${r.c.hint}</small>`}</span></div>`).join('')}</div>
+    <div class="callout ${score>=4?'ok':'bad'}"><b>CER score: ${score} / ${CER_CHECKS.length}</b>${score>=4?'<p style="margin:6px 0 0">Strong CER. Copy it into your notes or share it with your teacher.</p>':'<p style="margin:6px 0 0">Revise using the hints above, then check again.</p>'}</div>`;
+  if(score>=4)award('cer');
+}
+$('#cerCheck').onclick=cerFeedback;
+$('#cerCopy').onclick=async()=>{
+  const txt=`CLAIM: ${$('#cerClaim').value}\nEVIDENCE: ${$('#cerEvid').value}\nREASONING: ${$('#cerReason').value}`;
+  let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true;}catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+    try{ok=document.execCommand('copy');}catch(_){}
+    ta.remove();
+  }
+  $('#cerCopied').textContent=ok?'Copied!':'Copy blocked. Select the text and copy it.';
+};
+
+/* =========================================================
+   Wiring
+   ========================================================= */
+function goTab(id){
+  $$('section.panel').forEach(s=>s.classList.toggle('active',s.id===id));
+  $$('nav.tabs .tab').forEach(t=>t.classList.toggle('active',t.dataset.go===id));
+  window.scrollTo({top:document.querySelector('nav.tabs').offsetTop-6,behavior:'smooth'});
+}
+$$('[data-go]').forEach(el=>el.addEventListener('click',()=>{
+  const id=el.dataset.go;
+  if(el.dataset.key){
+    const target=id==='p3'?BREAK:BUILD;
+    setSimKey(target,el.dataset.key);
+  }
+  goTab(id);
+}));
+
+let BUILD,BREAK;
+BUILD=makeSim('#buildSim','build');
+BREAK=makeSim('#breakSim','break');
+
+// gallery viewers
+makeViewer($('[data-viewer=glucose]'),makeGlucose(),0);
+makeViewer($('[data-viewer=alanine]'),makeAmino(true),1.3);
+makeViewer($('[data-viewer=glycerol]'),makeGlycerol(),2.6);
+makeViewer($('[data-viewer=fatty]'),makeFA(),3.9);
+
+// predictor
+$('#predN').addEventListener('input',e=>{
+  PRED.n=+e.target.value;$('#pn').textContent=PRED.n;resetChain();
+});
+$('#predLock').onclick=()=>{
+  if(!PRED.pick)return;
+  PRED.locked=true;renderPredOpts();
+  $('#predHint').textContent='Locked in. Now run the chain and see what happens.';
+  $('#predRun').disabled=false;
+};
+$('#predRun').onclick=runChain;
+$('#predN').dispatchEvent(new Event('input'));
+
+// sort reset
+$('#sortReset').onclick=()=>{SORT_ANS=[];$('#sortScore').textContent='';renderSort();};
+
+// modal
+$('#openBadges').onclick=()=>{renderMissions();$('#modal').classList.add('open');};
+$('#closeModal').onclick=()=>$('#modal').classList.remove('open');
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('open');});
+$('#resetAll').onclick=resetAll;
+
+// keyboard: space plays/pauses the visible simulator
+addEventListener('keydown',e=>{
+  if(e.code!=='Space')return;
+  const tag=(e.target.tagName||'').toUpperCase();
+  if(['INPUT','TEXTAREA','SELECT','BUTTON'].includes(tag)||e.target.isContentEditable)return;
+  if($('#modal').classList.contains('open'))return;
+  const S=$('#p2').classList.contains('active')?BUILD:($('#p3').classList.contains('active')?BREAK:null);
+  if(!S)return;
+  e.preventDefault();
+  if(S.R&&S.pos>=S.R.N)S.pos=0;
+  S.playing=!S.playing;
+});
+
+// scroll reveal
+const io=('IntersectionObserver' in window)?new IntersectionObserver(es2=>es2.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}}),{threshold:0.12}):null;
+$$('.reveal').forEach(el=>{if(io&&!el.classList.contains('in'))io.observe(el);else el.classList.add('in');});
+
+// initial paint
+renderHUD();renderMissions();renderPredOpts();renderSort();renderQuiz();
+resetChain();
+
+// main loop
+let LAST=performance.now();
+function tick(now){
+  const dt=Math.min(0.05,(now-LAST)/1000);LAST=now;
+  for(const S of SIMS){stepSim(S,dt);drawSim(S,now);}
+  for(const VW of VIEWERS)drawViewer(VW,now);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

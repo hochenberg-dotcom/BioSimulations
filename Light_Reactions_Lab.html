@@ -1,0 +1,1885 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Light Reactions Lab</title>
+<style>
+:root{
+  --bg:#070b17;
+  --card:#0f1830;
+  --card2:#131f3d;
+  --line:rgba(255,255,255,.09);
+  --text:#e9efff;
+  --muted:#9aa8c9;
+  --gold:#ffd166;
+  --mint:#5ee7c1;
+  --pink:#ff7ab6;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+body{
+  color:var(--text);
+  font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  line-height:1.35;
+  background:
+    radial-gradient(900px 500px at 8% -10%,rgba(94,231,193,.16),transparent 60%),
+    radial-gradient(800px 500px at 100% 0%,rgba(255,209,102,.12),transparent 60%),
+    var(--bg);
+}
+/* Fixed 1100 x 800 design, scaled to fit the window so nothing needs scrolling */
+#app{
+  position:absolute;left:50%;top:50%;
+  width:1100px;height:800px;
+  transform:translate(-50%,-50%);
+  transform-origin:center center;
+  display:flex;flex-direction:column;gap:10px;
+  padding:14px 16px;
+}
+header{display:flex;align-items:center;gap:16px;height:52px;flex:0 0 auto}
+.brand{flex:0 0 auto}
+.brand-row{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.logo{width:42px;height:42px;flex:0 0 42px}
+.logo svg{width:100%;height:100%;display:block}
+.kicker{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font-size:25px;line-height:1.05;margin:2px 0 0;letter-spacing:-.02em;
+  background:linear-gradient(90deg,#ffffff,#ffe39a 45%,#8ff7d8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eq{flex:1;text-align:center;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.eq b{color:var(--text)}
+.eq i{font-style:normal;color:var(--mint);font-weight:700}
+h2{font-size:13px;margin:0 0 6px;letter-spacing:.02em;color:var(--text)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.col-left{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+.col-right{display:flex;flex-direction:column;gap:9px;min-height:0;min-width:0}
+.panel{
+  background:linear-gradient(180deg,rgba(19,31,61,.92),rgba(12,20,40,.92));
+  border:1px solid var(--line);border-radius:14px;padding:10px 12px;
+  box-shadow:0 10px 26px rgba(0,0,0,.25);min-height:0;overflow:hidden;
+}
+.legend{display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden}
+.chip{font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  display:inline-flex;align-items:center;gap:5px;color:var(--muted);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 9px}
+#stage{width:100%;display:block;border-radius:14px;background:#ffffff;cursor:default;touch-action:manipulation;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.tabs{display:flex;gap:6px}
+.tab{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
+  padding:6px 12px;border-radius:10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--gold);color:#1b1400;border-color:transparent}
+.vtab{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
+  padding:5px 12px;border-radius:10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.vtab[aria-selected="true"]{background:var(--gold);color:#1b1400;border-color:transparent}
+.tabs-panel{flex:1;min-height:0;display:flex;flex-direction:column}
+.tabpane{flex:1;min-height:0;margin-top:8px;overflow:hidden}
+.btn{
+  appearance:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text);
+  padding:6px 10px;border-radius:10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+  transition:background .2s ease,border-color .2s ease,transform .15s ease;
+}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,.seg button:focus-visible,.tab:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.btn.accent{background:linear-gradient(135deg,#ffd166,#ff9f43);color:#1b1400;border:none}
+.btn.accent:hover{background:linear-gradient(135deg,#ffe08a,#ffaa55)}
+.btn.on{background:rgba(94,231,193,.16);border-color:rgba(94,231,193,.55)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 9px;font-size:12px}
+.btnrow{display:flex;gap:6px;margin-bottom:8px}
+.btnrow .btn{flex:1;text-align:center}
+.sl{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.sl span.l{width:76px;flex:0 0 76px}
+.sl input{flex:1;accent-color:var(--gold);min-width:0}
+.sl output{width:38px;text-align:right;color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.04);border-radius:12px;padding:3px;border:1px solid var(--line);gap:3px;margin-top:2px}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);padding:6px 6px;border-radius:9px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--gold);color:#1b1400}
+.toggles{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--mint);width:14px;height:14px;margin:0}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:6px 7px}
+.num{display:block;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.lbl{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;line-height:1.2;display:block;margin-top:2px}
+.ratio{margin-top:7px;font-size:12px;color:var(--muted)}
+.ratio b{color:var(--mint);font-variant-numeric:tabular-nums}
+.ph-bar{height:10px;border-radius:99px;position:relative;background:linear-gradient(90deg,#2a3b7a 0%,#5b6cff 30%,#c05cff 60%,#ff5c8a 100%);margin:8px 0 4px}
+.ph-mark{position:absolute;top:-4px;width:4px;height:18px;background:#fff;border-radius:3px;transform:translateX(-50%);box-shadow:0 0 8px rgba(255,255,255,.6);transition:left .3s ease}
+.ph-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);gap:8px}
+.ph-row b{color:var(--text)}
+#phNote{font-size:12px;color:var(--muted);margin-top:2px}
+.insp h3{font-size:14.5px;margin:0 0 4px}
+.insp .kicker{margin-bottom:2px}
+.insp p{margin:0;color:var(--muted);font-size:12px;line-height:1.35}
+/* experiments */
+.exp-row{display:grid;grid-template-columns:104px 150px minmax(0,1fr) 72px;gap:8px;align-items:center;height:32px;border-bottom:1px solid var(--line)}
+.exp-row:last-child{border-bottom:none}
+.exp-row .ttl{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp-row .pred{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp-row .btn{width:100%}
+.result{margin-top:8px;padding:8px 10px;border-radius:10px;min-height:44px;font-size:12.5px;line-height:1.4;background:rgba(94,231,193,.08);border:1px solid rgba(94,231,193,.25)}
+.result.idle{background:rgba(255,255,255,.03);border-color:var(--line);color:var(--muted)}
+/* quiz */
+.qnum{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.qtext{margin:4px 0 8px;font-size:14px;font-weight:600}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opt{appearance:none;text-align:left;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--text);padding:7px 10px;border-radius:10px;font:inherit;font-size:13px;cursor:pointer;line-height:1.3}
+.opt:hover:not(:disabled){background:rgba(255,255,255,.1)}
+.opt.right{border-color:var(--mint);background:rgba(94,231,193,.16)}
+.opt.wrong{border-color:#ff7a8a;background:rgba(255,122,138,.14)}
+.opt:disabled{cursor:default}
+.qfoot{display:flex;align-items:center;gap:10px;margin-top:8px;min-height:32px}
+.fb{flex:1;margin:0;font-size:12.5px;color:var(--muted);line-height:1.35}
+.fb.good{color:var(--mint)}
+.fb.bad{color:#ff9aa8}
+#quizScore{font-weight:700;color:var(--gold)}
+/* tour */
+.tour-step{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.tour h3{font-size:17px;margin:3px 0 6px}
+.tour p{margin:0 0 6px;font-size:13.5px;line-height:1.4}
+.watch{color:var(--mint);font-size:12.5px}
+.tour-nav{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tour-dots{display:flex;gap:6px;margin-right:auto}
+.dot2{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}
+.dot2.done{background:rgba(255,209,102,.5)}
+.dot2.on{background:var(--gold);box-shadow:0 0 0 3px rgba(255,209,102,.22)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header>
+  <div class="brand-row">
+    <div class="logo"><svg viewBox="0 0 50 50" role="img" aria-label="Light Reactions Lab icon"><defs><linearGradient id="lrg" x1="0" x2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#5ee7c1"/></linearGradient></defs><rect x="1" y="1" width="48" height="48" rx="14" fill="#0b1226" stroke="url(#lrg)" stroke-width="2"/><path d="M6 17 Q12 10 18 17 T30 17 T42 17" fill="none" stroke="#ffd166" stroke-width="2.6" stroke-linecap="round"/><path d="M6 33 H44" stroke="#5ee7c1" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="33" r="4" fill="#8a63c8"/><circle cx="33" cy="33" r="4" fill="#8a63c8"/><circle cx="25" cy="42" r="2.6" fill="#ffd166"/></svg></div>
+    <div class="brand">
+      <div class="kicker">Photosynthesis &middot; Honors Biology</div>
+      <h1>Light Reactions Lab</h1>
+    </div>
+  </div>
+  <div class="eq"><b>2 H&#8322;O + 2 NADP&#8314; + 3 ADP + 3 P&#7522; + light</b> &rarr; <i>O&#8322; + 2 NADPH + 3 ATP</i></div>
+  <button id="btnTour" class="btn accent" type="button" style="padding:8px 14px;font-size:13.5px">&#9654; Start guided tour</button>
+</header>
+
+<main>
+<section class="col-left">
+  <div class="legend">
+    <span class="chip"><span class="dot" style="background:#f2b600"></span>Light</span>
+    <span class="chip"><span class="dot" style="background:#f2a900"></span>Electron e&#8315;</span>
+    <span class="chip"><span class="dot" style="background:#d8e9f5;box-shadow:inset 0 0 0 1px #5f84a6"></span>H&#8314;</span>
+    <span class="chip"><span class="dot" style="background:#e0433d"></span>H&#8322;O / O</span>
+    <span class="chip"><span class="dot" style="background:#e0433d;border-radius:3px"></span>O&#8322; gas</span>
+    <span class="chip"><span class="dot" style="background:#ffb35c"></span>ATP</span>
+    <span class="chip"><span class="dot" style="background:#d7b8ff"></span>NADPH</span>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="View">
+    <button class="vtab" type="button" role="tab" data-view="cell" aria-selected="true">Thylakoid</button>
+    <button class="vtab" type="button" role="tab" data-view="analogy" aria-selected="false">Energy analogy</button>
+  </div>
+
+  <canvas id="stage" role="img" aria-label="Animated cross-section of a thylakoid membrane showing photosystems, electron carriers, and ATP synthase"></canvas>
+
+  <canvas id="analogy" role="img" aria-label="Animated energy analogy: photons lift electrons up Photosystem II and I, electrons roll down a ramp that makes ATP, and end up making NADPH" hidden style="width:100%;aspect-ratio:900/520;display:block;border-radius:14px;background:#fffdf6;box-shadow:0 10px 26px rgba(0,0,0,.35)"></canvas>
+  <p class="watch" id="anaCaption" hidden style="margin:0;font-size:13px;min-height:22px;color:var(--text)"></p>
+
+  <section class="panel tabs-panel">
+    <div class="tabs" role="tablist">
+      <button class="tab" type="button" role="tab" data-tab="tour" aria-selected="true">Guided tour</button>
+      <button class="tab" type="button" role="tab" data-tab="lab" aria-selected="false">Experiment lab</button>
+      <button class="tab" type="button" role="tab" data-tab="quiz" aria-selected="false">Check understanding</button>
+    </div>
+
+    <div class="tabpane tour" data-pane="tour">
+      <div id="tourIntro">
+        <h3>Follow one photon from sunlight to ATP</h3>
+        <p>Seven short steps. Each step highlights the part you should be watching.</p>
+        <button class="btn accent" type="button" id="tourStart">&#9654; Start the tour</button>
+      </div>
+      <div id="tourStepView" hidden>
+        <div class="tour-step" id="tourStep">Step 1 of 7</div>
+        <h3 id="tourTitle"></h3>
+        <p id="tourText"></p>
+        <p class="watch" id="tourWatch"></p>
+        <div class="tour-nav">
+          <div class="tour-dots" id="tourDots"></div>
+          <button id="tourExit" class="btn ghost sm" type="button">Exit tour</button>
+          <button id="tourPrev" class="btn sm" type="button">&larr; Back</button>
+          <button id="tourNext" class="btn accent sm" type="button">Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabpane" data-pane="lab" hidden>
+      <div id="labList"></div>
+      <div class="result idle" id="labResult">Predict first, then press <b>Run</b> and watch. Press <b>Result</b> on any row to check your prediction.</div>
+    </div>
+
+    <div class="tabpane" data-pane="quiz" hidden>
+      <div id="quizBox"></div>
+    </div>
+  </section>
+</section>
+
+<aside class="col-right">
+  <section class="panel">
+    <h2>Simulation controls</h2>
+    <div class="btnrow">
+      <button id="btnPlay" class="btn" type="button">Pause</button>
+      <button id="btnLight" class="btn" type="button" aria-pressed="true">Light on</button>
+      <button id="btnReset" class="btn ghost" type="button">Reset</button>
+    </div>
+    <label class="sl"><span class="l">Speed</span><input id="spSpeed" type="range" min="0.25" max="2.5" step="0.05" value="1"><output id="valSpeed">1.0&times;</output></label>
+    <label class="sl"><span class="l">Light intensity</span><input id="spInt" type="range" min="0" max="100" step="1" value="70"><output id="valInt">70%</output></label>
+    <div class="seg" id="segLight" role="group" aria-label="Light color">
+      <button type="button" data-light="white" aria-pressed="true">White sun</button>
+      <button type="button" data-light="red" aria-pressed="false">Red 680 nm</button>
+      <button type="button" data-light="blue" aria-pressed="false">Blue 450 nm</button>
+      <button type="button" data-light="green" aria-pressed="false">Green 530 nm</button>
+    </div>
+    <div class="toggles">
+      <label class="toggle"><input id="chkLabels" type="checkbox" checked> Molecule labels</label>
+      <label class="toggle"><input id="chkCalvin" type="checkbox" checked> Calvin cycle recycles ADP &amp; NADP&#8314;</label>    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Live counters</h2>
+    <div class="stat-grid">
+      <div class="stat"><span class="num" data-k="absorbed">0</span><span class="lbl">Photons absorbed</span></div>
+      <div class="stat"><span class="num" data-k="wasted">0</span><span class="lbl">Photons missed</span></div>
+      <div class="stat"><span class="num" data-k="split">0</span><span class="lbl">H&#8322;O split</span></div>
+      <div class="stat"><span class="num" data-k="o2">0</span><span class="lbl">O&#8322; made</span></div>
+      <div class="stat"><span class="num" data-k="nadph">0</span><span class="lbl">NADPH made</span></div>
+      <div class="stat"><span class="num" data-k="atp">0</span><span class="lbl">ATP made</span></div>
+      <div class="stat"><span class="num" data-k="elec">0</span><span class="lbl">e&#8315; moving</span></div>
+      <div class="stat"><span class="num" data-k="adp">0</span><span class="lbl">ADP free</span></div>
+      <div class="stat"><span class="num" data-k="nadp">0</span><span class="lbl">NADP&#8314; free</span></div>
+    </div>
+    <div class="ratio">O&#8322; : NADPH : ATP = <b id="ratio">0 : 0 : 0</b> (textbook 1 : 2 : 3)</div>
+  </section>
+
+  <section class="panel">
+    <h2>Lumen pH</h2>
+    <div class="ph-bar"><div class="ph-mark" id="phMark" style="left:50%"></div></div>
+    <div class="ph-row"><span>H&#8314; inside: <b data-k="hplus">0</b></span><span id="phVal">pH 7.8</span></div>
+    <div id="phNote">Resting: little gradient yet</div>
+  </section>
+
+  <section class="panel insp" aria-live="polite" style="flex:1">
+    <div class="kicker">Inspector &middot; click any part</div>
+    <h3 id="insTitle">Click the membrane</h3>
+    <p id="insBody">Photosystems, water, carriers, the lumen, and ATP synthase each explain their job here.</p>
+  </section>
+</aside>
+</main>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- constants ---------- */
+const $ = id => document.getElementById(id);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+const W = 1000, H = 600;
+const DESIGN_W = 1100, DESIGN_H = 800;
+
+// The thylakoid is an oval disc. Everything inside it is the lumen.
+const LCX = 500, LCY = 425, LRX = 470, LRY = 160;
+function topY(x){
+  const d=(x-LCX)/LRX;
+  return LCY - LRY*Math.sqrt(Math.max(0,1-d*d));
+}
+function inLumen(x,y,R){
+  const dx=(x-LCX)/LRX, dy=(y-LCY)/LRY;
+  return dx*dx+dy*dy <= (R===undefined?1:R)*(R===undefined?1:R);
+}
+// Push a moving particle back inside the oval, reflecting its velocity
+function keepInLumen(p,R){
+  const dx=(p.x-LCX)/LRX, dy=(p.y-LCY)/LRY, r=Math.hypot(dx,dy);
+  if(r>R){
+    const k=R/r;
+    p.x=LCX+dx*k*LRX;
+    p.y=LCY+dy*k*LRY;
+    p.vx*=-0.5; p.vy*=-0.5;
+  }
+}
+function randomLumen(){
+  for(let i=0;i<60;i++){
+    const x=rnd(60,330), y=rnd(330,560);
+    if(inLumen(x,y,0.8)) return {x:x,y:y};
+  }
+  return {x:200,y:440};
+}
+
+const PSII_XY = {x:170, y:topY(170)};
+const PSI_XY  = {x:690, y:topY(690)};
+const B6F     = {x:440, y:topY(440)};
+const MEM_HALF = 9;   // carriers sit in the upper (PQ) or lower (PC) half of the thicker membrane
+const PC_XY   = {x:500, y:topY(500)+MEM_HALF};   // plastocyanin's position (updated each frame by its shuttle)
+const PQ_X    = 300;
+const PQ_A = 250, PQ_B = 398, PQ_SPEED = 110;   // PQ shuttle range: PSII side to b6f side
+const PC_A = 500, PC_B = 620, PC_SPEED = 140;   // plastocyanin shuttle range: b6f side to PSI side
+const SITE    = {x:150, y:395};
+const HEAD    = {x:900, y:290};
+const CHAN    = {x:900, y:400};
+const DOCK    = {x:975, y:150};
+const FD_XY   = {x:740, y:150}, FNR_XY = {x:830, y:120};
+const ELEC_SPEED = 200;
+
+// Textbook-style palette for the diagram
+const C = {
+  stromaTop:'#ffffff', stromaBot:'#fdfcf8',
+  lumenTop:[251,216,137], lumenBot:[244,180,90], lumenAcid:[238,140,80],
+  head:'#9f998d', headHi:'#e8e2d4', tail:'#f0b84a',
+  ink:'#3d2c0e', goldDark:'#b97a00', gold:'#f2a900',
+  purpleLight:'#b79be0', purple:'#8a63c8', purpleDark:'#56388f',
+  magenta:'#b4489e', green:'#3fb950', greenDark:'#1d6b2b',
+  h:'#d8e9f5', hStroke:'#5f84a6', o:'#e0433d', oDark:'#8a1f1f'
+};
+
+const LIGHTS = {
+  white: {label:'White sunlight', color:'#f2b600', absorb:0.9},
+  red:   {label:'Red 680 nm',     color:'#e5484d', absorb:0.95, nm:680},
+  blue:  {label:'Blue 450 nm',    color:'#2b7bd9', absorb:0.85, nm:450},
+  green: {label:'Green 530 nm',   color:'#2fb14b', absorb:0.18, nm:530}
+};
+
+const DEFAULT = {running:true, speed:1, intensity:0.7, color:'white', lightOn:true, calvin:true, labels:true, dcmu:false, atpBlock:false};
+const cfg = Object.assign({}, DEFAULT);
+
+const BOX = {ADP:[40,360,40,200], NADP:[420,690,40,200]};
+const POOL_CENTER = {ADP:[200,120], NADP:[555,120]};
+
+const FOCUS = {
+  photons:{x:200,y:40,r:110},
+  psii:{x:PSII_XY.x,y:PSII_XY.y,r:84},
+  water:{x:SITE.x,y:SITE.y,r:40},
+  pq:{x:PQ_X,y:topY(PQ_X),r:100},
+  b6f:{x:B6F.x,y:B6F.y,r:56},
+  pc:{x:PC_XY.x,y:PC_XY.y,r:34},
+  psi:{x:PSI_XY.x,y:PSI_XY.y,r:80},
+  fd:{x:FD_XY.x,y:FD_XY.y,r:38},
+  fnr:{x:FNR_XY.x,y:FNR_XY.y,r:50},
+  atp:{x:HEAD.x,y:HEAD.y,r:62},
+  adp:{x:200,y:120,r:170},
+  nadp:{x:555,y:120,r:150},
+  lumen:{rect:[28,260,944,330]},
+  stroma:{rect:[14,14,972,226]}
+};
+
+const INFO = {
+  photons:{t:'Photons (light energy)', b:'Packets of light energy. Chlorophyll absorbs red and blue light well but reflects most green light, which is why leaves look green.'},
+  psii:{t:'Photosystem II', b:'A protein with green chlorophyll pigments. When a photon hits it, an electron is kicked up and sent to plastoquinone. PSII must get replacement electrons from water, so water is split right here.'},
+  water:{t:'Water (H₂O)', b:'The electron donor. Each water splits into 2 H⁺, 2 electrons, and one oxygen atom. Two oxygen atoms pair up to make one O₂ molecule.'},
+  pq:{t:'Plastoquinone (PQ)', b:'A mobile carrier that moves through the membrane. It takes electrons from PSII to cytochrome b6f and also carries H⁺ across the membrane.'},
+  b6f:{t:'Cytochrome b6f', b:'Passes electrons from PQ to plastocyanin. The energy released pumps H⁺ from the stroma into the lumen.'},
+  pc:{t:'Plastocyanin (PC)', b:'A small carrier that moves electrons through the lumen to Photosystem I.'},
+  psi:{t:'Photosystem I', b:'Another light-driven protein. A second photon boosts the electron to a higher energy level so ferredoxin can carry it to NADP⁺ reductase.'},
+  fd:{t:'Ferredoxin (Fd)', b:'Carries high-energy electrons from PSI to NADP⁺ reductase.'},
+  fnr:{t:'NADP⁺ reductase (FNR)', b:'Adds 2 electrons and 1 H⁺ to NADP⁺ to make NADPH.'},
+  atp:{t:'ATP synthase', b:'H⁺ flow back into the stroma through this enzyme. The flow spins the rotor, and the enzyme joins ADP and Pᵢ to make ATP. This is chemiosmosis.'},
+  adp:{t:'ADP + Pᵢ pool', b:'Raw materials for ATP. When the Calvin cycle is on, used ADP returns here. When it is off, the pool runs out and ATP production stops.'},
+  nadp:{t:'NADP⁺ pool', b:'The electron carrier that becomes NADPH. The Calvin cycle recycles it back to NADP⁺.'},
+  lumen:{t:'Thylakoid lumen', b:'The inside of the thylakoid disc. Protons pile up here. The more H⁺, the lower the pH (more acidic), and that stored energy drives ATP synthase.'},
+  stroma:{t:'Stroma', b:'The fluid outside the thylakoids. ATP and NADPH are made near here and used in the Calvin cycle to build sugar.'}
+};
+
+const TOUR = [
+  {title:'Light hits Photosystem II', focus:'psii',
+   text:'A photon strikes chlorophyll in Photosystem II.Its energy kicks an electron up to a high energy level, and the electron leaves the protein.',
+   watch:'Watch the photon flash on PSII and a gold electron head toward plastoquinone.'},
+  {title:'Water is split to refill the hole', focus:'water',
+   text:'PSII is now missing an electron, so it pulls electrons from water. One H₂O splits into 2 H⁺, 2 electrons, and an oxygen atom. Two oxygen atoms pair up into O₂ gas that escapes.',
+   watch:'Watch the water molecule stretch, break apart, and release H⁺ into the lumen.'},
+  {title:'Electrons ride down the chain', focus:'pq',
+   text:'Plastoquinone carries electrons through the membrane to cytochrome b6f. Each electron that passes b6f pumps H⁺ from the stroma into the lumen.',
+   watch:'Watch the electrons hop between carriers while protons appear inside the lumen.'},
+  {title:'A proton gradient builds', focus:'lumen',
+   text:'Protons pile up inside the thylakoid. The lumen becomes more acidic (lower pH). This stored energy is like water behind a dam.',
+   watch:'Watch the lumen color shift and the pH marker drop.'},
+  {title:'Photosystem I makes NADPH', focus:'psi',
+   text:'Plastocyanin brings electrons to Photosystem I. Another photon boosts them higher. Ferredoxin carries them to NADP⁺ reductase, which makes NADPH.',
+   watch:'Watch NADP⁺ turn into NADPH and zip to the dock.'},
+  {title:'ATP synthase makes ATP', focus:'atp',
+   text:'H⁺ flow back out of the lumen through ATP synthase. The flow spins its rotor, which joins ADP and Pᵢ into ATP. This is chemiosmosis.',
+   watch:'Watch the rotor turn and the ADP turn into ATP.'},
+  {title:'Products leave for the Calvin cycle', focus:'stroma',
+   text:'ATP and NADPH go to the Calvin cycle to build sugar. O₂ escapes as a byproduct. ADP and NADP⁺ return to restart the light reactions.',
+   watch:'Now try turning off the Calvin cycle, or run the experiments, and see what stops.'}
+];
+
+const QUIZ = [
+  {q:'Where does the oxygen gas in the air come from?',
+   opts:['Carbon dioxide','Water','Glucose','ATP'], a:1,
+   why:'Water is split at PSII. Two oxygen atoms from two waters pair up to form O₂.'},
+  {q:'Why does the lumen become acidic (low pH) during the light reactions?',
+   opts:['Carbon dioxide dissolves into it','H⁺ are pumped and released into it faster than they leave','ATP is an acid','O₂ bubbles acidify it'], a:1,
+   why:'Splitting water and the b6f pump move H⁺ into the lumen. They leave only through ATP synthase.'},
+  {q:'If ATP synthase is blocked, what happens?',
+   opts:['More ATP is made','H⁺ build up in the lumen and ATP production stops','O₂ production increases','The Calvin cycle starts sooner'], a:1,
+   why:'ATP synthase is the only exit for H⁺. Without it, the gradient cannot drive ATP production, and the lumen gets more acidic.'},
+  {q:'Which light-reaction products go on to the Calvin cycle?',
+   opts:['ATP and NADPH','Glucose and O₂','CO₂ and H₂O','ADP and NADP⁺'], a:0,
+   why:'ATP and NADPH carry energy and electrons into the Calvin cycle. ADP and NADP⁺ return to the light reactions.'}
+];
+
+const EXPS = [
+  {id:'lights', title:'Lights off',
+   predict:'What happens to O₂ production?',
+   reveal:'O₂ stops. Light energy excites PSII. Without light, no electrons leave PSII, so water is no longer split.',
+   active:()=>!cfg.lightOn, toggle:()=>{cfg.lightOn=!cfg.lightOn;}},
+  {id:'green', title:'Green light',
+   predict:'How do photon absorption numbers change?',
+   reveal:'Chlorophyll reflects green light, so very few photons are absorbed. Most green photons bounce off. That is why leaves look green!',
+   active:()=>cfg.color==='green', toggle:()=>{cfg.color = cfg.color==='green' ? 'white' : 'green';}},
+  {id:'dcmu', title:'Add DCMU (herbicide)',
+   predict:'What happens to O₂, NADPH, and ATP?',
+   reveal:'Electron flow stops at plastoquinone. PSII cannot unload its electrons, so water is no longer split. O₂, NADPH, and ATP production all stop.',
+   active:()=>cfg.dcmu, toggle:()=>{cfg.dcmu=!cfg.dcmu;}},
+  {id:'atp', title:'Block ATP synthase',
+   predict:'What happens to the pH of the lumen?',
+   reveal:'H⁺ keep piling up, so the lumen gets more acidic and the pH drops. The gradient becomes so strong that the pump slows, electron flow stalls, and ATP stops.',
+   active:()=>cfg.atpBlock, toggle:()=>{cfg.atpBlock=!cfg.atpBlock;}},
+  {id:'calvin', title:'Stop the Calvin cycle',
+   predict:'What happens to ADP and NADP⁺?',
+   reveal:'They are no longer recycled, so the light reactions run out of ADP and NADP⁺. ATP and NADPH production stops. The light reactions depend on the Calvin cycle.',
+   active:()=>!cfg.calvin, toggle:()=>{cfg.calvin=!cfg.calvin;}}
+];
+
+const HITS = [
+  {k:'water',   t:(x,y)=>Math.hypot(x-SITE.x,y-SITE.y)<22},
+  {k:'psii',    t:(x,y)=>x>112&&x<228&&y>263&&y<359},
+  {k:'psi',     t:(x,y)=>x>632&&x<748&&y>231&&y<327},
+  {k:'pq',      t:(x,y)=>x>215&&x<385&&y>262&&y<300},
+  {k:'b6f',     t:(x,y)=>x>404&&x<476&&y>236&&y<296},
+  {k:'pc',      t:(x,y)=>Math.hypot(x-PC_XY.x,y-PC_XY.y)<22},
+  {k:'fd',      t:(x,y)=>Math.hypot(x-FD_XY.x,y-FD_XY.y)<26},
+  {k:'fnr',     t:(x,y)=>x>796&&x<864&&y>104&&y<136},
+  {k:'atp',     t:(x,y)=>Math.hypot(x-HEAD.x,y-HEAD.y)<38||(x>886&&x<914&&y>300&&y<420)},
+  {k:'adp',     t:(x,y)=>x>30&&x<370&&y>30&&y<210},
+  {k:'nadp',    t:(x,y)=>x>410&&x<700&&y>30&&y<210},
+  {k:'photons', t:(x,y)=>y<70},
+  {k:'lumen',   t:(x,y)=>inLumen(x,y,1)},
+  {k:'stroma',  t:(x,y)=>!inLumen(x,y,1)}
+];
+
+/* ---------- helpers ---------- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const lerp=(a,b,t)=>a+(b-a)*t;
+function mix(a,b,t){return [0,1,2].map(i=>Math.round(lerp(a[i],b[i],t)));}
+function rgb(c){return 'rgb('+c[0]+','+c[1]+','+c[2]+')';}
+
+/* ---------- canvas + scaling ---------- */
+const canvas=$('stage');
+let ctx=canvas.getContext('2d');
+const app=$('app');
+let S=1, DPR=1, FIT=1;
+function applyFit(){
+  FIT=Math.min(window.innerWidth/DESIGN_W, window.innerHeight/DESIGN_H, 1.6);
+  app.style.transform='translate(-50%,-50%) scale('+FIT+')';
+}
+function resize(){
+  const cssW=canvas.clientWidth||700;
+  const cssH=cssW*H/W;
+  DPR=Math.min((window.devicePixelRatio||1)*FIT,3);
+  canvas.width=Math.round(cssW*DPR);
+  canvas.height=Math.round(cssH*DPR);
+  canvas.style.height=cssH+'px';
+  S=cssW/W;
+}
+window.addEventListener('resize',()=>{applyFit(); resize();});
+
+function rr(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function circ(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);}
+function txt(s,x,y,size,color,align,weight){
+  ctx.font=(weight||500)+' '+(size||12)+'px system-ui, -apple-system, "Segoe UI", sans-serif';
+  ctx.fillStyle=color||C.ink;
+  ctx.textAlign=align||'center';
+  ctx.textBaseline='middle';
+  ctx.fillText(s,x,y);
+}
+function polyline(pts){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}
+
+/* ---------- simulation state ---------- */
+let simT=0, PH=7.8, absorbRecent=0, chanPulse=0, rot=0;
+let psii, psi, waterJob=null, fnrCount=0, protonBank=0;
+let pq;    // the plastoquinone shuttle (position, phase, electrons it carries)
+let pcS;   // the plastocyanin shuttle (position, phase, the one electron it carries)
+let photons=[], electrons=[], protons=[], waters=[], oxy=[], o2s=[], fx=[], mols=[], respawns=[];
+let spawnAcc=0, waterSpawnT=0;
+const counts={absorbed:0, wasted:0, split:0, o2:0, nadph:0, atp:0};
+let focus=null, selected=null, hover=null;
+let tourIdx=-1;
+let quizIdx=0, quizRight=0, quizDone=false;
+
+// A few H+ floating in the stroma, outside the thylakoid (for show; they don't change the lumen pH)
+const STROMA_H=[];
+for(let i=0;i<7;i++) STROMA_H.push({x:rnd(60,940), y:rnd(40,200), vx:rnd(-8,8), vy:rnd(-6,6)});
+const DECOR=[];
+for(let i=0;i<70;i++) DECOR.push({x:rnd(10,990), y:rnd(10,240), r:rnd(2,6)});
+
+function lumenPH(){return 7.8-3.2*(1-Math.exp(-protons.length/25));}
+function pumpFactor(){return clamp((PH-4.6)/3.0,0.15,1);}
+
+function newWater(init){
+  const p=init?randomLumen():{x:rnd(40,70), y:rnd(360,500)};
+  return {x:p.x, y:p.y, vx:rnd(4,10), vy:rnd(-5,5), state:'free'};
+}
+function makeMol(kind,x,y){
+  return {kind:kind, x:x, y:y, vx:rnd(-12,12), vy:rnd(-8,8), state:'free', tgt:null, onArrive:null, spd:150, removed:false};
+}
+function poolSpawn(kind){
+  const b=BOX[kind];
+  return makeMol(kind, rnd(b[0],b[1]), rnd(b[2],b[3]));
+}
+function sendMol(m,x,y,cb){m.state='busy';m.tgt={x:x,y:y};m.onArrive=cb||null;}
+// Move a molecule through a list of waypoints, one after another, then call cb
+function sendRoute(m,pts,cb){
+  const rest=pts.slice(1);
+  if(!rest.length){sendMol(m,pts[0].x,pts[0].y,cb); return;}
+  sendMol(m,pts[0].x,pts[0].y,()=>sendRoute(m,rest,cb));
+}
+function removeMol(m){m.removed=true;}
+function recycle(kind){
+  if(!cfg.calvin) return;
+  respawns.push({kind:kind, t:simT+5});
+}
+function ring(x,y,color,r0,r1,dur){fx.push({x:x,y:y,color:color,r0:r0,r1:r1,life:dur,max:dur});}
+function bounce(x,y,color){ring(x,y,'#9aa8c9',6,26,0.4);}
+
+function resetSim(){
+  simT=0; PH=7.8; absorbRecent=0; chanPulse=0;
+  photons=[]; electrons=[]; protons=[]; waters=[]; oxy=[]; o2s=[]; fx=[]; mols=[]; respawns=[];
+  waterJob=null; fnrCount=0; protonBank=0; spawnAcc=0; waterSpawnT=0;
+  pq={x:PQ_A, y:topY(PQ_A)-MEM_HALF, phase:'idle', load:[]};
+  pcS={x:PC_A, y:topY(PC_A)+MEM_HALF, phase:'idle', load:null}; PC_XY.x=PC_A; PC_XY.y=topY(PC_A)+MEM_HALF;
+  psii={state:'ground', reserve:0, flash:0};
+  psi={state:'ground', queue:0, flash:0};
+  for(const k in counts) counts[k]=0;
+  for(let i=0;i<6;i++) waters.push(newWater(true));
+  for(let i=0;i<9;i++) mols.push(poolSpawn('ADP'));
+  for(let i=0;i<8;i++) mols.push(poolSpawn('NADP'));
+}
+
+/* ---------- electron routes ---------- */
+function pumpAt(){
+  if(protons.length>260) return;
+  for(let k=0;k<2;k++){
+    protons.push({x:B6F.x+rnd(-14,14), y:248, tx:B6F.x+rnd(-40,40), ty:rnd(330,400), mode:'enter', vx:0, vy:0});
+  }
+}
+function launchClimb(ps, route){
+  const bottom=ps.y+24;
+  electrons.push({state:'climb', cx:ps.x, y0:bottom, y1:ps.y-54, t:0,
+    pts:route, i:0, x:ps.x, y:bottom, wait:0, dead:false});
+}
+// Electrons leaving PSII wait beside PSII until the plastoquinone comes back for them
+// Once an electron from PSII reaches the waiting spot, it stays there until plastoquinone collects it
+function electronQueued(e){ e.state='queue'; }
+// The plastoquinone shuttles between the PSII side (A) and the b6f side (B).
+// It picks up up to 2 waiting electrons, carries them to b6f, drops them there, and returns.
+function updatePQ(dt){
+  if(pq.phase==='idle'){
+    const waiting=electrons.filter(e=>e.state==='queue');
+    if(waiting.length){
+      for(const e of waiting.slice(0,2)){e.state='carried'; pq.load.push(e);}
+      pq.phase='toB';
+    }
+  } else if(pq.phase==='toB'){
+    pq.x=Math.min(PQ_B, pq.x+PQ_SPEED*dt);
+    if(pq.x>=PQ_B){
+      for(const e of pq.load){
+        e.state=null; e.i=0; e.wait=0;
+        e.x=PQ_B; e.y=topY(PQ_B)-MEM_HALF;
+        e.pts=[
+          {x:PQ_B,y:topY(PQ_B)-MEM_HALF},
+          {x:B6F.x,y:B6F.y,pump:true,ev:pumpAt},
+          {x:PC_A,y:topY(PC_A),ev:electronAtPCQueue}
+        ];
+      }
+      pq.load=[];
+      pq.phase='toA';
+    }
+  } else if(pq.phase==='toA'){
+    pq.x=Math.max(PQ_A, pq.x-PQ_SPEED*dt);
+    if(pq.x<=PQ_A) pq.phase='idle';
+  }
+  pq.y=topY(pq.x)-MEM_HALF;
+  pq.load.forEach((e,k)=>{e.x=pq.x+(k?8:-8); e.y=pq.y-9;});
+}
+// Electrons dropped by the plastoquinone wait here until plastocyanin picks them up
+function electronAtPCQueue(e){
+  e.state='pcwait';
+  e.x=PC_A; e.y=topY(PC_A)+MEM_HALF;
+}
+// Plastocyanin shuttles one electron at a time from the b6f side to the PSI side and returns.
+function updatePC(dt){
+  if(pcS.phase==='idle'){
+    const w=electrons.find(e=>e.state==='pcwait');
+    if(w){w.state='pcload'; pcS.load=w; pcS.phase='toB';}
+  } else if(pcS.phase==='toB'){
+    pcS.x=Math.min(PC_B, pcS.x+PC_SPEED*dt);
+    if(pcS.x>=PC_B){
+      const e=pcS.load;
+      e.state=null; e.i=0; e.wait=0;
+      e.x=PC_B; e.y=topY(PC_B)+MEM_HALF;
+      e.pts=[{x:PC_B,y:topY(PC_B)+MEM_HALF},{x:PSI_XY.x,y:PSI_XY.y,ev:electronAtPSI}];
+      pcS.load=null;
+      pcS.phase='toA';
+    }
+  } else if(pcS.phase==='toA'){
+    pcS.x=Math.max(PC_A, pcS.x-PC_SPEED*dt);
+    if(pcS.x<=PC_A) pcS.phase='idle';
+  }
+  pcS.y=topY(pcS.x)+MEM_HALF;
+  PC_XY.x=pcS.x; PC_XY.y=pcS.y;
+  if(pcS.load){pcS.load.x=pcS.x; pcS.load.y=pcS.y-12;}
+}
+function electronAtPSI(){
+  if(psi.state==='oxidized'){
+    psi.state='ground';
+    ring(PSI_XY.x,PSI_XY.y,'#b388ff',14,60,0.6);
+  } else if(psi.queue<5){
+    psi.queue++;
+  }
+}
+function electronAtFNR(){
+  fnrCount++;
+  ring(FNR_XY.x,FNR_XY.y,'#c9a8ff',14,50,0.5);
+}
+// Routes start at the top of each photosystem (after the climb)
+const PATH_PSII_TOP=[
+  {x:PSII_XY.x,y:PSII_XY.y-54},
+  {x:PSII_XY.x+62,y:topY(PSII_XY.x+62)-4,ev:electronQueued}
+];
+const PATH_PSI=[
+  {x:PSI_XY.x,y:PSI_XY.y-54},
+  {x:FD_XY.x,y:FD_XY.y},
+  {x:FNR_XY.x,y:FNR_XY.y,ev:electronAtFNR}
+];
+function launchElectron(pts){
+  electrons.push({pts:pts, i:0, x:pts[0].x, y:pts[0].y, wait:0, dead:false});
+}
+
+/* ---------- photons ---------- */
+// All sunlight arrives at the same angle (25 degrees from vertical).
+// Each photon starts on that line, so the rays are parallel.
+const RAY_SLOPE = Math.tan(25*Math.PI/180);   // horizontal shift per unit of downward travel
+function spawnPhoton(){
+  const c=LIGHTS[cfg.color].color;
+  const toII = Math.random()<0.5;
+  const tx = toII ? PSII_XY.x+rnd(-30,30) : PSI_XY.x+rnd(-30,30);
+  const ty = toII ? PSII_XY.y-40 : PSI_XY.y-22;
+  const sy = -10;
+  const sx = tx - (ty-sy)*RAY_SLOPE;
+  photons.push({sx:sx, sy:sy, tx:tx, ty:ty, t:0, dur:0.75, target:toII?'II':'I', color:c});
+}
+function photonArrive(p){
+  if(p.target==='II'){
+    if(cfg.dcmu || psii.state!=='ground'){
+      bounce(p.tx,p.ty,p.color); counts.wasted++;
+    } else {
+      counts.absorbed++;
+      psii.flash=1;
+      ring(PSII_XY.x,PSII_XY.y,'#d99100',14,70,0.7);
+      launchClimb(PSII_XY,PATH_PSII_TOP);
+      if(psii.reserve>0) psii.reserve--; else psii.state='oxidized';
+    }
+  } else {
+    if(psi.state!=='ground'){
+      bounce(p.tx,p.ty,p.color); counts.wasted++;
+    } else {
+      counts.absorbed++;
+      psi.flash=1;
+      ring(PSI_XY.x,PSI_XY.y,'#d99100',14,70,0.7);
+      launchClimb(PSI_XY,PATH_PSI);
+      if(psi.queue>0) psi.queue--; else psi.state='oxidized';
+    }
+  }
+}
+
+/* ---------- water splitting ---------- */
+function hPositions(p){
+  const d = p<0.4 ? 12+8*(p/0.4) : 20+70*((p-0.4)/0.6);
+  return [{x:SITE.x-d*0.9, y:SITE.y+d*0.6}, {x:SITE.x+d*0.9, y:SITE.y+d*0.6}];
+}
+function maybeStartWaterJob(){
+  if(waterJob) return;
+  if(!psii || psii.state!=='oxidized' || psii.reserve>0) return;
+  let best=null, bd=1e9;
+  for(const w of waters){
+    if(w.state!=='free') continue;
+    const d=Math.hypot(w.x-SITE.x,w.y-SITE.y);
+    if(d<bd){bd=d;best=w;}
+  }
+  if(!best) return;
+  best.state='approach';
+  waterJob={w:best, p:0};
+}
+function finalizeSplit(){
+  const w=waterJob.w;
+  const hp=hPositions(1);
+  for(const h of hp){
+    protons.push({x:h.x, y:h.y, vx:rnd(-10,10), vy:rnd(0,10), mode:'drift'});
+  }
+  oxy.push({x:SITE.x, y:SITE.y+12, life:0});
+  if(oxy.length>=2){
+    const a=oxy.shift(), b=oxy.shift();
+    o2s.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, phase:Math.random()*6, done:false});
+    counts.o2++;
+  }
+  psii.reserve+=2;
+  if(psii.state==='oxidized'){
+    psii.state='ground';
+    psii.reserve--;
+    psii.flash=1;
+    ring(PSII_XY.x,PSII_XY.y,'#1f9ec0',14,70,0.7);
+  }
+  counts.split++;
+  ring(SITE.x,SITE.y,'#c8324a',8,50,0.6);
+  waters=waters.filter(x=>x!==w);
+  waterJob=null;
+}
+
+/* ---------- jobs: ATP and NADPH ---------- */
+function runJobs(){
+  if(protonBank>=4 && !cfg.atpBlock){
+    const ad=mols.find(m=>m.kind==='ADP' && m.state==='free');
+    if(ad){
+      protonBank-=4;
+      // a phosphate group (Pi) comes from the pool, meets ADP at the synthase, and is joined to it
+      const pi=makeMol('Pi', rnd(120,300), rnd(120,200));
+      pi.spd=160;
+      mols.push(pi);
+      let adHere=false, piHere=false;
+      const join=()=>{
+        if(!(adHere && piHere)) return;
+        sendMol(pi, ad.x, ad.y, ()=>{
+          pi.removed=true;
+          ad.kind='ATP';
+          ring(ad.x,ad.y,'#ffb35c',10,44,0.6);
+          sendMol(ad, DOCK.x, DOCK.y, ()=>{
+            counts.atp++;
+            removeMol(ad);
+            recycle('ADP');
+            ring(DOCK.x,DOCK.y,'#c86a10',10,40,0.5);
+          });
+        });
+      };
+      // both travel above the membrane (clear of Photosystem I) and come down onto ATP synthase from above
+      sendRoute(ad, [{x:600,y:200},{x:860,y:200},{x:HEAD.x,y:HEAD.y-30},{x:HEAD.x,y:HEAD.y+8}], ()=>{adHere=true; join();});
+      sendRoute(pi, [{x:600,y:200},{x:860,y:200},{x:HEAD.x-30,y:HEAD.y-30},{x:HEAD.x-30,y:HEAD.y+2}], ()=>{piHere=true; join();});
+    }
+  }
+  if(fnrCount>=2){
+    const nd=mols.find(m=>m.kind==='NADP' && m.state==='free');
+    if(nd){
+      fnrCount-=2;
+      sendMol(nd, FNR_XY.x-18, FNR_XY.y+26, ()=>{
+        nd.kind='NADPH';
+        sendMol(nd, DOCK.x, DOCK.y, ()=>{
+          counts.nadph++;
+          removeMol(nd);
+          recycle('NADP');
+          ring(DOCK.x,DOCK.y,'#7a4fc0',10,40,0.5);
+        });
+      });
+    }
+  }
+}
+
+/* ---------- main step ---------- */
+function step(dt){
+  simT+=dt;
+  PH=lumenPH();
+  absorbRecent*=Math.exp(-dt*1.5);
+  chanPulse=Math.max(0,chanPulse-dt*2);
+
+  // light
+  if(cfg.lightOn && cfg.intensity>0){
+    const L=LIGHTS[cfg.color];
+    spawnAcc+=dt*3.4*cfg.intensity*L.absorb;
+    while(spawnAcc>=1){spawnAcc-=1; spawnPhoton();}
+  } else {
+    spawnAcc=0;
+  }
+  for(const p of photons){
+    p.t+=dt/p.dur;
+    if(p.t>=1){p.done=true; photonArrive(p);}
+  }
+  photons=photons.filter(p=>!p.done);
+
+  psii.flash=Math.max(0,psii.flash-dt*2.5);
+  psi.flash=Math.max(0,psi.flash-dt*2.5);
+
+  updatePQ(dt);
+  updatePC(dt);
+  // electrons
+  for(const e of electrons){
+    if(e.state==='climb'){
+      // climbing up through the photosystem; when it reaches the top it joins its route
+      e.t+=dt/0.5;
+      const k=1-Math.pow(1-Math.min(1,e.t),2);
+      e.x=e.cx; e.y=lerp(e.y0,e.y1,k);
+      if(e.t>=1){ e.state=null; e.i=0; e.x=e.cx; e.y=e.y1; }
+      continue;
+    }
+    if(e.state) continue;
+    if(e.wait>0){e.wait-=dt; continue;}
+    const n=e.pts[e.i+1];
+    if(!n){e.dead=true; continue;}
+    const dx=n.x-e.x, dy=n.y-e.y, d=Math.hypot(dx,dy), v=ELEC_SPEED*dt;
+    if(d<=v){
+      e.x=n.x; e.y=n.y; e.i++;
+      const cur=e.pts[e.i];
+      if(cur.ev) cur.ev(e);
+      if(cur.pump) e.wait=0.45/pumpFactor();
+      if(e.i===e.pts.length-1 && !e.state) e.dead=true;
+    } else {
+      e.x+=dx/d*v; e.y+=dy/d*v;
+    }
+  }
+  electrons=electrons.filter(e=>!e.dead);
+
+  // water supply and motion
+  waterSpawnT+=dt;
+  if(waters.length<7 && waterSpawnT>0.8){waterSpawnT=0; waters.push(newWater(false));}
+  for(const w of waters){
+    if(w.state==='free'){
+      w.vx=clamp(w.vx+rnd(-10,10)*dt,-12,12);
+      w.vy=clamp(w.vy+rnd(-10,10)*dt,-10,10);
+      w.x+=w.vx*dt; w.y+=w.vy*dt;
+      keepInLumen(w,0.86);
+    } else if(w.state==='approach'){
+      const dx=SITE.x-w.x, dy=SITE.y-w.y, d=Math.hypot(dx,dy), v=130*dt;
+      if(d<=v){w.x=SITE.x; w.y=SITE.y; w.state='split';}
+      else {w.x+=dx/d*v; w.y+=dy/d*v;}
+    }
+  }
+  maybeStartWaterJob();
+  if(waterJob && waterJob.w.state==='split'){
+    waterJob.p+=dt;
+    if(waterJob.p>=1) finalizeSplit();
+  }
+
+  // protons
+  for(const p of protons){
+    if(p.mode==='channel'){
+      const tg=p.path[p.pi];
+      const dx=tg.x-p.x, dy=tg.y-p.y, d=Math.hypot(dx,dy), v=110*dt;
+      if(d<=v){
+        p.x=tg.x; p.y=tg.y; p.pi++;
+        if(p.pi>=p.path.length) p.dead=true;
+      } else {
+        p.x+=dx/d*v; p.y+=dy/d*v;
+      }
+      continue;
+    }
+    if(p.mode==='enter'){
+      const dx=p.tx-p.x, dy=p.ty-p.y, d=Math.hypot(dx,dy), v=130*dt;
+      if(d<=v){p.mode='drift'; p.vx=rnd(-12,12); p.vy=rnd(-12,12);}
+      else {p.x+=dx/d*v; p.y+=dy/d*v;}
+      continue;
+    }
+    if(!cfg.atpBlock){
+      const dx=CHAN.x-p.x, dy=CHAN.y-p.y, d=Math.hypot(dx,dy);
+      if(d<16){
+        // the proton enters the channel and travels up through ATP synthase into the stroma
+        p.mode='channel'; p.pi=0;
+        p.path=[{x:CHAN.x,y:340},{x:CHAN.x,y:290},{x:CHAN.x,y:215}];
+        protonBank=Math.min(12,protonBank+1);
+        absorbRecent+=1;
+        chanPulse=1;
+        continue;
+      }
+      const f=d<320?(320-d)/320:0, acc=30+160*f;
+      p.vx+=dx/d*acc*dt; p.vy+=dy/d*acc*dt;
+    }
+    p.vx+=rnd(-60,60)*dt; p.vy+=rnd(-60,60)*dt;
+    const damp=Math.pow(0.985,dt*60);
+    p.vx*=damp; p.vy*=damp;
+    const sp=Math.hypot(p.vx,p.vy);
+    if(sp>50){p.vx*=50/sp; p.vy*=50/sp;}
+    p.x+=p.vx*dt; p.y+=p.vy*dt;
+    keepInLumen(p,0.93);
+  }
+  protons=protons.filter(p=>!p.dead);
+
+  // stroma H+ drift gently within the stroma
+  for(const h of STROMA_H){
+    h.x+=h.vx*dt; h.y+=h.vy*dt;
+    if(h.x<40){h.x=40; h.vx=Math.abs(h.vx);}
+    if(h.x>960){h.x=960; h.vx=-Math.abs(h.vx);}
+    if(h.y<30){h.y=30; h.vy=Math.abs(h.vy);}
+    if(h.y>200){h.y=200; h.vy=-Math.abs(h.vy);}
+  }
+
+  // O atoms and O2 bubbles
+  for(const o of oxy) o.life+=dt;
+  oxy=oxy.filter(o=>o.life<10);
+  for(const o of o2s){
+    o.y-=70*dt;
+    o.x+=(100-o.x)*Math.min(1,dt*1.5);
+    o.x+=Math.sin(simT*3+o.phase)*0.5;
+    if(o.y<-20){o.done=true;}
+  }
+  o2s=o2s.filter(o=>!o.done);
+
+  // small molecules
+  for(const m of mols){
+    if(m.state==='free'){
+      const b=BOX[m.kind];
+      m.vx=clamp(m.vx+rnd(-8,8)*dt,-16,16);
+      m.vy=clamp(m.vy+rnd(-8,8)*dt,-12,12);
+      m.x+=m.vx*dt; m.y+=m.vy*dt;
+      if(m.x<b[0]){m.x=b[0];m.vx=Math.abs(m.vx);}
+      if(m.x>b[1]){m.x=b[1];m.vx=-Math.abs(m.vx);}
+      if(m.y<b[2]){m.y=b[2];m.vy=Math.abs(m.vy);}
+      if(m.y>b[3]){m.y=b[3];m.vy=-Math.abs(m.vy);}
+    } else if(m.tgt){
+      const dx=m.tgt.x-m.x, dy=m.tgt.y-m.y, d=Math.hypot(dx,dy), v=m.spd*dt;
+      if(d<=v){
+        m.x=m.tgt.x; m.y=m.tgt.y;
+        const cb=m.onArrive; m.onArrive=null;
+        if(cb) cb();
+      } else {
+        m.x+=dx/d*v; m.y+=dy/d*v;
+      }
+    }
+  }
+  mols=mols.filter(m=>!m.removed);
+  runJobs();
+
+  // recycle molecules back to pools (after the Calvin cycle uses them)
+  for(let i=respawns.length-1;i>=0;i--){
+    if(simT>=respawns[i].t){
+      const kind=respawns[i].kind;
+      const m=makeMol(kind, DOCK.x, DOCK.y);
+      const c=POOL_CENTER[kind];
+      m.state='busy';
+      m.tgt={x:c[0]+rnd(-60,60), y:c[1]+rnd(-30,30)};
+      m.onArrive=()=>{m.state='free';};
+      mols.push(m);
+      respawns.splice(i,1);
+    }
+  }
+
+  for(const f of fx) f.life-=dt;
+  fx=fx.filter(f=>f.life>0);
+}
+
+/* ---------- drawing (textbook-style diagram) ---------- */
+// Static scenery (stroma, lumen, membrane, pools, electron route) is drawn once into a cache.
+// The cache is rebuilt only when the lumen color changes noticeably or the canvas resizes.
+let bgCanvas=null, bgKey='';
+function ensureStatic(){
+  const key=Math.round(PH*6)+'|'+canvas.width+'x'+canvas.height;
+  if(!(key===bgKey && bgCanvas)){
+    bgKey=key;
+    if(!bgCanvas) bgCanvas=document.createElement('canvas');
+    bgCanvas.width=canvas.width; bgCanvas.height=canvas.height;
+    const main=ctx;
+    ctx=bgCanvas.getContext('2d');
+    ctx.setTransform(DPR*S,0,0,DPR*S,0,0);
+    ctx.clearRect(0,0,W,H);
+    drawBackground();
+    drawPools();
+    drawElectronRoute();
+    drawMembraneRing();
+    ctx=main;
+  }
+  ctx.drawImage(bgCanvas,0,0,W,H);
+}
+
+function draw(){
+  ctx.setTransform(DPR*S,0,0,DPR*S,0,0);
+  ctx.clearRect(0,0,W,H);
+  ensureStatic();
+  drawPSII();
+  drawPSI();
+  drawB6F();
+  drawCarriers();
+  drawATP();
+  drawPQ();
+  drawDCMU();
+  drawWaters();
+  drawProtons();
+  drawStromaH();
+  drawMols();
+  drawOxygen();
+  drawElectrons();
+  drawPhotons();
+  drawFx();
+  if(hover && hover!==focus && hover!==selected) drawHighlight(hover,'rgba(60,40,10,.45)',1,false);
+  if(selected && selected!==focus) drawHighlight(selected,'#0f9f7a',0.9,true);
+  if(focus) drawHighlight(focus,'#d97706',1,true);
+  drawLabels();
+}
+
+// Oval path of the thylakoid lumen
+function lumenPath(){
+  ctx.beginPath();
+  ctx.ellipse(LCX,LCY,LRX,LRY,0,0,Math.PI*2);
+}
+
+function drawBackground(){
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,C.stromaTop); g.addColorStop(0.45,C.stromaBot); g.addColorStop(1,'#f8f6ee');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(180,130,50,.12)';
+  ctx.beginPath();
+  for(const d of DECOR){ctx.moveTo(d.x+d.r,d.y); ctx.arc(d.x,d.y,d.r,0,Math.PI*2);}
+  ctx.fill();
+  const t=clamp((7.6-PH)/2.8,0,1);
+  const top=mix(C.lumenTop,C.lumenAcid,t);
+  const bot=mix(C.lumenBot,[214,112,60],t);
+  const gl=ctx.createLinearGradient(0,LCY-LRY,0,LCY+LRY);
+  gl.addColorStop(0,rgb(top)); gl.addColorStop(1,rgb(bot));
+  lumenPath();
+  ctx.fillStyle=gl; ctx.fill();
+}
+
+function drawPools(){
+  ctx.save();
+  ctx.setLineDash([6,6]);
+  ctx.strokeStyle='rgba(120,90,30,.35)';
+  ctx.lineWidth=1.5;
+  rr(34,34,332,176,16); ctx.stroke();
+  rr(414,34,292,176,16); ctx.stroke();
+  ctx.restore();
+  txt('ADP + Pᵢ POOL', 44, 50, 11, '#4d7a1a', 'left', 700);
+  txt('NADP⁺ POOL', 424, 50, 11, '#2f5ea8', 'left', 700);
+  ctx.save(); ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(120,90,30,.4)'; ctx.lineWidth=1.5;
+  rr(948,96,48,112,12); ctx.stroke(); ctx.restore();
+  txt('CALVIN', 972, 84, 10, C.ink, 'center', 700);
+}
+
+// The thylakoid membrane: a yellow bilayer core with phospholipid heads on both faces, all the way around the oval
+const RING=(function(){
+  const pts=[];
+  // one sample per phospholipid, about 12 px apart around the oval
+  const n=170;
+  for(let i=0;i<n;i++){
+    const th=i/n*Math.PI*2;
+    const c=Math.cos(th), s=Math.sin(th);
+    const nx=c/LRX, ny=s/LRY, L=Math.hypot(nx,ny)||1;
+    const unx=nx/L, uny=ny/L;
+    pts.push({x:LCX+LRX*c, y:LCY+LRY*s, nx:unx, ny:uny, tx:-uny, ty:unx});
+  }
+  return pts;
+})();
+
+function drawMembraneRing(){
+  lumenPath();
+  ctx.strokeStyle=C.tail; ctx.lineWidth=40; ctx.stroke();
+  lumenPath();
+  ctx.strokeStyle='rgba(200,120,20,.35)'; ctx.lineWidth=1; ctx.stroke();
+  const off=18;
+  // tails: each phospholipid has two fatty-acid tails pointing into the bilayer core
+  ctx.beginPath();
+  for(const q of RING){
+    for(const s of [1,-1]){
+      const hx=q.x+q.nx*off*s, hy=q.y+q.ny*off*s;
+      for(const k of [-2.2,2.2]){
+        ctx.moveTo(hx,hy);
+        ctx.lineTo(q.x+q.nx*3*s+q.tx*k, q.y+q.ny*3*s+q.ty*k);
+      }
+    }
+  }
+  ctx.strokeStyle='rgba(150,80,10,.7)'; ctx.lineWidth=1.6; ctx.stroke();
+  // heads: each phospholipid head is a round, outlined bead on both faces
+  ctx.beginPath();
+  for(const q of RING){
+    for(const s of [1,-1]){
+      const hx=q.x+q.nx*off*s, hy=q.y+q.ny*off*s;
+      ctx.moveTo(hx+5.5,hy); ctx.arc(hx,hy,5.5,0,Math.PI*2);
+    }
+  }
+  ctx.fillStyle=C.head; ctx.fill();
+  ctx.strokeStyle='#5f5a50'; ctx.lineWidth=1; ctx.stroke();
+  // small highlight on each head
+  ctx.beginPath();
+  for(const q of RING){
+    for(const s of [1,-1]){
+      const hx=q.x+q.nx*off*s-1.8, hy=q.y+q.ny*off*s-1.8;
+      ctx.moveTo(hx+1.6,hy); ctx.arc(hx,hy,1.6,0,Math.PI*2);
+    }
+  }
+  ctx.fillStyle=C.headHi; ctx.fill();
+}
+
+// Gold electron route with arrowheads (drawn under the proteins)
+function drawElectronRoute(){
+  const pq={x:PQ_X,y:topY(PQ_X)-MEM_HALF};
+  const seg=[[PSII_XY,pq],[pq,B6F],[PSI_XY,FD_XY],[FD_XY,FNR_XY]];
+  ctx.save();
+  ctx.lineCap='round';
+  ctx.strokeStyle='rgba(242,169,0,.6)'; ctx.lineWidth=5;
+  for(const [a,b] of seg){ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();}
+  ctx.fillStyle=C.goldDark;
+  for(const [a,b] of seg){
+    const mx=(a.x+b.x)/2, my=(a.y+b.y)/2, ang=Math.atan2(b.y-a.y,b.x-a.x);
+    ctx.save(); ctx.translate(mx,my); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(8,0); ctx.lineTo(-6,-6); ctx.lineTo(-6,6); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// Purple protein complex with green chlorophyll pigments
+function drawPSBody(x,y,ps,name,sub){
+  rr(x-58,y-48,116,96,26);
+  const pg=ctx.createLinearGradient(x-58,0,x+58,0);
+  pg.addColorStop(0,C.purpleLight); pg.addColorStop(1,C.purple);
+  ctx.fillStyle=pg; ctx.fill();
+  ctx.strokeStyle=C.purpleDark; ctx.lineWidth=2; ctx.stroke();
+  rr(x-16,y-12,32,40,8);
+  ctx.fillStyle='rgba(255,255,255,.22)'; ctx.fill();
+  if(ps.flash>0.01){
+    const g=ctx.createRadialGradient(x,y,4,x,y,90);
+    g.addColorStop(0,'rgba(255,220,80,'+(0.8*ps.flash)+')');
+    g.addColorStop(1,'rgba(255,220,80,0)');
+    ctx.fillStyle=g;
+    ctx.beginPath(); ctx.arc(x,y,90,0,Math.PI*2); ctx.fill();
+  }
+  const dots=[[-34,-30],[-34,-10],[-34,10],[-34,30],[34,-30],[34,-10],[34,10],[34,30]];
+  ctx.beginPath();
+  for(const [dx,dy] of dots){ctx.moveTo(x+dx+6,y+dy); ctx.arc(x+dx,y+dy,6,0,Math.PI*2);}
+  ctx.fillStyle=C.green; ctx.fill();
+  ctx.strokeStyle=C.greenDark; ctx.lineWidth=1.2; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x-4+5,y+18); ctx.arc(x-4,y+18,5,0,Math.PI*2);
+  ctx.moveTo(x+8+5,y+18); ctx.arc(x+8,y+18,5,0,Math.PI*2);
+  ctx.fillStyle=C.greenDark; ctx.fill();
+  txt(name,x,y-34,12,'#ffffff','center',800);
+  txt(sub,x,y-22,9,'#f1e8ff','center',600);
+}
+function drawPSII(){
+  drawPSBody(PSII_XY.x,PSII_XY.y,psii,'PSII','');
+  if(psii.state==='oxidized') txt('needs e⁻ from water', PSII_XY.x, PSII_XY.y-64, 11, '#b35a00', 'center', 700);
+}
+function drawPSI(){
+  drawPSBody(PSI_XY.x,PSI_XY.y,psi,'PSI','');
+  if(psi.state==='oxidized') txt('waiting for e⁻', PSI_XY.x, PSI_XY.y-64, 11, '#6a3fb0', 'center', 700);
+}
+
+function drawB6F(){
+  rr(B6F.x-34,B6F.y-30,68,60,16);
+  const g=ctx.createLinearGradient(B6F.x-34,0,B6F.x+34,0);
+  g.addColorStop(0,C.purpleLight); g.addColorStop(1,C.purple);
+  ctx.fillStyle=g; ctx.fill();
+  ctx.strokeStyle=C.purpleDark; ctx.lineWidth=2; ctx.stroke();
+}
+
+function drawCarriers(){
+  circ(PC_XY.x,PC_XY.y,13);
+  ctx.fillStyle=C.purple; ctx.fill();
+  ctx.strokeStyle=C.purpleDark; ctx.lineWidth=2; ctx.stroke();
+  circ(FD_XY.x,FD_XY.y,20);
+  ctx.fillStyle='#7fae5a'; ctx.fill();
+  ctx.strokeStyle='#4c7a2e'; ctx.lineWidth=2; ctx.stroke();
+  rr(FNR_XY.x-34,FNR_XY.y-16,68,32,10);
+  ctx.fillStyle=C.purpleDark; ctx.fill();
+  txt('NADP⁺ → NADPH',FNR_XY.x,FNR_XY.y+30,10,'#5a3d94','center',700);
+}
+
+// ATP synthase: purple head on the stroma face, magenta stalk through the membrane into the lumen
+function drawATP(){
+  const memY=topY(CHAN.x-0);
+  rr(888,memY-20,24,40,6);
+  ctx.fillStyle=C.magenta; ctx.fill();
+  rr(888,HEAD.y+20,24,CHAN.y-HEAD.y-18,8);
+  ctx.fillStyle=C.magenta; ctx.fill();
+  if(chanPulse>0.02){
+    ctx.globalAlpha=chanPulse*0.7;
+    circ(CHAN.x,CHAN.y,18); ctx.fillStyle='#ff7ab6'; ctx.fill();
+    ctx.globalAlpha=1;
+  }
+  circ(HEAD.x,HEAD.y,34);
+  const g=ctx.createRadialGradient(HEAD.x-8,HEAD.y-8,4,HEAD.x,HEAD.y,36);
+  g.addColorStop(0,C.purpleLight); g.addColorStop(1,C.purple);
+  ctx.fillStyle=g; ctx.fill();
+  ctx.strokeStyle=C.purpleDark; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='#c9b0ea';
+  ctx.beginPath();
+  for(let k=0;k<3;k++){
+    const a=rot+k*Math.PI*2/3;
+    const lx=HEAD.x+Math.cos(a)*18, ly=HEAD.y+Math.sin(a)*18;
+    ctx.moveTo(lx+8,ly); ctx.arc(lx,ly,8,0,Math.PI*2);
+  }
+  ctx.fill();
+  txt('ATP synthase',HEAD.x,HEAD.y-50,11,C.purpleDark,'center',800);
+}
+
+// Plastoquinone: small gold-orange carriers drifting along the membrane (unlabeled)
+function drawPQ(){
+  circ(pq.x,pq.y,7);
+  ctx.fillStyle=C.purple; ctx.fill();
+  ctx.strokeStyle=C.purpleDark; ctx.lineWidth=1.2; ctx.stroke();
+}
+
+function drawDCMU(){
+  if(!cfg.dcmu) return;
+  ctx.save();
+  ctx.setLineDash([5,4]);
+  ctx.strokeStyle='#c81e3c'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(345,214); ctx.lineTo(345,topY(345)+60); ctx.stroke();
+  ctx.restore();
+  txt('DCMU blocks electron flow here',345,204,11,'#b01e3a','center',800);
+}
+
+function drawWaters(){
+  for(const w of waters){
+    if(waterJob && waterJob.w===w && w.state==='split'){
+      drawSplitWater(waterJob.p);
+    } else {
+      drawWaterMol(w.x,w.y);
+    }
+  }
+}
+function drawWaterMol(x,y){
+  circ(x,y,8);
+  ctx.fillStyle=C.o; ctx.fill();
+  ctx.strokeStyle=C.oDark; ctx.lineWidth=1; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x-9+4.8,y+7); ctx.arc(x-9,y+7,4.8,0,Math.PI*2);
+  ctx.moveTo(x+9+4.8,y+7); ctx.arc(x+9,y+7,4.8,0,Math.PI*2);
+  ctx.fillStyle='#ffffff'; ctx.fill();
+  ctx.strokeStyle=C.hStroke; ctx.lineWidth=1; ctx.stroke();
+  if(cfg.labels) txt('H₂O',x,y-16,10,C.ink,'center',700);
+}
+function drawSplitWater(p){
+  const hp=hPositions(p);
+  const bondA=1-clamp((p-0.4)/0.4,0,1);
+  ctx.strokeStyle='rgba(61,44,14,'+(0.5*bondA)+')';
+  ctx.lineWidth=2.5;
+  ctx.beginPath();
+  ctx.moveTo(SITE.x,SITE.y); ctx.lineTo(hp[0].x,hp[0].y);
+  ctx.moveTo(SITE.x,SITE.y); ctx.lineTo(hp[1].x,hp[1].y);
+  ctx.stroke();
+  if(p>0.25 && p<0.7){
+    const glow=Math.sin((p-0.25)/0.45*Math.PI);
+    ctx.globalAlpha=0.5*glow;
+    circ(SITE.x,SITE.y,30); ctx.fillStyle='#ffe27a'; ctx.fill();
+    ctx.globalAlpha=1;
+  }
+  circ(SITE.x,SITE.y,8);
+  ctx.fillStyle=C.o; ctx.fill();
+  for(const h of hp){
+    circ(h.x,h.y,p<0.4?4.8:7);
+    ctx.fillStyle=p<0.4?'#ffffff':C.h;
+    ctx.fill();
+    ctx.strokeStyle=C.hStroke; ctx.lineWidth=1; ctx.stroke();
+    if(p>=0.4 && cfg.labels) txt('H⁺',h.x,h.y+0.5,8,C.ink,'center',700);
+  }
+  if(p>0.5){
+    const q=clamp((p-0.5)/0.45,0,1);
+    const ex=lerp(SITE.x,PSII_XY.x,q), ey=lerp(SITE.y,PSII_XY.y,q);
+    circ(ex,ey,4.5); ctx.fillStyle=C.gold; ctx.fill();
+    ctx.strokeStyle='#8a5a00'; ctx.lineWidth=0.8; ctx.stroke();
+  }
+  if(cfg.labels && p<0.4) txt('H₂O',SITE.x,SITE.y-18,10,C.ink,'center',700);
+}
+
+// H+ as blue-gray beads with an H⁺ label, like the textbook figure
+function drawProtons(){
+  ctx.beginPath();
+  for(const p of protons){ctx.moveTo(p.x+7,p.y); ctx.arc(p.x,p.y,7,0,Math.PI*2);}
+  ctx.fillStyle=C.h; ctx.fill();
+  ctx.strokeStyle=C.hStroke; ctx.lineWidth=1; ctx.stroke();
+  if(cfg.labels){
+    for(const p of protons) txt('H⁺',p.x,p.y+0.5,8,C.ink,'center',700);
+  }
+}
+
+// Stroma H+ drawn the same way as the lumen H+
+function drawStromaH(){
+  ctx.beginPath();
+  for(const h of STROMA_H){ctx.moveTo(h.x+7,h.y); ctx.arc(h.x,h.y,7,0,Math.PI*2);}
+  ctx.fillStyle=C.h; ctx.fill();
+  ctx.strokeStyle=C.hStroke; ctx.lineWidth=1; ctx.stroke();
+  if(cfg.labels){
+    for(const h of STROMA_H) txt('H⁺',h.x,h.y+0.5,8,C.ink,'center',700);
+  }
+}
+
+function drawMols(){
+  for(const m of mols){
+    if(m.kind==='Pi'){
+      // inorganic phosphate: a small golden P bead
+      circ(m.x,m.y,8);
+      ctx.fillStyle='#ffd38a'; ctx.fill();
+      ctx.strokeStyle='#c86a10'; ctx.lineWidth=1.5; ctx.stroke();
+      txt('P',m.x,m.y+0.5,10,'#5a2a00','center',800);
+      continue;
+    }
+    let label='', f='', s='', ink='';
+    if(m.kind==='ADP'){label='ADP'; f='#cfe8a0'; s='#6f9a2a'; ink='#23330a';}
+    else if(m.kind==='NADP'){label='NADP⁺'; f='#bcd6ff'; s='#4a78c8'; ink='#0d2550';}
+    else if(m.kind==='ATP'){label='ATP'; f='#ffb35c'; s='#c86a10'; ink='#3d1a00';}
+    else if(m.kind==='NADPH'){label='NADPH'; f='#d7b8ff'; s='#7a4fc0'; ink='#2a0f55';}
+    ctx.font='700 11px system-ui, -apple-system, "Segoe UI", sans-serif';
+    const tw=ctx.measureText(label).width;
+    const w=tw+14, h=20;
+    // ATP and NADPH carry stored energy: give them a yellow glow
+    if(m.kind==='ATP' || m.kind==='NADPH'){
+      ctx.save();
+      // two passes: a wide soft halo, then a tighter, brighter core
+      // same yellow hue, deeper and darker: amber halo with a saturated gold core
+      ctx.shadowColor='rgba(204,132,0,1)';
+      ctx.shadowBlur=80;
+      rr(m.x-w/2,m.y-h/2,w,h,8);
+      ctx.fillStyle='#ffe066'; ctx.fill();
+      ctx.shadowBlur=40;
+      ctx.shadowColor='rgba(184,110,0,1)';
+      ctx.fill();
+      ctx.restore();
+    }
+    rr(m.x-w/2,m.y-h/2,w,h,8);
+    ctx.fillStyle=f; ctx.fill();
+    ctx.strokeStyle=s; ctx.lineWidth=1.5; ctx.stroke();
+    // electron slots: NADP+ has two empty slots, NADPH has two electrons on top
+    if(m.kind==='NADP' || m.kind==='NADPH'){
+      for(const dx of [-7,7]){
+        circ(m.x+dx, m.y-16, 3.8);
+        if(m.kind==='NADPH'){
+          ctx.fillStyle=C.gold; ctx.fill();
+          ctx.strokeStyle='#8a5a00'; ctx.lineWidth=1; ctx.stroke();
+        } else {
+          ctx.fillStyle='#ffffff'; ctx.fill();
+          ctx.strokeStyle='#4a78c8'; ctx.lineWidth=1.2; ctx.stroke();
+        }
+      }
+    }
+    txt(label,m.x,m.y+0.5,11,ink,'center',700);
+  }
+}
+
+function drawOxygen(){
+  for(const o of oxy){
+    circ(o.x,o.y,6);
+    ctx.fillStyle=C.o; ctx.fill();
+    ctx.strokeStyle=C.oDark; ctx.lineWidth=1; ctx.stroke();
+    if(cfg.labels) txt('O',o.x,o.y-12,9,C.oDark,'center',800);
+  }
+  for(const o of o2s){
+    ctx.beginPath();
+    ctx.moveTo(o.x-5+6,o.y); ctx.arc(o.x-5,o.y,6,0,Math.PI*2);
+    ctx.moveTo(o.x+5+6,o.y); ctx.arc(o.x+5,o.y,6,0,Math.PI*2);
+    ctx.fillStyle=C.o; ctx.fill();
+    ctx.strokeStyle=C.oDark; ctx.lineWidth=1; ctx.stroke();
+    if(cfg.labels) txt('O₂',o.x,o.y-15,10,C.oDark,'center',800);
+  }
+}
+
+function drawElectrons(){
+  ctx.beginPath();
+  for(const e of electrons){ctx.moveTo(e.x+4.5,e.y); ctx.arc(e.x,e.y,4.5,0,Math.PI*2);}
+  ctx.fillStyle=C.gold; ctx.fill();
+  ctx.strokeStyle='#8a5a00'; ctx.lineWidth=0.8; ctx.stroke();
+}
+
+/* Photons are transverse waves: a sine of fixed wavelength that travels with the photon. */
+function drawPhotons(){
+  const LAM=26, AMP=7, N=40;
+  ctx.lineCap='round';
+  ctx.lineJoin='round';
+  for(const p of photons){
+    const t=p.t;
+    const hx=p.sx+(p.tx-p.sx)*t, hy=p.sy+(p.ty-p.sy)*t;
+    const dx=p.tx-p.sx, dy=p.ty-p.sy, L=Math.hypot(dx,dy);
+    const ux=dx/L, uy=dy/L, nx=-uy, ny=ux;
+    const trail=Math.min(120, t*L);
+    // soft glow under the wave, in the photon's own color
+    ctx.save();
+    ctx.shadowColor=p.color; ctx.shadowBlur=18;
+    ctx.strokeStyle=p.color; ctx.lineWidth=3; ctx.globalAlpha=0.6;
+    ctx.beginPath();
+    for(let k=0;k<=N;k++){
+      const a=k/N, d=trail*(1-a);
+      const o=Math.sin(2*Math.PI*d/LAM)*AMP*(1-0.5*a);
+      const x=hx-ux*d+nx*o, y=hy-uy*d+ny*o;
+      if(k===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle=p.color;
+    ctx.lineWidth=2.2;
+    for(let k=0;k<N;k++){
+      const a=k/N, b=(k+1)/N;
+      const d0=trail*(1-a), d1=trail*(1-b);
+      const o0=Math.sin(2*Math.PI*d0/LAM)*AMP*(1-0.5*a);
+      const o1=Math.sin(2*Math.PI*d1/LAM)*AMP*(1-0.5*b);
+      const x0=hx-ux*d0+nx*o0, y0=hy-uy*d0+ny*o0;
+      const x1=hx-ux*d1+nx*o1, y1=hy-uy*d1+ny*o1;
+      ctx.globalAlpha=0.9*Math.pow(1-a,1.3);
+      ctx.beginPath();
+      ctx.moveTo(x0,y0);
+      ctx.lineTo(x1,y1);
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    ctx.save();
+    ctx.shadowColor=p.color; ctx.shadowBlur=20;
+    circ(hx,hy,3.5); ctx.fillStyle=p.color; ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha=1;
+}
+
+const RING_COLORS={'#d99100':'#d99100','#b388ff':'#7a4fc0','#c9a8ff':'#7a4fc0','#1f9ec0':'#1f9ec0','#c8324a':'#c8324a','#9aa8c9':'#6b7280','#c86a10':'#c86a10','#7a4fc0':'#7a4fc0'};
+function drawFx(){
+  for(const f of fx){
+    const k=1-f.life/f.max;
+    const r=lerp(f.r0,f.r1,k);
+    ctx.globalAlpha=(1-k)*0.9;
+    ctx.strokeStyle=RING_COLORS[f.color]||'#b45309'; ctx.lineWidth=2;
+    circ(f.x,f.y,r); ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+}
+
+function drawHighlight(key,color,alpha,dashed){
+  const f=FOCUS[key]; if(!f) return;
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.strokeStyle=color;
+  ctx.lineWidth=2.5;
+  if(dashed){ctx.setLineDash([8,6]); ctx.lineDashOffset=-simT*18;}
+  if(f.rect){
+    rr(f.rect[0],f.rect[1],f.rect[2],f.rect[3],18);
+  } else {
+    circ(f.x,f.y,f.r*(1+0.03*Math.sin(simT*4)));
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawLabels(){
+  txt('STROMA',20,24,11,'#8a6a20','left',800);
+  txt('Photosynthetic electron transport chain',400,238,11,'#5a3d94','center',700);
+  txt('THYLAKOID LUMEN',740,520,11,'#8a4a10','right',800);
+  if(!cfg.lightOn){
+    txt('LIGHTS OFF',500,40,14,'#b42318','center',800);
+  } else {
+    const L=LIGHTS[cfg.color];
+    txt('Light: '+L.label,20,582,12,'#6b5020','left',700);
+  }
+  if(!cfg.calvin) txt('Calvin cycle OFF: ADP & NADP⁺ not recycled',985,60,11,'#b42318','right',700);
+  if(cfg.atpBlock) txt('ATP synthase blocked',900,440,11,'#b42318','center',800);
+}
+
+/* ---------- inspector ---------- */
+function hitAt(x,y){
+  for(const h of HITS) if(h.t(x,y)) return h.k;
+  return null;
+}
+function showInspector(key){
+  if(!key || !INFO[key]) return;
+  $('insTitle').textContent=INFO[key].t;
+  $('insBody').textContent=INFO[key].b;
+}
+function toLogical(e){
+  const r=canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H};
+}
+canvas.addEventListener('mousemove',e=>{
+  const p=toLogical(e);
+  hover=hitAt(p.x,p.y);
+  canvas.style.cursor=hover?'pointer':'default';
+});
+canvas.addEventListener('mouseleave',()=>{hover=null;});
+canvas.addEventListener('click',e=>{
+  const p=toLogical(e);
+  const k=hitAt(p.x,p.y);
+  if(k){
+    selected=k;
+    showInspector(k);
+  }
+});
+
+/* ---------- UI sync ---------- */
+function syncUI(){
+  $('btnPlay').textContent = cfg.running ? 'Pause' : 'Play';
+  $('btnLight').textContent = cfg.lightOn ? 'Light on' : 'Light off';
+  $('btnLight').setAttribute('aria-pressed', String(cfg.lightOn));
+  $('btnLight').classList.toggle('on', cfg.lightOn);
+  $('valSpeed').textContent = cfg.speed.toFixed(2).replace(/0$/,'')+'×';
+  $('valInt').textContent = Math.round(cfg.intensity*100)+'%';
+  $('spSpeed').value = cfg.speed;
+  $('spInt').value = Math.round(cfg.intensity*100);
+  $('chkLabels').checked = cfg.labels;
+  $('chkCalvin').checked = cfg.calvin;  $$('#segLight button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.light===cfg.color)));
+  EXPS.forEach(ex=>{
+    const b=document.querySelector('button[data-id="'+ex.id+'"]');
+    if(!b) return;
+    const on=ex.active();
+    b.textContent = on ? 'Stop' : 'Run';
+    b.classList.toggle('on', on);
+  });
+}
+
+function updateStats(){
+  const vals={
+    absorbed:counts.absorbed, wasted:counts.wasted, split:counts.split,
+    o2:counts.o2, nadph:counts.nadph, atp:counts.atp,
+    elec:electrons.length, hplus:protons.length,
+    adp:mols.filter(m=>m.kind==='ADP' && m.state==='free').length,
+    nadp:mols.filter(m=>m.kind==='NADP' && m.state==='free').length
+  };
+  for(const k in vals){
+    const el=document.querySelector('[data-k="'+k+'"]');
+    if(el) el.textContent=vals[k];
+  }
+  $('ratio').textContent = counts.o2+' : '+counts.nadph+' : '+counts.atp;
+  $('phVal').textContent = 'pH '+PH.toFixed(1);
+  $('phMark').style.left = (clamp((PH-4)/(8-4),0,1)*100)+'%';
+  $('phNote').textContent = PH>=7.2 ? 'Resting: little gradient yet'
+    : PH>=6 ? 'Protons piling up: gradient is building'
+    : 'Strong gradient: the pump is slowing down';
+}
+
+/* ---------- tabs ---------- */
+function showTab(name){
+  $$('.tab').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.tab===name)));
+  $$('.tabpane').forEach(p=>{p.hidden = p.dataset.pane!==name;});
+}
+
+/* ---------- tour ---------- */
+function renderTour(){
+  if(tourIdx<0){
+    $('tourIntro').hidden=false;
+    $('tourStepView').hidden=true;
+    focus=null;
+    return;
+  }
+  $('tourIntro').hidden=true;
+  $('tourStepView').hidden=false;
+  const s=TOUR[tourIdx];
+  $('tourStep').textContent='Step '+(tourIdx+1)+' of '+TOUR.length;
+  $('tourTitle').textContent=s.title;
+  $('tourText').textContent=s.text;
+  $('tourWatch').textContent=s.watch;
+  $('tourDots').innerHTML=TOUR.map((_,i)=>'<span class="dot2'+(i===tourIdx?' on':(i<tourIdx?' done':''))+'"></span>').join('');
+  $('tourPrev').disabled = tourIdx===0;
+  $('tourNext').textContent = tourIdx===TOUR.length-1 ? 'Finish' : 'Next →';
+  focus=s.focus;
+  selected=null;
+  showInspector(s.focus);
+}
+function startTour(){
+  resetSim();
+  Object.assign(cfg, DEFAULT, {intensity:0.8});
+  tourIdx=0;
+  showTab('tour');
+  renderTour();
+  syncUI();
+}
+function endTour(){
+  tourIdx=-1;
+  renderTour();
+}
+
+/* ---------- experiments ---------- */
+function renderLab(){
+  const list=$('labList');
+  list.innerHTML='';
+  EXPS.forEach(ex=>{
+    const row=document.createElement('div');
+    row.className='exp-row';
+    row.innerHTML='<button class="btn sm" type="button" data-id="'+ex.id+'"></button>'
+      +'<span class="ttl">'+ex.title+'</span>'
+      +'<span class="pred" title="Predict: '+ex.predict+'">Predict: '+ex.predict+'</span>'
+      +'<button class="btn ghost sm" type="button" data-show="'+ex.id+'">Result</button>';
+    list.appendChild(row);
+  });
+  list.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(!b) return;
+    if(b.dataset.id){
+      const ex=EXPS.find(x=>x.id===b.dataset.id);
+      if(ex){ex.toggle(); syncUI();}
+    } else if(b.dataset.show){
+      const ex=EXPS.find(x=>x.id===b.dataset.show);
+      const r=$('labResult');
+      r.classList.remove('idle');
+      r.textContent=ex.title+': '+ex.reveal;
+    }
+  });
+}
+
+/* ---------- quiz (one question at a time) ---------- */
+function renderQuiz(){
+  const box=$('quizBox');
+  box.innerHTML='';
+  if(quizIdx>=QUIZ.length){
+    box.innerHTML='<div class="qnum">Done</div><p class="qtext" id="quizScore"></p>'
+      +'<button class="btn accent sm" type="button" id="quizRestart">Try again</button>';
+    $('quizScore').textContent='Score: '+quizRight+' / '+QUIZ.length+(quizRight===QUIZ.length?'. Excellent!':'. Replay the tour to review.');
+    $('quizRestart').addEventListener('click',()=>{quizIdx=0; quizRight=0; renderQuiz();});
+    return;
+  }
+  const q=QUIZ[quizIdx];
+  quizDone=false;
+  const num=document.createElement('div');
+  num.className='qnum';
+  num.textContent='Question '+(quizIdx+1)+' of '+QUIZ.length;
+  const qt=document.createElement('p');
+  qt.className='qtext';
+  qt.textContent=q.q;
+  const opts=document.createElement('div');
+  opts.className='opts';
+  const fb=document.createElement('p');
+  fb.className='fb';
+  const nextBtn=document.createElement('button');
+  nextBtn.type='button';
+  nextBtn.className='btn accent sm';
+  nextBtn.textContent = quizIdx===QUIZ.length-1 ? 'See score' : 'Next →';
+  nextBtn.disabled=true;
+  nextBtn.addEventListener('click',()=>{quizIdx++; renderQuiz();});
+  q.opts.forEach((o,oi)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='opt';
+    b.textContent=o;
+    b.addEventListener('click',()=>answerQuiz(oi,opts,fb,nextBtn));
+    opts.appendChild(b);
+  });
+  const foot=document.createElement('div');
+  foot.className='qfoot';
+  foot.appendChild(fb);
+  foot.appendChild(nextBtn);
+  box.appendChild(num);
+  box.appendChild(qt);
+  box.appendChild(opts);
+  box.appendChild(foot);
+}
+function answerQuiz(oi,optsEl,fbEl,nextBtn){
+  if(quizDone) return;
+  quizDone=true;
+  const q=QUIZ[quizIdx];
+  const btns=Array.from(optsEl.querySelectorAll('button'));
+  btns.forEach(b=>b.disabled=true);
+  const correct = oi===q.a;
+  if(correct) quizRight++;
+  btns[q.a].classList.add('right');
+  if(!correct) btns[oi].classList.add('wrong');
+  fbEl.className='fb '+(correct?'good':'bad');
+  fbEl.textContent=(correct?'Correct. ':'Not quite. ')+q.why;
+  nextBtn.disabled=false;
+}
+
+/* ---------- controls ---------- */
+$('btnPlay').addEventListener('click',()=>{cfg.running=!cfg.running; syncUI();});
+$('btnLight').addEventListener('click',()=>{cfg.lightOn=!cfg.lightOn; syncUI();});
+$('btnReset').addEventListener('click',()=>{
+  Object.assign(cfg, DEFAULT);
+  resetSim();
+  endTour();
+  selected=null;
+  syncUI();
+});
+$('spSpeed').addEventListener('input',e=>{cfg.speed=parseFloat(e.target.value); syncUI();});
+$('spInt').addEventListener('input',e=>{cfg.intensity=parseFloat(e.target.value)/100; syncUI();});
+$$('#segLight button').forEach(b=>b.addEventListener('click',()=>{cfg.color=b.dataset.light; syncUI();}));
+$('chkLabels').addEventListener('change',e=>{cfg.labels=e.target.checked; syncUI();});
+$('chkCalvin').addEventListener('change',e=>{cfg.calvin=e.target.checked; syncUI();});$('btnTour').addEventListener('click',()=>{startTour();});
+$('tourStart').addEventListener('click',startTour);
+$('tourExit').addEventListener('click',endTour);
+$('tourPrev').addEventListener('click',()=>{if(tourIdx>0){tourIdx--; renderTour();}});
+$('tourNext').addEventListener('click',()=>{
+  if(tourIdx>=TOUR.length-1){endTour(); return;}
+  tourIdx++; renderTour();
+});
+$$('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+/* ---------- energy analogy tab ---------- */
+// Animated version of the "electrons climbing towers" figure. One cycle is ANA_T seconds.
+const ANA_T=8.4;
+let aT=0;
+const ANA_CAPS=[
+  [0,'Light (a photon) excites an electron in Photosystem II'],
+  [1.1,'The electron is boosted up to a higher energy level'],
+  [2.4,'It rolls down the electron transport chain; the energy spins a turbine that makes ATP'],
+  [4.2,'Photosystem I is hit by another photon'],
+  [5.4,'The electron is boosted again, to the highest energy level'],
+  [6.6,'It is passed along to make NADPH']
+];
+function anaCaption(T){
+  let s=ANA_CAPS[0][1];
+  for(const [t,c] of ANA_CAPS) if(T>=t) s=c;
+  return s;
+}
+const ac=$('analogy');
+const actx=ac.getContext('2d');
+let acW=0, acH=0;
+let viewMode='cell';
+function setView(v){
+  viewMode=v;
+  $('stage').hidden = v!=='cell';
+  ac.hidden = v!=='analogy';
+  $('anaCaption').hidden = v!=='analogy';
+  $$('.vtab').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.view===v)));
+  if(v==='analogy') aT=0;   // replay the animation from the start
+}
+$$('.vtab').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+function anaTower(x,top,base,w){
+  ctx.strokeStyle='#8c97a8'; ctx.lineWidth=3;
+  ctx.strokeRect(x-w/2,top,w,base-top);
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  for(let y=top;y<base;y+=24){ctx.moveTo(x-w/2,y); ctx.lineTo(x+w/2,y+24); ctx.moveTo(x+w/2,y); ctx.lineTo(x-w/2,y+24);}
+  ctx.stroke();
+  ctx.fillStyle='#c8d2e0'; ctx.fillRect(x-w/2-10,top-5,w+20,7);
+}
+function anaElectron(x,y,r){
+  circ(x,y,r||10); ctx.fillStyle='#4aa3ff'; ctx.fill();
+  ctx.strokeStyle='#ffffff'; ctx.lineWidth=2; ctx.stroke();
+  txt('−',x,y+0.5,(r||10)>8?13:10,'#ffffff','center',800);
+}
+function anaPhoton(x,y){
+  rr(x-12,y-26,24,52,5); ctx.fillStyle='#ffd23f'; ctx.fill();
+  ctx.strokeStyle='#c49a00'; ctx.lineWidth=1.5; ctx.stroke();
+  txt('photon',x+30,y,10,'#8a6a00','left',700);
+}
+function anaLever(x1,y1,x2,y2,px,py){
+  ctx.strokeStyle='#8a5a2b'; ctx.lineWidth=7;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.fillStyle='#5a3a1f';
+  ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px-10,py+16); ctx.lineTo(px+10,py+16); ctx.closePath(); ctx.fill();
+}
+function anaBez(p0,p1,p2,t){
+  const u=1-t;
+  return {x:u*u*p0.x+2*u*t*p1.x+t*t*p2.x, y:u*u*p0.y+2*u*t*p1.y+t*t*p2.y};
+}
+function drawAnalogy(){
+  const cw=ac.clientWidth||600, ch=ac.clientHeight||420;
+  const D=Math.min(window.devicePixelRatio||1,2)*FIT;
+  if(cw!==acW || ch!==acH){ac.width=Math.round(cw*D); ac.height=Math.round(ch*D); acW=cw; acH=ch;}
+  const LW=900, LH=520;                     // logical design size (taller than before)
+  const k=Math.min(cw/LW,ch/LH), ox=(cw-LW*k)/2, oy=(ch-LH*k)/2;
+  const main=ctx;
+  ctx=actx;
+  ctx.setTransform(D*k,0,0,D*k,D*ox,D*oy);
+  ctx.clearRect(0,0,LW,LH);
+  const T=aT;
+  const P=(a,b)=>clamp((T-a)/(b-a),0,1);
+  const E=p=>1-Math.pow(1-p,2);            // ease-out for motion
+  const G=470;                             // ground line
+  const TOP=130;                           // top of the towers
+
+  // ground and the two photosystems
+  ctx.fillStyle='#e9dcc0'; ctx.fillRect(0,G,LW,LH-G);
+  rr(95,G,160,24,4); ctx.fillStyle='#8a63c8'; ctx.fill();
+  rr(520,G,160,24,4); ctx.fillStyle='#8a63c8'; ctx.fill();
+  txt('Photosystem II',175,G+12,11,'#ffffff','center',700);
+  txt('Photosystem I',600,G+12,11,'#ffffff','center',700);
+  anaTower(175,TOP,G,64);
+  anaTower(600,TOP,G,64);
+
+  // electron transport chain ramp, with the turbine that makes ATP
+  ctx.strokeStyle='#8a5a2b'; ctx.lineWidth=9;
+  ctx.beginPath(); ctx.moveTo(180,TOP); ctx.lineTo(570,400); ctx.stroke();
+  txt('electron transport chain ramp',330,300,12,'#6b4a20','center',700);
+  const wa=P(2.4,4.6)*Math.PI*6;
+  circ(375,265,22); ctx.strokeStyle='#c49a5a'; ctx.lineWidth=4; ctx.stroke();
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  for(let s=0;s<6;s++){const a=wa+s*Math.PI/3; ctx.moveTo(375,265); ctx.lineTo(375+Math.cos(a)*18,265+Math.sin(a)*18);}
+  ctx.stroke();
+  if(T>=2.9 && T<4.6){
+    const a=Math.sin(Math.PI*P(2.9,4.6));
+    ctx.globalAlpha=a;
+    ctx.beginPath();
+    for(let s=0;s<24;s++){
+      const r=s%2?16:32, an=s/24*Math.PI*2-Math.PI/2;
+      const x=375+Math.cos(an)*r, y=95+Math.sin(an)*r;
+      s?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    ctx.closePath();
+    ctx.fillStyle='#ffd23f'; ctx.fill();
+    txt('ATP',375,95,12,'#5a2a00','center',800);
+    ctx.globalAlpha=1;
+  }
+
+  // Photosystem II seesaw: a photon pushes one end down and the electron pops up
+  anaLever(30,452,120,430,75,456);
+  if(T<1.6) anaPhoton(36,lerp(120,404,P(0,1.2)));
+  if(T>=1.1 && T<2.4){
+    const p=anaBez({x:120,y:420},{x:140,y:320},{x:175,y:120},E(P(1.1,2.4)));
+    anaElectron(p.x,p.y);
+  }
+
+  // Electron rolls down the ramp
+  if(T>=2.4 && T<4.2){
+    const e=E(P(2.4,4.2));
+    anaElectron(lerp(175,570,e), lerp(120,396,e));
+  }
+  // Electron waits on the Photosystem I platform
+  if(T>=4.2 && T<5.4) anaElectron(575,386);
+
+  // Photosystem I seesaw and climb
+  anaLever(615,452,745,424,680,456);
+  if(T>=4.2 && T<5.6) anaPhoton(660,lerp(120,420,P(4.2,5.2)));
+  if(T>=5.4 && T<6.6){
+    const p=anaBez({x:575,y:386},{x:585,y:300},{x:600,y:120},E(P(5.4,6.6)));
+    anaElectron(p.x,p.y);
+  }
+  // Electron rolls over into the NADPH bucket
+  if(T>=6.6 && T<7.8){
+    const p=anaBez({x:600,y:120},{x:700,y:116},{x:755,y:186},E(P(6.6,7.8)));
+    anaElectron(p.x,p.y);
+  }
+
+  // bucket and NADPH
+  ctx.beginPath(); ctx.moveTo(728,170); ctx.lineTo(780,170); ctx.lineTo(772,198); ctx.lineTo(736,198); ctx.closePath();
+  ctx.fillStyle='#c9d5f2'; ctx.fill(); ctx.strokeStyle='#6b7aa0'; ctx.lineWidth=2; ctx.stroke();
+  rr(800,170,92,26,5); ctx.fillStyle='#ffd166'; ctx.fill();
+  ctx.strokeStyle='#c49a00'; ctx.lineWidth=1.5; ctx.stroke();
+  txt('NADPH',846,183,12,'#3d2c0e','center',800);
+  if(T>=7.8){
+    anaElectron(818,150,8); anaElectron(844,150,8);
+  }
+
+  ctx=main;
+  const cap=anaCaption(T);
+  const capEl=$('anaCaption');
+  if(capEl.textContent!==cap) capEl.textContent=cap;
+}
+
+/* ---------- loop ---------- */
+let lastNow=performance.now(), lastUI=0;
+function frame(now){
+  const rdt=Math.min(0.05,(now-lastNow)/1000);
+  lastNow=now;
+  if(cfg.running) step(rdt*cfg.speed);
+  rot+= rdt*cfg.speed*(cfg.running?(0.2+absorbRecent*2.5):0);
+  draw();
+  if(viewMode==='analogy'){ aT=(aT+rdt)%ANA_T; drawAnalogy(); }
+  if(now-lastUI>200){updateStats(); lastUI=now;}
+  requestAnimationFrame(frame);
+}
+
+/* ---------- init ---------- */
+applyFit();
+resize();
+resetSim();
+renderLab();
+renderQuiz();
+renderTour();
+syncUI();
+updateStats();
+requestAnimationFrame(t=>{lastNow=t; frame(t);});
+})();
+</script>
+</body>
+</html>

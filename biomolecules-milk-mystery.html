@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biomolecules: The Milk Mystery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b1a;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.18);
+  --text:#eef2ff;--muted:#a3adcf;--dim:#6f7aa0;
+  --carb:#ffc24b;--lipid:#3ddc97;--prot:#ff5c8a;--nuc:#8b7cff;--accent:#5ee7ff;
+  --good:#3ddc97;--bad:#ff6b6b;--r:20px;
+  --fd:'Space Grotesk',system-ui,-apple-system,sans-serif;--fb:'Inter',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1100px 700px at 8% -10%,#1b2460 0%,transparent 60%),radial-gradient(900px 600px at 105% 8%,#3a1a4f 0%,transparent 55%),radial-gradient(800px 600px at 50% 110%,#0f3a4a 0%,transparent 60%),var(--bg);background-attachment:fixed;color:var(--text);font-family:var(--fb);line-height:1.55;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+#bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
+#confetti{position:fixed;inset:0;z-index:90;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 20px 60px}
+b,strong{color:#fff}
+em{font-style:normal;color:var(--accent)}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 12px;flex-wrap:wrap}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:52px;height:52px;border-radius:16px;background:conic-gradient(from 200deg,var(--carb),var(--prot),var(--nuc),var(--lipid),var(--carb));display:grid;place-items:center;box-shadow:0 0 34px rgba(139,124,255,.45);flex:none}
+.logo svg{width:30px;height:30px}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-family:var(--fd);font-size:clamp(21px,3vw,30px);margin:2px 0 0;line-height:1.1;letter-spacing:-.01em}
+h1 span,.grad{background:linear-gradient(90deg,var(--carb),var(--prot) 50%,var(--nuc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hud{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.clue-btn{appearance:none;border:1px solid rgba(255,194,75,.35);background:rgba(255,194,75,.1);color:var(--text);font:inherit;font-weight:600;padding:10px 14px;border-radius:14px;cursor:pointer;display:flex;gap:8px;align-items:center;transition:.2s}
+.clue-btn:hover{background:rgba(255,194,75,.2)}
+.clue-btn b{color:var(--carb)}
+.clue-btn.pulse{animation:pulse 1s 3}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,194,75,.15),0 0 30px rgba(255,194,75,.5)}}
+.xp{min-width:200px}
+.xp-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.xp-row b{color:var(--accent)}
+.xp-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.xp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--nuc),var(--prot));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- tabs ---------- */
+.tabs{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px;margin:8px 0 28px;background:rgba(10,14,34,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 40px -24px rgba(0,0,0,.8)}
+.tab{appearance:none;border:0;background:transparent;color:var(--muted);display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:16px;cursor:pointer;text-align:left;font:inherit;transition:.25s}
+.tab .num{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-family:var(--fd);font-weight:700;background:rgba(255,255,255,.06);flex:none;transition:.25s}
+.tab small{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.8;font-weight:600}
+.tab .t{font-weight:600;font-family:var(--fd);font-size:15.5px;line-height:1.2}
+.tab:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.tab.active{background:linear-gradient(135deg,rgba(94,231,255,.15),rgba(139,124,255,.18));color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.tab.active .num{background:linear-gradient(135deg,var(--accent),var(--nuc));color:#0a0f24}
+.tab .done{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--carb);box-shadow:0 0 10px var(--carb);display:none}
+.tab.has-new .done{display:block}
+
+/* ---------- generic ---------- */
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{position:relative;border-radius:28px;padding:40px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(135deg,rgba(94,231,255,.10),rgba(139,124,255,.08) 50%,rgba(255,92,138,.08));margin-bottom:10px}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(139,124,255,.35),transparent 70%);pointer-events:none}
+.kicker{display:inline-flex;gap:8px;align-items:center;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);padding:6px 12px;border-radius:99px;background:rgba(94,231,255,.1);border:1px solid rgba(94,231,255,.25)}
+.hero h2{font-family:var(--fd);font-size:clamp(28px,4.4vw,48px);line-height:1.05;margin:14px 0 12px;letter-spacing:-.02em;max-width:900px}
+.hero p{color:var(--muted);font-size:17px;max-width:740px;margin:0}
+.mission{margin-top:22px;display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.25);border:1px dashed rgba(255,194,75,.4);max-width:760px;position:relative;z-index:1}
+.mission .mi{width:40px;height:40px;border-radius:12px;background:rgba(255,194,75,.15);display:grid;place-items:center;flex:none}
+.mission p{font-size:14.5px;color:var(--text)}
+.sec{margin:46px 0 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sec h3{font-family:var(--fd);font-size:clamp(22px,2.6vw,28px);margin:4px 0 0;letter-spacing:-.01em}
+.sec p{margin:6px 0 0;color:var(--muted);max-width:680px}
+.step{font-size:11.5px;color:var(--accent);font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.btn{appearance:none;border:0;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;border-radius:14px;padding:12px 18px;color:#0a0f24;background:linear-gradient(135deg,var(--accent),#8ab4ff);transition:transform .15s,box-shadow .2s,filter .2s,background .2s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 26px -8px rgba(94,231,255,.6)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.btn.ghost:hover{background:rgba(255,255,255,.11)}
+.btn.warm{background:linear-gradient(135deg,var(--carb),#ff8f6b)}
+.btn.pink{background:linear-gradient(135deg,var(--prot),#ff9a6b)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:11px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text)}
+.tag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:99px}
+.t-carb{background:rgba(255,194,75,.15);color:var(--carb)}.t-lipid{background:rgba(61,220,151,.15);color:var(--lipid)}
+.t-prot{background:rgba(255,92,138,.15);color:var(--prot)}.t-nuc{background:rgba(139,124,255,.18);color:#b3a9ff}
+.next-cta{margin-top:48px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 26px;border-radius:24px;background:linear-gradient(135deg,rgba(94,231,255,.12),rgba(139,124,255,.14));border:1px solid var(--line2);flex-wrap:wrap}
+.next-cta h4{margin:0;font-family:var(--fd);font-size:20px}
+.next-cta p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--text);background:rgba(0,0,0,.28);border:1px solid var(--line2);border-radius:14px;padding:12px 14px;resize:vertical;outline:none;transition:border .2s,box-shadow .2s}
+textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(94,231,255,.15)}
+textarea::placeholder{color:var(--dim)}
+label.lbl{display:block;font-weight:600;font-size:14px;margin:0 0 8px}
+.callout{border-radius:16px;padding:14px 16px;font-size:14.5px;border:1px solid}
+.callout.milk{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)}
+.callout.honors{background:rgba(139,124,255,.1);border-color:rgba(139,124,255,.35)}
+.callout .ct{font-weight:700;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:4px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- concept ---------- */
+.elements{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.el{appearance:none;font:inherit;cursor:pointer;width:62px;height:66px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.2s}
+.el b{font-family:var(--fd);font-size:24px;line-height:1}
+.el span{font-size:9.5px;color:var(--muted);margin-top:3px}
+.el:hover{transform:translateY(-2px);border-color:var(--accent)}
+.el.on{background:linear-gradient(135deg,rgba(94,231,255,.25),rgba(139,124,255,.25));border-color:var(--accent);box-shadow:0 0 20px rgba(94,231,255,.3)}
+.el-note{color:var(--muted);font-size:13.5px;flex:1;min-width:220px}
+.bio-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.bio{appearance:none;font:inherit;color:var(--text);text-align:left;cursor:pointer;position:relative;overflow:hidden;border-radius:22px;padding:20px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));transition:transform .3s cubic-bezier(.2,.8,.2,1),border .3s,box-shadow .3s,opacity .3s,filter .3s}
+.bio::before{content:"";position:absolute;inset:0;background:radial-gradient(400px 160px at 50% -20%,var(--c),transparent 70%);opacity:.22;transition:.3s}
+.bio:hover{transform:translateY(-4px);border-color:var(--c)}
+.bio.sel{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 20px 40px -18px var(--c)}
+.bio.sel::before{opacity:.4}
+.bio.dim{opacity:.3;filter:grayscale(.7)}
+.bio.hit{box-shadow:0 0 0 2px var(--c),0 0 30px var(--c)}
+.bio svg{width:100%;height:70px;position:relative}
+.bio h4{font-family:var(--fd);font-size:19px;margin:10px 0 2px;position:relative}
+.bio p{margin:0;font-size:13.5px;color:var(--muted);position:relative}
+.bio .els{display:flex;gap:4px;margin-top:12px;position:relative;flex-wrap:wrap}
+.bio .els i{font-style:normal;font-family:var(--fd);font-weight:700;font-size:12px;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:rgba(255,255,255,.08)}
+.bio .els i.opt{opacity:.5;border:1px dashed rgba(255,255,255,.3);background:transparent}
+.bio .seen{position:absolute;top:14px;right:14px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#0a0f24;display:none;place-items:center;font-size:12px;font-weight:800}
+.bio.viewed .seen{display:grid}
+.detail{margin-top:18px;border-radius:24px;border:1px solid var(--line2);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));padding:26px;position:relative;overflow:hidden}
+.detail::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.detail-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:26px;animation:fadeUp .45s}
+.d-art{border-radius:18px;background:rgba(0,0,0,.3);border:1px solid var(--line);padding:16px}
+.d-art svg{width:100%;height:auto;display:block}
+.d-art .cap{font-size:12.5px;color:var(--muted);text-align:center;margin-top:6px}
+.d-title{font-family:var(--fd);font-size:30px;margin:0;color:var(--c);letter-spacing:-.01em}
+.d-tag{color:var(--muted);margin:2px 0 14px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14.5px;margin-bottom:16px}
+.facts dt{color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding-top:2px}
+.facts dd{margin:0}
+.funcs{display:flex;flex-direction:column;gap:6px;margin:0 0 16px;padding:0;list-style:none}
+.funcs li{font-size:14px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.04);border-left:3px solid var(--c)}
+.d-callouts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+
+/* builder */
+.builder{display:grid;grid-template-columns:1.4fr 1fr;gap:22px}
+.seg{display:inline-flex;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{appearance:none;border:0;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);background:transparent;padding:8px 12px;border-radius:10px;cursor:pointer;transition:.2s}
+.seg button.on{background:rgba(255,255,255,.12);color:var(--text)}
+.b-stage{position:relative;margin-top:16px;height:170px;border-radius:18px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 40px),rgba(0,0,0,.3);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.b-chain{display:flex;align-items:center}
+.tok{width:48px;height:48px;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.tok.enter{animation:tokIn .6s cubic-bezier(.2,1.4,.4,1)}
+.tok.leave{animation:tokOut .55s forwards}
+@keyframes tokIn{from{opacity:0;transform:translateX(50px) scale(.5) rotate(40deg)}to{opacity:1;transform:none}}
+@keyframes tokOut{to{opacity:0;transform:translate(60px,40px) rotate(60deg) scale(.6)}}
+.bond{width:16px;height:4px;border-radius:2px;background:rgba(255,255,255,.65);flex:none}
+.bond.enter{animation:bondIn .5s}
+@keyframes bondIn{from{transform:scaleX(0);background:var(--accent)}}
+.water{position:absolute;pointer-events:none;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;color:var(--accent)}
+.water svg{width:34px;height:28px}
+.water.out{animation:wOut 1.3s ease-out forwards}
+.water.in{animation:wIn .9s ease-in forwards}
+@keyframes wOut{0%{opacity:0;transform:translateY(0) scale(.5)}20%{opacity:1;transform:translateY(-10px) scale(1.1)}100%{opacity:0;transform:translateY(-70px) scale(.9)}}
+@keyframes wIn{0%{opacity:0;transform:translateY(-70px)}60%{opacity:1}100%{opacity:0;transform:translateY(0) scale(.6)}}
+.b-name{position:absolute;top:12px;left:14px;font-family:var(--fd);font-weight:600;font-size:15px}
+.b-count{position:absolute;bottom:10px;right:14px;font-size:12px;color:var(--muted)}
+.b-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.b-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{border-radius:14px;padding:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);text-align:center}
+.stat b{display:block;font-family:var(--fd);font-size:26px;line-height:1.1}
+.stat span{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.eq{font-family:var(--fd);font-size:15px;padding:12px 14px;border-radius:14px;background:rgba(94,231,255,.08);border:1px solid rgba(94,231,255,.25);margin-bottom:12px}
+.b-explain{font-size:14.5px;color:var(--muted);min-height:66px}
+
+/* sort game */
+.sort-wrap{display:grid;grid-template-columns:1fr;gap:16px}
+.sort-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.sort-top .chips{display:flex;gap:8px;flex-wrap:wrap}
+.prog{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--carb),var(--prot),var(--nuc));transition:width .4s}
+.sort-stage{min-height:150px;display:grid;place-items:center;position:relative}
+.scard{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;min-width:250px;max-width:340px;padding:20px 26px;border-radius:20px;text-align:center;background:linear-gradient(160deg,#232b55,#161c3c);border:1px solid var(--line2);box-shadow:0 20px 40px -12px rgba(0,0,0,.7);animation:pop .45s cubic-bezier(.2,1.4,.4,1);position:relative;z-index:5}
+.scard.dragging{cursor:grabbing;transition:none;box-shadow:0 30px 60px -10px rgba(0,0,0,.8)}
+.scard .nm{font-family:var(--fd);font-size:26px;font-weight:700}
+.scard .hn{color:var(--muted);font-size:14px}
+.scard .drag{font-size:11px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-top:8px}
+.scard.shake{animation:shake .45s}
+.scard.fly{animation:fly .4s forwards}
+@keyframes pop{from{opacity:0;transform:scale(.7) translateY(20px)}}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@keyframes fly{to{opacity:0;transform:translateY(80px) scale(.4)}}
+.bins{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.bin{appearance:none;font:inherit;color:var(--text);cursor:pointer;border-radius:18px;padding:16px 10px;border:2px dashed color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 9%,transparent);display:flex;flex-direction:column;align-items:center;gap:6px;transition:.2s;font-weight:600}
+.bin svg{width:54px;height:36px}
+.bin:hover,.bin.over{background:color-mix(in srgb,var(--c) 22%,transparent);transform:translateY(-3px);border-style:solid}
+.bin.right{animation:binR .6s}
+.bin.wrong{animation:binW .6s}
+@keyframes binR{40%{box-shadow:0 0 0 6px rgba(61,220,151,.4);transform:scale(1.05)}}
+@keyframes binW{40%{box-shadow:0 0 0 6px rgba(255,107,107,.45)}}
+.bin small{font-size:11.5px;color:var(--muted);font-weight:500}
+.sfb{min-height:52px;border-radius:14px;padding:12px 16px;font-size:14.5px;background:rgba(0,0,0,.2);border:1px solid var(--line);color:var(--muted)}
+.sfb.ok{border-color:rgba(61,220,151,.5);color:var(--text)}
+.sfb.no{border-color:rgba(255,107,107,.5);color:var(--text)}
+.sort-end{text-align:center;padding:10px}
+.sort-end .big{font-family:var(--fd);font-size:54px;font-weight:700;line-height:1}
+
+/* quiz */
+.quiz{display:grid;gap:14px}
+.q{border-radius:20px;padding:20px;background:var(--panel);border:1px solid var(--line)}
+.q h5{margin:0 0 12px;font-size:16.5px;font-weight:600;line-height:1.4}
+.q h5 span{color:var(--accent);font-family:var(--fd);margin-right:6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{appearance:none;font:inherit;text-align:left;color:var(--text);cursor:pointer;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line2);transition:.2s;font-size:14.5px;display:flex;gap:10px;align-items:flex-start}
+.opt .L{font-family:var(--fd);font-weight:700;color:var(--muted);flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:rgba(255,255,255,.07);font-size:12px}
+.opt:hover:not(:disabled){border-color:var(--accent);background:rgba(94,231,255,.07)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good);background:rgba(61,220,151,.12)}
+.opt.right .L{background:var(--good);color:#06230f}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.1)}
+.opt.wrong .L{background:var(--bad);color:#2a0606}
+.opt.fade{opacity:.45}
+.why{margin-top:12px;font-size:14px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.25);border-left:3px solid var(--accent);animation:fadeUp .4s}
+.quiz-res{text-align:center}
+
+/* ---------- phenomenon ---------- */
+.ph-hero{background:linear-gradient(135deg,rgba(255,92,138,.14),rgba(255,194,75,.08) 60%,rgba(139,124,255,.1))}
+.story{display:grid;grid-template-columns:1.25fr 1fr;gap:0;border-radius:26px;overflow:hidden;border:1px solid var(--line2);background:rgba(0,0,0,.25)}
+.scene{position:relative;background:#1a1440}
+.scene svg{display:block;width:100%;height:auto}
+.narr{padding:28px;display:flex;flex-direction:column;gap:14px}
+.speaker{display:inline-flex;align-self:flex-start;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:5px 10px;border-radius:99px;background:rgba(255,92,138,.15);color:var(--prot)}
+.ntext{font-size:18px;line-height:1.6;min-height:150px;animation:fadeUp .45s}
+.dq{display:block;font-family:var(--fd);font-size:clamp(22px,2.4vw,30px);line-height:1.2;font-weight:700;background:linear-gradient(90deg,#fff,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dots{display:flex;gap:6px}
+.dots i{width:28px;height:5px;border-radius:99px;background:rgba(255,255,255,.12);transition:.3s}
+.dots i.on{background:var(--prot)}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:10px}
+.bub{animation:bubUp 2.2s ease-in infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bubUp{0%{opacity:0;transform:translateY(8px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1.15)}}
+.wob{animation:wob 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes wob{50%{transform:rotate(-4deg) translateY(-2px)}}
+.ev-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.flip{perspective:1200px;height:430px;cursor:pointer;outline:none}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.flipped .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;border:1px solid var(--line2);padding:18px;overflow:auto}
+.front{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,#252c5a,#141936);transition:.3s}
+.flip:hover .front{border-color:var(--accent)}
+.front .evn{font-family:var(--fd);font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.14em}
+.front h4{font-family:var(--fd);font-size:23px;margin:10px 0 6px;line-height:1.15}
+.front p{color:var(--muted);font-size:14px;margin:0}
+.front .ico{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;background:rgba(255,255,255,.06)}
+.front .tap{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--carb);display:flex;align-items:center;gap:6px}
+.back{transform:rotateY(180deg);background:#11162f;font-size:13.5px}
+.back h5{margin:0 0 8px;font-family:var(--fd);font-size:16px}
+.back .q2{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(94,231,255,.08);border:1px solid rgba(94,231,255,.2);color:var(--text);font-size:13px}
+.nfl{background:#fff;color:#111;border-radius:10px;padding:10px 12px;font-family:Arial,Helvetica,sans-serif;border:2px solid #111}
+.nfl .h{font-weight:900;font-size:20px;border-bottom:7px solid #111;padding-bottom:2px;line-height:1}
+.nfl .r{display:flex;justify-content:space-between;border-bottom:1px solid #111;padding:3px 0;font-size:12.5px}
+.nfl .r b{color:#111}
+.nfl .r.ind{padding-left:14px}
+.comp{display:flex;height:16px;border-radius:6px;overflow:hidden;margin-top:10px}
+.comp i{display:block;height:100%}
+.legend-s{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--muted);margin-top:6px}
+.legend-s span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:var(--c)}
+.dotgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}
+.dotgrid i{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.15);transform:scale(0);transition:transform .4s cubic-bezier(.2,1.4,.4,1)}
+.dotgrid i.r{background:var(--prot)}
+.flipped .dotgrid i{transform:scale(1)}
+.breath path.line{stroke-dasharray:400;stroke-dashoffset:400}
+.flipped .breath path.line{animation:draw 2s .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.carton{border-radius:12px;background:#f4f8ff;color:#15204a;padding:12px;border:2px solid #cfe0ff}
+.carton .bn{font-family:var(--fd);font-weight:700;font-size:20px;color:#1f6fff}
+.carton small{display:block;font-size:11.5px;color:#43507a}
+.nw-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pred{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0 16px}
+.pcard{appearance:none;font:inherit;color:var(--text);text-align:left;cursor:pointer;padding:16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line2);transition:.2s}
+.pcard:hover{border-color:var(--c);transform:translateY(-2px)}
+.pcard.on{background:color-mix(in srgb,var(--c) 18%,transparent);border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.pcard b{display:block;font-family:var(--fd);font-size:16px;margin:6px 0 2px}
+.pcard span{font-size:13px;color:var(--muted)}
+.range-row{display:flex;align-items:center;gap:12px;margin:6px 0 14px;flex-wrap:wrap}
+.saved{display:none;margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.4);font-size:14.5px;animation:fadeUp .4s}
+.saved.show{display:block}
+
+/* sliders */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:var(--trk,rgba(255,255,255,.12));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--th,var(--accent));box-shadow:0 2px 10px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--th,var(--accent))}
+</style>
+<style>
+/* ---------- lab ---------- */
+.lab-hero{background:linear-gradient(135deg,rgba(255,194,75,.12),rgba(255,92,138,.1) 60%,rgba(94,231,255,.08))}
+.rxn{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mol{border-radius:20px;padding:18px;border:1px solid var(--line);background:var(--panel);position:relative}
+.mol svg{width:100%;height:110px;display:block}
+.mol h4{font-family:var(--fd);margin:8px 0 4px;font-size:19px}
+.mol p{margin:0;font-size:14px;color:var(--muted)}
+.mol .tag{position:absolute;top:14px;right:14px}
+.equation{margin-top:14px;text-align:center;font-family:var(--fd);font-size:clamp(16px,2vw,22px);padding:16px;border-radius:18px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.equation .c1{color:var(--carb)}.equation .c2{color:var(--prot)}.equation .c3{color:var(--accent)}
+.tip{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.lab-grid{display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:start}
+.lab-main{padding:14px}
+.lab-bar{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:4px 6px 12px}
+.live{width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 10px var(--bad);animation:blink 1.4s infinite}
+.live.off{animation:none;background:var(--dim);box-shadow:none}
+@keyframes blink{50%{opacity:.3}}
+.spacer{flex:1}
+.canvas-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+#labCanvas{display:block;width:100%}
+.legend{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;max-width:calc(100% - 20px)}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 8px;border-radius:99px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.legend svg{width:16px;height:16px}
+.readouts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.readouts .stat b{font-size:22px}
+.graph-wrap{margin-top:12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);padding:8px}
+#labGraph{display:block;width:100%;height:150px}
+.lab-side{display:grid;gap:14px}
+.lab-side .card{padding:18px}
+.side-h{font-family:var(--fd);font-size:16px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.preset{appearance:none;font:inherit;color:var(--text);cursor:pointer;text-align:left;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line2);font-size:13px;font-weight:600;transition:.2s;line-height:1.25}
+.preset small{display:block;color:var(--muted);font-weight:500;font-size:11.5px;margin-top:2px}
+.preset:hover{border-color:var(--accent);background:rgba(94,231,255,.08)}
+.preset.on{border-color:var(--accent);background:rgba(94,231,255,.14)}
+.ctl{margin-top:16px}
+.ctl-h{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;font-weight:600;margin-bottom:8px}
+.ctl-h b{font-family:var(--fd);font-size:18px}
+.ctl .ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-top:5px}
+.ctl-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.effbar{height:14px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}
+.effbar i{display:block;height:100%;width:0;border-radius:99px;transition:width .4s,background .4s}
+.eff-msg{font-size:13.5px;color:var(--muted);min-height:58px}
+.missions{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.missions li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);transition:.3s}
+.missions li .ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center;font-size:11px;font-weight:900;color:#06230f;margin-top:1px}
+.missions li.done{background:rgba(61,220,151,.09);border-color:rgba(61,220,151,.4)}
+.missions li.done .ck{background:var(--good);border-color:var(--good)}
+.missions li small{display:block;color:var(--muted);font-size:12px}
+.sim-note{font-size:12.5px;color:var(--dim);margin-top:10px}
+.think{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.think .card h5{margin:0 0 10px;font-size:15.5px;line-height:1.4;font-weight:600}
+.reveal{display:none;margin-top:10px;font-size:14px;padding:12px;border-radius:12px;background:rgba(61,220,151,.08);border-left:3px solid var(--good)}
+.reveal.show{display:block;animation:fadeUp .4s}
+
+/* ---------- apply ---------- */
+.ap-hero{background:linear-gradient(135deg,rgba(139,124,255,.16),rgba(94,231,255,.08) 60%,rgba(61,220,151,.08))}
+.ptog{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.ptog button{appearance:none;font:inherit;cursor:pointer;color:var(--text);display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line2);font-weight:600;transition:.2s}
+.ptog button .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--fd);font-weight:700;color:#0a0f24}
+.ptog button small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.ptog button.on{border-color:var(--accent);background:rgba(94,231,255,.12);box-shadow:0 0 0 1px var(--accent)}
+.flow{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr 34px 1fr 34px 1fr;align-items:stretch}
+.node{appearance:none;font:inherit;color:var(--text);cursor:pointer;text-align:left;padding:14px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line2);display:flex;flex-direction:column;gap:6px;transition:.35s;position:relative}
+.node:hover{border-color:var(--c);transform:translateY(-3px)}
+.node.sel{box-shadow:0 0 0 2px var(--c);border-color:var(--c)}
+.node.low{opacity:.55;filter:saturate(.4)}
+.node.bad{border-color:rgba(255,107,107,.6);background:rgba(255,107,107,.08)}
+.node .nt{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.node .ni{height:52px;display:grid;place-items:center}
+.node .ni svg{height:52px;width:100%}
+.node .nn{font-family:var(--fd);font-weight:700;font-size:15px;line-height:1.2}
+.node .ns{font-size:12.5px;color:var(--muted);min-height:34px}
+.meter{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:auto}
+.meter i{display:block;height:100%;background:var(--c);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.conn{align-self:center;height:6px;margin:0 3px;border-radius:99px;background:linear-gradient(90deg,var(--accent) 0 30%,transparent 30% 100%);background-size:16px 6px;animation:flowx .6s linear infinite;opacity:.9}
+.conn.weak{opacity:.2;animation-duration:3s}
+@keyframes flowx{to{background-position:16px 0}}
+.flow-detail{margin-top:16px;display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.fd-text h4{margin:0 0 6px;font-family:var(--fd);font-size:20px}
+.fd-text p{margin:0 0 10px;font-size:14.5px;color:var(--muted)}
+.fd-text .pn{padding:12px 14px;border-radius:12px;background:rgba(94,231,255,.07);border:1px solid rgba(94,231,255,.25);font-size:14px}
+.outcome{border-radius:20px;padding:18px;border:1px solid var(--line2);display:flex;flex-direction:column;gap:8px;transition:.4s}
+.outcome.ok{background:rgba(61,220,151,.08);border-color:rgba(61,220,151,.4)}
+.outcome.bad{background:rgba(255,107,107,.08);border-color:rgba(255,107,107,.45)}
+.outcome h4{margin:0;font-family:var(--fd);font-size:18px}
+.outcome p{margin:0;font-size:14px;color:var(--muted)}
+.outcome svg{width:100%;height:110px}
+.case-wrap{display:grid;grid-template-columns:260px 1fr;gap:18px}
+.case-side{display:flex;flex-direction:column;gap:12px}
+.case-list{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.case-list i{height:34px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-family:var(--fd);font-weight:700;font-size:13px;color:var(--muted)}
+.case-list i.cur{border-color:var(--accent);color:var(--text)}
+.case-list i.r{background:rgba(61,220,151,.2);color:var(--good);border-color:rgba(61,220,151,.4)}
+.case-list i.w{background:rgba(255,107,107,.15);color:var(--bad);border-color:rgba(255,107,107,.4)}
+.casefile{position:relative;border-radius:22px;padding:26px;background:linear-gradient(160deg,#272f5e,#151a3a);border:1px solid var(--line2);overflow:hidden;animation:fadeUp .45s}
+.casefile::before{content:"CASE FILE";position:absolute;right:-30px;top:22px;transform:rotate(18deg);font-family:var(--fd);font-weight:700;font-size:13px;letter-spacing:.3em;color:rgba(255,92,138,.6);border:2px solid rgba(255,92,138,.5);padding:4px 40px}
+.casefile .cn{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+.casefile h4{font-family:var(--fd);font-size:26px;margin:6px 0 10px}
+.casefile .sc{font-size:16px;margin:0 0 16px;max-width:760px}
+.casefile .opts{grid-template-columns:1fr}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.cer{display:grid;gap:16px}
+.cer-step{display:grid;grid-template-columns:54px 1fr;gap:16px}
+.cer-step .lt{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-family:var(--fd);font-size:24px;font-weight:700;color:#0a0f24}
+.claims{display:grid;gap:8px}
+.evl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.evl label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line2);cursor:pointer;font-size:14px;transition:.2s}
+.evl label:hover{border-color:var(--accent)}
+.evl input{margin-top:3px;accent-color:#5ee7ff}
+.evl label.good{border-color:rgba(61,220,151,.55);background:rgba(61,220,151,.08)}
+.evl label.meh{border-color:rgba(255,107,107,.55);background:rgba(255,107,107,.08)}
+.vocab{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.vocab span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--dim);transition:.3s}
+.vocab span.on{background:rgba(94,231,255,.15);border-color:var(--accent);color:var(--text);transform:scale(1.05)}
+.strength{display:flex;align-items:center;gap:12px;margin-top:12px}
+.strength .effbar{flex:1;margin:0}
+.final{display:none;margin-top:6px;padding:22px;border-radius:20px;background:linear-gradient(160deg,rgba(61,220,151,.12),rgba(94,231,255,.08));border:1px solid rgba(61,220,151,.45);animation:fadeUp .5s}
+.final.show{display:block}
+.final pre{white-space:pre-wrap;font-family:var(--fb);font-size:15px;margin:0 0 14px;line-height:1.65}
+.orig{font-size:14px;padding:12px 14px;border-radius:12px;background:rgba(255,194,75,.08);border:1px dashed rgba(255,194,75,.45);margin-bottom:6px}
+.solved{display:none;margin-bottom:18px;border-radius:24px;padding:22px 26px;background:linear-gradient(135deg,rgba(255,194,75,.2),rgba(255,92,138,.18),rgba(139,124,255,.2));border:1px solid rgba(255,194,75,.5);align-items:center;gap:18px}
+.solved.show{display:flex}
+.solved h4{margin:0;font-family:var(--fd);font-size:24px}
+.solved p{margin:4px 0 0;color:var(--text)}
+
+/* ---------- overlays ---------- */
+.toasts{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast{pointer-events:auto;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:rgba(17,22,47,.95);border:1px solid var(--line2);box-shadow:0 14px 30px -10px rgba(0,0,0,.7);font-size:14px;animation:tin .45s cubic-bezier(.2,1.4,.4,1)}
+.toast b{color:var(--accent);font-family:var(--fd)}
+.toast.out{animation:tout .35s forwards}
+@keyframes tin{from{opacity:0;transform:translateY(16px) scale(.9)}}
+@keyframes tout{to{opacity:0;transform:translateX(30px)}}
+.cluepop{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:85;width:min(520px,calc(100% - 32px));padding:18px 20px;border-radius:22px;background:linear-gradient(160deg,#2c2550,#191636);border:1px solid rgba(255,194,75,.6);box-shadow:0 0 50px rgba(255,194,75,.25),0 30px 60px -20px #000;display:none;gap:14px;align-items:flex-start}
+.cluepop.show{display:flex;animation:cpop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes cpop{from{opacity:0;transform:translate(-50%,40px) scale(.9)}}
+.cluepop .ci{width:52px;height:52px;flex:none;border-radius:16px;background:rgba(255,194,75,.18);display:grid;place-items:center}
+.cluepop .k{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--carb);text-transform:uppercase}
+.cluepop h5{margin:2px 0 4px;font-family:var(--fd);font-size:18px}
+.cluepop p{margin:0;font-size:14px;color:var(--muted)}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(3,5,15,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex;animation:fadeUp .3s}
+.modal-box{width:min(720px,100%);max-height:88vh;overflow:auto;border-radius:26px;background:#12173a;border:1px solid var(--line2);padding:26px;box-shadow:0 40px 80px -20px #000}
+.modal-box h3{margin:0;font-family:var(--fd);font-size:26px}
+.clue-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.cl{border-radius:16px;padding:14px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font-size:13.5px}
+.cl .k{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.cl h6{margin:3px 0 4px;font-family:var(--fd);font-size:15.5px}
+.cl p{margin:0;color:var(--muted)}
+.cl.found{border-color:rgba(255,194,75,.5);background:rgba(255,194,75,.07)}
+.cl.found .k{color:var(--carb)}
+.cl.locked p{filter:blur(4px);user-select:none}
+footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer details{max-width:760px}
+footer summary{cursor:pointer;color:var(--muted);font-weight:600}
+footer details p,footer details li{color:var(--muted)}
+.linkbtn{appearance:none;background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer}
+
+/* ---------- photos ---------- */
+.hero.has-photo{display:grid;grid-template-columns:1.35fr 1fr;gap:30px;align-items:center}
+.hero-photo{position:relative;z-index:1;margin:0;border-radius:22px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 30px 60px -25px rgba(0,0,0,.85);transform:rotate(1.5deg);background:#111}
+.hero-photo img{display:block;width:100%;height:340px;object-fit:cover}
+.photo-cap{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;font-size:13px;line-height:1.4;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff}
+.credit{display:block;font-size:10.5px;opacity:.72;margin-top:3px}
+.ev-photo{height:150px;border-radius:14px;overflow:hidden;background:#0b0f22 center/cover no-repeat;border:1px solid var(--line)}
+.ev-photo.map{background-color:#fff;background-size:contain}
+.ev-photo.icon{display:grid;place-items:center;background:linear-gradient(135deg,rgba(94,231,255,.16),rgba(139,124,255,.16))}
+.bio-photo{position:relative;height:118px;margin:-20px -20px 10px;background:#111 center/cover no-repeat}
+.bio-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,34,0) 35%,rgba(10,14,34,.9))}
+.bio-photo .bio-ico{position:absolute;left:10px;bottom:4px;z-index:1;width:86px;height:50px}
+.bio .bio-photo .bio-ico svg{width:100%;height:100%}
+.d-photo{position:relative;margin-top:12px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.d-photo img{display:block;width:100%;height:180px;object-fit:cover}
+.photo-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.pfig{position:relative;margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.pfig img{display:block;width:100%;height:250px;object-fit:cover}
+.pfig img.contain{object-fit:contain;background:#fff}
+.pfig figcaption{padding:14px 16px;font-size:14px;color:var(--muted)}
+.pfig figcaption b{color:var(--text)}
+.pfig .credit{color:var(--dim);opacity:1}
+.evo{grid-template-columns:1.1fr 1fr;margin-top:16px}
+.evo .card h4{margin:0 0 8px;font-family:var(--fd);font-size:20px}
+.evo .card p{margin:0 0 10px;font-size:14.5px;color:var(--muted)}
+.case-photo{float:right;width:230px;margin:0 0 12px 18px;border-radius:14px;overflow:hidden;border:1px solid var(--line2);position:relative;z-index:1}
+.case-photo img{display:block;width:100%;height:150px;object-fit:cover}
+.case-photo small{display:block;font-size:10.5px;color:var(--dim);padding:4px 8px;background:rgba(0,0,0,.35)}
+.credits{font-size:12.5px;line-height:1.7;padding-left:18px}
+.credits a{color:var(--muted)}
+@media (max-width:820px){.hero.has-photo,.photo-row,.evo{grid-template-columns:1fr}.hero-photo{transform:none}.hero-photo img{height:220px}.case-photo{float:none;width:100%;margin:0 0 12px}}
+
+/* ---------- responsive ---------- */
+@media (max-width:1060px){
+  .bio-grid{grid-template-columns:repeat(2,1fr)}
+  .ev-grid{grid-template-columns:repeat(2,1fr)}
+  .lab-grid{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr;gap:0}
+  .conn{width:6px;height:26px;justify-self:center;margin:3px 0;background:linear-gradient(180deg,var(--accent) 0 30%,transparent 30% 100%);background-size:6px 16px;animation:flowy .6s linear infinite}
+  @keyframes flowy{to{background-position:0 16px}}
+  .case-wrap{grid-template-columns:1fr}
+  .pred{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:820px){
+  .detail-grid,.builder,.story,.flow-detail,.nw-grid,.d-callouts{grid-template-columns:1fr}
+  .rxn,.think{grid-template-columns:1fr}
+  .readouts{grid-template-columns:repeat(3,1fr)}
+  .hero{padding:26px}
+  .tab{flex-direction:column;gap:4px;padding:8px 4px;text-align:center}
+  .tab small{display:none}.tab .t{font-size:12px}.tab .num{width:30px;height:30px}
+  .opts,.evl{grid-template-columns:1fr}
+  .bins{grid-template-columns:repeat(2,1fr)}
+  .clue-list{grid-template-columns:1fr}
+  .xp{min-width:150px}
+}
+@media (max-width:520px){
+  .wrap{padding:0 14px 50px}
+  .bio-grid,.ev-grid,.pred{grid-template-columns:1fr}
+  .flip{height:440px}
+  .cer-step{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="bgfx"></canvas>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 32 32"><polygon points="16,3 27,9.5 27,22.5 16,29 5,22.5 5,9.5" fill="none" stroke="#0a0f24" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="#0a0f24"/></svg></div>
+    <div><div class="eyebrow">Honors Biology · Interactive Investigation</div><h1>Biomolecules: <span>The Milk Mystery</span></h1></div>
+  </div>
+  <div class="hud">
+    <button class="clue-btn" id="clueBtn" aria-label="Open clue board">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffc24b" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+      Clues <b id="clueCount">0</b>/8
+    </button>
+    <div class="xp"><div class="xp-row"><span id="lvl">Lv 1 · Novice</span><span><b id="xpVal">0</b> XP</span></div><div class="xp-bar"><i id="xpFill"></i></div></div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="phenomenon" role="tab"><span class="num">1</span><span class="t"><small>Start Here</small>Phenomenon</span><span class="done"></span></button>
+  <button class="tab" data-tab="concept" role="tab"><span class="num">2</span><span class="t"><small>Concept</small>Building Blocks</span><span class="done"></span></button>
+  <button class="tab" data-tab="lab" role="tab"><span class="num">3</span><span class="t"><small>Basic Example</small>Enzyme Lab</span><span class="done"></span></button>
+  <button class="tab" data-tab="apply" role="tab"><span class="num">4</span><span class="t"><small>Apply</small>Case Closed</span><span class="done"></span></button>
+</nav>
+
+<main>
+<!-- ======================= TAB 1: PHENOMENON ======================= -->
+<section class="panel active" id="tab-phenomenon">
+  <div class="hero ph-hero has-photo"><div>
+    <span class="kicker" style="color:var(--prot);background:rgba(255,92,138,.1);border-color:rgba(255,92,138,.3)">Tab 1 · The Phenomenon</span>
+    <h2>Same milkshake. <span class="grad">Two very different nights.</span></h2>
+    <p>Scientists start with something puzzling they can observe. Step through the story, look at the evidence, and write down what you notice before anyone explains it.</p>
+    <div class="mission">
+      <div class="mi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffc24b" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></div>
+      <p><b>Your mission:</b> Two friends drink the same milkshake. One gets sick and one doesn't. Collect <b>8 clues</b> across the four tabs to explain why. Clues are hidden in the activities. 🔍</p>
+    </div>
+    </div>
+    <figure class="hero-photo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Vanilla%20milkshake%20at%20Lunchbox%20Laboratories.jpg?width=900" alt="A tall vanilla milkshake topped with whipped cream" onerror="this.closest('figure,.case-photo,.d-photo').style.display='none'"><figcaption class="photo-cap">A vanilla milkshake: water, sugar, fat and protein, all in one glass.<span class="credit">Photo: jencu · CC BY 2.0 · Wikimedia Commons</span></figcaption></figure>
+  </div>
+
+  <div class="sec"><div><div class="step">Part A · Observe</div><h3>The Story</h3></div></div>
+  <div class="story">
+    <div class="scene" id="scene"></div>
+    <div class="narr">
+      <span class="speaker" id="speaker">Narrator</span>
+      <div class="ntext" id="ntext"></div>
+      <div class="dots" id="sdots"></div>
+      <div class="nav-row">
+        <button class="btn ghost sm" id="sBack">← Back</button>
+        <button class="btn pink" id="sNext">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec"><div><div class="step">Part B · Investigate</div><h3>Evidence Locker</h3><p>Tap each file to examine it. Look for patterns. Which biomolecules show up?</p></div></div>
+  <div class="ev-grid" id="evGrid">
+    <div class="flip" tabindex="0" data-ev="1"><div class="flip-inner">
+      <div class="face front"><div><div class="evn">EVIDENCE 01</div><h4>What's Actually in Milk?</h4><p>The nutrition label and composition of whole milk.</p></div>
+        <div class="ev-photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/A%20person%20is%20pouring%20white%20milk%20into%20a%20glass%20cup.jpg?width=500');background-position:center 20%" role="img" aria-label="Milk being poured into a glass"></div>
+        <div class="tap">Tap to examine ↻</div></div>
+      <div class="face back">
+        <div class="nfl"><div class="h">Nutrition Facts</div><div style="font-size:11.5px;padding:3px 0;border-bottom:4px solid #111">Whole milk · 1 cup (244 g)</div>
+          <div class="r"><b>Total Fat</b><span>8 g</span></div>
+          <div class="r"><b>Total Carbohydrate</b><span>12 g</span></div>
+          <div class="r ind"><span>Total Sugars (lactose)</span><span>12 g</span></div>
+          <div class="r"><b>Protein</b><span>8 g</span></div></div>
+        <div class="comp"><i style="width:87.5%;background:#4d6bb3"></i><i style="width:4.8%;background:var(--carb)"></i><i style="width:3.3%;background:var(--prot)"></i><i style="width:3.6%;background:var(--lipid)"></i><i style="width:.8%;background:#999"></i></div>
+        <div class="legend-s"><span style="--c:#4d6bb3">water 87%</span><span style="--c:var(--carb)">lactose 4.8%</span><span style="--c:var(--prot)">protein 3.3%</span><span style="--c:var(--lipid)">fat 3.6%</span></div>
+        <div class="q2"><b>Notice:</b> All of milk's sugar is <b>lactose</b>, a carbohydrate. The protein is mostly <b>casein</b> and <b>whey</b>.</div>
+      </div></div></div>
+
+    <div class="flip" tabindex="0" data-ev="2"><div class="flip-inner">
+      <div class="face front"><div><div class="evn">EVIDENCE 02</div><h4>The Breath Test</h4><p>Hydrogen gas (H₂) in breath after drinking 25 g of pure lactose.</p></div>
+        <div class="ev-photo icon"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#5ee7ff" stroke-width="2"><path d="M3 17l5-6 4 3 6-8 3 3"/><path d="M3 21h18"/></svg></div>
+        <div class="tap">Tap to examine ↻</div></div>
+      <div class="face back"><h5>Breath H₂ (ppm) vs. time</h5>
+        <svg class="breath" viewBox="0 0 300 175" width="100%">
+          <g stroke="rgba(255,255,255,.1)"><line x1="34" y1="20" x2="290" y2="20"/><line x1="34" y1="60" x2="290" y2="60"/><line x1="34" y1="100" x2="290" y2="100"/></g>
+          <line x1="34" y1="140" x2="290" y2="140" stroke="rgba(255,255,255,.4)"/><line x1="34" y1="10" x2="34" y2="140" stroke="rgba(255,255,255,.4)"/>
+          <line x1="34" y1="105" x2="290" y2="105" stroke="#ffc24b" stroke-dasharray="4 4" opacity=".7"/>
+          <text x="288" y="100" text-anchor="end" font-size="9" fill="#ffc24b">+20 ppm = positive test</text>
+          <g font-size="9" fill="#a3adcf" text-anchor="end"><text x="30" y="143">0</text><text x="30" y="103">20</text><text x="30" y="63">40</text><text x="30" y="23">60</text></g>
+          <g font-size="9" fill="#a3adcf" text-anchor="middle"><text x="34" y="154">0</text><text x="119" y="154">60</text><text x="205" y="154">120</text><text x="290" y="154">180 min</text></g>
+          <path class="line" d="M34 132 L77 130 L119 128 L162 130 L205 128 L247 130 L290 132" fill="none" stroke="#3ddc97" stroke-width="3"/>
+          <path class="line" d="M34 130 L77 124 L119 96 L162 44 L205 4 L247 20 L290 52" fill="none" stroke="#ff5c8a" stroke-width="3"/>
+          <g font-size="10" font-weight="700"><text x="255" y="126" fill="#3ddc97">Maya</text><text x="212" y="14" fill="#ff5c8a">Jordan</text></g>
+        </svg>
+        <div class="q2"><b>Puzzle:</b> Human cells don't make H₂ gas, but <b>bacteria</b> in the large intestine do when they ferment sugar. Why would sugar reach Jordan's bacteria?</div>
+      </div></div></div>
+
+    <div class="flip" tabindex="0" data-ev="3"><div class="flip-inner">
+      <div class="face front"><div><div class="evn">EVIDENCE 03</div><h4>Around the World</h4><p>How common is this? Population data on adults.</p></div>
+        <div class="ev-photo map" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Worldwide%20prevalence%20of%20lactose%20intolerance%20in%20recent%20populations.jpg?width=600')" role="img" aria-label="World map of lactose intolerance prevalence"></div>
+        <div class="tap">Tap to examine ↻</div></div>
+      <div class="face back"><h5>Out of every 100 adults on Earth…</h5>
+        <div class="dotgrid" id="dotgrid"></div>
+        <p style="margin:0 0 6px"><b style="color:var(--prot)">≈ 65–70</b> make much less of the milk-digesting enzyme after childhood. Only about a third keep making it as adults.</p>
+        <div class="q2">See the map on the front of this card. It varies a lot by ancestry. It is most common to <i>keep</i> the enzyme in groups with a long history of dairy farming, such as parts of Northern Europe, East Africa and the Middle East. Also, <b>nearly every baby</b> makes it.</div>
+      </div></div></div>
+
+    <div class="flip" tabindex="0" data-ev="4"><div class="flip-inner">
+      <div class="face front"><div><div class="evn">EVIDENCE 04</div><h4>The Carton That Worked</h4><p>The lactose-free milk that gave Jordan no symptoms.</p></div>
+        <div class="ev-photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Lactose-free%20milk%2C%20BKK%2C%202021-10-01.jpg?width=500')" role="img" aria-label="Lactose-free milk on a store shelf"></div>
+        <div class="tap">Tap to examine ↻</div></div>
+      <div class="face back">
+        <div class="carton"><div class="bn">LACTOSE-FREE 2% Milk</div><small>Real milk · 100% of the protein &amp; calcium</small>
+          <div style="margin-top:8px;font-size:12.5px"><b style="color:#15204a">INGREDIENTS:</b> Reduced fat milk, <u><b style="color:#15204a">lactase enzyme</b></u>, vitamin A palmitate, vitamin D3.</div>
+          <div style="margin-top:6px;font-size:12.5px"><b style="color:#15204a">Total sugars:</b> 12 g per cup <i>(same as regular!)</i></div></div>
+        <div class="q2"><b>Weird detail:</b> it has the <b>same grams of sugar</b> but tastes <b>sweeter</b>. What could the added <b>lactase</b> be doing to the sugar? <i>Hint: "-ase" usually means enzyme.</i></div>
+      </div></div></div>
+  </div>
+
+  <div class="sec"><div><div class="step">Part C · Wonder</div><h3>Notice &amp; Wonder</h3><p>Good questions come before answers. Write down what stands out to you.</p></div></div>
+  <div class="card">
+    <div class="nw-grid">
+      <div><label class="lbl" for="nNotice">👀 I notice…</label><textarea id="nNotice" rows="4" placeholder="e.g., Jordan's H₂ rose but Maya's stayed flat…"></textarea></div>
+      <div><label class="lbl" for="nWonder">❓ I wonder…</label><textarea id="nWonder" rows="4" placeholder="e.g., Why could Jordan drink milk as a baby but not now?"></textarea></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="nSave">Save to notebook</button><span id="nMsg" style="color:var(--muted);font-size:14px"></span></div>
+  </div>
+
+  <div class="sec"><div><div class="step">Part D · Predict</div><h3>Your Initial Hypothesis</h3><p>Which part of the milkshake do you think is causing Jordan's problem? There's no penalty for being wrong. You'll test this idea in the next tabs.</p></div></div>
+  <div class="card">
+    <div class="pred" id="pred">
+      <button class="pcard" data-p="lipid" style="--c:var(--lipid)"><span class="tag t-lipid">Lipid</span><b>The fat</b><span>Jordan's body reacts to milk fat.</span></button>
+      <button class="pcard" data-p="prot" style="--c:var(--prot)"><span class="tag t-prot">Protein</span><b>The protein</b><span>Jordan reacts to casein or whey.</span></button>
+      <button class="pcard" data-p="carb" style="--c:var(--carb)"><span class="tag t-carb">Carbohydrate</span><b>The sugar</b><span>Jordan can't break down lactose.</span></button>
+      <button class="pcard" data-p="nuc" style="--c:var(--nuc)"><span class="tag t-nuc">Nucleic acid</span><b>Jordan's DNA</b><span>Something in Jordan's genes.</span></button>
+    </div>
+    <label class="lbl" for="pWhy">Explain your thinking. Which evidence supports your choice?</label>
+    <textarea id="pWhy" rows="3" placeholder="I think… because…"></textarea>
+    <div class="range-row"><span style="font-weight:600;font-size:14px">Confidence:</span><input type="range" id="pConf" min="1" max="5" value="3" style="max-width:260px;--trk:linear-gradient(90deg,#ff5c8a,#ffc24b,#3ddc97)"><b id="pConfL">3 / 5 · Somewhat sure</b></div>
+    <button class="btn warm" id="pSubmit">Lock in my hypothesis 🔒</button>
+    <div class="saved" id="pSaved"></div>
+  </div>
+
+  <div class="next-cta"><div><h4>What's actually in that milkshake?</h4><p>To test your hypothesis, you first need to know the four molecules of life.</p></div><button class="btn warm" data-goto="concept">Learn the Building Blocks →</button></div>
+</section>
+<!-- ======================= TAB 2: CONCEPT ======================= -->
+<section class="panel" id="tab-concept">
+  <div class="hero">
+    <span class="kicker">Tab 2 · The Concept</span>
+    <h2>Every living thing is built from just <span class="grad">four kinds of molecules.</span></h2>
+    <p>Your muscles, your DNA, the butter on your toast and the sugar in Jordan's milkshake are all <b>biomolecules</b>: large, carbon-based molecules made mostly of a few elements. Learn their structure and you can explain almost anything a cell does.</p>
+    <div class="mission">
+      <div class="mi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffc24b" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></div>
+      <p><b>Back to the case:</b> Milk contains biomolecules from several classes. Which one is causing Jordan's trouble? Two more <b>clues</b> are hidden on this page. 🔍</p>
+    </div>
+  </div>
+
+  <div class="sec"><div><div class="step">Part A · Explore</div><h3>Meet the Big Four</h3><p>Tap an element to see which biomolecules contain it. Then tap each biomolecule card to open its profile.</p></div></div>
+  <div class="elements" id="elements">
+    <button class="el" data-e="C"><b>C</b><span>carbon</span></button>
+    <button class="el" data-e="H"><b>H</b><span>hydrogen</span></button>
+    <button class="el" data-e="O"><b>O</b><span>oxygen</span></button>
+    <button class="el" data-e="N"><b>N</b><span>nitrogen</span></button>
+    <button class="el" data-e="P"><b>P</b><span>phosphorus</span></button>
+    <button class="el" data-e="S"><b>S</b><span>sulfur</span></button>
+    <div class="el-note" id="elNote">Carbon is the backbone of every biomolecule. It can form 4 bonds, so it builds chains, rings and branches.</div>
+  </div>
+  <div class="bio-grid" id="bioGrid"></div>
+  <div class="detail" id="detail"></div>
+
+  <div class="sec"><div><div class="step">Part B · Model</div><h3>Build It / Break It</h3><p>Cells build polymers by removing water and break them apart by adding water. Try both and watch where the H₂O goes.</p></div></div>
+  <div class="card builder">
+    <div>
+      <div class="seg" id="bType">
+        <button class="on" data-t="carb">Sugars</button><button data-t="prot">Amino acids</button><button data-t="nuc">Nucleotides</button>
+      </div>
+      <div class="b-stage" id="bStage"><div class="b-name" id="bName">Disaccharide</div><div class="b-chain" id="bChain"></div><div class="b-count" id="bCount"></div></div>
+      <div class="b-actions">
+        <button class="btn" id="bSyn">＋ Dehydration synthesis</button>
+        <button class="btn pink" id="bHyd">－ Hydrolysis</button>
+      </div>
+    </div>
+    <div>
+      <div class="b-stats">
+        <div class="stat"><b id="bMono">2</b><span>MONOMERS</span></div>
+        <div class="stat"><b id="bBond">1</b><span>BONDS</span></div>
+        <div class="stat"><b id="bWater" style="color:var(--accent)">1</b><span>H₂O RELEASED</span></div>
+      </div>
+      <div class="eq" id="bEq">monomer + monomer → polymer + H₂O</div>
+      <div class="b-explain" id="bExplain">Press a button to start. <b>Pattern to notice:</b> how does the number of bonds compare with the number of water molecules?</div>
+    </div>
+  </div>
+
+  <div class="sec"><div><div class="step">Part C · Practice</div><h3>Molecule Sorter</h3><p>Drag each card into the correct bin, or tap a bin. Correct answers in a row build a streak bonus.</p></div></div>
+  <div class="card sort-wrap" id="sortGame"></div>
+
+  <div class="sec"><div><div class="step">Part D · Check</div><h3>Quick Check</h3><p>Score 4 out of 5 or better to unlock a clue.</p></div></div>
+  <div class="quiz" id="quiz"></div>
+
+  <div class="next-cta"><div><h4>Test your hypothesis</h4><p>Now you know the Big Four. Go into the small intestine and watch them work.</p></div><button class="btn warm" data-goto="lab">Enter the Enzyme Lab →</button></div>
+</section>
+<!-- ======================= TAB 3: LAB ======================= -->
+<section class="panel" id="tab-lab">
+  <div class="hero lab-hero">
+    <span class="kicker" style="color:var(--carb);background:rgba(255,194,75,.1);border-color:rgba(255,194,75,.3)">Tab 3 · Basic Example</span>
+    <h2>One sugar. One enzyme. <span class="grad">One chemical reaction.</span></h2>
+    <p>Digesting milk sugar is a basic example of biomolecules working together. A <b>protein</b> (the enzyme lactase) breaks a <b>carbohydrate</b> (lactose) apart by <b>hydrolysis</b>. Meet the molecules, then run the experiment yourself.</p>
+  </div>
+
+  <div class="sec"><div><div class="step">Part A · Meet the Molecules</div><h3>The Reaction</h3></div></div>
+  <div class="rxn">
+    <div class="mol"><span class="tag t-carb">Carbohydrate</span><svg id="svgLactose" viewBox="0 0 220 110"></svg><h4>Lactose</h4><p>A <b>disaccharide</b> (two sugars joined): glucose + galactose. It is <b>too big</b> for intestinal cells to absorb.</p></div>
+    <div class="mol"><span class="tag t-prot">Protein</span><svg id="svgLactase" viewBox="0 0 220 110"></svg><h4>Lactase</h4><p>An <b>enzyme</b> built from about 1,900 amino acids. Its <b>active site</b> fits lactose like a lock fits a key. Its instructions come from the <b>LCT gene</b> (DNA).</p></div>
+    <div class="mol"><span class="tag t-carb">Carbohydrate</span><svg id="svgProducts" viewBox="0 0 220 110"></svg><h4>Glucose + Galactose</h4><p>Two <b>monosaccharides</b> small enough to cross the cell membrane (a <b>lipid</b> bilayer) through transport proteins and enter the blood.</p></div>
+  </div>
+  <div class="equation"><span class="c1">Lactose</span> + <span class="c3">H₂O</span> &nbsp;<span class="c2">—lactase→</span>&nbsp; <span class="c1">Glucose</span> + <span class="c1">Galactose</span></div>
+  <div class="photo-row">
+    <figure class="pfig"><img class="contain" src="https://commons.wikimedia.org/wiki/Special:FilePath/Beta-galactosidase%20(1tg7).png?width=600" alt="Ribbon model of a beta-galactosidase enzyme" onerror="this.closest('figure,.case-photo,.d-photo').style.display='none'"><figcaption><b>A real enzyme, in 3-D.</b> This ribbon model shows a β-galactosidase, the enzyme family lactase belongs to. Each colored ribbon is part of one long folded chain of amino acids. Its exact fold creates the active site.<span class="credit">Image: RCSB Protein Data Bank (1TG7) · Public domain · Wikimedia Commons</span></figcaption></figure>
+    <figure class="pfig"><img class="contain" src="https://commons.wikimedia.org/wiki/Special:FilePath/2418%20Histology%20Small%20IntestinesN.jpg?width=800" alt="Diagram and micrographs of small intestine villi" onerror="this.closest('figure,.case-photo,.d-photo').style.display='none'"><figcaption><b>Where it happens.</b> The small intestine is lined with finger-like <b>villi</b> covered in microvilli (the "brush border"). Lactase sits on these cell surfaces, and the bottom images are real micrographs.<span class="credit">Image: OpenStax College · CC BY 3.0 · Wikimedia Commons</span></figcaption></figure>
+  </div>
+  <div class="tip">💡 Naming trick: <b>-ose</b> = sugar (lact<b>ose</b>, gluc<b>ose</b>). <b>-ase</b> = enzyme (lact<b>ase</b>, amyl<b>ase</b>). An enzyme is usually named after what it breaks down.</div>
+
+  <div class="sec"><div><div class="step">Part B · Experiment</div><h3>Small Intestine Simulator</h3><p>Change temperature, pH and the amount of enzyme. Watch the reaction rate, and try to complete the missions.</p></div></div>
+  <div class="lab-grid">
+    <div class="card lab-main">
+      <div class="lab-bar"><span class="live" id="liveDot"></span><span>Live · Inside the small intestine</span><span class="spacer"></span><button class="btn ghost sm" id="labPause">❚❚ Pause</button></div>
+      <div class="canvas-wrap"><canvas id="labCanvas"></canvas>
+        <div class="legend">
+          <span><svg viewBox="0 0 20 20"><polygon points="5,4 9,4 11,8 9,12 5,12 3,8" fill="#ffc24b"/><polygon points="11,8 15,8 17,12 15,16 11,16 9,12" fill="#ff9548"/></svg>Lactose</span>
+          <span><svg viewBox="0 0 20 20"><polygon points="7,4 13,4 16,10 13,16 7,16 4,10" fill="#ffc24b"/></svg>Glucose</span>
+          <span><svg viewBox="0 0 20 20"><polygon points="7,4 13,4 16,10 13,16 7,16 4,10" fill="#ff9548"/></svg>Galactose</span>
+          <span><svg viewBox="0 0 20 20"><path d="M10 10 L17 6 A8 8 0 1 0 17 14 Z" fill="#ff5c8a"/></svg>Lactase</span>
+          <span><svg viewBox="0 0 20 20"><path d="M2 10 q2-5 4 0 t4 0 t4 0 t4 0" fill="none" stroke="#9aa1b8" stroke-width="2.5"/></svg>Denatured</span>
+        </div>
+      </div>
+      <div class="readouts">
+        <div class="stat"><b id="rLac" style="color:var(--carb)">0</b><span>LACTOSE LEFT</span></div>
+        <div class="stat"><b id="rMade" style="color:var(--accent)">0</b><span>REACTIONS</span></div>
+        <div class="stat"><b id="rAbs" style="color:var(--lipid)">0</b><span>ABSORBED</span></div>
+        <div class="stat"><b id="rEnz" style="color:var(--prot)">0</b><span>ACTIVE ENZYMES</span></div>
+        <div class="stat"><b id="rRate">0</b><span>RXNS / MIN</span></div>
+      </div>
+      <div class="graph-wrap"><canvas id="labGraph"></canvas></div>
+      <div class="sim-note">Model note: in your body, lactase is anchored to the surface of intestinal cells. Here it floats freely so you can watch it work. Speeds and numbers are simplified.</div>
+    </div>
+    <aside class="lab-side">
+      <div class="card">
+        <div class="side-h">Scenarios</div>
+        <div class="presets">
+          <button class="preset" data-pre="maya">🙂 Maya's gut<small>Lots of lactase</small></button>
+          <button class="preset" data-pre="jordan">😣 Jordan's gut<small>Very little lactase</small></button>
+          <button class="preset" data-pre="pill">💊 Lactase pill<small>Add +5 enzymes</small></button>
+          <button class="preset" data-pre="acid">🧪 Stomach acid<small>pH 2</small></button>
+        </div>
+        <div class="ctl"><div class="ctl-h"><span>🌡 Temperature</span><b id="vTemp">37 °C</b></div>
+          <input type="range" id="sTemp" min="0" max="90" value="37" style="--trk:linear-gradient(90deg,#5ea8ff,#3ddc97 40%,#ffc24b 55%,#ff5c3a)">
+          <div class="ticks"><span>0</span><span>body 37</span><span>90 °C</span></div></div>
+        <div class="ctl"><div class="ctl-h"><span>⚗️ pH</span><b id="vPH">7.0</b></div>
+          <input type="range" id="sPH" min="1" max="14" step="0.5" value="7" style="--trk:linear-gradient(90deg,#ff4d4d,#ffb24d,#d8e04d,#3ddc97,#4db8ff,#7a5cff)">
+          <div class="ticks"><span>1 acid</span><span>7 neutral</span><span>14 base</span></div></div>
+        <div class="ctl"><div class="ctl-h"><span>🧬 Lactase molecules</span><b id="vEnz">6</b></div>
+          <input type="range" id="sEnz" min="0" max="14" value="6" style="--trk:linear-gradient(90deg,rgba(255,92,138,.25),#ff5c8a);--th:#ff5c8a"></div>
+        <div class="ctl-btns"><button class="btn warm sm" id="labPour">🥛 Pour milk (+15)</button><button class="btn ghost sm" id="labReset">↺ Reset</button></div>
+      </div>
+      <div class="card">
+        <div class="side-h">Enzyme efficiency <b id="vEff" style="font-family:var(--fd)">0%</b></div>
+        <div class="effbar"><i id="effFill"></i></div>
+        <div class="eff-msg" id="effMsg"></div>
+      </div>
+      <div class="card">
+        <div class="side-h">Lab Missions <span class="chip" id="mCount">0/5</span></div>
+        <ul class="missions" id="missions"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <div class="sec"><div><div class="step">Part C · Analyze</div><h3>Think Like a Scientist</h3><p>Answer each question in your head or notebook before you reveal the explanation.</p></div></div>
+  <div class="think">
+    <div class="card"><h5>1. In Jordan's gut, lactose piles up even at a perfect 37 °C and pH 7. Why?</h5><button class="btn ghost sm" data-rev>Reveal explanation</button><div class="reveal">Conditions are ideal, but there are very few enzymes. Each lactase can only hold one lactose at a time, so the <b>amount of enzyme limits the rate</b>. The extra lactose moves on undigested.</div></div>
+    <div class="card"><h5>2. You overheated the enzymes and then cooled back to 37 °C. Did they recover? Why not?</h5><button class="btn ghost sm" data-rev>Reveal explanation</button><div class="reveal">No. Heat breaks the weak bonds that hold the protein's 3-D fold. The chain unfolds (<b>denatures</b>) and the <b>active site loses its shape</b>. The amino acid sequence is still there, but the shape that made it work is gone.</div></div>
+    <div class="card"><h5>3. Why are only glucose and galactose absorbed by the villi, and never lactose?</h5><button class="btn ghost sm" data-rev>Reveal explanation</button><div class="reveal">Intestinal cells have <b>transport proteins</b> in their phospholipid membrane that move <b>monosaccharides</b>. A disaccharide like lactose is too big and has no transporter, so it must be <b>hydrolyzed</b> first.</div></div>
+  </div>
+
+  <div class="next-cta"><div><h4>Time to crack the case</h4><p>Trace the problem from Jordan's DNA to the gut, then solve some real-world puzzles.</p></div><button class="btn warm" data-goto="apply">Go to Case Closed →</button></div>
+</section>
+<!-- ======================= TAB 4: APPLY ======================= -->
+<section class="panel" id="tab-apply">
+  <div class="solved" id="solved"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#ffc24b" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/></svg><div><h4>Mystery Solved! All 8 clues found.</h4><p>You traced a stomachache back to a gene. Write your final explanation below to close the case.</p></div></div>
+  <div class="hero ap-hero">
+    <span class="kicker" style="color:#b3a9ff;background:rgba(139,124,255,.12);border-color:rgba(139,124,255,.35)">Tab 4 · Apply</span>
+    <h2>From one gene to a gut full of gas: <span class="grad">all four biomolecules at work.</span></h2>
+    <p>Use what you know to connect DNA → protein → carbohydrate → membrane. Then use those ideas to solve real-world cases and write a scientific explanation.</p>
+  </div>
+
+  <div class="sec"><div><div class="step">Part A · Connect</div><h3>From Gene to Gut</h3><p>Switch between people and tap each step in the pathway. Find where Jordan's pathway breaks down.</p></div></div>
+  <div class="ptog" id="ptog">
+    <button data-p="maya" class="on"><span class="av" style="background:var(--lipid)">M</span><span>Maya<small>age 15</small></span></button>
+    <button data-p="jordan"><span class="av" style="background:var(--prot)">J</span><span>Jordan<small>age 15</small></span></button>
+    <button data-p="baby"><span class="av" style="background:var(--carb)">J</span><span>Baby Jordan<small>age 1</small></span></button>
+  </div>
+  <div class="flow" id="flow"></div>
+  <div class="flow-detail"><div class="card fd-text" id="fdText"></div><div class="outcome" id="outcome"></div></div>
+  <div class="photo-row evo">
+    <figure class="pfig"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Maasai%20cattle%2C%20Kenya.jpg?width=900" alt="A herd of Maasai cattle in Kenya" onerror="this.closest('figure,.case-photo,.d-photo').style.display='none'"><figcaption><b>Herding cultures and evolution.</b> Cattle herded in Kenya. Groups with thousands of years of dairying, including some East African pastoralists, have high rates of lactase persistence.<span class="credit">Photo: imaginextra · CC BY 2.0 · Wikimedia Commons</span></figcaption></figure>
+    <div class="card"><span class="tag t-nuc">Evolution connection</span><h4 style="margin-top:12px">Same trait, different mutations</h4>
+      <p>Lactase persistence arose <b>more than once</b>. Different single-base changes in the same DNA "switch" region appeared in Europe, East Africa and the Middle East. Each one keeps the LCT gene turned on in adults.</p>
+      <p>Where people relied on milk, adults who could digest it had a <b>survival and reproductive advantage</b>, so these variants became common through <b>natural selection</b>. This is an example of <b>convergent evolution</b> in humans.</p>
+      <p style="margin:0"><b style="color:var(--carb)">Think:</b> Why didn't these variants become common in populations that didn't keep dairy animals?</p></div>
+  </div>
+
+  <div class="sec"><div><div class="step">Part B · Apply</div><h3>Biomolecule Detective</h3><p>Eight real-world cases. Each one requires you to apply what you've learned. Get 5 or more right to earn a clue.</p></div></div>
+  <div class="case-wrap">
+    <div class="case-side">
+      <div class="card" style="padding:16px"><div class="side-h" style="margin-bottom:10px">Case Board</div><div class="case-list" id="caseList"></div></div>
+      <div class="b-stats" style="grid-template-columns:1fr 1fr;margin:0"><div class="stat"><b id="cScore">0</b><span>SOLVED</span></div><div class="stat"><b id="cStreak" style="color:var(--carb)">0</b><span>STREAK 🔥</span></div></div>
+    </div>
+    <div id="caseMain"></div>
+  </div>
+
+  <div class="sec"><div><div class="step">Part C · Explain</div><h3>Close the Case: Claim · Evidence · Reasoning</h3><p>Write a scientific explanation for the phenomenon: <i>How can the same milkshake make one person sick but not the other?</i></p></div></div>
+  <div class="card cer">
+    <div class="orig" id="origHyp">Your original hypothesis from Tab 2 will appear here.</div>
+    <div class="cer-step"><div class="lt" style="background:var(--carb)">C</div><div><label class="lbl">Claim: choose the best answer to the driving question</label><div class="claims" id="claims"></div></div></div>
+    <div class="cer-step"><div class="lt" style="background:var(--accent)">E</div><div><label class="lbl">Evidence: select every piece of evidence that supports your claim</label><div class="evl" id="evl"></div></div></div>
+    <div class="cer-step"><div class="lt" style="background:var(--nuc)">R</div><div><label class="lbl" for="reason">Reasoning: connect the evidence to the claim using biomolecule science</label>
+      <textarea id="reason" rows="6" placeholder="Start with: The LCT gene (DNA) contains instructions for the protein lactase. Lactase is an enzyme that… Because Jordan makes very little lactase, lactose… Gut bacteria then…"></textarea>
+      <div class="vocab" id="vocab"></div>
+      <div class="strength"><span style="font-size:13px;font-weight:600;color:var(--muted)">Explanation strength</span><div class="effbar"><i id="strFill"></i></div><b id="strVal" style="font-family:var(--fd)">0%</b></div>
+    </div></div>
+    <div><button class="btn warm" id="cerBuild">Build my explanation ✨</button></div>
+    <div class="final" id="final"><pre id="finalText"></pre><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" id="cerCopy">📋 Copy text</button><button class="btn ghost sm" id="cerPrint">🖨 Print</button></div></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <details>
+    <summary>Teacher Corner: standards &amp; how to use</summary>
+    <p><b>NGSS alignment:</b> HS-LS1-6 (how C, H and O from sugars combine with other elements to form large carbon-based molecules); HS-LS1-1 (DNA structure determines protein structure, which carries out cell functions); HS-LS1-3 (feedback and homeostasis, extension); HS-LS4 (natural selection, extension: lactase persistence). Science practices: analyzing data, developing and using models, and constructing explanations (CER).</p>
+    <ul><li><b>Suggested flow (2 class periods):</b> Day 1: Tabs 1–2 (anchor phenomenon with Notice &amp; Wonder discussion, then the concept). Day 2: Tabs 3–4 (simulation missions, cases, CER).</li>
+    <li>Student progress is saved in their own browser on that device. Have students copy or print their CER to turn in.</li>
+    <li>Common misconception to discuss: lactose <i>intolerance</i> (a carbohydrate digestion issue) is not the same as a milk <i>allergy</i> (an immune response to milk proteins).</li></ul>
+  </details>
+  <details>
+    <summary>Image credits</summary>
+    <ul class="credits">
+      <li>Vanilla milkshake: jencu, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a></li>
+      <li>Milk pouring: Shixart1985, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a></li>
+      <li>Worldwide prevalence of lactose intolerance map: NmiPortal, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+      <li>Lactose-free milk: 21janvier1793, CC0 (public domain dedication)</li>
+      <li>Whole wheat bread: Veganbaking.net, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a></li>
+      <li>Olive oil: margenauer (Pixabay), CC0</li>
+      <li>Fried egg: Horacio Cambeiro, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+      <li>Strawberry DNA extraction: Sheila Richards, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+      <li>β-galactosidase structure (PDB 1TG7): RCSB Protein Data Bank, public domain</li>
+      <li>Small intestine histology: OpenStax College, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></li>
+      <li>Maasai cattle, Kenya: imaginextra, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a></li>
+      <li>White cheddar cheese: Jon Sullivan, public domain</li>
+    </ul>
+    <p>All images are hosted by <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>. Some were cropped for layout.</p>
+  </details>
+  <div>Progress saves on this device · <button class="linkbtn" id="resetAll">Reset all progress</button></div>
+</footer>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<div class="cluepop" id="cluepop"><div class="ci"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffc24b" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></div><div><div class="k" id="cpK">New clue unlocked</div><h5 id="cpT"></h5><p id="cpX"></p></div></div>
+<div class="modal" id="clueModal"><div class="modal-box">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="step">Detective's Board</div><h3>Clues: <span id="mClueN">0</span> / 8</h3></div><button class="btn ghost sm" id="closeModal">Close ✕</button></div>
+  <div class="prog"><i id="clueProg" style="width:0"></i></div>
+  <div class="clue-list" id="clueList"></div>
+</div></div>
+<script>
+/* =========================================================
+   CORE: utilities, state, XP, clues, tabs, effects
+   ========================================================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY='biomol-milk-mystery-v1';
+let S={xp:0,clues:{},flags:{},notes:{},pred:null};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const LEVELS=[[0,'Novice'],[100,'Apprentice'],[250,'Molecule Sleuth'],[420,'Enzyme Expert'],[620,'Biomolecule Master']];
+function renderHUD(){
+  let li=0;LEVELS.forEach((l,i)=>{if(S.xp>=l[0])li=i});
+  const cur=LEVELS[li][0],nxt=LEVELS[li+1]?LEVELS[li+1][0]:cur+200;
+  $('#xpVal').textContent=S.xp;
+  $('#lvl').textContent=`Lv ${li+1} · ${LEVELS[li][1]}`;
+  $('#xpFill').style.width=(li===LEVELS.length-1?100:clamp((S.xp-cur)/(nxt-cur)*100,0,100))+'%';
+  const n=Object.keys(S.clues).length;
+  $('#clueCount').textContent=n;
+  $('#solved').classList.toggle('show',n>=8);
+}
+function toast(html,ms=2600){
+  const t=document.createElement('div');t.className='toast';t.innerHTML=html;$('#toasts').appendChild(t);
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400)},ms);
+}
+function addXP(n,why){S.xp+=n;save();renderHUD();toast(`<b>+${n} XP</b> ${why||''}`);}
+function award(key,n,why){if(S.flags[key])return false;S.flags[key]=1;addXP(n,why);return true;}
+
+const CLUES=[
+ {id:'p_story',tab:'Phenomenon',title:'Something Changed',text:'Jordan digested milk fine as a <b>baby</b>. Whatever is causing the problem changed with <b>age</b>.'},
+ {id:'p_evidence',tab:'Phenomenon',title:'Bacterial Feast',text:'Jordan\'s breath H₂ spiked after drinking <b>lactose</b>. Human cells don\'t make H₂, but <b>gut bacteria</b> do when they ferment undigested sugar.'},
+ {id:'c_build',tab:'Concept',title:'Digestion = Hydrolysis',text:'Large molecules are broken into monomers by <b>hydrolysis</b>, which adds water to break bonds. Digestion is hydrolysis!'},
+ {id:'c_quiz',tab:'Concept',title:'Shape Is Everything',text:'<b>Enzymes are proteins.</b> Their folded 3-D shape, especially the <b>active site</b>, determines what they can do.'},
+ {id:'l_split',tab:'Enzyme Lab',title:'The Splitter',text:'<b>Lactase</b> (a protein enzyme) hydrolyzes <b>lactose + H₂O → glucose + galactose</b>. Only these small sugars can be absorbed.'},
+ {id:'l_denature',tab:'Enzyme Lab',title:'Unfolded = Useless',text:'Extreme heat or pH <b>denatures</b> lactase. The active site loses its shape, and cooling it back down doesn\'t fix it.'},
+ {id:'a_gene',tab:'Case Closed',title:'The Gene Switch',text:'The <b>LCT gene</b> (DNA) holds the instructions for lactase. In most adults worldwide, the gene is turned down after childhood.'},
+ {id:'a_cases',tab:'Case Closed',title:'Enzyme to the Rescue',text:'Lactose-free milk and lactase pills work by <b>supplying the missing enzyme</b>, the protein Jordan\'s body makes too little of.'}
+];
+let cpTimer;
+function giveClue(id){
+  if(S.clues[id])return;
+  S.clues[id]=Date.now();S.xp+=25;save();renderHUD();
+  const c=CLUES.find(c=>c.id===id),n=Object.keys(S.clues).length;
+  $('#cpK').textContent=`New clue unlocked · ${n}/8 · +25 XP`;$('#cpT').textContent=c.title;$('#cpX').innerHTML=c.text;
+  const p=$('#cluepop');p.classList.remove('show');void p.offsetWidth;p.classList.add('show');
+  clearTimeout(cpTimer);cpTimer=setTimeout(()=>p.classList.remove('show'),5200);
+  const b=$('#clueBtn');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');
+  confetti(60);
+  if(n===8)setTimeout(()=>{confetti(220);toast('<b>🏆 All clues found!</b> Head to Case Closed to write your explanation.',5000)},900);
+}
+function renderClueModal(){
+  const n=Object.keys(S.clues).length;$('#mClueN').textContent=n;$('#clueProg').style.width=(n/8*100)+'%';
+  $('#clueList').innerHTML=CLUES.map((c,i)=>{const f=!!S.clues[c.id];
+    return `<div class="cl ${f?'found':'locked'}"><div class="k">#${i+1} · ${c.tab}${f?' · Found':' · Locked'}</div><h6>${f?c.title:'??? ???'}</h6><p>${f?c.text:'Keep exploring the '+c.tab+' tab to unlock this clue.'}</p></div>`}).join('');
+}
+$('#clueBtn').onclick=()=>{renderClueModal();$('#clueModal').classList.add('show')};
+$('#closeModal').onclick=()=>$('#clueModal').classList.remove('show');
+$('#clueModal').onclick=e=>{if(e.target.id==='clueModal')$('#clueModal').classList.remove('show')};
+$('#cluepop').onclick=()=>$('#cluepop').classList.remove('show');
+$('#resetAll').onclick=()=>{if(confirm('Reset all XP, clues and saved answers on this device?')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
+
+/* ---------- tabs ---------- */
+let currentTab='phenomenon';
+function showTab(name){
+  currentTab=name;
+  $$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name));
+  const nav=$('.tabs');const top=nav.getBoundingClientRect().top+window.scrollY-6;
+  if(window.scrollY>top)window.scrollTo({top,behavior:REDUCED?'auto':'smooth'});
+  if(name==='lab')Lab.show();
+  if(name==='apply')renderOrig();
+  if(!S.flags['visit_'+name]){S.flags['visit_'+name]=1;save();}
+}
+$$('.tab').forEach(t=>t.onclick=()=>showTab(t.dataset.tab));
+$$('[data-goto]').forEach(b=>b.onclick=()=>showTab(b.dataset.goto));
+
+/* ---------- confetti ---------- */
+const cfx=$('#confetti'),cctx=cfx.getContext('2d');let parts=[],cfRun=false;
+function confetti(n=120){
+  if(REDUCED)return;
+  cfx.width=innerWidth;cfx.height=innerHeight;
+  const cols=['#ffc24b','#ff5c8a','#8b7cff','#3ddc97','#5ee7ff'];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2+rnd(-120,120),y:innerHeight*0.75,vx:rnd(-7,7),vy:rnd(-16,-7),r:rnd(4,8),c:cols[i%5],a:rnd(0,6),va:rnd(-.3,.3),life:1,hex:Math.random()<.4});
+  if(!cfRun){cfRun=true;requestAnimationFrame(cfLoop)}
+}
+function cfLoop(){
+  cctx.clearRect(0,0,cfx.width,cfx.height);
+  parts.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.life-=.007;
+    cctx.save();cctx.globalAlpha=Math.max(0,p.life);cctx.translate(p.x,p.y);cctx.rotate(p.a);cctx.fillStyle=p.c;
+    if(p.hex){cctx.beginPath();for(let k=0;k<6;k++){const t=Math.PI/3*k;cctx.lineTo(Math.cos(t)*p.r,Math.sin(t)*p.r)}cctx.fill()}else cctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);
+    cctx.restore()});
+  parts=parts.filter(p=>p.life>0&&p.y<cfx.height+40);
+  if(parts.length)requestAnimationFrame(cfLoop);else{cfRun=false;cctx.clearRect(0,0,cfx.width,cfx.height)}
+}
+
+/* ---------- floating molecule background ---------- */
+(function(){
+  const c=$('#bgfx'),x=c.getContext('2d');let W,H,items=[];
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+  size();addEventListener('resize',size);
+  const cols=['255,194,75','61,220,151','255,92,138','139,124,255','94,231,255'];
+  for(let i=0;i<26;i++)items.push({x:rnd(0,W),y:rnd(0,H),r:rnd(6,20),vx:rnd(-.15,.15),vy:rnd(-.12,.12),a:rnd(0,6),va:rnd(-.003,.003),c:cols[i%5],t:i%3});
+  function draw(){
+    x.clearRect(0,0,W,H);
+    items.forEach(o=>{
+      if(!REDUCED){o.x+=o.vx;o.y+=o.vy;o.a+=o.va;if(o.x<-30)o.x=W+30;if(o.x>W+30)o.x=-30;if(o.y<-30)o.y=H+30;if(o.y>H+30)o.y=-30}
+      x.save();x.translate(o.x,o.y);x.rotate(o.a);x.strokeStyle=`rgba(${o.c},.22)`;x.fillStyle=`rgba(${o.c},.05)`;x.lineWidth=1.5;
+      if(o.t===0){x.beginPath();for(let k=0;k<6;k++){const t=Math.PI/3*k;x.lineTo(Math.cos(t)*o.r,Math.sin(t)*o.r)}x.closePath();x.fill();x.stroke()}
+      else if(o.t===1){x.beginPath();x.arc(0,0,o.r*.5,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(o.r*.5,0);x.lineTo(o.r*1.4,0);x.stroke();x.beginPath();x.arc(o.r*1.8,0,o.r*.35,0,7);x.stroke()}
+      else{x.beginPath();x.moveTo(-o.r,0);for(let k=-o.r;k<=o.r;k+=3)x.lineTo(k,Math.sin(k*.4)*o.r*.25);x.stroke()}
+      x.restore()});
+    if(!REDUCED)requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ---------- shared SVG helpers ---------- */
+function hp(cx,cy,r,rot=30){let p=[];for(let i=0;i<6;i++){const a=(60*i+rot)*Math.PI/180;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1))}return p.join(' ')}
+function pent(cx,cy,r){let p=[];for(let i=0;i<5;i++){const a=(72*i-90)*Math.PI/180;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1))}return p.join(' ')}
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||11}" font-weight="${o.w||600}" fill="${o.c||'rgba(234,240,255,.75)'}" font-family="Inter,sans-serif">${t}</text>`;
+function arrowSVG(x1,y,x2){return `<line x1="${x1}" y1="${y}" x2="${x2-8}" y2="${y}" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="4 4"/><polygon points="${x2},${y} ${x2-10},${y-6} ${x2-10},${y+6}" fill="rgba(255,255,255,.6)"/>`}
+function zigH(x0,y0,n,step,amp,kinkAt){let p=[],yo=0;for(let i=0;i<=n;i++){if(kinkAt&&i>kinkAt)yo+=6;p.push((x0+i*step)+','+(y0+(i%2?amp:-amp)+yo))}return p.join(' ')}
+function zigV(x0,y0,n,step,amp,kinkAt){let p=[],xo=0;for(let i=0;i<=n;i++){if(kinkAt&&i>kinkAt)xo+=5;p.push((x0+(i%2?amp:-amp)+xo)+','+(y0+i*step))}return p.join(' ')}
+</script>
+<script>
+/* =========================================================
+   TAB 1 · CONCEPT
+   ========================================================= */
+const IMG=(f,w=900)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width='+w;
+const BIO_PHOTO={
+ carb:{f:'Vegan no-knead whole wheat bread loaf, sliced, September 2010.jpg',cap:'Bread is mostly <b>starch</b>, a polysaccharide made of thousands of glucose units.',cr:'Photo: Veganbaking.net · CC BY-SA 2.0'},
+ lipid:{f:'Bottle of olive oil.jpg',cap:'Olive oil is mostly <b>unsaturated</b> triglycerides. Kinked tails keep it liquid at room temperature.',cr:'Photo: margenauer (Pixabay) · CC0'},
+ prot:{f:'Fried egg cooking in a pan.jpg',cap:'Egg white turns from clear to white as heat <b>denatures</b> its proteins and unfolds them.',cr:'Photo: Horacio Cambeiro · CC BY-SA 3.0'},
+ nuc:{f:'3 Strawberry DNA Extraction.jpg',cap:'The white, cloudy strands at the top are real <b>DNA</b> extracted from strawberries.',cr:'Photo: Sheila Richards · CC BY 4.0'}};
+const BIO={
+ carb:{name:'Carbohydrates',c:'#ffc24b',tag:'Fast fuel & structure',els:['C','H','O'],opt:[],
+  ratio:'C, H, O in roughly a 1 : 2 : 1 ratio',
+  monomer:'Monosaccharide (simple sugar), e.g. glucose, galactose, fructose',polymer:'Polysaccharide, e.g. starch, glycogen, cellulose, chitin',bond:'Glycosidic bond',
+  funcs:['Quick energy: cells break down glucose to make ATP','Short-term energy storage: starch (plants), glycogen (animals)','Structure: cellulose in plant cell walls, chitin in exoskeletons','Cell ID tags: sugar chains on membranes help cells recognize each other'],
+  milk:'Milk\'s sugar is <b>lactose</b>, a <b>disaccharide</b> of glucose + galactose. It makes up about 5% of milk.',
+  honors:'Starch, glycogen and cellulose are <b>all polymers of glucose</b>. The only difference is how the units are linked. Humans have enzymes for starch\'s bonds but not cellulose\'s, so we can\'t digest wood.',
+  svg(){let s=`<polygon points="${hp(60,62,32)}" fill="rgba(255,194,75,.16)" stroke="#ffc24b" stroke-width="2.5"/>`+T(60,60,'C₆H₁₂O₆',{s:12,c:'#ffc24b',w:700})+T(60,76,'glucose',{s:10})+T(60,118,'monosaccharide',{s:10.5})+arrowSVG(104,62,140);
+   const xs=[168,204,240,276,312],ys=[50,74,50,74,50];
+   for(let i=1;i<5;i++)s+=`<line x1="${xs[i-1]}" y1="${ys[i-1]}" x2="${xs[i]}" y2="${ys[i]}" stroke="#ffc24b" stroke-width="2.5"/>`;
+   xs.forEach((x,i)=>s+=`<polygon points="${hp(x,ys[i],16)}" fill="#3a2e14" stroke="#ffc24b" stroke-width="2"/>`);
+   return s+T(240,118,'polysaccharide (starch, glycogen)',{s:10.5})}},
+ lipid:{name:'Lipids',c:'#3ddc97',tag:'Long-term energy & membranes',els:['C','H','O'],opt:['P'],
+  ratio:'Mostly C and H with very little O (phospholipids also contain P)',
+  monomer:'No true monomer. Fats are built from glycerol + 3 fatty acids',polymer:'Not polymers. Types: triglycerides (fats & oils), phospholipids, steroids, waxes',bond:'Ester bond',
+  funcs:['Long-term energy storage: ~9 Calories/gram vs. ~4 for carbs & proteins','Cell membranes: the phospholipid bilayer','Insulation and cushioning of organs','Chemical signals: steroid hormones like estrogen & testosterone'],
+  milk:'Milk fat floats as tiny <b>fat globules</b>, each wrapped in a <b>phospholipid</b> membrane. That\'s why cream rises to the top.',
+  honors:'Lipids are <b>hydrophobic</b> (water-fearing) because of their long nonpolar C–H tails. Saturated tails are straight and pack tightly (solid butter). Unsaturated tails have C=C double bonds that cause <b>kinks</b>, so they make liquid oils.',
+  svg(){let s=`<rect x="22" y="26" width="20" height="86" rx="9" fill="rgba(61,220,151,.2)" stroke="#3ddc97" stroke-width="2"/>`;
+   [42,69,96].forEach((y,k)=>s+=`<polyline points="${zigH(46,y,10,12,5,k===2?5:0)}" fill="none" stroke="#3ddc97" stroke-width="2.5" stroke-linejoin="round"/>`);
+   s+=T(32,128,'glycerol',{s:10})+T(108,18,'3 fatty acids → triglyceride',{s:10.5})+T(196,132,'kink = unsaturated',{s:9.5,c:'#3ddc97'});
+   s+=`<polyline points="${zigV(262,62,7,9,4)}" fill="none" stroke="#3ddc97" stroke-width="2.5"/><polyline points="${zigV(280,62,7,9,4,3)}" fill="none" stroke="#3ddc97" stroke-width="2.5"/>`;
+   s+=`<circle cx="271" cy="46" r="16" fill="rgba(139,124,255,.3)" stroke="#8b7cff" stroke-width="2"/>`+T(271,50,'P',{c:'#d6d0ff',w:700,s:12})+T(271,18,'phospholipid',{s:10.5});
+   return s}},
+ prot:{name:'Proteins',c:'#ff5c8a',tag:'The cell\'s workers',els:['C','H','O','N'],opt:['S'],
+  ratio:'C, H, O and N (some contain S)',
+  monomer:'Amino acid (20 different kinds)',polymer:'Polypeptide, which folds into a 3-D protein',bond:'Peptide bond',
+  funcs:['Enzymes speed up chemical reactions (lactase, amylase)','Structure: collagen, keratin (hair & nails)','Transport: hemoglobin carries O₂','Defense: antibodies · Signals: insulin · Movement: actin & myosin'],
+  milk:'Milk proteins are mostly <b>casein</b> (~80%) and <b>whey</b> (~20%). Your intestine uses a different protein, the enzyme <b>lactase</b>, to digest milk sugar.',
+  honors:'The <b>sequence</b> of amino acids (primary structure) determines how the chain folds into secondary, tertiary and quaternary structure. <b>Shape determines function.</b> Heat or extreme pH breaks the weak bonds holding the fold, and the protein <b>denatures</b>.',
+  svg(){const cols=['#ff5c8a','#ff9ab5','#ffd166','#5ee7ff','#c9a7ff','#3ddc97'];let s='',pts=[];
+   for(let i=0;i<6;i++)pts.push([22+i*17,64]);
+   s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" stroke="rgba(255,255,255,.4)" stroke-width="2" fill="none"/>`;
+   pts.forEach((p,i)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="7.5" fill="${cols[i]}"/>`);
+   s+=T(64,96,'amino acids',{s:10.5})+T(64,110,'joined by peptide bonds',{s:9.5})+arrowSVG(126,64,160);
+   let f=[];for(let i=0;i<22;i++){const a=i*.62,r=8+i*2.1;f.push([255+Math.cos(a)*r*1.15,62+Math.sin(a)*r*.85])}
+   s+=`<path d="M${f.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')}" stroke="rgba(255,92,138,.55)" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
+   f.forEach((p,i)=>s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="${cols[i%6]}"/>`);
+   return s+T(255,132,'folded protein: shape = function',{s:10.5})}},
+ nuc:{name:'Nucleic Acids',c:'#8b7cff',tag:'Information & instructions',els:['C','H','O','N','P'],opt:[],
+  ratio:'C, H, O, N and P',
+  monomer:'Nucleotide = phosphate + 5-carbon sugar + nitrogen base',polymer:'DNA (deoxyribonucleic acid) and RNA (ribonucleic acid)',bond:'Phosphodiester bond (sugar–phosphate backbone)',
+  funcs:['DNA stores hereditary information','mRNA carries a gene\'s instructions to ribosomes','tRNA & rRNA help assemble proteins','ATP, the cell\'s energy carrier, is a modified nucleotide'],
+  milk:'The <b>LCT gene</b>, a stretch of DNA on chromosome 2, holds the instructions to build lactase.',
+  honors:'DNA uses the bases A, T, C and G. RNA uses U instead of T. Every 3 bases (a <b>codon</b>) specify one amino acid, so a <b>DNA sequence → amino acid sequence → protein shape → function</b>.',
+  svg(){let s=`<line x1="30" y1="54" x2="58" y2="70" stroke="rgba(255,255,255,.5)" stroke-width="2"/><line x1="74" y1="74" x2="92" y2="74" stroke="rgba(255,255,255,.5)" stroke-width="2"/>`;
+   s+=`<circle cx="28" cy="52" r="12" fill="rgba(139,124,255,.3)" stroke="#8b7cff" stroke-width="2"/>`+T(28,56,'P',{c:'#d6d0ff',w:700});
+   s+=`<polygon points="${pent(64,76,15)}" fill="rgba(255,194,75,.2)" stroke="#ffc24b" stroke-width="2"/>`;
+   s+=`<rect x="92" y="63" width="34" height="22" rx="5" fill="rgba(94,231,255,.2)" stroke="#5ee7ff" stroke-width="2"/>`+T(109,78,'A',{c:'#5ee7ff',w:700});
+   s+=T(72,112,'nucleotide',{s:10.5})+T(72,126,'phosphate · sugar · base',{s:9.5})+arrowSVG(138,70,170);
+   const bc=['#5ee7ff','#ff5c8a','#ffc24b','#3ddc97'];let a='',b='';
+   for(let x=185;x<=325;x+=10){const y1=70+Math.sin((x-185)/20)*32,y2=70-Math.sin((x-185)/20)*32;s+=`<line x1="${x}" y1="${y1.toFixed(1)}" x2="${x}" y2="${y2.toFixed(1)}" stroke="${bc[(x/10)%4]}" stroke-width="3" opacity=".8"/>`;a+=(a?' L':'M')+x+' '+y1.toFixed(1);b+=(b?' L':'M')+x+' '+y2.toFixed(1)}
+   s+=`<path d="${a}" stroke="#8b7cff" stroke-width="3.5" fill="none"/><path d="${b}" stroke="#b3a9ff" stroke-width="3.5" fill="none"/>`;
+   return s+T(255,128,'DNA double helix',{s:10.5})}}
+};
+const ICON={
+ carb:`<svg viewBox="0 0 120 70"><line x1="45" y1="35" x2="75" y2="35" stroke="#ffc24b" stroke-width="3"/><polygon points="${hp(40,35,20)}" fill="rgba(255,194,75,.25)" stroke="#ffc24b" stroke-width="2.5"/><polygon points="${hp(80,35,20)}" fill="rgba(255,194,75,.25)" stroke="#ffc24b" stroke-width="2.5"/></svg>`,
+ lipid:`<svg viewBox="0 0 120 70"><circle cx="60" cy="14" r="11" fill="rgba(61,220,151,.3)" stroke="#3ddc97" stroke-width="2.5"/><polyline points="${zigV(54,26,5,8,3)}" fill="none" stroke="#3ddc97" stroke-width="2.5"/><polyline points="${zigV(66,26,5,8,3,2)}" fill="none" stroke="#3ddc97" stroke-width="2.5"/></svg>`,
+ prot:`<svg viewBox="0 0 120 70"><path d="M20 50 C35 10,50 60,62 30 S90 10,100 40" stroke="rgba(255,92,138,.6)" stroke-width="3" fill="none"/>${[[20,50],[36,26],[50,44],[62,30],[78,16],[92,22],[100,40]].map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${['#ff5c8a','#ff9ab5','#ffd166','#5ee7ff','#ff5c8a','#c9a7ff','#3ddc97'][i]}"/>`).join('')}</svg>`,
+ nuc:`<svg viewBox="0 0 120 70">${(()=>{let s='',a='',b='';for(let x=20;x<=100;x+=8){const y1=35+Math.sin((x-20)/13)*22,y2=35-Math.sin((x-20)/13)*22;s+=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${['#5ee7ff','#ff5c8a','#ffc24b','#3ddc97'][(x/8)%4|0]}" stroke-width="2.5" opacity=".8"/>`;a+=(a?' L':'M')+x+' '+y1;b+=(b?' L':'M')+x+' '+y2}return s+`<path d="${a}" stroke="#8b7cff" stroke-width="3" fill="none"/><path d="${b}" stroke="#b3a9ff" stroke-width="3" fill="none"/>`})()}</svg>`
+};
+
+/* Big four cards + element filter */
+let selBio=null;
+$('#bioGrid').innerHTML=Object.entries(BIO).map(([k,b])=>`<button class="bio" data-b="${k}" style="--c:${b.c}"><span class="seen">✓</span><div class="bio-photo" style="background-image:url('${IMG(BIO_PHOTO[k].f,500)}')"><span class="bio-ico">${ICON[k]}</span></div><h4>${b.name}</h4><p>${b.tag}</p><div class="els">${b.els.map(e=>`<i>${e}</i>`).join('')}${b.opt.map(e=>`<i class="opt" title="only in some">${e}</i>`).join('')}</div></button>`).join('');
+function openBio(k){
+  selBio=k;const b=BIO[k];
+  $$('.bio').forEach(x=>x.classList.toggle('sel',x.dataset.b===k));
+  const card=$(`.bio[data-b="${k}"]`);card.classList.add('viewed');
+  S.flags['seen_'+k]=1;save();
+  const d=$('#detail');d.style.setProperty('--c',b.c);
+  d.innerHTML=`<div class="detail-grid"><div><div class="d-art"><svg viewBox="0 0 340 140">${b.svg()}</svg><div class="cap">Monomer → polymer model</div></div><div class="d-photo"><img src="${IMG(BIO_PHOTO[k].f,800)}" alt="" loading="lazy" onerror="this.closest('figure,.case-photo,.d-photo').style.display='none'"><div class="photo-cap">${BIO_PHOTO[k].cap}<span class="credit">${BIO_PHOTO[k].cr} · Wikimedia Commons</span></div></div>
+   <div class="d-callouts" style="margin-top:12px"><div class="callout milk"><span class="ct" style="color:var(--carb)">🥛 Milk connection</span>${b.milk}</div><div class="callout honors"><span class="ct" style="color:#b3a9ff">🎓 Honors deep dive</span>${b.honors}</div></div></div>
+   <div><h3 class="d-title">${b.name}</h3><p class="d-tag">${b.tag}</p>
+   <dl class="facts"><dt>Elements</dt><dd>${b.ratio}</dd><dt>Monomer</dt><dd>${b.monomer}</dd><dt>Polymer</dt><dd>${b.polymer}</dd><dt>Bond</dt><dd>${b.bond}</dd></dl>
+   <ul class="funcs">${b.funcs.map(f=>`<li>${f}</li>`).join('')}</ul></div></div>`;
+  if(['carb','lipid','prot','nuc'].every(x=>S.flags['seen_'+x]))award('bio_all',20,'Explored all four biomolecules');
+}
+$$('.bio').forEach(b=>b.onclick=()=>openBio(b.dataset.b));
+['carb','lipid','prot','nuc'].forEach(k=>{if(S.flags['seen_'+k])$(`.bio[data-b="${k}"]`).classList.add('viewed')});
+openBio('carb');
+const EL_NOTE={C:'<b>Carbon</b> is in all four. It forms 4 bonds, so it can build chains, rings and branches. That\'s why life is "carbon-based."',H:'<b>Hydrogen</b> is in all four. C–H bonds store a lot of energy, especially in lipids.',O:'<b>Oxygen</b> is in all four. Lipids have very little of it compared with carbs.',N:'<b>Nitrogen</b> marks proteins (in every amino acid) and nucleic acids (in the bases). Carbs and fats generally don\'t have it.',P:'<b>Phosphorus</b> is in every nucleotide\'s phosphate group, so it marks nucleic acids. It also appears in phospholipids (dashed).',S:'<b>Sulfur</b> appears only in some amino acids (like cysteine), so only some proteins contain it.'};
+$$('.el').forEach(btn=>btn.onclick=()=>{
+  const e=btn.dataset.e,on=!btn.classList.contains('on');
+  $$('.el').forEach(x=>x.classList.remove('on'));
+  if(on){btn.classList.add('on');$('#elNote').innerHTML=EL_NOTE[e];
+    $$('.bio').forEach(c=>{const b=BIO[c.dataset.b];const has=b.els.includes(e),part=b.opt.includes(e);c.classList.toggle('dim',!has&&!part);c.classList.toggle('hit',has)});
+    award('el_try',5,'Element detective');
+  }else{$('#elNote').innerHTML=EL_NOTE.C;$$('.bio').forEach(c=>c.classList.remove('dim','hit'))}
+});
+
+/* Build it / break it */
+const TOK={
+ carb:`<svg class="tok" viewBox="0 0 48 48"><polygon points="${hp(24,24,19)}" fill="#4a3a14" stroke="#ffc24b" stroke-width="2.5"/><circle cx="${(24+19*Math.cos(Math.PI/6)).toFixed(1)}" cy="${(24-19*Math.sin(Math.PI/6)).toFixed(1)}" r="4" fill="#ff6b6b"/></svg>`,
+ prot:`<svg class="tok" viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#4a1a2c" stroke="#ff5c8a" stroke-width="2.5"/><text x="24" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="#ff9ab5" font-family="Space Grotesk,sans-serif">aa</text></svg>`,
+ nuc:`<svg class="tok" viewBox="0 0 48 48"><circle cx="11" cy="12" r="7" fill="#2c2550" stroke="#8b7cff" stroke-width="2"/><polygon points="${pent(22,28,10)}" fill="#3a2e14" stroke="#ffc24b" stroke-width="2"/><rect x="31" y="21" width="14" height="13" rx="3" fill="#123a44" stroke="#5ee7ff" stroke-width="2"/></svg>`
+};
+const BNAME={carb:['Monosaccharide','Disaccharide (like lactose!)','Polysaccharide'],prot:['Amino acid','Dipeptide','Polypeptide → protein'],nuc:['Nucleotide','Dinucleotide','Nucleic acid strand (DNA/RNA)']};
+const BMONO={carb:'monosaccharide',prot:'amino acid',nuc:'nucleotide'};
+const BPOLY={carb:'polysaccharide',prot:'polypeptide',nuc:'nucleic acid'};
+let bType='carb',bN=2,bS=0,bH=0;
+const H2O=`<svg viewBox="0 0 34 28"><circle cx="17" cy="15" r="8" fill="#ff6b6b"/><circle cx="7" cy="8" r="5" fill="#fff"/><circle cx="27" cy="8" r="5" fill="#fff"/></svg>H₂O`;
+function bRender(anim){
+  const ch=$('#bChain');ch.innerHTML='';
+  for(let i=0;i<bN;i++){
+    if(i){const bd=document.createElement('div');bd.className='bond'+(anim==='add'&&i===bN-1?' enter':'');ch.appendChild(bd)}
+    const w=document.createElement('div');w.innerHTML=TOK[bType];const t=w.firstChild;if(anim==='add'&&i===bN-1)t.classList.add('enter');ch.appendChild(t);
+  }
+  $('#bName').textContent=BNAME[bType][Math.min(bN,3)-1];
+  $('#bName').style.color=bType==='carb'?'var(--carb)':bType==='prot'?'var(--prot)':'#b3a9ff';
+  $('#bMono').textContent=bN;$('#bBond').textContent=bN-1;$('#bWater').textContent=bN-1;
+  $('#bCount').textContent=`${bN}/8 monomers`;
+  $('#bSyn').disabled=bN>=8;$('#bHyd').disabled=bN<=1;
+}
+function waterFx(dir){
+  const st=$('#bStage'),bonds=$$('#bChain .bond');const bd=bonds[bonds.length-1];if(!bd)return;
+  const r=bd.getBoundingClientRect(),sr=st.getBoundingClientRect();
+  const w=document.createElement('div');w.className='water '+dir;w.innerHTML=H2O;
+  w.style.left=(r.left-sr.left+r.width/2-17)+'px';w.style.top=(r.top-sr.top-34)+'px';st.appendChild(w);
+  setTimeout(()=>w.remove(),1400);
+}
+$('#bSyn').onclick=()=>{if(bN>=8)return;bN++;bS++;bRender('add');setTimeout(()=>waterFx('out'),120);
+  $('#bEq').innerHTML=`${BMONO[bType]} + ${bN>2?BPOLY[bType]:BMONO[bType]} → longer chain + <b style="color:var(--accent)">H₂O</b>`;
+  $('#bExplain').innerHTML=`<b style="color:var(--accent)">Dehydration synthesis</b> ("removing water to build"): an <b>–OH</b> from one monomer and an <b>–H</b> from the other leave as <b>H₂O</b>, and a new covalent bond forms. Cells use this to <b>build</b> polymers. Notice: <b>1 bond formed = 1 water released.</b>`;bCheck()};
+$('#bHyd').onclick=()=>{if(bN<=1)return;const toks=$$('#bChain .tok');waterFx('in');
+  setTimeout(()=>{toks[toks.length-1].classList.add('leave');const bonds=$$('#bChain .bond');bonds[bonds.length-1].style.opacity=0},500);
+  setTimeout(()=>{bN--;bH++;bRender();bCheck()},1000);
+  $('#bEq').innerHTML=`polymer + <b style="color:var(--prot)">H₂O</b> → shorter chain + ${BMONO[bType]}`;
+  $('#bExplain').innerHTML=`<b style="color:var(--prot)">Hydrolysis</b> ("water-splitting"): a water molecule is <b>added</b> to break a bond. The H goes to one monomer and the OH to the other. <b>This is exactly what digestion does</b> to the food you eat!`};
+function bCheck(){if(bS>=1&&bH>=1){if(award('build',20,'Built and broke a polymer'))setTimeout(()=>giveClue('c_build'),600)}}
+$$('#bType button').forEach(b=>b.onclick=()=>{$$('#bType button').forEach(x=>x.classList.remove('on'));b.classList.add('on');bType=b.dataset.t;bN=2;bRender('add')});
+bRender();
+
+/* Molecule sorter */
+const SORT=[
+ ['Glucose','C₆H₁₂O₆, the cell\'s main fuel','carb','A monosaccharide: the monomer of starch, glycogen and cellulose.'],
+ ['Starch','stored in potatoes & pasta','carb','A plant polysaccharide made of many glucose units, used for energy storage.'],
+ ['Cellulose','builds plant cell walls','carb','A structural polysaccharide. It\'s still glucose, just linked in a way humans can\'t digest.'],
+ ['Lactose','the sugar in milk','carb','A disaccharide: glucose + galactose. The star of our mystery!'],
+ ['Glycogen','stored in your liver & muscles','carb','The animal version of starch: a highly branched glucose polymer.'],
+ ['Cholesterol','four fused carbon rings','lipid','A steroid lipid. It stiffens animal cell membranes and is used to make hormones.'],
+ ['Phospholipid','water-loving head, two tails','lipid','The lipid that forms the cell membrane bilayer.'],
+ ['Olive oil','liquid at room temperature','lipid','Mostly unsaturated triglycerides. Kinked tails keep it liquid.'],
+ ['Beeswax','waterproof honeycomb','lipid','Waxes are lipids: long hydrophobic chains that repel water.'],
+ ['Lactase','an enzyme ending in -ase','prot','A protein enzyme that hydrolyzes lactose.'],
+ ['Hemoglobin','carries O₂ in your blood','prot','A transport protein with four polypeptide chains (quaternary structure).'],
+ ['Keratin','your hair & fingernails','prot','A tough structural protein.'],
+ ['Casein','the main protein in milk','prot','The protein that clumps to form cheese curds.'],
+ ['DNA','double helix of genetic code','nuc','A nucleic acid polymer of nucleotides that stores hereditary information.'],
+ ['mRNA','copy of a gene\'s message','nuc','A nucleic acid that carries instructions from DNA to the ribosome.'],
+ ['ATP','energy-carrying molecule','nuc','A modified nucleotide (adenine + ribose + 3 phosphates), the cell\'s energy currency.']
+];
+const BINLBL={carb:['Carbohydrate','sugars & starches'],lipid:['Lipid','fats, oils, membranes'],prot:['Protein','amino acid chains'],nuc:['Nucleic Acid','nucleotides']};
+let sg={deck:[],i:0,score:0,streak:0,best:0,right:0,busy:false};
+function sortStart(){sg={deck:shuffle(SORT),i:0,score:0,streak:0,best:0,right:0,busy:false};sortRender()}
+function sortRender(){
+  const el=$('#sortGame');
+  if(sg.i>=sg.deck.length){
+    const pct=Math.round(sg.right/sg.deck.length*100);
+    el.innerHTML=`<div class="sort-end"><div class="step">Round complete</div><div class="big grad">${sg.score}</div><p style="color:var(--muted)">points · ${sg.right}/${sg.deck.length} correct (${pct}%) · best streak ${sg.best}</p><p>${pct===100?'🏆 Flawless! You really know your biomolecules.':pct>=75?'Great sorting! Play again to go for a perfect score.':'Review the profiles in Part A, then try again.'}</p><button class="btn" id="sAgain">Play again ↻</button></div>`;
+    $('#sAgain').onclick=sortStart;
+    award('sort_done',40,'Completed the Molecule Sorter');if(pct===100)award('sort_perfect',20,'Perfect sort!');
+    return;
+  }
+  const it=sg.deck[sg.i];
+  el.innerHTML=`<div><div class="sort-top"><div class="chips"><span class="chip">Card ${sg.i+1} / ${sg.deck.length}</span><span class="chip">⭐ ${sg.score} pts</span><span class="chip" style="${sg.streak>=3?'border-color:var(--carb);color:var(--carb)':''}">🔥 Streak ${sg.streak}${sg.streak>=3?' · ×2 bonus':''}</span></div></div><div class="prog"><i style="width:${sg.i/sg.deck.length*100}%"></i></div></div>
+   <div class="sort-stage"><div class="scard" id="scard"><div class="nm">${it[0]}</div><div class="hn">${it[1]}</div><div class="drag">drag me or tap a bin</div></div></div>
+   <div class="bins">${Object.keys(BINLBL).map(k=>`<button class="bin" data-k="${k}" style="--c:${BIO[k].c}">${ICON[k]}${BINLBL[k][0]}<small>${BINLBL[k][1]}</small></button>`).join('')}</div>
+   <div class="sfb" id="sfb">Which biomolecule class is <b>${it[0]}</b>?</div>`;
+  $$('.bin',el).forEach(b=>b.onclick=()=>sortAnswer(b.dataset.k));
+  sortDrag($('#scard'));
+}
+function sortDrag(card){
+  let sx,sy,drag=false,over=null;
+  card.addEventListener('pointerdown',e=>{if(sg.busy)return;drag=true;sx=e.clientX;sy=e.clientY;card.setPointerCapture(e.pointerId);card.classList.add('dragging')});
+  card.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-sx,dy=e.clientY-sy;card.style.transform=`translate(${dx}px,${dy}px) rotate(${dx*.04}deg)`;
+    card.style.pointerEvents='none';const t=document.elementFromPoint(e.clientX,e.clientY);card.style.pointerEvents='';
+    const bin=t&&t.closest('.bin');if(over&&over!==bin)over.classList.remove('over');over=bin;if(bin)bin.classList.add('over')});
+  const end=()=>{if(!drag)return;drag=false;card.classList.remove('dragging');card.style.transform='';if(over){over.classList.remove('over');sortAnswer(over.dataset.k);over=null}};
+  card.addEventListener('pointerup',end);card.addEventListener('pointercancel',end);
+}
+function sortAnswer(k){
+  if(sg.busy)return;sg.busy=true;
+  const it=sg.deck[sg.i],ok=k===it[2],bin=$(`.bin[data-k="${k}"]`),card=$('#scard'),fb=$('#sfb');
+  if(ok){sg.streak++;sg.best=Math.max(sg.best,sg.streak);sg.right++;const pts=sg.streak>=3?20:10;sg.score+=pts;bin.classList.add('right');card.classList.add('fly');
+    fb.className='sfb ok';fb.innerHTML=`✅ <b>Correct! +${pts}</b> ${it[3]}`;}
+  else{sg.streak=0;bin.classList.add('wrong');card.classList.add('shake');$(`.bin[data-k="${it[2]}"]`).classList.add('right');
+    fb.className='sfb no';fb.innerHTML=`❌ <b>${it[0]}</b> is a <b>${BINLBL[it[2]][0].toLowerCase()}</b>. ${it[3]}`;}
+  setTimeout(()=>{sg.i++;sg.busy=false;sortRender()},ok?1500:2900);
+}
+sortStart();
+
+/* Quick check quiz */
+const QUIZ=[
+ {q:'A molecule contains C, H, O, N <i>and</i> P. Which could it be?',o:['Starch','A triglyceride','DNA','Cholesterol'],a:2,why:'N and P together point to nucleic acids. Every nucleotide has nitrogen bases and a phosphate group. Starch, triglycerides and cholesterol contain only C, H and O.'},
+ {q:'Which process links amino acids together into a polypeptide?',o:['Hydrolysis','Dehydration synthesis','Denaturation','Fermentation'],a:1,why:'Dehydration synthesis removes a water molecule to form each peptide bond. Hydrolysis is the reverse: it adds water to break bonds.'},
+ {q:'Why do lipids store more than twice as much energy per gram as carbohydrates?',o:['They contain many more energy-rich C–H bonds and little oxygen','They are polymers of glucose','They contain nitrogen','They dissolve easily in water'],a:0,why:'Fatty acid tails are long chains of C–H bonds, which release a lot of energy when broken down. Carbs already contain a lot of oxygen, so they are "partly burned."'},
+ {q:'An enzyme is heated to 70 °C and stops working. It still doesn\'t work after cooling. What is the best explanation?',o:['Its amino acid sequence was destroyed','Its 3-D shape unfolded (denatured), so the active site no longer fits','It turned into a lipid','It was used up by the reaction'],a:1,why:'Heat breaks the weak bonds that hold the fold together. The sequence (primary structure) is usually intact, but the shape, and therefore the active site, is lost. Enzymes are not "used up" by reactions.'},
+ {q:'Lactose is a disaccharide. What must happen before your body can absorb it?',o:['It must be converted into fatty acids','It must be hydrolyzed into two monosaccharides','It must join more glucose to form starch','It must be copied into mRNA'],a:1,why:'Intestinal cells can only absorb monosaccharides. Lactose must be split (hydrolyzed) into glucose + galactose first. That job belongs to an enzyme…'}
+];
+let qz={ans:{},order:[]};
+function quizRender(){
+  qz={ans:{},order:QUIZ.map(q=>shuffle(q.o.map((t,i)=>({t,i}))))};
+  $('#quiz').innerHTML=QUIZ.map((q,n)=>`<div class="q" data-n="${n}"><h5><span>Q${n+1}.</span>${q.q}</h5><div class="opts">${qz.order[n].map((o,j)=>`<button class="opt" data-i="${o.i}"><span class="L">${'ABCD'[j]}</span><span>${o.t}</span></button>`).join('')}</div></div>`).join('')+`<div class="quiz-res" id="quizRes"></div>`;
+  $$('#quiz .q').forEach(qe=>{const n=+qe.dataset.n;$$('.opt',qe).forEach(b=>b.onclick=()=>quizPick(n,+b.dataset.i,qe))});
+}
+function quizPick(n,i,qe){
+  if(qz.ans[n]!==undefined)return;const q=QUIZ[n],ok=i===q.a;qz.ans[n]=ok;
+  $$('.opt',qe).forEach(b=>{b.disabled=true;const bi=+b.dataset.i;if(bi===q.a)b.classList.add('right');else if(bi===i)b.classList.add('wrong');else b.classList.add('fade')});
+  qe.insertAdjacentHTML('beforeend',`<div class="why">${ok?'✅ <b>Correct.</b> ':'❌ <b>Not quite.</b> '}${q.why}</div>`);
+  if(ok&&!S.flags['q'+n]){S.flags['q'+n]=1;addXP(10,'Quick Check')}
+  if(Object.keys(qz.ans).length===QUIZ.length){
+    const sc=Object.values(qz.ans).filter(Boolean).length;
+    $('#quizRes').innerHTML=`<div class="card" style="margin-top:4px"><div class="step">Your score</div><div style="font-family:var(--fd);font-size:42px;font-weight:700" class="grad">${sc} / 5</div><p style="color:var(--muted)">${sc>=4?'Excellent! Clue unlocked. 🔍':'You need 4 or more to unlock the clue. Review the explanations and try again.'}</p><button class="btn ghost" id="qRetry">Retry with shuffled answers ↻</button></div>`;
+    $('#qRetry').onclick=quizRender;
+    if(sc>=4)giveClue('c_quiz');
+  }
+}
+quizRender();
+</script>
+<script>
+/* =========================================================
+   TAB 2 · PHENOMENON
+   ========================================================= */
+const STORY=[
+ {time:'Fri 7:00 PM',maya:'happy',jordan:'happy',prop:'shake',full:1,sp:'Narrator',text:'Friday night at <b>Sweet Scoops</b>. Best friends <b style="color:var(--lipid)">Maya</b> and <b style="color:var(--prot)">Jordan</b> split one giant vanilla milkshake. Same shake, same amount, every last sip.'},
+ {time:'Fri 7:45 PM',maya:'happy',jordan:'sick',prop:'shake',full:0,sp:'Narrator',text:'About 45 minutes later, Jordan\'s stomach starts <b>gurgling</b>. Then come the <b>bloating, cramps and gas</b>. Maya feels totally fine.'},
+ {time:'Fri 8:10 PM',maya:'think',jordan:'sick',prop:'shake',full:0,sp:'Jordan',text:'"This makes no sense. I drank milk <b>every day when I was a baby</b>! And my mom says dairy started bothering her when she was a teenager too."'},
+ {time:'Mon 9:00 AM',maya:'think',jordan:'think',prop:'breath',sp:'The Doctor',text:'Jordan\'s doctor runs a <b>hydrogen breath test</b>. Jordan drinks pure <b>lactose</b> (milk sugar) and breathes into a sensor every 30 minutes. Human cells don\'t make H₂ gas, so where would it come from?'},
+ {time:'Sat 8:00 AM',maya:'happy',jordan:'happy',prop:'carton',sp:'Narrator',text:'Jordan tries <b>lactose-free milk</b>. It\'s real cow\'s milk with one ingredient added at the factory: an <b>enzyme called lactase</b>. No symptoms at all. Strangely, it also tastes a little <b>sweeter</b>.'},
+ {time:'???',maya:'think',jordan:'think',prop:'question',sp:'Driving Question',text:'<span class="dq">How can the <i>same</i> milkshake make one person sick but not the other?</span><span style="display:block;margin-top:12px;color:var(--muted);font-size:15px">Keep this question in mind. Every clue you collect helps answer it.</span>'}
+];
+function face(mood,skin){
+  let s='';
+  if(mood==='happy')s+=`<circle cx="-14" cy="158" r="4" fill="#1b1430"/><circle cx="14" cy="158" r="4" fill="#1b1430"/><path d="M-13 174 Q0 187 13 174" stroke="#1b1430" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="-24" cy="170" r="5" fill="#ff8fab" opacity=".45"/><circle cx="24" cy="170" r="5" fill="#ff8fab" opacity=".45"/>`;
+  else if(mood==='sick')s+=`<circle cx="0" cy="165" r="38" fill="#7bd88f" opacity=".22"/><path d="M-20 153 L-10 158 L-20 163" stroke="#1b1430" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 153 L10 158 L20 163" stroke="#1b1430" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-12 180 q4 -6 8 0 q4 6 8 0 q4 -6 8 0" stroke="#1b1430" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 140 q5 8 0 12 q-5 -4 0 -12" fill="#9fd8ff"/>`;
+  else s+=`<circle cx="-12" cy="155" r="4" fill="#1b1430"/><circle cx="16" cy="155" r="4" fill="#1b1430"/><path d="M-20 143 L-6 140" stroke="#1b1430" stroke-width="3" stroke-linecap="round"/><path d="M8 138 L22 142" stroke="#1b1430" stroke-width="3" stroke-linecap="round"/><path d="M-6 178 L10 176" stroke="#1b1430" stroke-width="3.5" stroke-linecap="round"/>`;
+  return s;
+}
+function person(x,o){
+  let s=`<g transform="translate(${x},0)">`;
+  if(o.hair==='curly')[[-34,140],[-24,122],[0,114],[24,122],[34,140],[-40,162],[40,162],[-36,184],[36,184]].forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="17" fill="${o.hc}"/>`);
+  s+=`<path d="M-50 300 Q-50 222 0 216 Q50 222 50 300 Z" fill="${o.shirt}"/><rect x="-9" y="196" width="18" height="24" rx="6" fill="${o.skin}"/><circle cx="0" cy="162" r="40" fill="${o.skin}"/>`;
+  if(o.hair==='curly')[[-18,128],[0,123],[18,128]].forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="13" fill="${o.hc}"/>`);
+  else s+=`<path d="M-41 160 Q-46 112 0 114 Q46 112 41 160 Q38 136 20 132 Q0 142 -24 130 Q-36 136 -41 160Z" fill="${o.hc}"/>`;
+  s+=face(o.mood,o.skin);
+  if(o.mood==='sick'){s+=`<ellipse cx="0" cy="252" rx="30" ry="9" fill="${o.skin}"/>`;
+    [[-40,240,6,0],[44,230,8,.6],[-30,214,5,1.2],[40,206,4,1.6]].forEach(b=>s+=`<circle class="bub" style="animation-delay:${b[3]}s" cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="none" stroke="#bff5c8" stroke-width="2"/>`);
+    s+=`<text class="wob" x="56" y="250" font-size="14" font-weight="700" fill="#bff5c8" font-family="Space Grotesk">grrrgl…</text>`}
+  if(o.mood==='think')s+=`<circle cx="44" cy="118" r="4" fill="rgba(255,255,255,.5)"/><circle cx="54" cy="104" r="6" fill="rgba(255,255,255,.5)"/><text x="68" y="96" font-size="22" font-weight="700" fill="#fff" font-family="Space Grotesk">?</text>`;
+  s+=`<text x="0" y="276" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,.85)" font-family="Space Grotesk">${o.name}</text></g>`;
+  return s;
+}
+function prop(f){
+  if(f.prop==='shake'){let s=`<line x1="268" y1="210" x2="288" y2="150" stroke="#5ee7ff" stroke-width="6" stroke-linecap="round"/>`;
+    if(f.full)s+=`<path d="M239 206 L281 206 L277 278 L243 278 Z" fill="url(#shk)"/><circle cx="246" cy="202" r="11" fill="#fff"/><circle cx="260" cy="194" r="13" fill="#fff"/><circle cx="274" cy="202" r="11" fill="#fff"/><circle cx="262" cy="178" r="7" fill="#ff3b5c"/><path d="M262 172 q4 -10 10 -12" stroke="#3ddc97" stroke-width="2" fill="none"/>`;
+    else s+=`<path d="M243 266 L277 266 L277 278 L243 278 Z" fill="url(#shk)" opacity=".7"/>`;
+    return s+`<path d="M234 200 L286 200 L279 282 L241 282 Z" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.5)" stroke-width="2"/>`}
+  if(f.prop==='breath')return `<path d="M260 196 C 262 150, 320 140, 348 172" stroke="#9fb3d9" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="222" y="192" width="76" height="90" rx="12" fill="#e9eefc"/><rect x="230" y="202" width="60" height="34" rx="5" fill="#0b1a2e"/><text x="260" y="216" text-anchor="middle" font-size="10" fill="#3ddc97" font-family="monospace">H₂ ppm</text><text class="wob" x="260" y="231" text-anchor="middle" font-size="15" font-weight="700" fill="#3ddc97" font-family="monospace">68</text><circle cx="244" cy="258" r="7" fill="#ff5c8a"/><circle cx="276" cy="258" r="7" fill="#5ee7ff"/>`;
+  if(f.prop==='carton')return `<polygon points="232,204 260,182 288,204" fill="#dfe8ff"/><rect x="232" y="204" width="56" height="78" fill="#fff"/><rect x="232" y="222" width="56" height="30" fill="#5ee7ff"/><text x="260" y="235" text-anchor="middle" font-size="9" font-weight="800" fill="#0a2a5c" font-family="Inter">LACTOSE</text><text x="260" y="247" text-anchor="middle" font-size="9" font-weight="800" fill="#0a2a5c" font-family="Inter">FREE</text><text x="260" y="272" text-anchor="middle" font-size="12" font-weight="800" fill="#1f6fff" font-family="Space Grotesk">MILK</text>`;
+  return `<circle cx="260" cy="225" r="46" fill="rgba(94,231,255,.15)"/><text class="wob" x="260" y="250" text-anchor="middle" font-size="76" font-weight="700" fill="#5ee7ff" font-family="Space Grotesk" filter="url(#glow)">?</text>`;
+}
+function scene(i){
+  const f=STORY[i];
+  let s=`<svg viewBox="0 0 520 320" role="img" aria-label="Story scene ${i+1}"><defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#231a4f"/><stop offset="1" stop-color="#3b2158"/></linearGradient><linearGradient id="shk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6"/><stop offset="1" stop-color="#ffd27a"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <rect width="520" height="320" fill="${i===3?'#1b2b4a':'url(#wall)'}"/>`;
+  if(i===3)s+=`<rect x="30" y="30" width="110" height="70" rx="8" fill="#e9eefc" opacity=".12"/><path d="M60 55 h50 M85 40 v30" stroke="#ff5c8a" stroke-width="8" opacity=".6"/><text x="300" y="72" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="22" fill="#9fd8ff" letter-spacing="3">CLINIC</text>`;
+  else s+=`<rect x="30" y="26" width="120" height="80" rx="10" fill="#0d1236" stroke="rgba(255,255,255,.15)"/>${[[50,46],[90,60],[120,40],[70,84],[132,88]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.6" fill="#fff"/>`).join('')}<circle cx="122" cy="56" r="9" fill="#fff6c9"/><text x="300" y="76" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="24" fill="#ff7eb3" filter="url(#glow)" letter-spacing="3">${i===4?'HOME · KITCHEN':'SWEET SCOOPS'}</text>`;
+  s+=`<rect x="388" y="16" width="118" height="30" rx="15" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.2)"/><text x="447" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Space Grotesk">🕒 ${f.time}</text>`;
+  s+=person(120,{name:'Maya',skin:'#b97a52',hc:'#2a1a12',hair:'curly',shirt:'#2bb383',mood:f.maya});
+  s+=person(400,{name:'Jordan',skin:'#f0c39d',hc:'#7a4a22',hair:'short',shirt:'#7b6cf0',mood:f.jordan});
+  s+=`<rect x="0" y="282" width="520" height="38" fill="#4a2f26"/><rect x="0" y="280" width="520" height="6" fill="#7a5040"/>`+prop(f)+`</svg>`;
+  return s;
+}
+let sIdx=0;
+function storyRender(){
+  const f=STORY[sIdx];
+  $('#scene').innerHTML=scene(sIdx);$('#speaker').textContent=f.sp;
+  const nt=$('#ntext');nt.innerHTML=f.text;nt.style.animation='none';void nt.offsetWidth;nt.style.animation='';
+  $('#sdots').innerHTML=STORY.map((_,i)=>`<i class="${i<=sIdx?'on':''}"></i>`).join('');
+  $('#sBack').disabled=sIdx===0;
+  $('#sNext').textContent=sIdx===STORY.length-1?'Investigate the evidence ↓':'Next →';
+}
+$('#sNext').onclick=()=>{
+  if(sIdx<STORY.length-1){sIdx++;storyRender();if(sIdx===STORY.length-1){award('story',20,'Read the whole story');giveClue('p_story')}}
+  else $('#evGrid').scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'center'});
+};
+$('#sBack').onclick=()=>{if(sIdx>0){sIdx--;storyRender()}};
+storyRender();
+
+/* evidence */
+$('#dotgrid').innerHTML=shuffle(Array.from({length:100},(_,i)=>i<68)).map((r,i)=>`<i class="${r?'r':''}" style="transition-delay:${i*8}ms"></i>`).join('');
+$$('.flip').forEach(f=>{
+  const go=()=>{f.classList.toggle('flipped');const k='ev'+f.dataset.ev;
+    if(f.classList.contains('flipped')&&!S.flags[k]){S.flags[k]=1;addXP(10,'Evidence examined');
+      if([1,2,3,4].every(n=>S.flags['ev'+n]))setTimeout(()=>giveClue('p_evidence'),700)}};
+  f.onclick=go;f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
+});
+
+/* notice & wonder */
+$('#nNotice').value=S.notes.notice||'';$('#nWonder').value=S.notes.wonder||'';
+$('#nSave').onclick=()=>{
+  S.notes.notice=$('#nNotice').value.trim();S.notes.wonder=$('#nWonder').value.trim();save();
+  if(S.notes.notice.length>=10&&S.notes.wonder.length>=10){$('#nMsg').textContent='✓ Saved to your notebook.';award('nw',15,'Notice & Wonder')}
+  else $('#nMsg').textContent='Saved. Write at least a full sentence in each box to earn XP.';
+};
+
+/* prediction */
+const PRED={lipid:'The fat (lipid) in milk',prot:'The protein in milk',carb:'The sugar (lactose, a carbohydrate) in milk',nuc:'Something in Jordan\'s DNA (nucleic acid)'};
+const CONF=['','Just guessing','A little sure','Somewhat sure','Pretty sure','Very sure'];
+let pSel=S.pred?S.pred.choice:null;
+$$('.pcard').forEach(b=>{if(b.dataset.p===pSel)b.classList.add('on');b.onclick=()=>{pSel=b.dataset.p;$$('.pcard').forEach(x=>x.classList.toggle('on',x===b))}});
+$('#pConf').oninput=e=>$('#pConfL').textContent=`${e.target.value} / 5 · ${CONF[e.target.value]}`;
+if(S.pred){$('#pWhy').value=S.pred.why||'';$('#pConf').value=S.pred.conf;$('#pConf').oninput({target:$('#pConf')});showPred()}
+function showPred(){const p=S.pred;$('#pSaved').innerHTML=`🔒 <b>Hypothesis locked:</b> ${PRED[p.choice]} · confidence ${p.conf}/5.<br><span style="color:var(--muted)">Scientists don't prove their first idea right; they <b>test</b> it. Learn the Big Four in Tab 2, then gather new evidence in the Enzyme Lab. You'll revisit this hypothesis in Case Closed.</span>`;$('#pSaved').classList.add('show')}
+$('#pSubmit').onclick=()=>{
+  if(!pSel){toast('Pick one of the four options first.');return}
+  if($('#pWhy').value.trim().length<10){toast('Add a sentence explaining your thinking.');$('#pWhy').focus();return}
+  S.pred={choice:pSel,why:$('#pWhy').value.trim(),conf:+$('#pConf').value};save();showPred();award('pred',20,'Hypothesis recorded');
+};
+</script>
+<script>
+/* =========================================================
+   TAB 3 · ENZYME LAB
+   ========================================================= */
+$('#svgLactose').innerHTML=`<polygon points="${hp(78,52,26)}" fill="rgba(255,194,75,.2)" stroke="#ffc24b" stroke-width="2.5"/><polygon points="${hp(148,52,26)}" fill="rgba(255,149,72,.2)" stroke="#ff9548" stroke-width="2.5"/><line x1="100" y1="52" x2="126" y2="52" stroke="#fff" stroke-width="3"/><circle cx="113" cy="52" r="7" fill="#ff6b6b"/>${T(113,56,'O',{s:9,c:'#fff',w:700})}${T(78,56,'glucose',{s:10,c:'#ffc24b'})}${T(148,56,'galactose',{s:10,c:'#ff9548'})}${T(113,100,'glycosidic bond (target!)',{s:10})}`;
+$('#svgLactase').innerHTML=`<defs><radialGradient id="eg" cx=".4" cy=".35"><stop offset="0" stop-color="#ff9ab5"/><stop offset="1" stop-color="#c93a68"/></radialGradient></defs><path d="M110 54 L150 30 A46 46 0 1 0 150 78 Z" transform="translate(-6,0)" fill="url(#eg)"/><path d="M104 54 L144 30 A46 46 0 1 0 144 78 Z" fill="none" stroke="#ff5c8a" stroke-width="2"/><circle cx="70" cy="40" r="5" fill="rgba(255,255,255,.35)"/><circle cx="84" cy="70" r="4" fill="rgba(255,255,255,.25)"/><circle cx="58" cy="64" r="3" fill="rgba(255,255,255,.3)"/><path d="M150 26 L170 14" stroke="#fff" stroke-width="1.5"/>${T(186,12,'active site',{s:10,a:'middle',c:'#fff'})}${T(90,106,'shape = function',{s:10})}`;
+$('#svgProducts').innerHTML=`<polygon points="${hp(70,50,24)}" fill="rgba(255,194,75,.2)" stroke="#ffc24b" stroke-width="2.5"/><polygon points="${hp(150,50,24)}" fill="rgba(255,149,72,.2)" stroke="#ff9548" stroke-width="2.5"/>${T(110,55,'+',{s:22,c:'#fff',w:700})}${T(70,54,'glucose',{s:10,c:'#ffc24b'})}${T(150,54,'galactose',{s:10,c:'#ff9548'})}<path d="M40 92 h140" stroke="#3ddc97" stroke-width="2" stroke-dasharray="5 4"/>${T(110,106,'absorbed into the blood ↓',{s:10,c:'#3ddc97'})}`;
+
+const Lab=(()=>{
+  const cv=$('#labCanvas'),ctx=cv.getContext('2d'),gcv=$('#labGraph'),g=gcv.getContext('2d');
+  let W=800,H=420,dpr=1,VH=54,last=0,uiT=0,histT=0,optHold=0,villi=[],inited=false;
+  const st={temp:37,pH:7,running:true,lac:[],enz:[],prod:[],pops:[],made:0,absorbed:0,t:0,hist:[],recent:[],jordan:false,jordanT:0};
+  const effT=T=>T<=0?0.02:T<=37?Math.max(.03,Math.pow(T/37,2)):T<=45?1-(T-37)*.03:Math.max(0,.76-(T-45)*.05);
+  const effP=p=>Math.exp(-Math.pow(p-6.5,2)/(2*1.4*1.4));
+  const eff=()=>effT(st.temp)*effP(st.pH);
+  const dnRate=()=>{let r=0;if(st.temp>48)r+=(st.temp-48)*.035;if(st.pH<3.5)r+=(3.5-st.pH)*.3;if(st.pH>10.5)r+=(st.pH-10.5)*.3;return r};
+  const speed=()=>22+st.temp*1.1;
+  const newEnz=()=>({x:rnd(40,W-40),y:rnd(40,H-VH-40),d:rnd(0,6.28),a:rnd(0,6.28),state:'free',timer:0,dnT:0,l:null});
+  const newLac=top=>({x:rnd(24,W-24),y:top?rnd(14,50):rnd(20,H-VH-20),d:top?rnd(.5,2.6):rnd(0,6.28),a:rnd(0,6.28),bound:false,cd:0});
+  function size(){
+    const r=cv.parentElement.getBoundingClientRect();if(r.width<10)return;
+    const oW=W,oH=H;W=r.width;H=clamp(W*.56,300,460);dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+    villi=[];for(let x=-6;x<W+30;x+=30)villi.push({x,h:VH*(.7+Math.sin(x*.7)*.15+Math.random()*.15)});
+    const sx=W/oW,sy=H/oH;[...st.lac,...st.enz,...st.prod].forEach(o=>{o.x*=sx;o.y*=sy});
+    const gr=gcv.getBoundingClientRect();gcv.width=gr.width*dpr;gcv.height=150*dpr;g.setTransform(dpr,0,0,dpr,0,0);drawGraph();
+  }
+  function setEnz(n){
+    while(st.enz.length<n)st.enz.push(newEnz());
+    while(st.enz.length>n){let i=st.enz.findIndex(e=>e.state==='dn');if(i<0)i=st.enz.length-1;const e=st.enz[i];if(e.l){e.l.bound=false;e.l.cd=.5}st.enz.splice(i,1)}
+  }
+  function pour(n=15){for(let i=0;i<n;i++)st.lac.push(newLac(true))}
+  function reset(){st.lac=[];st.prod=[];st.pops=[];st.enz=[];st.made=0;st.absorbed=0;st.t=0;st.hist=[];st.recent=[];setEnz(+$('#sEnz').value);for(let i=0;i<30;i++)st.lac.push(newLac(false));drawGraph()}
+  function move(o,sp,dt,minY,maxY){
+    o.d+=rnd(-1,1)*dt*4;o.x+=Math.cos(o.d)*sp*dt;o.y+=Math.sin(o.d)*sp*dt;
+    if(o.x<14){o.x=14;o.d=Math.PI-o.d}if(o.x>W-14){o.x=W-14;o.d=Math.PI-o.d}
+    if(o.y<minY){o.y=minY;o.d=-o.d}if(o.y>maxY){o.y=maxY;o.d=-o.d}
+  }
+  function split(e,l){
+    e.state='free';e.l=null;const i=st.lac.indexOf(l);if(i>=0)st.lac.splice(i,1);
+    const d=e.a+Math.PI/2;
+    st.prod.push({x:l.x+Math.cos(d)*8,y:l.y+Math.sin(d)*8,d,a:rnd(0,6),type:'glu',fade:1,abs:false});
+    st.prod.push({x:l.x-Math.cos(d)*8,y:l.y-Math.sin(d)*8,d:d+Math.PI,a:rnd(0,6),type:'gal',fade:1,abs:false});
+    st.made++;st.recent.push(st.t);st.pops.push({x:l.x,y:l.y-18,text:'+H₂O → split!',c:'#5ee7ff',life:1});
+  }
+  function step(dt){
+    st.t+=dt;const E=eff(),sp=speed(),dr=dnRate();
+    for(const e of st.enz){
+      if(e.state==='dn'){e.dnT=Math.min(1,e.dnT+dt*1.5);move(e,sp*.45,dt,22,H-VH-22);e.a+=dt*.3;continue}
+      if(dr>0&&Math.random()<dr*dt){e.state='dn';e.dnT=0;if(e.l){e.l.bound=false;e.l.cd=1;e.l=null}st.pops.push({x:e.x,y:e.y-22,text:'denatured!',c:'#ff6b6b',life:1.3});onDenature();continue}
+      move(e,sp*(e.state==='bound'?.22:.55),dt,22,H-VH-22);e.a+=dt*.8;
+      if(e.state==='bound'){const l=e.l;l.x=e.x+Math.cos(e.a)*14;l.y=e.y+Math.sin(e.a)*14;l.a=e.a+Math.PI/2;e.timer-=dt*Math.max(E,.15);if(e.timer<=0)split(e,l)}
+    }
+    for(const l of st.lac){if(l.bound)continue;l.cd-=dt;move(l,sp,dt,10,H-VH-6);l.a+=dt*1.2}
+    if(E>.001)for(const e of st.enz){if(e.state!=='free')continue;
+      for(const l of st.lac){if(l.bound||l.cd>0)continue;const dx=l.x-e.x,dy=l.y-e.y;
+        if(dx*dx+dy*dy<26*26){if(Math.random()<E*.9){e.state='bound';e.l=l;l.bound=true;e.timer=.45}else l.cd=.6;break}}}
+    for(const p of st.prod){
+      if(p.abs){p.fade-=dt*1.6;p.y+=dt*30;continue}
+      move(p,sp*1.05,dt,10,H-8);p.y+=sp*.3*dt;p.a+=dt;
+      if(p.y>H-VH+8&&Math.random()<dt*1.8)p.abs=true;
+    }
+    const before=st.prod.length;st.prod=st.prod.filter(p=>p.fade>0);st.absorbed+=before-st.prod.length;
+    st.pops.forEach(p=>{p.y-=18*dt;p.life-=dt});st.pops=st.pops.filter(p=>p.life>0);
+    st.recent=st.recent.filter(t=>st.t-t<10);
+  }
+  function hex(x,y,r,a,fill,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();for(let i=0;i<6;i++){const t=Math.PI/3*i;ctx.lineTo(Math.cos(t)*r,Math.sin(t)*r)}ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.6)';ctx.stroke();ctx.restore()}
+  function draw(){
+    const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1a1233');bg.addColorStop(1,'#2d1438');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    const hot=clamp((st.temp-45)/45,0,1),cold=clamp((20-st.temp)/20,0,1);
+    if(hot>0){ctx.fillStyle=`rgba(255,80,40,${hot*.18})`;ctx.fillRect(0,0,W,H)}
+    if(cold>0){ctx.fillStyle=`rgba(80,160,255,${cold*.15})`;ctx.fillRect(0,0,W,H)}
+    if(st.pH<5||st.pH>9){ctx.fillStyle=st.pH<5?`rgba(255,220,60,${(5-st.pH)*.03})`:`rgba(120,90,255,${(st.pH-9)*.03})`;ctx.fillRect(0,0,W,H)}
+    for(const v of villi){const vg=ctx.createLinearGradient(0,H-v.h,0,H);vg.addColorStop(0,'rgba(255,122,162,.75)');vg.addColorStop(1,'rgba(150,40,90,.9)');ctx.fillStyle=vg;
+      ctx.beginPath();ctx.moveTo(v.x,H);ctx.lineTo(v.x,H-v.h+12);ctx.quadraticCurveTo(v.x,H-v.h,v.x+12,H-v.h);ctx.quadraticCurveTo(v.x+24,H-v.h,v.x+24,H-v.h+12);ctx.lineTo(v.x+24,H);ctx.fill()}
+    ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='600 11px Inter,sans-serif';ctx.fillText('intestinal lining (villi): absorbs only small molecules',10,H-8);
+    for(const p of st.prod)hex(p.x,p.y,7,p.a,p.type==='glu'?'#ffc24b':'#ff9548',Math.max(0,p.fade));
+    for(const l of st.lac){const c=Math.cos(l.a),s=Math.sin(l.a);ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(l.x-c*6,l.y-s*6);ctx.lineTo(l.x+c*6,l.y+s*6);ctx.stroke();hex(l.x-c*7.5,l.y-s*7.5,7,l.a,'#ffc24b');hex(l.x+c*7.5,l.y+s*7.5,7,l.a,'#ff9548')}
+    for(const e of st.enz){ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.a);
+      if(e.state==='dn'){const k=e.dnT;ctx.strokeStyle='rgba(170,175,195,.9)';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();for(let i=0;i<=24;i++){const tt=i/24;const x=(tt-.5)*(28+22*k),y=Math.sin(tt*14+st.t*2)*(3+4*k)+(1-k)*Math.sin(tt*Math.PI*2)*10;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+      else{const R=17;if(e.state==='bound'){ctx.shadowColor='#5ee7ff';ctx.shadowBlur=16}
+        const eg=ctx.createRadialGradient(-5,-5,2,0,0,R);eg.addColorStop(0,'#ffb3c8');eg.addColorStop(1,'#d63d6d');ctx.fillStyle=eg;
+        ctx.beginPath();ctx.arc(0,0,R,.55,Math.PI*2-.55);ctx.lineTo(4,-7);ctx.lineTo(4,7);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+        ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.arc(-7,-5,3,0,7);ctx.arc(-4,7,2,0,7);ctx.fill()}
+      ctx.restore()}
+    for(const p of st.pops){ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.c;ctx.font='700 12px Space Grotesk,sans-serif';ctx.textAlign='center';ctx.fillText(p.text,p.x,p.y);ctx.textAlign='left';ctx.globalAlpha=1}
+    if(!st.running){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='700 22px Space Grotesk,sans-serif';ctx.textAlign='center';ctx.fillText('❚❚ PAUSED',W/2,H/2);ctx.textAlign='left'}
+  }
+  function drawGraph(){
+    const w=gcv.width/dpr,h=150;g.clearRect(0,0,w,h);if(w<10)return;
+    const L=34,R=10,Tp=22,B=22,pw=w-L-R,ph=h-Tp-B,hs=st.hist;
+    g.font='600 11px Inter,sans-serif';g.fillStyle='#ffc24b';g.fillText('● reactions (total)',L,14);g.fillStyle='#a3adcf';g.fillText('● lactose remaining',L+130,14);
+    const ymax=Math.max(10,...hs.map(p=>Math.max(p.m,p.l)))*1.1;
+    g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;for(let i=0;i<=4;i++){const y=Tp+ph*i/4;g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();g.fillStyle='#6f7aa0';g.fillText(Math.round(ymax*(1-i/4)),4,y+4)}
+    g.fillStyle='#6f7aa0';g.fillText('time →',L+pw-40,h-6);
+    if(hs.length<2)return;const t0=hs[0].t,t1=Math.max(hs[hs.length-1].t,t0+1);
+    const line=(key,col,dash)=>{g.strokeStyle=col;g.lineWidth=2.5;g.setLineDash(dash||[]);g.beginPath();hs.forEach((p,i)=>{const x=L+(p.t-t0)/(t1-t0)*pw,y=Tp+ph*(1-p[key]/ymax);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.setLineDash([])};
+    line('l','#a3adcf',[5,4]);line('m','#ffc24b');
+  }
+  /* missions */
+  const MIS=[
+    {k:'m_dig',t:'Digest 25 lactose molecules',s:'Watch lactase split them',xp:30,clue:'l_split'},
+    {k:'m_opt',t:'Find the sweet spot',s:'Hold efficiency ≥ 95% for 3 seconds',xp:20},
+    {k:'m_den',t:'Denature an enzyme',s:'Push the conditions to an extreme',xp:25,clue:'l_denature'},
+    {k:'m_jor',t:'Model Jordan\'s gut',s:'Load the scenario and watch for 15 s',xp:20},
+    {k:'m_pill',t:'Rescue Jordan',s:'Add a lactase pill to Jordan\'s gut',xp:20}
+  ];
+  function renderMissions(){$('#missions').innerHTML=MIS.map(m=>`<li class="${S.flags[m.k]?'done':''}"><span class="ck">${S.flags[m.k]?'✓':''}</span><span>${m.t}<small>${m.s}</small></span></li>`).join('');$('#mCount').textContent=MIS.filter(m=>S.flags[m.k]).length+'/5'}
+  function complete(k){const m=MIS.find(x=>x.k===k);if(award(k,m.xp,'Mission: '+m.t)){renderMissions();if(m.clue)setTimeout(()=>giveClue(m.clue),500)}}
+  function onDenature(){complete('m_den')}
+  function ui(){
+    const E=eff(),act=st.enz.filter(e=>e.state!=='dn').length,dn=st.enz.length-act;
+    $('#rLac').textContent=st.lac.length;$('#rMade').textContent=st.made;$('#rAbs').textContent=st.absorbed;
+    $('#rEnz').textContent=act+(dn?` (${dn}✕)`:'');$('#rRate').textContent=st.recent.length*6;
+    const pct=Math.round(E*100);$('#vEff').textContent=(act?pct:0)+'%';
+    const fill=$('#effFill');fill.style.width=(act?pct:0)+'%';fill.style.background=pct>85?'linear-gradient(90deg,#3ddc97,#5ee7ff)':pct>45?'linear-gradient(90deg,#ffc24b,#3ddc97)':'linear-gradient(90deg,#ff6b6b,#ffc24b)';
+    let m;
+    if(!st.enz.length)m='<b>No lactase = no digestion.</b> Lactose just floats around because it is too big to be absorbed.';
+    else if(!act)m='<b style="color:var(--bad)">All enzymes denatured.</b> The reaction has stopped. Returning to normal conditions won\'t fix them, but adding fresh enzymes will.';
+    else if(st.temp>48)m='<b style="color:var(--bad)">Too hot!</b> Weak bonds holding lactase\'s shape are breaking, and the enzymes are <b>denaturing</b>.';
+    else if(st.pH<3.5||st.pH>10.5)m='<b style="color:var(--bad)">Extreme pH!</b> The charges on amino acids change and the protein <b>unfolds</b>.';
+    else if(st.temp<20)m='<b style="color:#8ab4ff">Cold:</b> molecules move slowly and collide less often. The enzyme is <b>not damaged</b>; warm it up and it works again.';
+    else if(effP(st.pH)<.6)m='pH is away from lactase\'s optimum (~6–7), so the active site works less well.';
+    else if(E>.9)m='<b style="color:var(--good)">Near optimal:</b> body temperature and near-neutral pH, like a healthy small intestine.';
+    else m='Working, but below peak efficiency. Can you find the best conditions?';
+    if(act&&act<=2&&st.lac.length>20)m+=' <br><b>Notice:</b> with so few enzymes, lactose is piling up.';
+    $('#effMsg').innerHTML=m;
+    if(st.made>=25)complete('m_dig');
+    if(E>=.95&&act>0&&st.running){optHold+=.25;if(optHold>=3)complete('m_opt')}else optHold=0;
+    if(st.jordan&&st.running){st.jordanT+=.25;if(st.jordanT>=15)complete('m_jor')}
+  }
+  function loop(ts){
+    requestAnimationFrame(loop);
+    if(currentTab!=='lab'||document.hidden){last=ts;return}
+    const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+    if(st.running)step(dt);draw();
+    uiT+=dt;if(uiT>.25){uiT=0;ui()}
+    histT+=dt;if(histT>.5&&st.running){histT=0;st.hist.push({t:st.t,m:st.made,l:st.lac.length});if(st.hist.length>140)st.hist.shift();drawGraph()}
+  }
+  /* controls */
+  function syncLabels(){
+    $('#vTemp').textContent=st.temp+' °C';$('#vTemp').style.color=st.temp>48?'var(--bad)':st.temp<20?'#8ab4ff':'var(--text)';
+    $('#vPH').textContent=(+st.pH).toFixed(1);$('#vEnz').textContent=$('#sEnz').value;
+  }
+  $('#sTemp').oninput=e=>{st.temp=+e.target.value;syncLabels();award('lab_touch',5,'Started experimenting')};
+  $('#sPH').oninput=e=>{st.pH=+e.target.value;syncLabels()};
+  $('#sEnz').oninput=e=>{setEnz(+e.target.value);st.jordan=false;$$('.preset').forEach(p=>p.classList.remove('on'));syncLabels()};
+  $('#labPour').onclick=()=>pour(15);
+  $('#labReset').onclick=()=>{reset();ui()};
+  $('#labPause').onclick=()=>{st.running=!st.running;$('#labPause').textContent=st.running?'❚❚ Pause':'▶ Play';$('#liveDot').classList.toggle('off',!st.running)};
+  function setCtl(t,p,n){st.temp=t;st.pH=p;$('#sTemp').value=t;$('#sPH').value=p;$('#sEnz').value=n;syncLabels()}
+  $$('.preset').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.pre;
+    if(k==='pill'){const n=Math.min(14,st.enz.length+5);$('#sEnz').value=n;setEnz(n);syncLabels();st.pops.push({x:W/2,y:40,text:'💊 +5 lactase',c:'#ff9ab5',life:1.6});if(st.jordan)complete('m_pill');b.classList.add('on');setTimeout(()=>b.classList.remove('on'),600);return}
+    $$('.preset').forEach(p=>p.classList.toggle('on',p===b));
+    if(k==='maya'){setCtl(37,7,10);st.jordan=false;reset()}
+    if(k==='jordan'){setCtl(37,7,1);st.jordan=true;st.jordanT=0;reset();pour(15)}
+    if(k==='acid'){setCtl(37,2,$('#sEnz').value);st.jordan=false}
+  });
+  $$('[data-rev]').forEach((b,i)=>b.onclick=()=>{b.nextElementSibling.classList.add('show');b.remove();award('rev_'+i,5,'Analysis')});
+  addEventListener('resize',()=>{if(currentTab==='lab')size()});
+  renderMissions();syncLabels();requestAnimationFrame(loop);
+  return{show(){requestAnimationFrame(()=>{size();if(!inited){inited=true;reset()}})}};
+})();
+</script>
+<script>
+/* =========================================================
+   TAB 4 · APPLY
+   ========================================================= */
+const NODES=[
+ {k:'nuc',type:'Nucleic acid',name:'LCT gene (DNA)',icon:ICON.nuc},
+ {k:'nuc',type:'Nucleic acid',name:'Lactase mRNA',icon:`<svg viewBox="0 0 120 70"><path d="M10 40 Q25 20 40 40 T70 40 T100 40 T120 40" stroke="#b3a9ff" stroke-width="3" fill="none"/>${[18,34,50,66,82,98].map((x,i)=>`<line x1="${x}" y1="${36}" x2="${x}" y2="18" stroke="${['#5ee7ff','#ff5c8a','#ffc24b','#3ddc97'][i%4]}" stroke-width="3"/>`).join('')}</svg>`},
+ {k:'prot',type:'Protein',name:'Lactase enzyme',icon:`<svg viewBox="0 0 120 70"><path d="M64 35 L86 22 A26 26 0 1 0 86 48 Z" fill="#ff5c8a"/></svg>`},
+ {k:'carb',type:'Carbohydrate',name:'Lactose digestion',icon:ICON.carb},
+ {k:'lipid',type:'Lipid membrane',name:'Absorption into cells',icon:`<svg viewBox="0 0 120 70">${[14,30,46,62,78,94,110].map(x=>`<circle cx="${x}" cy="18" r="6" fill="#3ddc97"/><line x1="${x-2}" y1="24" x2="${x-2}" y2="34" stroke="#3ddc97" stroke-width="2"/><line x1="${x+2}" y1="24" x2="${x+2}" y2="34" stroke="#3ddc97" stroke-width="2"/><line x1="${x-2}" y1="40" x2="${x-2}" y2="50" stroke="#3ddc97" stroke-width="2"/><line x1="${x+2}" y1="40" x2="${x+2}" y2="50" stroke="#3ddc97" stroke-width="2"/><circle cx="${x}" cy="56" r="6" fill="#3ddc97"/>`).join('')}<rect x="52" y="14" width="16" height="46" rx="6" fill="#ff5c8a" opacity=".85"/></svg>`}
+];
+const PEOPLE={
+ maya:{lv:[100,100,100,100,100],st:['Switch ON: "stay-on" variant','Lots of mRNA transcribed','Thousands of enzymes on cell surfaces','Hydrolyzed → glucose + galactose','Monosaccharides absorbed into blood'],ok:true},
+ jordan:{lv:[12,12,10,15,15],st:['Switch powered down after childhood','Very little mRNA','Only a few enzymes','Most lactose NOT digested','Lactose can\'t cross the membrane'],ok:false},
+ baby:{lv:[100,100,100,100,100],st:['ON: every infant expresses it','Lots of mRNA transcribed','Plenty of lactase','Hydrolyzed → glucose + galactose','Monosaccharides absorbed into blood'],ok:true}
+};
+const NODE_TXT=[
+ {h:'Step 1 · The gene (DNA)',p:'The <b>LCT gene</b> on chromosome 2 is a sequence of nucleotides that codes for lactase. Nearby is a regulatory "switch" region that controls <b>how much</b> the gene is transcribed.',
+  maya:'Maya carries a "stay-on" variant: a single base change (C→T) in the switch region about 14,000 bases upstream of the gene. It keeps LCT active into adulthood.',
+  jordan:'Jordan has the original (ancestral) version of the switch. Like most mammals, Jordan\'s LCT expression drops after childhood. <b>The gene itself is normal</b>; it just isn\'t used much.',
+  baby:'Baby Jordan has the same DNA as teenage Jordan, but in infancy the gene is fully ON. Milk is a baby mammal\'s main food.'},
+ {h:'Step 2 · The message (mRNA)',p:'During <b>transcription</b>, the cell copies the gene into <b>mRNA</b>, another nucleic acid. More transcription → more mRNA → more protein.',
+  maya:'Maya\'s intestinal cells make plenty of lactase mRNA.',jordan:'Jordan\'s cells make very little lactase mRNA. This is where the pathway starts to fade.',baby:'Plenty of mRNA, so plenty of instructions for building lactase.'},
+ {h:'Step 3 · The enzyme (protein)',p:'Ribosomes <b>translate</b> mRNA into a chain of ~1,900 amino acids that folds into <b>lactase</b>. The enzyme sits on the surface of cells lining the small intestine, with its active site facing the food.',
+  maya:'Lots of lactase molecules. Its shape is identical to everyone else\'s lactase; Maya simply has <b>more</b> of it.',jordan:'Jordan\'s lactase works perfectly, but there are <b>far too few</b> enzymes to handle a whole milkshake. (Remember the Lab: enzyme amount limits the rate.)',baby:'High lactase levels, perfect for an all-milk diet.'},
+ {h:'Step 4 · The sugar (carbohydrate)',p:'Lactase <b>hydrolyzes</b> lactose: lactose + H₂O → glucose + galactose.',
+  maya:'Nearly all the lactose is split into monosaccharides.',jordan:'Most lactose stays <b>intact</b>. It is a disaccharide, so it is still too big to absorb.',baby:'Lactose is digested completely.'},
+ {h:'Step 5 · The membrane (lipid)',p:'Intestinal cells are wrapped in a <b>phospholipid bilayer</b>. Sugars can only cross through <b>transport proteins</b> embedded in that membrane, and those transporters move <b>monosaccharides</b>, not lactose.',
+  maya:'Glucose and galactose cross into the cells and then into the blood, where they become fuel for cellular respiration.',jordan:'Undigested lactose can\'t cross, so it travels on to the <b>large intestine</b>… where trillions of bacteria are waiting.',baby:'Glucose and galactose are absorbed and fuel a fast-growing baby.'}
+];
+let curP='maya',nodeSel=0,seenP={maya:1},clicked=new Set();
+function flowRender(){
+  const P=PEOPLE[curP];
+  $('#flow').innerHTML=NODES.map((n,i)=>{const bad=!P.ok&&i>=1;return (i?`<div class="conn ${!P.ok?'weak':''}"></div>`:'')+
+   `<button class="node ${i===nodeSel?'sel':''} ${bad&&i<3?'low':''} ${bad&&i>=3?'bad':''}" data-i="${i}" style="--c:${BIO[n.k].c}"><span class="nt">${n.type}</span><span class="ni">${n.icon}</span><span class="nn">${n.name}</span><span class="ns">${P.st[i]}</span><span class="meter"><i style="width:${P.lv[i]}%;${bad&&i>=3?'background:var(--bad)':''}"></i></span></button>`}).join('');
+  $$('#flow .node').forEach(b=>b.onclick=()=>{nodeSel=+b.dataset.i;clicked.add(nodeSel);flowRender();flowCheck()});
+  const t=NODE_TXT[nodeSel];
+  $('#fdText').innerHTML=`<h4>${t.h}</h4><p>${t.p}</p><div class="pn"><b>${curP==='maya'?'Maya':curP==='jordan'?'Jordan (15)':'Baby Jordan'}:</b> ${t[curP]}</div>`;
+  const o=$('#outcome');o.className='outcome '+(P.ok?'ok':'bad');
+  o.innerHTML=P.ok?`<svg viewBox="0 0 300 110"><circle cx="70" cy="55" r="34" fill="rgba(61,220,151,.15)" stroke="#3ddc97" stroke-width="2"/><path d="M76 30 L60 58 H74 L66 82 L86 50 H72 Z" fill="#ffc24b"/>${T(200,40,'glucose → cellular',{s:13,c:'#fff'})}${T(200,58,'respiration → ATP',{s:13,c:'#fff'})}${T(200,82,'no leftovers for bacteria',{s:11,c:'#3ddc97'})}</svg><h4>✅ Outcome: no symptoms</h4><p>Lactose is fully digested in the small intestine. The sugars are absorbed and used for energy.</p>`
+  :`<svg viewBox="0 0 300 110"><rect x="10" y="10" width="280" height="90" rx="20" fill="rgba(255,107,107,.08)"/>${[[40,70,20],[90,52,-30],[140,78,10],[190,56,40],[240,74,-15]].map(b=>`<rect x="${b[0]-14}" y="${b[1]-7}" width="28" height="14" rx="7" fill="#7bd88f" transform="rotate(${b[2]} ${b[0]} ${b[1]})"/>`).join('')}${[[60,40,0],[120,30,.5],[170,36,1],[220,28,1.5],[260,44,.8]].map(c=>`<circle class="bub" style="animation-delay:${c[2]}s" cx="${c[0]}" cy="${c[1]}" r="7" fill="none" stroke="#bff5c8" stroke-width="2"/>`).join('')}${T(150,24,'H₂ · CO₂ · CH₄ gas',{s:11,c:'#bff5c8'})}</svg><h4>⚠️ Outcome: bloating, cramps, gas</h4><p>In the large intestine, <b>bacteria ferment</b> the lactose for their own energy and release <b>gases</b> (that's the H₂ from the breath test!). The extra dissolved sugar also <b>draws water in by osmosis</b>, causing cramps and diarrhea.</p>`;
+}
+function flowCheck(){if(seenP.maya&&seenP.jordan&&clicked.size>=3){if(award('flow',30,'Traced gene → gut'))setTimeout(()=>giveClue('a_gene'),500)}}
+$$('#ptog button').forEach(b=>b.onclick=()=>{curP=b.dataset.p;seenP[curP]=1;$$('#ptog button').forEach(x=>x.classList.toggle('on',x===b));flowRender();flowCheck()});
+flowRender();
+
+/* detective cases */
+const CASES=[
+ {t:'The Sweeter Milk',s:'Lactose-free milk has the <b>same grams of sugar</b> as regular milk but tastes noticeably sweeter. Why?',o:['The factory secretly adds table sugar','Lactase hydrolyzed lactose into glucose and galactose, which taste sweeter to our taste receptors','Removing the fat makes the sugar taste stronger','The milk proteins were converted into sugar'],a:1,why:'Same mass of sugar, different molecules. Each lactose was split into two monosaccharides, and our sweet receptors respond to them more strongly than to lactose.',tags:['carb','prot']},
+ {t:'The Boiled Pill',s:'Jordan stirs lactase pills into <b>boiling-hot</b> cocoa, waits, then drinks it. Symptoms still happen. What went wrong?',o:['Heat turned the lactase into lactose','The high temperature denatured lactase; its active site lost its shape','The cocoa fat blocked the pill','The enzyme was used up digesting the cocoa'],a:1,why:'Lactase is a protein. Boiling breaks the weak bonds holding its 3-D fold, so it denatures and can\'t bind lactose. It doesn\'t recover when cooled, just like in the Lab.',tags:['prot']},
+ {t:'The Cheese Paradox',s:'Jordan can eat <b>aged cheddar</b> with no problem, but ice cream causes trouble. Best explanation?',o:['Cheese protein is a completely different biomolecule','Most lactose drains away with the whey or is fermented by bacteria during cheese-making and aging','Aged cheese makes Jordan\'s body produce more lactase','The fat in cheese neutralizes lactose'],a:1,why:'Making cheese removes most lactose with the liquid whey, and bacteria use much of the rest as food during aging. Little carbohydrate remains, so there is little for Jordan\'s gut bacteria to ferment.',tags:['carb']},
+ {t:'Allergy or Intolerance?',s:'Sam gets <b>hives and trouble breathing</b> after drinking milk, <i>even lactose-free milk</i>. Which biomolecule is most likely the trigger?',o:['Lactose (carbohydrate)','Milk proteins such as casein or whey, which Sam\'s immune system attacks','Milk fat (lipid)','DNA from cow cells'],a:1,why:'Lactose-free milk still contains all the milk proteins. Food allergies are immune responses, usually to proteins. Intolerance is a digestion problem with a carbohydrate. They are completely different conditions!',tags:['prot']},
+ {t:'The Skim Strategy',s:'A friend tells Jordan: <i>"Just drink skim milk. No fat, no problem!"</i> Evaluate the advice.',o:['Good advice: the fat causes the symptoms','Bad advice: removing fat (lipid) doesn\'t remove lactose (carbohydrate)','Good advice: skim milk has no sugar','Bad advice: skim milk has extra lactase'],a:1,why:'Skimming removes the lipid, but lactose is dissolved in the watery part of milk. Skim milk has about as much lactose per cup as whole milk. Know your biomolecules!',tags:['lipid','carb']},
+ {t:'Why Not Absorb It Whole?',s:'Why can\'t Jordan\'s intestinal cells simply absorb lactose directly?',o:['Lactose is a lipid and dissolves in membranes too quickly','Lactose is a disaccharide; membrane transport proteins only move monosaccharides like glucose and galactose','Lactose is a protein and must be digested by stomach acid','Lactose is broken down by DNA first'],a:1,why:'The cell membrane is a phospholipid bilayer that blocks large polar molecules. Sugars need specific transport proteins, which carry monosaccharides only.',tags:['carb','lipid','prot']},
+ {t:'The One-Letter Difference',s:'Maya\'s and Jordan\'s lactase enzymes have <b>identical amino acid sequences</b>. The difference is one DNA base in a "switch" region <i>outside</i> the gene. What does this tell us?',o:['Maya\'s lactase must have a different shape','Jordan is missing the LCT gene','DNA controls not only a protein\'s structure but also when and how much of it is made','Drinking milk changed Jordan\'s DNA'],a:2,why:'Gene regulation! Non-coding DNA can act like a dimmer switch. Same protein, different amounts. This is why the breath test, not the enzyme\'s shape, reveals the difference.',tags:['nuc','prot']},
+ {t:'Engineer a Better Pill',s:'A company finds its lactase works best at <b>pH 6–7</b> and is destroyed below pH 3. The pill must pass through the stomach (pH ≈ 2) to reach the small intestine (pH ≈ 7). Which design makes the most sense?',o:['Make the pill smaller so it moves faster','An acid-resistant coating that dissolves only in the small intestine','Add more lactose to the pill','Take the pill with very hot water'],a:1,why:'Protecting the enzyme from the stomach\'s low pH prevents denaturation, so the lactase arrives with its active site intact. That\'s biomolecule-based engineering!',tags:['prot']}
+];
+CASES[0].img={f:'Lactose-free milk, BKK, 2021-10-01.jpg',cr:'Photo: 21janvier1793 · CC0'};
+CASES[2].img={f:'White cheddar cheese.jpg',cr:'Photo: Jon Sullivan · Public domain'};
+const TAGN={carb:'Carbohydrate',lipid:'Lipid',prot:'Protein',nuc:'Nucleic acid'};
+let cs={i:0,res:[],streak:0,order:[]};
+function caseRender(){
+  $('#caseList').innerHTML=CASES.map((_,i)=>`<i class="${cs.res[i]===true?'r':cs.res[i]===false?'w':''} ${i===cs.i?'cur':''}">${i+1}</i>`).join('');
+  const sc=cs.res.filter(Boolean).length;$('#cScore').textContent=sc;$('#cStreak').textContent=cs.streak;
+  const m=$('#caseMain');
+  if(cs.i>=CASES.length){
+    m.innerHTML=`<div class="casefile"><div class="cn">All cases reviewed</div><h4>${sc} / 8 solved</h4><p class="sc">${sc>=5?'Outstanding detective work. You applied biomolecule structure and function to real-world problems. 🔍':'Good effort! Review the explanations and try again. You need 5 or more to earn the clue.'}</p><button class="btn" id="cAgain">Replay cases ↻</button></div>`;
+    $('#cAgain').onclick=()=>{cs={i:0,res:[],streak:0};caseRender()};
+    award('cases_done',20,'Reviewed all cases');if(sc>=5)giveClue('a_cases');return;
+  }
+  const c=CASES[cs.i],ord=shuffle(c.o.map((t,i)=>({t,i})));
+  m.innerHTML=`<div class="casefile"><div class="cn">Case ${cs.i+1} of ${CASES.length}</div>${c.img?`<div class="case-photo"><img src="${IMG(c.img.f,500)}" alt="" loading="lazy" onerror="this.closest('figure,.case-photo,.d-photo').style.display='none'"><small>${c.img.cr} · Wikimedia Commons</small></div>`:''}<h4>${c.t}</h4><p class="sc">${c.s}</p><div class="opts">${ord.map((o,j)=>`<button class="opt" data-i="${o.i}"><span class="L">${'ABCD'[j]}</span><span>${o.t}</span></button>`).join('')}</div><div id="cWhy"></div></div>`;
+  $$('#caseMain .opt').forEach(b=>b.onclick=()=>{
+    const pick=+b.dataset.i,ok=pick===c.a;cs.res[cs.i]=ok;cs.streak=ok?cs.streak+1:0;
+    $$('#caseMain .opt').forEach(x=>{x.disabled=true;const xi=+x.dataset.i;if(xi===c.a)x.classList.add('right');else if(xi===pick)x.classList.add('wrong');else x.classList.add('fade')});
+    $('#cWhy').innerHTML=`<div class="why">${ok?'✅ <b>Case solved!</b> ':'❌ <b>Not quite.</b> '}${c.why}<div class="tags">${c.tags.map(t=>`<span class="tag t-${t}">${TAGN[t]}</span>`).join('')}</div></div><div style="margin-top:14px"><button class="btn" id="cNext">${cs.i<CASES.length-1?'Next case →':'See results →'}</button></div>`;
+    if(ok&&!S.flags['case'+cs.i]){S.flags['case'+cs.i]=1;addXP(10,'Case solved')}
+    $('#cNext').onclick=()=>{cs.i++;caseRender()};
+    $('#caseList').innerHTML=CASES.map((_,i)=>`<i class="${cs.res[i]===true?'r':cs.res[i]===false?'w':''} ${i===cs.i?'cur':''}">${i+1}</i>`).join('');
+    $('#cScore').textContent=cs.res.filter(Boolean).length;$('#cStreak').textContent=cs.streak;
+  });
+}
+caseRender();
+
+/* CER */
+const CLAIMS=[
+ {t:'Jordan is allergic to the fat in milk, so the immune system attacks it.',ok:false},
+ {t:'Jordan\'s body makes too little of the enzyme lactase, so lactose isn\'t broken down and gut bacteria ferment it, producing gas and symptoms.',ok:true},
+ {t:'Jordan\'s stomach acid destroys milk proteins, which makes Jordan sick.',ok:false}
+];
+const EVID=[
+ {t:'Jordan\'s breath H₂ rose above 60 ppm after drinking lactose; Maya\'s stayed flat',ok:true},
+ {t:'Lactose-free milk (with lactase added) caused no symptoms',ok:true},
+ {t:'Jordan digested milk normally as a baby',ok:true},
+ {t:'In the lab model, lactose was only split when active lactase was present',ok:true},
+ {t:'Whole milk contains 8 g of fat per cup',ok:false},
+ {t:'Hemoglobin is a protein that carries oxygen',ok:false}
+];
+const VOCAB=['lactase','lactose','enzyme','protein','carbohydrate','disaccharide','glucose','galactose','hydrolysis|hydrolyze','active site','gene','DNA','mRNA','bacteria','ferment','monosaccharide','absorb','membrane'];
+let claimSel=S.notes.claim??null;
+$('#claims').innerHTML=CLAIMS.map((c,i)=>`<button class="opt" data-i="${i}"><span class="L">${'ABC'[i]}</span><span>${c.t}</span></button>`).join('');
+$$('#claims .opt').forEach(b=>{if(+b.dataset.i===claimSel)b.classList.add('right');b.onclick=()=>{claimSel=+b.dataset.i;S.notes.claim=claimSel;save();$$('#claims .opt').forEach(x=>x.classList.toggle('right',x===b));cerScore()}});
+$('#evl').innerHTML=EVID.map((e,i)=>`<label><input type="checkbox" data-i="${i}" ${(S.notes.ev||[]).includes(i)?'checked':''}><span>${e.t}</span></label>`).join('');
+$$('#evl input').forEach(x=>x.onchange=()=>{S.notes.ev=$$('#evl input').filter(c=>c.checked).map(c=>+c.dataset.i);save();cerScore()});
+$('#vocab').innerHTML=VOCAB.map(v=>`<span data-v="${v}">${v.split('|')[0]}</span>`).join('');
+$('#reason').value=S.notes.reason||'';
+$('#reason').oninput=()=>{S.notes.reason=$('#reason').value;save();cerScore()};
+function vocabHits(){const txt=$('#reason').value.toLowerCase();let n=0;$$('#vocab span').forEach(s=>{const hit=s.dataset.v.split('|').some(w=>txt.includes(w.toLowerCase()));s.classList.toggle('on',hit);if(hit)n++});return n}
+function cerScore(){
+  let sc=0;if(claimSel!==null&&CLAIMS[claimSel].ok)sc+=30;
+  const ev=S.notes.ev||[];sc+=clamp(ev.filter(i=>EVID[i].ok).length*7.5-ev.filter(i=>!EVID[i].ok).length*7.5,0,30);
+  const vh=vocabHits(),words=$('#reason').value.trim().split(/\s+/).filter(Boolean).length;
+  sc+=Math.min(30,vh*4)+Math.min(10,words/6);
+  sc=Math.round(clamp(sc,0,100));$('#strVal').textContent=sc+'%';
+  const f=$('#strFill');f.style.width=sc+'%';f.style.background=sc>80?'linear-gradient(90deg,#3ddc97,#5ee7ff)':sc>50?'linear-gradient(90deg,#ffc24b,#3ddc97)':'linear-gradient(90deg,#ff6b6b,#ffc24b)';
+  return sc;
+}
+function renderOrig(){
+  const o=$('#origHyp');
+  if(!S.pred){o.innerHTML='📌 You haven\'t recorded an initial hypothesis yet. You can lock one in on the <b>Phenomenon</b> tab (Tab 1), Part D.';return}
+  const right=S.pred.choice==='carb'||S.pred.choice==='nuc';
+  o.innerHTML=`📌 <b>Your original hypothesis:</b> ${PRED[S.pred.choice]} (confidence ${S.pred.conf}/5).<br><span style="color:var(--muted)">${right?'You were on the right track. The full story involves <b>both</b> the carbohydrate (lactose) and Jordan\'s DNA (the LCT gene), connected by a protein (lactase).':'Scientists revise their ideas when new evidence appears. That\'s a strength, not a failure! What evidence changed your thinking?'}</span>`;
+}
+$('#cerBuild').onclick=()=>{
+  if(claimSel===null){toast('Choose a claim first.');return}
+  const ev=(S.notes.ev||[]);if(!ev.length){toast('Select at least one piece of evidence.');return}
+  if($('#reason').value.trim().length<40){toast('Write a bit more reasoning (at least 2 sentences).');$('#reason').focus();return}
+  const sc=cerScore(),c=CLAIMS[claimSel];
+  let fb=[];if(!c.ok)fb.push('⚠️ Reconsider your claim. Does it match the breath test and the lactose-free milk evidence?');
+  if(ev.some(i=>!EVID[i].ok))fb.push('⚠️ Some selected evidence doesn\'t support the claim. Remove irrelevant facts.');
+  if(vocabHits()<5)fb.push('💡 Strengthen your reasoning with more biomolecule vocabulary (enzyme, hydrolysis, gene, active site…).');
+  $('#finalText').textContent=`THE MILK MYSTERY: Scientific Explanation\n\nQuestion: How can the same milkshake make one person sick but not the other?\n\nCLAIM: ${c.t}\n\nEVIDENCE:\n${ev.map(i=>'• '+EVID[i].t).join('\n')}\n\nREASONING: ${$('#reason').value.trim()}\n\nExplanation strength: ${sc}%`+(fb.length?'\n\nREVISION TIPS:\n'+fb.join('\n'):'');
+  $('#final').classList.add('show');$('#final').scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'center'});
+  if(sc>=70&&c.ok){if(award('cer',50,'Case closed: strong explanation!'))confetti(160)}
+};
+$('#cerCopy').onclick=()=>{const t=$('#finalText').textContent;
+  const fallback=()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('📋 Copied!')}catch(e){toast('Select the text and copy it manually.')}ta.remove()};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('📋 Copied!'),fallback);else fallback()};
+$('#cerPrint').onclick=()=>{const w=window.open('','_blank');if(!w){toast('Pop-up blocked. Use Copy instead.');return}w.document.write('<pre style="font:15px/1.6 Georgia,serif;white-space:pre-wrap;max-width:700px;margin:40px auto">'+$('#finalText').textContent.replace(/</g,'&lt;')+'</pre>');w.document.close();w.print()};
+cerScore();renderOrig();
+
+/* init */
+renderHUD();
+</script>
+</body>
+</html>
